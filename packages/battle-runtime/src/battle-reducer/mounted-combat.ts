@@ -89,7 +89,9 @@ export function rideOnMount(
  * SRD 5.2.1 "Mounted Combat": "at least one size larger than a rider and that
  * has an appropriate anatomy". A misty cloud has none, and doesn't ride either:
  * its "only method of movement" is its own Fly Speed (Gaseous Form). A barrier
- * around one of the two keeps the other out (Resilient Sphere).
+ * around one of the two keeps the other out (Resilient Sphere). Whether the
+ * Beast that Polymorph makes of a mount has the anatomy isn't known here, so it
+ * carries nobody.
  */
 function creatureCanCarryRider(
   state: BattleState,
@@ -101,6 +103,7 @@ function creatureCanCarryRider(
     !combatantIsAwayFromBattlefield(rider) &&
     !creatureIsMistCloud(mount) &&
     !creatureIsMistCloud(rider) &&
+    mount.trueForm === undefined &&
     !barrierSeparates(state, rider.combatantId, mount.combatantId) &&
     !creatureSizeIsAtMost(
       combatantEffectiveSize(state, mount),

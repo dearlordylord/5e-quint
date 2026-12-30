@@ -49,9 +49,27 @@ export function creatureReturnedToTrueForm(
 ): BattleCreatureState {
   if (creature.trueForm === undefined) return creature;
   const returned = creatureInTrueForm(creature);
-  return creature.trueForm.formTemporaryHitPoints === null
-    ? returned
-    : { ...returned, tempHp: Hp(0) };
+  return creature.trueForm.formGaveTemporaryHitPoints
+    ? { ...returned, tempHp: Hp(0) }
+    : returned;
+}
+
+/**
+ * The creature once other Temporary Hit Points have replaced those it had. They
+ * don't vanish with its form (ASSUMPTIONS.md A221).
+ */
+export function creatureWithOtherTemporaryHitPoints(
+  creature: BattleCreatureState,
+  tempHp: Hp,
+): BattleCreatureState {
+  const { trueForm } = creature;
+  return {
+    ...creature,
+    tempHp,
+    ...(trueForm === undefined
+      ? {}
+      : { trueForm: { ...trueForm, formGaveTemporaryHitPoints: false } }),
+  };
 }
 
 type ShapeShiftedFormEffect = Extract<

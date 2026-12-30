@@ -25,6 +25,9 @@
 // - .references/srd-5.2.1/spells.md, "Resilient Sphere": a sphere "encloses a
 //   Large or smaller creature", and "Nothing ... can pass through the barrier,
 //   in or out".
+// - .references/srd-5.2.1/spells.md, "Polymorph": "you transform the target into
+//   a Beast", whose game statistics "are replaced by the stat block of the chosen
+//   Beast".
 // - .references/srd-5.2.1/spells.md, "Blink": the caster rolls "at the end of
 //   each of your turns", and may "vanish" until "the start of your next turn".
 //
@@ -33,7 +36,8 @@
 // rider's turn has had its turn, and what is settled by a save, are readings
 // (ASSUMPTIONS.md A213), and so is that a misty cloud neither carries a rider
 // nor rides, that a barrier around one of the two parts them, and that a rider
-// that vanishes leaves its mount behind. Whether the mount is willing, has the
+// that vanishes leaves its mount behind. So is that a mount in a Beast's form
+// carries nobody (ASSUMPTIONS.md A221). Whether the mount is willing, has the
 // anatomy otherwise and is within 5 feet, and where a rider lands, are the
 // table's facts.
 
@@ -74,6 +78,8 @@ module mountedCombat {
     mistyCloud: bool,
     // A spell's barrier encloses it, and nobody else.
     enclosed: bool,
+    // A spell made it a Beast, whose anatomy nobody has vouched for.
+    beast: bool,
     ridersTurn: RidersTurnUse,
   }
 
@@ -118,6 +124,7 @@ module mountedCombat {
     not(pair.rider.mistyCloud),
     not(pair.mount.enclosed),
     not(pair.rider.enclosed),
+    not(pair.mount.beast),
     not(pair.rider.vanished),
   }
 
@@ -376,6 +383,17 @@ module mountedCombat {
 
   pure def afterMountEnclosed(pair: Pair): Pair =
     afterRideChecked({ ...pair, mount: { ...pair.mount, enclosed: true } })
+
+  // The Beast's size and Speed replace the mount's.
+  pure def afterMountBecomesBeast(pair: Pair, sizeRank: int, speedFeet: int): Pair =
+    afterRideChecked({
+      ...pair,
+      mount: { ...pair.mount, beast: true, size: sizeRank, speedFeet: speedFeet },
+    })
+
+  // It has its own again. Nobody mounts by that.
+  pure def afterMountTurnsBack(pair: Pair, sizeRank: int, speedFeet: int): Pair =
+    { ...pair, mount: { ...pair.mount, beast: false, size: sizeRank, speedFeet: speedFeet } }
 
   // At the end of its turn, before the mount's place in the order comes.
   pure def afterRiderVanishes(pair: Pair): Pair =

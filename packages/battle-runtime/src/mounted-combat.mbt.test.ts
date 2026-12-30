@@ -1,9 +1,9 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.MOUNTED_COMBAT
 // RAW trace: .references/srd-5.2.1/playing-the-game.md, "Mounted Combat", and
-// spells.md, "Find Steed". A caster rides its steed beside a second spellcaster
+// spells.md, "Find Steed". A Small caster rides its steed beside a second spellcaster
 // that shoves them, pushes both with Thunderwave, or casts Command, Gaseous Form
-// or Resilient Sphere on one of them, or takes one along with Dimension Door,
-// while the caster may have a movement readied and may vanish by Blink. The
+// or Resilient Sphere on one of them, turns the steed into a Hyena with Polymorph, or takes one along with Dimension
+// Door, while the caster may have a movement readied and may vanish by Blink. The
 // model says what each step does; the driver plays it through the acts that the
 // battle offers.
 import {
@@ -42,6 +42,7 @@ import {
   type BattleRuntimeCommand,
 } from "./index.ts";
 import {
+  HYENA,
   blinkingBesideSteedAndCaster,
   broughtAlong,
   commanded,
@@ -55,11 +56,13 @@ import {
   readiedMovementOf,
   readiedMovementReleased,
   riderId,
+  steedMadeBeast,
   thunderwaved,
   turnedToMist,
   withCondition,
   withCreature,
 } from "./mounted-combat.test-support.ts";
+import { formOf } from "./polymorph.test-support.ts";
 import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
 
 const TURNS = {
@@ -84,6 +87,8 @@ const driverSchema = {
   doBecomeMistyCloud: { riderDoes: mbtPickSchemas.bool },
   doEnclose: { enclosesRider: mbtPickSchemas.bool },
   doEndEnclosure: {},
+  doMountBecomesBeast: {},
+  doMountTurnsBack: {},
   doTeleportAlong: { takesRider: mbtPickSchemas.bool },
   doReadyMovement: {},
   doReleaseMovement: { feet: mbtPickSchemas.int },
@@ -187,6 +192,10 @@ const createMountedCombatDriver = () =>
         play = enclosed(play, enclosesRider ? riderId : steedId);
       },
       doEndEnclosure: commands("endConcentration"),
+      doMountBecomesBeast: () => {
+        play = steedMadeBeast(play);
+      },
+      doMountTurnsBack: commands("endConcentration"),
       doTeleportAlong: ({ takesRider }) => {
         play = broughtAlong(play, takesRider ? riderId : steedId);
       },
@@ -235,6 +244,7 @@ function projection(play: BattlePlay) {
     riderEnclosed: isEnclosed(riderId),
     riderVanished: combatantIsOnEtherealPlane(creature(play, riderId)),
     mountEnclosed: isEnclosed(steedId),
+    mountIsBeast: formOf(play.session, steedId) === HYENA,
     riderMovementLeft:
       turn === "RidersTurn" && !isMisty(riderId) && !isEnclosed(riderId)
         ? movementLeft(riderId)
@@ -296,6 +306,7 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     riderEnclosed: booleanField(rider, "enclosed"),
     riderVanished: booleanField(rider, "vanished"),
     mountEnclosed: booleanField(mount, "enclosed"),
+    mountIsBeast: booleanField(mount, "beast"),
     riderMovementLeft:
       ridersTurn &&
       !booleanField(rider, "mistyCloud") &&

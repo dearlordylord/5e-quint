@@ -11,7 +11,7 @@ import {
   runMbt,
 } from "@dnd/shared/mbt-runner";
 import { statBlockId } from "@dnd/shared/game-facts";
-import { Hp } from "@dnd/shared/types";
+import { Hp, movementFeet } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { expect, it } from "vitest";
 import {
@@ -20,6 +20,7 @@ import {
   begun,
   commandAct,
   openedPlay,
+  playedThrough,
   tryAnswer,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
@@ -39,7 +40,15 @@ import {
   concentrationSavingThrowFill,
   statBlockCatalog,
 } from "./battle-runtime.test-support.ts";
-import { sessionWithState } from "./gaseous-form.test-support.ts";
+import {
+  sessionWithState,
+  settledSession,
+} from "./gaseous-form.test-support.ts";
+import {
+  isBattleAttackProcedureExecutionRef,
+  isBattleStatBlockProcedureExecutionRef,
+  type BattleProcedureExecutionRef,
+} from "./identity.ts";
 import {
   combatantId,
   discoverBattleActs,
@@ -55,14 +64,23 @@ import {
   polymorphBattle,
   polymorphCast,
   polymorphSave,
-  settled,
 } from "./polymorph.test-support.ts";
 import {
+  sacredFlameUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import { zeroAbilityWeaponAttack } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { maybeSpellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  damageRollFillWithGroups,
+  zeroAbilityWeaponAttack,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  maybeSpellAct,
+  savingThrowOutcomeFill,
+  spellAct,
+  spellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import { potentSpellcastingCleric } from "./potent-spellcasting.test-support.ts";
 
 const ogreId = combatantId("shape-shift-ogre");
 /** In Initiative order, by the names the model gives them. */
@@ -75,9 +93,16 @@ const creatureNames = ["caster", "fighter", "ogre"] as const;
 const beastNames = ["rat", "dire_wolf", "giant_scorpion", "mammoth"] as const;
 const OGRE = "stat_block_ogre";
 const RAT = "stat_block_rat";
-/** More than the wizard can cast in the steps of one trace. */
+/** More than the caster can cast in the steps of one trace. */
 const CASTS = 6;
 const HIT_POINTS = 100;
+/**
+ * The level from which Potent Spellcasting gives Temporary Hit Points. The
+ * caster is only a cleric: a level 7 wizard too would be past level 20.
+ */
+const CLERIC_LEVEL = 14;
+/** The caster's Wisdom modifier, which Sacred Flame's damage has added. */
+const WISDOM_MODIFIER = 3;
 const FIGHTERS_OWN_TEMPORARY_HIT_POINTS = 10;
 
 const driverSchema = {
@@ -92,13 +117,21 @@ const driverSchema = {
     damage: mbtPickSchemas.int,
     keepsConcentration: mbtPickSchemas.bool,
   },
+  doSacredFlame: {
+    target: mbtPickSchemas.stringLiteral(...creatureNames),
+    damage: mbtPickSchemas.int,
+    recipient: mbtPickSchemas.stringLiteral(...creatureNames),
+    takes: mbtPickSchemas.bool,
+  },
   doEndConcentration: {},
   doEndTurn: {},
 } as const;
 
 function openingPlay(): BattlePlay {
+  const cleric = potentSpellcastingCleric(CLERIC_LEVEL);
   const sword = zeroAbilityWeaponAttack("weapon_longsword");
   const session = polymorphBattle({
+    ...cleric,
     spellSlots: [{ spellLevel: 4, count: CASTS }],
     attack: sword,
     targetAttack: sword,
@@ -155,7 +188,7 @@ const createShapeShiftDriver = () =>
     let play = openingPlay();
     let refused = false;
     const plays = (next: BattlePlay) => {
-      settled(next);
+      settledSession(next);
       play = next;
       refused = false;
     };
@@ -182,6 +215,15 @@ const createShapeShiftDriver = () =>
             keepsConcentration,
           ),
         ),
+      doSacredFlame: ({ target, damage, recipient, takes }) =>
+        plays(
+          sacredFlame(play, {
+            targetId: creatureNamed(target),
+            damage: Number(damage),
+            recipientId: creatureNamed(recipient),
+            takes,
+          }),
+        ),
       doEndConcentration: () =>
         plays(begun(play, required(commandAct(play, "endConcentration")))),
       doEndTurn: () =>
@@ -190,16 +232,82 @@ const createShapeShiftDriver = () =>
     };
   });
 
-/** Whether the battle offers an attack that is written this way. */
+/** Sacred Flame, whose target fails its save, and the vitality it gives. */
+function sacredFlame(
+  play: BattlePlay,
+  {
+    targetId,
+    damage,
+    recipientId,
+    takes,
+  }: {
+    readonly targetId: CombatantId;
+    readonly damage: number;
+    readonly recipientId: CombatantId;
+    /** Whether they replace what the creature has already. */
+    readonly takes: boolean;
+  },
+): BattlePlay {
+  const { session } = play;
+  return playedThrough(
+    play,
+    spellAct({ session, spellId: sacredFlameUnitId }),
+    (hole) => {
+      const { holeId } = hole;
+      if (hole.kind === "targetChoice") {
+        return spellTargetFill(
+          hole,
+          sacredFlameUnitId,
+          spellCasterId,
+          targetId,
+        );
+      }
+      if (hole.kind === "savingThrowOutcome") {
+        return savingThrowOutcomeFill(hole, [
+          { targetId, succeeded: false, withoutRoll: true },
+        ]);
+      }
+      if (hole.kind === "rolledDice") {
+        return damageRollFillWithGroups(hole, [
+          [1, 1, damage - WISDOM_MODIFIER - 2],
+        ]);
+      }
+      if (hole.kind === "cantripDamageTemporaryHitPointsRecipient") {
+        return {
+          kind: hole.kind,
+          holeId,
+          value:
+            recipientId === spellCasterId
+              ? { kind: "self" }
+              : {
+                  kind: "otherCreature",
+                  targetId: recipientId,
+                  distanceFeet: movementFeet(30),
+                },
+        };
+      }
+      if (hole.kind === "temporaryHitPointChoice") {
+        return {
+          kind: hole.kind,
+          holeId,
+          value: takes ? "replaceWithGranted" : "keepExisting",
+        };
+      }
+      throw new Error(`Sacred Flame asked for ${hole.kind}.`);
+    },
+  );
+}
+
+/** Whether the battle offers an attack of this kind. */
 const offersAttack = (
   { session }: BattlePlay,
-  writtenAs: "attackExecution" | "statBlockExecution",
+  isOfKind: (procedureRef: BattleProcedureExecutionRef) => boolean,
 ): boolean =>
   discoverBattleActs(session).some(
     ({ subject }) =>
       subject.tag === "action" &&
       subject.action === "attack" &&
-      String(subject.procedureRef).includes(writtenAs),
+      isOfKind(subject.procedureRef),
   );
 
 const TRUE_FORM = "true form";
@@ -229,8 +337,11 @@ function projection(play: BattlePlay, refused: boolean) {
     concentrating: creatureOf(session, spellCasterId).concentration !== null,
     refused,
     offersCast: maybeSpellAct({ session, spellId: POLYMORPH }) !== undefined,
-    offersSword: offersAttack(play, "attackExecution"),
-    offersStatBlockAttack: offersAttack(play, "statBlockExecution"),
+    offersSword: offersAttack(play, isBattleAttackProcedureExecutionRef),
+    offersStatBlockAttack: offersAttack(
+      play,
+      isBattleStatBlockProcedureExecutionRef,
+    ),
   };
 }
 
