@@ -957,6 +957,9 @@ export function playFrozenFight(
       indexes: ids.map(indexOf),
       check() {
         base.check?.();
+        const second = steps[indexOf("a1.dice.second")];
+        if (second !== undefined && isRoll(second))
+          compare("a", "the dice of the second roll", second.dice, shown);
         differ(
           "c",
           "both rolls, the die that counts as 3 and the roll to use are one question",
@@ -1158,6 +1161,17 @@ export function playFrozenFight(
           );
         else if (found?.step.kind === "save")
           compare("a", "the DC", found.step.dc, dcOf(hole));
+        if (found !== undefined)
+          compare(
+            "a",
+            "the dice added to the save",
+            asSet(addedDice(found.step)),
+            asSet(
+              (hole.d20RollModifiers ?? []).map(({ delta }) =>
+                deltaInWords(delta),
+              ),
+            ),
+          );
         if (failed)
           differ("c", "the failed save and the new target are one answer");
       },
