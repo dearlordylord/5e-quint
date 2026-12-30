@@ -33,3 +33,25 @@ a drop to 0 and what happens `after` something.
 
 Stages are closer to today's `Rules` and need less change. They answer "when does
 my function run?", and every question the failures raised was of that kind.
+
+## Decision
+
+**Lifetimes**, as a candidate for the shared Core. Written before the prototype
+ran. It is this author's choice and nobody has reviewed it.
+
+The failures were about which function ran first, and lifetimes remove that
+question for a rule author. "While you have the condition", "the spell ends if"
+and "at the end of each of its turns" are already how the SRD states a rule.
+
+Any of these would overturn it.
+
+- A rule needs to act between two steps that Core treats as one, and the need is
+  not another "instead" or "after". Stages would then be the honest shape.
+- Consequences that outlive their source turn out to be common. Core drops an
+  effect's pending work when the effect is over. [Fire
+  Shield](../../../../assumptions/rolls-hits-and-reactions.md#a112-fire-shields-damage-comes-once-the-attack-is-over-whatever-the-hit-did)
+  needs the opposite.
+- Two effects each end because the other does not. Asking `ends` after every
+  change assumes that endings only cause more endings.
+- An independent author given only the rule text and these types writes a rule
+  that depends on another author's.
