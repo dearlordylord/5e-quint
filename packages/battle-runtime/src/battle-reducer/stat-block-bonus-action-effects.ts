@@ -1,9 +1,9 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT
 //
 // A Stat Block's Bonus Actions that do something by themselves: heal a
-// creature, teleport, or frighten one (ASSUMPTIONS.md A214).
+// creature, teleport, or give one a condition (ASSUMPTIONS.md A214, A222).
 // RAW: .references/srd-5.2.1/spells.md, "Find Steed", Otherworldly Steed:
-// "Fell Glare", "Fey Step" and "Healing Touch".
+// "Fell Glare", "Fey Step" and "Healing Touch"; "Giant Insect": "Venomous Spew".
 import {
   canSpendBonusAction,
   spendActivationResource,
@@ -18,6 +18,7 @@ import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledg
 import {
   validateRolledDiceFillForDiceExpr,
   type BattleActDiscoveryCandidate,
+  type BattleActiveEffectExpiration,
   type BattleChosenTargetFactRequest,
   type BattleFill,
   type BattleHole,
@@ -495,17 +496,18 @@ function theOnlyOutcome(
     : undefined;
 }
 
-/** "the target has the Frightened condition until the end of your next turn". */
+/** The target has the condition for as long as the Bonus Action says. */
 function battleAfterFailedSave(
   { taker, procedureRef, effect }: Taking<EffectOf<"savingThrowCondition">>,
   state: BattleState,
   targetId: CombatantId,
 ): BattleState {
-  const { combatantId: sourceCombatantId, summoning } = taker.creature;
+  const { combatantId: sourceCombatantId } = taker.creature;
   const target = state.combatants.get(targetId);
+  const expiresAt = conditionExpiration(state, taker.creature, effect.until);
   if (
     target === undefined ||
-    summoning === undefined ||
+    expiresAt === undefined ||
     conditionIsKeptFromCreature(
       state,
       sourceCombatantId,
@@ -526,16 +528,36 @@ function battleAfterFailedSave(
         speed: null,
         sourceCombatantId,
         sourceProcedureRef: procedureRef,
-        expiresAt: endOfNextTurnExpiration(
-          state,
-          summoning.summonerId,
-          END_OF_NEXT_TURN_DURING_TURN,
-        ),
+        expiresAt,
       },
     });
   return battleWithCreature(
     state,
     battleCreatureWithActiveEffects(owner, [...owner.activeEffects, condition]),
+  );
+}
+
+/** Undefined for the turn of a summoner that the creature doesn't have. */
+function conditionExpiration(
+  state: BattleState,
+  { combatantId, summoning }: StatBlockBattleCreatureState,
+  until: EffectOf<"savingThrowCondition">["until"],
+): BattleActiveEffectExpiration | undefined {
+  return Match.value(until).pipe(
+    Match.when("ownNextTurnStart", () => ({
+      kind: "startOfTurn" as const,
+      combatantId,
+    })),
+    Match.when("summonerNextTurnEnd", () =>
+      summoning === undefined
+        ? undefined
+        : endOfNextTurnExpiration(
+            state,
+            summoning.summonerId,
+            END_OF_NEXT_TURN_DURING_TURN,
+          ),
+    ),
+    Match.exhaustive,
   );
 }
 

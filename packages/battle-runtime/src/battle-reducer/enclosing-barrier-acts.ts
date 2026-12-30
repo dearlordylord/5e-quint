@@ -83,6 +83,8 @@ const RUNTIME_NEEDS = {
   releaseGrapple: null,
   opportunityAttack: "contact",
   retaliationAttack: "contact",
+  // Its choice is offered only when no barrier keeps the two apart.
+  retaliationDamage: null,
   // An area outside doesn't affect the creature the barrier protects from it.
   persistentAreaSaveConditionSave: "crossing",
   persistentAreaSaveConditionEscapeSave: "crossing",

@@ -287,6 +287,11 @@ describe("BattleSubject identity", () => {
         attackAbility: "str",
         attackDamageType: "slashing",
       },
+      retaliationDamage: {
+        reactorId: targetId,
+        targetId: actorId,
+        procedureRef: targetProcedureRef,
+      },
       persistentAreaSaveConditionSave: {
         areaId,
         effectRef,

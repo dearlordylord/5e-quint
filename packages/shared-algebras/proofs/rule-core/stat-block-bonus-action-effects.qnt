@@ -11,6 +11,10 @@
 //   60 feet away from itself." "Healing Touch (Celestial Only; Recharges after a
 //   Long Rest). One creature within 5 feet of the steed regains a number of Hit
 //   Points equal to 2d8 plus the spell's level."
+// - .references/srd-5.2.1/spells.md, "Giant Insect": "Venomous Spew (Centipede
+//   Only). Constitution Saving Throw: Your spell save DC, one creature the insect
+//   can see within 10 feet. Failure: The target has the Poisoned condition until
+//   the start of the insect's next turn."
 // - .references/srd-5.2.1/playing-the-game.md, "Bonus Actions": "You can take
 //   only one Bonus Action on your turn"; "anything that deprives you of your
 //   ability to take actions also prevents you from taking a Bonus Action."
@@ -30,6 +34,7 @@
 module statBlockBonusActionEffects {
   pure val HEALING_REACH_FEET = 5
   pure val GLARE_RANGE_FEET = 60
+  pure val SPEW_RANGE_FEET = 10
   pure val TELEPORT_RANGE_FEET = 60
 
   type TurnPart = MovePart | ActionPart | BonusActionPart
@@ -73,17 +78,32 @@ module statBlockBonusActionEffects {
       | BonusActionPart => { ...spent, bonusActionTaken: true }
     }
 
-  type Taker = { usesLeft: int, canAct: bool, limit: TurnLimit, spent: TurnSpent }
+  // "Recharges after a Long Rest", or on each of the creature's turns.
+  type Uses = AtWill | UsesLeft(int)
+
+  pure def hasUse(uses: Uses): bool =
+    match uses {
+      | AtWill => true
+      | UsesLeft(left) => left > 0
+    }
+
+  pure def afterUse(uses: Uses): Uses =
+    match uses {
+      | AtWill => AtWill
+      | UsesLeft(left) => UsesLeft(left - 1)
+    }
+
+  type Taker = { uses: Uses, canAct: bool, limit: TurnLimit, spent: TurnSpent }
 
   pure def canTakeBonusActionEffect(taker: Taker): bool = and {
-    taker.usesLeft > 0,
+    hasUse(taker.uses),
     taker.canAct,
     turnHasLeft(taker.limit, taker.spent, BonusActionPart),
   }
 
   pure def afterTakingBonusActionEffect(taker: Taker): Taker = {
     ...taker,
-    usesLeft: taker.usesLeft - 1,
+    uses: afterUse(taker.uses),
     spent: afterSpending(taker.spent, BonusActionPart),
   }
 
@@ -97,14 +117,24 @@ module statBlockBonusActionEffects {
     not(barrierSeparates(isItself, eitherEnclosed)),
   }
 
-  pure def canGlareAt(
-    distanceFeet: int, isItself: bool, seesTarget: bool, eitherEnclosed: bool
+  pure def canMakeSave(
+    rangeFeet: int, distanceFeet: int, isItself: bool, seesTarget: bool, eitherEnclosed: bool
   ): bool = and {
     not(isItself),
     seesTarget,
-    distanceFeet <= GLARE_RANGE_FEET,
+    distanceFeet <= rangeFeet,
     not(barrierSeparates(isItself, eitherEnclosed)),
   }
+
+  pure def canGlareAt(
+    distanceFeet: int, isItself: bool, seesTarget: bool, eitherEnclosed: bool
+  ): bool =
+    canMakeSave(GLARE_RANGE_FEET, distanceFeet, isItself, seesTarget, eitherEnclosed)
+
+  pure def canSpewAt(
+    distanceFeet: int, isItself: bool, seesTarget: bool, eitherEnclosed: bool
+  ): bool =
+    canMakeSave(SPEW_RANGE_FEET, distanceFeet, isItself, seesTarget, eitherEnclosed)
 
   // Another space: it need not see the one it goes to.
   pure def canTeleportTo(distanceFeet: int, unoccupied: bool): bool =
@@ -128,4 +158,16 @@ module statBlockBonusActionEffects {
       | NotAfraid => NotAfraid
       | AfraidForTurnEnds(ends) => if (ends <= 1) NotAfraid else AfraidForTurnEnds(ends - 1)
     }
+
+  // The creatures whose spew poisons one target. "Until the start of the insect's
+  // next turn": each ends its own, and one that is gone has no next turn
+  // (ASSUMPTIONS.md A222).
+  pure def poisonersAfterSave(earlier: Set[str], poisoner: str, succeeded: bool): Set[str] =
+    if (succeeded) earlier else earlier.union(Set(poisoner))
+
+  pure def poisonersAfterTurnStarts(earlier: Set[str], creature: str): Set[str] =
+    earlier.exclude(Set(creature))
+
+  pure def poisonersStillThere(earlier: Set[str], there: Set[str]): Set[str] =
+    earlier.intersect(there)
 }

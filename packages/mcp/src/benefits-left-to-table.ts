@@ -6,6 +6,7 @@ import type {
   UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { UnitId, unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import { giantAncestryBenefitBattleRun } from "@dnd/surface/surface/mechanics-admission";
 import { Option, Schema } from "effect";
 
 const BenefitLeftToTableSchema = Schema.Struct({
@@ -29,6 +30,10 @@ const TABLE_APPLIES_BENEFIT_ON_OTHER_HITS =
 /** A Battle runs Stone's Endurance on some damage only (ASSUMPTIONS.md A201). */
 const TABLE_APPLIES_BENEFIT_ON_OTHER_DAMAGE =
   "A Battle offers this benefit once the rolled damage of a weapon or stat block attack that hits the character is known, and counts those uses. The table applies it on any other damage, a character's spell attack included, and counts those uses with the Battle's: together as many as the character's Proficiency Bonus, all of them back after a Long Rest.";
+
+/** A Battle runs Storm's Thunder on some damage only (ASSUMPTIONS.md A224). */
+const TABLE_APPLIES_BENEFIT_ON_OTHER_DAMAGE_FROM_A_CREATURE =
+  "A Battle offers this benefit when a creature within 60 feet damages the character with an attack, or with a spell as it is cast, and counts those uses. When a creature within 60 feet damages the character and the Battle offers no Reaction, as with an area that stays, damage at the start or end of a turn or a glyph, the table applies it and counts those uses with the Battle's: together as many as the character's Proficiency Bonus, all of them back after a Long Rest.";
 
 /** The chosen benefit of a species trait that the table applies, or applies to some of its triggers. */
 export function benefitsLeftToTableOutput(input: {
@@ -64,13 +69,15 @@ function benefitOfTrait(
       unitId: unit.id,
       name: unit.name,
       benefit: option.displayName,
-      instruction: tableInstruction(option),
+      instruction: TABLE_INSTRUCTIONS[giantAncestryBenefitBattleRun(option)],
     }));
 }
 
-function tableInstruction(option: object): string {
-  if ("afterHit" in option) return TABLE_APPLIES_BENEFIT_ON_OTHER_HITS;
-  return "damageTaken" in option
-    ? TABLE_APPLIES_BENEFIT_ON_OTHER_DAMAGE
-    : TABLE_APPLIES_BENEFIT;
-}
+const TABLE_INSTRUCTIONS: Readonly<
+  Record<ReturnType<typeof giantAncestryBenefitBattleRun>, string>
+> = {
+  afterHit: TABLE_APPLIES_BENEFIT_ON_OTHER_HITS,
+  damageTaken: TABLE_APPLIES_BENEFIT_ON_OTHER_DAMAGE,
+  retaliation: TABLE_APPLIES_BENEFIT_ON_OTHER_DAMAGE_FROM_A_CREATURE,
+  notRunYet: TABLE_APPLIES_BENEFIT,
+};

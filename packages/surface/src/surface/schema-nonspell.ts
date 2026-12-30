@@ -5792,6 +5792,21 @@ const giantAncestryDamageTakenOptionSchema = <
     damageTaken,
   });
 
+const giantAncestryRetaliationOptionSchema = <
+  const Id extends string,
+  const DisplayName extends string,
+  const Retaliation extends Schema.Top,
+>(
+  id: Id,
+  displayName: DisplayName,
+  retaliation: Retaliation,
+) =>
+  Schema.Struct({
+    id: surfaceIdentity(Schema.Literal(id), "id"),
+    displayName: surfaceIdentity(Schema.Literal(displayName), "displayName"),
+    retaliation,
+  });
+
 /** "When you hit a target with an attack roll and deal damage to it". */
 const GIANT_ANCESTRY_AFTER_HIT_TRIGGER = Schema.Literal(
   "attack_roll_hit_dealing_damage",
@@ -5815,8 +5830,9 @@ const giantAncestryAfterHitDamageSchema = <
 /**
  * A species trait whose benefit is chosen when the species is chosen, with
  * Proficiency Bonus uses per Long Rest: Giant Ancestry (SRD 5.2.1
- * character-origins.md, Goliath). The benefits after a hit and Stone's
- * Endurance carry their effect; the others carry only their identity.
+ * character-origins.md, Goliath). The benefits after a hit, Stone's Endurance
+ * and Storm's Thunder carry their effect; Cloud's Jaunt carries only its
+ * identity.
  */
 const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
   family: Schema.Literal("species_ancestry_benefit_choice"),
@@ -5879,7 +5895,19 @@ const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
         }),
       }),
     ),
-    giantAncestryOptionSchema("storms_thunder", "Storm's Thunder"),
+    giantAncestryRetaliationOptionSchema(
+      "storms_thunder",
+      "Storm's Thunder",
+      // "When you take damage from a creature within 60 feet of you, you can
+      // take a Reaction to deal 1d8 Thunder damage to that creature."
+      Schema.Struct({
+        trigger: Schema.Literal(
+          "reaction_when_you_take_damage_from_a_creature",
+        ),
+        rangeFeet: Schema.Literal(60),
+        damage: giantAncestryAfterHitDamageSchema(8, "thunder"),
+      }),
+    ),
   ]),
 });
 type SpeciesAncestryBenefitChoiceMechanicsCodec = Schema.Struct<

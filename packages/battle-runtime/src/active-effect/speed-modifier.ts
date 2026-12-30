@@ -19,6 +19,8 @@
 //   target's Speed decreases by 10 feet until the end of its next turn." The
 //   SRD has no rule for two such hits either, so each applies (ASSUMPTIONS
 //   A137).
+// - .references/srd-5.2.1/spells.md, "Giant Insect", Web Bolt: "and the
+//   target's Speed is reduced to 0 until the start of the insect's next turn."
 // - .references/srd-5.2.1/classes.md, "Steady Aim": "your Speed is 0 until
 //   the end of the current turn."
 import {
@@ -140,6 +142,19 @@ export type StatBlockAttackSpeedModifier = {
   readonly expiresAt: ExpirationOf<"endOfTurn">;
 };
 
+/**
+ * A stat block attack's Speed 0, until the start of the attacker's next turn.
+ * Each one applies.
+ */
+export type StatBlockAttackSpeedZeroModifier = {
+  readonly change: SpeedModifierChangeOf<"zero">;
+  readonly overlap: {
+    readonly kind: "eachApplies";
+    readonly feature: "statBlockAttackSpeedZero";
+  };
+  readonly expiresAt: ExpirationOf<"startOfTurn">;
+};
+
 /** Steady Aim's Speed 0, until the end of the current turn. */
 export type SteadyAimSpeedModifier = {
   readonly change: SpeedModifierChangeOf<"zero">;
@@ -160,6 +175,7 @@ export type FeatureSpeedModifier =
   | HamstringBlowSpeedModifier
   | StunningStrikeSpeedModifier
   | StatBlockAttackSpeedModifier
+  | StatBlockAttackSpeedZeroModifier
   | SteadyAimSpeedModifier;
 
 /** The feature a Speed modifier came from. */

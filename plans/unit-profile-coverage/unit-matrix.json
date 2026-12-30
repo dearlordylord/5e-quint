@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 604,
-      "numerator": 516,
-      "percent": "85.4%"
+      "denominator": 605,
+      "numerator": 517,
+      "percent": "85.5%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 692,
-      "numerator": 603,
-      "percent": "87.1%"
+      "denominator": 693,
+      "numerator": 604,
+      "percent": "87.2%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 604
+      "value": 605
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 322,
@@ -143,28 +143,28 @@
       "percent": "81.7%"
     },
     "profileClassificationCoverage": {
-      "denominator": 604,
-      "numerator": 604,
+      "denominator": 605,
+      "numerator": 605,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 266,
-      "numerator": 261,
+      "denominator": 267,
+      "numerator": 262,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 266,
-      "numerator": 255,
+      "denominator": 267,
+      "numerator": 256,
       "percent": "95.9%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 312,
-      "numerator": 298,
+      "denominator": 313,
+      "numerator": 299,
       "percent": "95.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 312,
-      "numerator": 310,
+      "denominator": 313,
+      "numerator": 311,
       "percent": "99.4%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 266,
-      "numerator": 261,
+      "denominator": 267,
+      "numerator": 262,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 266,
-      "numerator": 261,
+      "denominator": 267,
+      "numerator": 262,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "76.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 517,
+      "denominator": 518,
       "numerator": 322,
-      "percent": "62.3%"
+      "percent": "62.2%"
     }
   },
   "profiles": [
@@ -11645,10 +11645,12 @@
         "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
       ],
-      "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell and its disappearance at once or as it fades. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+      "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell its disappearance at once (ASSUMPTIONS A222) or as it fades, and whether the caster sees the space if the spell says so. The table gives the creature's id, its unoccupied space and distance and the caster's view of it, and decides what it does.",
       "taskRefs": [
         "SPELLS-L2-FIND-STEED-QNT",
         "SPELLS-L2-FIND-STEED",
+        "SPELLS-L4-GIANT-INSECT-QNT",
+        "SPELLS-L4-GIANT-INSECT",
         "SPELLS-L3-PHANTOM-STEED-QNT",
         "SPELLS-L3-PHANTOM-STEED"
       ],
@@ -11665,6 +11667,14 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/summoned-creature-stay.test.ts"
         },
         {
           "kind": "focused-mbt",
@@ -11685,6 +11695,37 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/fading-mount.mbt.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.giant-ancestry-retaliatory-damage",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/storms-thunder-choices.ts",
+        "packages/battle-runtime/src/battle-reducer/storms-thunder.ts"
+      ],
+      "sourceBoundary": "Species trait Unit authored as a species_ancestry_benefit_choice whose chosen option carries a retaliation record: a trigger, a range and the damage dice and type. The battle offers it as a Reaction once a creature's attack or spell has dealt damage to the creature within the range, while a use and the Reaction are left; the distance comes from the attack or the spell, or the table reports it. The damage goes to the creature that dealt the damage, through its Resistance; that creature reacts to it only where the battle already knows what its Reaction needs. Damage of an area that stays, at the start or end of a turn, of a fall, a glyph, a granted area action or a redirected attack doesn't offer it.",
+      "taskRefs": [
+        "SPECIES-GOLIATH-GIANT-ANCESTRY-RETALIATORY-DAMAGE"
+      ],
+      "title": "Unit feature offers a species trait's chosen benefit as a Reaction when a creature within a range damages the creature, spending one of its Proficiency Bonus uses: damage of a die roll to the creature that dealt the damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/storms-thunder-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/storms-thunder-play.test.ts"
         }
       ]
     },
@@ -12061,13 +12102,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 312,
-        "numerator": 298,
+        "denominator": 313,
+        "numerator": 299,
         "percent": "95.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 312,
-        "numerator": 310,
+        "denominator": 313,
+        "numerator": 311,
         "percent": "99.4%"
       }
     },
@@ -17304,7 +17345,7 @@
             "obligationId": "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
             "runtime": "battle",
             "status": "covered",
-            "title": "A Stat Block's Bonus Action that has an effect of its own: healing a creature, teleporting with a rider, or frightening a creature until the end of the summoner's next turn, on the creature's own turn or its rider's"
+            "title": "A Stat Block's Bonus Action that has an effect of its own: healing a creature, teleporting with a rider, or giving a creature a condition until the end of the summoner's next turn or the start of its own, on the creature's own turn or its rider's"
           },
           {
             "obligationId": "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK",
@@ -17318,6 +17359,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
           "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.giant-ancestry-retaliatory-damage",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt"
         ]
       },
       {
@@ -27654,7 +27711,8 @@
             "character-creation.species-ancestry-benefit-choice",
             "character-sheet.class-feature-use-count-resource",
             "unit-feature.giant-ancestry-after-hit",
-            "unit-feature.giant-ancestry-damage-taken"
+            "unit-feature.giant-ancestry-damage-taken",
+            "unit-feature.giant-ancestry-retaliatory-damage"
           ],
           "tag": "profile-subset-supported"
         },
@@ -34219,6 +34277,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "Storm's Thunder Quint facts cover uses equal to the Proficiency Bonus, a Long Rest refill, one Reaction a round on damage from a creature within 60 feet and none beyond it or on no damage, a 1d8 roll from 1 to 8, and the roll as the Thunder damage, halved by Resistance.",
+      "profileIds": [
+        "unit-feature.giant-ancestry-retaliatory-damage"
+      ],
+      "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-RETALIATORY-DAMAGE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused character-battle-runtime tests and an MCP play on both surfaces cover a created Goliath with Storm's Thunder: the Reaction offered once an Ogre's Greatclub or a Javelin within 60 feet damages it and not beyond 60 feet, the 1d8 Thunder damage dealt to the attacker, one use spent each time until none is left, a declined Reaction spending nothing, every wrong answer refused, no Reaction in a Wild Shape form, and the uses kept spent on the sheet.",
+      "profileIds": [
+        "unit-feature.giant-ancestry-retaliatory-damage"
+      ],
+      "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-RETALIATORY-DAMAGE"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The summoning model bounds the forms and the range, needs a free id, puts the creature directly after its summoner on the same Initiative count, replaces only what the same caster's same spell brought, and takes a creature away at 0 Hit Points or when its summoner dies if the spell says so.",
       "profileIds": [
         "spell.invocation-creature-summoning"
@@ -34232,6 +34306,22 @@
         "spell.invocation-creature-summoning"
       ],
       "taskId": "SPELLS-L2-FIND-STEED"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The summoning model also needs the caster to see the space if the spell says so, and takes a creature away when the spell that brought it ends if the spell says so.",
+      "profileIds": [
+        "spell.invocation-creature-summoning"
+      ],
+      "taskId": "SPELLS-L4-GIANT-INSECT-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Giant Insect from its Surface record; bring in each form with the Armor Class, Hit Points, Speeds, senses and attacks of its slot level; refuse a space past 60 feet, one that the caster doesn't see and one whose view is left out; make half the spell's level attacks with Multiattack, in any mix; keep Web Bolt's target at Speed 0 until the insect's next turn; and take the insect away when Concentration ends.",
+      "profileIds": [
+        "spell.invocation-creature-summoning"
+      ],
+      "taskId": "SPELLS-L4-GIANT-INSECT"
     },
     {
       "claimKind": "qnt-proof",
@@ -34471,12 +34561,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 259,
-        "installedUnitDenominator": 259,
+        "executableUnitDenominator": 260,
+        "installedUnitDenominator": 260,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 261,
-        "profileSubsetSupportedUnits": 99,
+        "profileFactDenominator": 262,
+        "profileSubsetSupportedUnits": 100,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
@@ -41555,7 +41645,8 @@
         "status": "played-in-part",
         "testPaths": [
           "packages/mcp/src/fixed-damage-created-play.test.ts",
-          "packages/mcp/src/stones-endurance-play.test.ts"
+          "packages/mcp/src/stones-endurance-play.test.ts",
+          "packages/mcp/src/storms-thunder-play.test.ts"
         ]
       },
       "unitId": "druid_wild_shape"
@@ -56021,8 +56112,8 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "selection-grant-container",
-          "owner": "character-creation-runtime species ancestry benefit owner plus battle-runtime Giant Ancestry after-hit and damage-taken owners",
-          "reason": "Character Creation owns the benefit selection; the battle runs Fire's Burn, Frost's Chill and Hill's Tumble after a hit and Stone's Endurance on an attack's rolled damage, and spends their uses; no battle procedure runs Cloud's Jaunt or Storm's Thunder yet."
+          "owner": "character-creation-runtime species ancestry benefit owner plus battle-runtime Giant Ancestry after-hit, damage-taken and retaliatory-damage owners",
+          "reason": "Character Creation owns the benefit selection; the battle runs Fire's Burn, Frost's Chill and Hill's Tumble after a hit, Stone's Endurance on an attack's rolled damage and Storm's Thunder on a creature's damage, and spends their uses; no battle procedure runs Cloud's Jaunt yet."
         },
         "deferredMechanics": [
           {
@@ -56032,14 +56123,6 @@
               "reason": "The option carries only its identity; no battle procedure runs it or spends a use yet, so the sheet counts no uses of it."
             },
             "mechanic": "Cloud's Jaunt: a Bonus Action teleport of up to 30 feet to an unoccupied space the Goliath can see"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Giant Ancestry benefit battle owner",
-              "reason": "The option carries only its identity; no battle procedure runs it or spends a use yet, so the sheet counts no uses of it."
-            },
-            "mechanic": "Storm's Thunder: a Reaction on taking damage from a creature within 60 feet to deal it 1d8 Thunder damage"
           },
           {
             "battleReadinessClosure": {
@@ -56056,22 +56139,40 @@
               "reason": "The battle opens its damage-reduction Reaction window only once an attack roll's rolled damage is known; other damage has no such window yet, and the inspection of the sheet tells the table that it applies the benefit then."
             },
             "mechanic": "Stone's Endurance on damage without an attack roll (a saving throw, an area, falling, an ongoing effect), a character's spell attack, or an attack's fixed damage"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The battle opens its after-damage Reaction window only for the damage of an attack or a spell; other damage has no such window yet, and the inspection of the sheet tells the table that it applies the benefit then."
+            },
+            "mechanic": "Storm's Thunder on damage of an area that stays, damage at the start or end of a turn, a fall, a glyph, a granted area action or Deflect Attacks's redirected attack"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The question for the 1d8 roll is a dice question that can't ask the table about the reactions to that damage; the new damage window keeps only the facts that the first damage settled."
+            },
+            "mechanic": "A Reaction of the creature that Storm's Thunder damages, where it needs sight or a range that the first damage didn't settle, such as Hellish Rebuke"
           }
         ],
         "profileIds": [
           "character-creation.species-ancestry-benefit-choice",
           "character-sheet.class-feature-use-count-resource",
           "unit-feature.giant-ancestry-after-hit",
-          "unit-feature.giant-ancestry-damage-taken"
+          "unit-feature.giant-ancestry-damage-taken",
+          "unit-feature.giant-ancestry-retaliatory-damage"
         ],
         "rawRequirementIds": [
           "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
         ],
         "supportedMechanics": [
-          "Surface authors Giant Ancestry as a species_ancestry_benefit_choice with the six benefits Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's Tumble, Stone's Endurance and Storm's Thunder, a Proficiency Bonus use-count resource and a Long Rest reset; Fire's Burn, Frost's Chill and Hill's Tumble carry their after-hit dice, Speed reduction and condition, and Stone's Endurance its 1d12 and Constitution reduction",
+          "Surface authors Giant Ancestry as a species_ancestry_benefit_choice with the six benefits Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's Tumble, Stone's Endurance and Storm's Thunder, a Proficiency Bonus use-count resource and a Long Rest reset; Fire's Burn, Frost's Chill and Hill's Tumble carry their after-hit dice, Speed reduction and condition, Stone's Endurance its 1d12 and Constitution reduction, and Storm's Thunder its 60-foot trigger and 1d8 Thunder damage",
           "Character Creation discovers one benefit choice hole from the selected Giant Ancestry trait Unit, refuses any other option and retains the selection on CharacterBuild.speciesChoiceFacts",
           "A battle offers Fire's Burn (1d10 Fire damage) and Frost's Chill (1d6 Cold damage) with the damage of a hit with a weapon, an Unarmed Strike or a stat block attack while a use is left; the die joins the damage roll, and Chill lowers the target's Speed by 10 feet until the start of the Goliath's next turn once damage is dealt, once however many Chills it takes",
           "A battle offers Stone's Endurance as a Reaction once the rolled damage of an attack roll that hits the Goliath, from a weapon or a stat block attack, is known, while a use and the Reaction are left; the damage is reduced by 1d12 plus the Goliath's Constitution modifier, never below 0",
+          "A battle offers Storm's Thunder as a Reaction once a creature's attack or spell damages the Goliath from within 60 feet, while a use and the Reaction are left, also to a Goliath in the form of a misty cloud; the distance comes from the attack or the spell, or the table reports it where the question about the damage asks, and the 1d8 Thunder damage goes to that creature through its Resistance",
           "A battle offers Hill's Tumble once a hit with a weapon, an Unarmed Strike or a stat block attack deals damage to a Large or smaller creature while a use is left, and gives the target the Prone condition",
           "Each benefit spends one use when it is taken, over MCP on both tool surfaces, including on an Opportunity Attack; the uses spent in a battle stay spent on the Character Sheet until a Long Rest, and the sheet refuses to spend them outside a battle",
           "The creation question and the inspection of the Character Sheet say, over MCP on both tool surfaces, which benefits no battle runs yet, and that the table applies those and counts their uses"
@@ -56094,6 +56195,11 @@
           "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-DAMAGE-TAKEN"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-RETALIATORY-DAMAGE"
         }
       ],
       "executableMechanics": true,
@@ -56241,6 +56347,37 @@
               "ownerPath": "packages/mcp/src/stones-endurance-play.test.ts"
             }
           ]
+        },
+        {
+          "id": "unit-feature.giant-ancestry-retaliatory-damage",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/storms-thunder-choices.ts",
+            "packages/battle-runtime/src/battle-reducer/storms-thunder.ts"
+          ],
+          "sourceBoundary": "Species trait Unit authored as a species_ancestry_benefit_choice whose chosen option carries a retaliation record: a trigger, a range and the damage dice and type. The battle offers it as a Reaction once a creature's attack or spell has dealt damage to the creature within the range, while a use and the Reaction are left; the distance comes from the attack or the spell, or the table reports it. The damage goes to the creature that dealt the damage, through its Resistance; that creature reacts to it only where the battle already knows what its Reaction needs. Damage of an area that stays, at the start or end of a turn, of a fall, a glyph, a granted area action or a redirected attack doesn't offer it.",
+          "taskRefs": [
+            "SPECIES-GOLIATH-GIANT-ANCESTRY-RETALIATORY-DAMAGE"
+          ],
+          "title": "Unit feature offers a species trait's chosen benefit as a Reaction when a creature within a range damages the creature, spending one of its Proficiency Bonus uses: damage of a die roll to the creature that dealt the damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/storms-thunder-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/storms-thunder-play.test.ts"
+            }
+          ]
         }
       ],
       "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
@@ -56251,7 +56388,8 @@
         "testPaths": [
           "packages/mcp/src/created-dwarf-and-goliath-play.test.ts",
           "packages/mcp/src/giant-ancestry-after-hit-play.test.ts",
-          "packages/mcp/src/stones-endurance-play.test.ts"
+          "packages/mcp/src/stones-endurance-play.test.ts",
+          "packages/mcp/src/storms-thunder-play.test.ts"
         ]
       },
       "unitId": "species_goliath_giant_ancestry"
@@ -65747,10 +65885,12 @@
             "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
             "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
           ],
-          "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell and its disappearance at once or as it fades. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+          "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell its disappearance at once (ASSUMPTIONS A222) or as it fades, and whether the caster sees the space if the spell says so. The table gives the creature's id, its unoccupied space and distance and the caster's view of it, and decides what it does.",
           "taskRefs": [
             "SPELLS-L2-FIND-STEED-QNT",
             "SPELLS-L2-FIND-STEED",
+            "SPELLS-L4-GIANT-INSECT-QNT",
+            "SPELLS-L4-GIANT-INSECT",
             "SPELLS-L3-PHANTOM-STEED-QNT",
             "SPELLS-L3-PHANTOM-STEED"
           ],
@@ -65767,6 +65907,14 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/summoned-creature-stay.test.ts"
             },
             {
               "kind": "focused-mbt",
@@ -71701,7 +71849,8 @@
         "status": "owed",
         "testPaths": [
           "packages/mcp/src/created-battle-features-play.test.ts",
-          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+          "packages/mcp/src/released-spell-rebuke-play.test.ts",
+          "packages/mcp/src/storms-thunder-play.test.ts"
         ]
       },
       "unitId": "sacred_flame"
@@ -71782,14 +71931,11 @@
       "sourceRecordPath": "packages/surface/content/sanctuary.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-sanctuary-targeting-interdiction"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/storms-thunder-play.test.ts"
+        ]
       },
       "unitId": "sanctuary"
     },
@@ -74653,6 +74799,7 @@
           "packages/mcp/src/find-steed-played.test.ts",
           "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/gaseous-form-potion-played.test.ts",
+          "packages/mcp/src/giant-insect-played.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
           "packages/mcp/src/magic-item-tools-play.test.ts",
@@ -85440,6 +85587,166 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "companion-control-boundary",
+          "owner": "battle-runtime creature summoning owner plus table and controller of the insect",
+          "reason": "The runtime owns spell admission, resource spend, the caster's sight of the space, the insect's Stat Block, turn, attacks, Bonus Action and disappearance. The insect's space and id, the caster's view of that space, and what the insect does on its turn are the table's."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "table and controller of the insect",
+              "reason": "The caster's commands cost no action, so whoever plays the insect takes the Dodge action and moves it when the caster gives none."
+            },
+            "mechanic": "the Dodge action and the movement to avoid danger of an insect that gets no command"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "table spatial owner",
+              "reason": "The table knows the surfaces, and the battle asks for no check to climb them."
+            },
+            "mechanic": "Spider Climb, which lets the insect climb difficult surfaces and ceilings without an ability check"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future readied summoning spell owner",
+              "reason": "The Ready action offers only the spell procedures it can release, and a summoning isn't among them."
+            },
+            "mechanic": "casting the spell as a Readied spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "table spatial owner",
+              "reason": "The battle doesn't know which creatures that a spell made stand inside the aura. The table does, and leaves such an insect out of play."
+            },
+            "mechanic": "suppressing the insect inside an Antimagic Field's aura"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-creature-summoning"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Giant Insect admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting with a level-4-or-higher Spell Slot from the authored SRD Giant Insect Unit, with Concentration for up to 10 minutes",
+          "the caster's choice of a centipede, spider or wasp in an unoccupied space within 60 feet that the caster sees",
+          "the insect's Armor Class and Hit Points for the level of the slot, its Speeds (Fly for the wasp only), Darkvision 60 feet, Passive Perception 12, and its caster's languages, which it understands",
+          "the insect's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A215)",
+          "Multiattack: attacks equal to half the spell's level, rounded down, with Poison Jab and, for the spider, Web Bolt in any mix",
+          "Poison Jab and Web Bolt with the caster's spell attack modifier and the spell's level in their damage",
+          "Web Bolt reduces its target's Speed to 0 until the start of the insect's next turn",
+          "the centipede's Venomous Spew, a Bonus Action on each of its turns: one creature within 10 feet that it sees makes a Constitution save against the caster's spell save DC, or is Poisoned until the start of the insect's next turn",
+          "the insect disappears when it drops to 0 Hit Points or when the spell ends, as another casting or lost Concentration ends it (ASSUMPTIONS A222)"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-GIANT-INSECT"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-creature-summoning",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+            "packages/battle-runtime/src/battle-reducer/fading-summoned-creatures.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell its disappearance at once (ASSUMPTIONS A222) or as it fades, and whether the caster sees the space if the spell says so. The table gives the creature's id, its unoccupied space and distance and the caster's view of it, and decides what it does.",
+          "taskRefs": [
+            "SPELLS-L2-FIND-STEED-QNT",
+            "SPELLS-L2-FIND-STEED",
+            "SPELLS-L4-GIANT-INSECT-QNT",
+            "SPELLS-L4-GIANT-INSECT",
+            "SPELLS-L3-PHANTOM-STEED-QNT",
+            "SPELLS-L3-PHANTOM-STEED"
+          ],
+          "title": "Spell invocation brings one creature with a Stat Block into the battle, in one of the forms the spell lists",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/summoned-creature-stay.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantom-steed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/phantom-steed-ending.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/fading-mount.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/giant_insect.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/giant-insect-played.test.ts"
+        ]
+      },
+      "unitId": "giant_insect"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "companion-control-boundary",
           "owner": "battle-runtime creature summoning owner plus table and controller of the steed",
           "reason": "The runtime owns spell admission, resource spend, the steed's Stat Block, turn and ride, and the end of the spell. The steed's space and id, whom the caster lets ride, and what an unridden steed does are the table's."
         },
@@ -85531,10 +85838,12 @@
             "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
             "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
           ],
-          "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell and its disappearance at once or as it fades. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+          "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell its disappearance at once (ASSUMPTIONS A222) or as it fades, and whether the caster sees the space if the spell says so. The table gives the creature's id, its unoccupied space and distance and the caster's view of it, and decides what it does.",
           "taskRefs": [
             "SPELLS-L2-FIND-STEED-QNT",
             "SPELLS-L2-FIND-STEED",
+            "SPELLS-L4-GIANT-INSECT-QNT",
+            "SPELLS-L4-GIANT-INSECT",
             "SPELLS-L3-PHANTOM-STEED-QNT",
             "SPELLS-L3-PHANTOM-STEED"
           ],
@@ -85551,6 +85860,14 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/summoned-creature-stay.test.ts"
             },
             {
               "kind": "focused-mbt",
