@@ -7,7 +7,7 @@ import { movementFeet } from "@dnd/shared/types";
 import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import * as nativeRelease from "./battle-reducer/readied-release.ts";
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
@@ -85,6 +85,9 @@ let owned = 0;
 beforeEach(() => {
   native.mockClear();
   owned = 0;
+});
+afterAll(() => {
+  native.mockRestore();
 });
 /** Native releases that nobody selected. */
 const replacements = () => native.mock.calls.length - owned;
