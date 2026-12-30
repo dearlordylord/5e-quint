@@ -39,6 +39,12 @@ A [fresh author](../second-author/README.md) wrote fifteen SRD rules from the tw
 
 The [frozen expectations](expectations/README.md) for the first fight were written from the SRD by someone who does not write the interpreter.
 
+## How large does the vocabulary get?
+
+The five kinds of statement stay fixed. The words inside them do not. A [count over a random sample](vocabulary/README.md) of 63 of the 246 battle Units at levels 1–5 needs 148 words, the last Units still add 1.2 words each, and half the words serve one Unit. The whole catalog would need roughly 270–410. This is not worse than today: for the same 59 Units the published Surface uses 169 words and the contract 136. The words look like the size of the rules text itself. So the contract cannot be defended as a small language. Its remaining claim is that Core orders, asks, charges and restores without knowing which rule a word came from. Thirty missing pieces in the sample are such general laws. The Units were coded by one person from the text, and nothing was played.
+
+Two questions follow and are open. Is "you may do this at a price" a `give`? Twelve of 63 Units need it. May a `change` have a decider? If either counts as a sixth kind, the overturn condition below is met.
+
 ## What would overturn this
 
 The interpreter reads rules only from JSON. The contract fails if any scene needs a function in a rule, a rule's name inside Core, or a sixth kind of statement; if reversing the installed rules changes a question or a result; if restarting at any question changes it or accepts an answer meant for another; or if a frozen expectation must change.
