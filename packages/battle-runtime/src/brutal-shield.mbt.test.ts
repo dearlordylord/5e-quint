@@ -190,7 +190,25 @@ function table(saved: boolean, core = false) {
       activatedOngoingFeatureProcedureRef: activation.procedureRef,
     });
   };
+  const shieldOperation = () => {
+    if (
+      latest.tag !== "needsHoles" ||
+      latest.resolution.envelope.frontier.kind !== "interruptDecision"
+    )
+      throw new Error("Expected Shield's attackHit window.");
+    return {
+      kind: "interruptDecision" as const,
+      fill: interruptDecisionFill(
+        latest.resolution.envelope.frontier.decisionHole,
+        castReactionSpell(wizardId, current.state),
+      ),
+    };
+  };
   return {
+    pending() {
+      return { session: current, transaction, subject };
+    },
+    shieldOperation,
     published() {
       return latest;
     },
@@ -223,21 +241,7 @@ function table(saved: boolean, core = false) {
       total = value;
     },
     shield(ordinaryProcedureReturn?: ResumeInterruptContinuation) {
-      if (
-        latest.tag !== "needsHoles" ||
-        latest.resolution.envelope.frontier.kind !== "interruptDecision"
-      )
-        throw new Error("Expected Shield's attackHit window.");
-      commit(
-        {
-          kind: "interruptDecision",
-          fill: interruptDecisionFill(
-            latest.resolution.envelope.frontier.decisionHole,
-            castReactionSpell(wizardId, current.state),
-          ),
-        },
-        ordinaryProcedureReturn,
-      );
+      commit(shieldOperation(), ordinaryProcedureReturn);
     },
     damage() {
       answer(simultaneousEffectOrderFill(hole("simultaneousEffectOrder")));
@@ -310,7 +314,7 @@ const check = stateCheck(
 
 test.each(
   [false, true].flatMap((core) =>
-    (core ? [false] : [false, true]).flatMap((saved) =>
+    [false, true].flatMap((saved) =>
       [false, true].map((hit) => ({ core, saved, hit })),
     ),
   ),
@@ -480,4 +484,51 @@ test("D1 client copy cannot corrupt the original Core continuation", () => {
       (symbol) => symbol.description,
     ),
   ).not.toContain("ordinaryAttackExecution");
+});
+
+test("D2 foreign Core token cannot answer the original Shield window", () => {
+  const original = table(false, true);
+  const foreign = table(false, true);
+  original.roll(15);
+  foreign.roll(15);
+  const pending = original.pending();
+  const result = settleBattleRuntimeTransaction({
+    ...pending,
+    transaction: foreign.pending().transaction,
+    operation: original.shieldOperation(),
+    ordinaryAttackCore: true,
+  });
+  expect(result).toMatchObject({
+    tag: "defect",
+    issue: { tag: "transactionSessionMismatch" },
+  });
+  original.shield();
+  original.damage();
+  expect(original.project()).toMatchObject({ phase: "done", hp: 191, slot: 1 });
+});
+
+test("D2 consumed Shield return cannot run again on its original Core owner", () => {
+  const battle = table(false, true);
+  battle.roll(15);
+  const pending = battle.pending();
+  const operation = battle.shieldOperation();
+  battle.shield();
+  battle.damage();
+  const result = settleBattleRuntimeTransaction({
+    ...pending,
+    operation,
+    ordinaryAttackCore: true,
+  });
+  expect(result).toMatchObject({
+    tag: "defect",
+    issue: { tag: "foreignTransaction" },
+  });
+  expect(battle.project()).toMatchObject({
+    phase: "done",
+    hp: 191,
+    slot: 1,
+    reaction: false,
+    brutal: "spent",
+    actionSpent: true,
+  });
 });
