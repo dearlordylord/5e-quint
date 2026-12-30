@@ -158,6 +158,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         };
       },
       undefined,
+      {},
     );
 
     const reconciliation = reconcileInterruptCheckpointAfterStateChange({
@@ -244,6 +245,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
           snapshot: snapshotBattle(resumedState),
         }),
         undefined,
+        {},
       ),
     });
 
@@ -329,6 +331,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         snapshot: snapshotBattle(resumedState),
       }),
       undefined,
+      {},
     );
 
     const afterSpent = reconcileInterruptCheckpointAfterStateChange({
@@ -473,6 +476,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         snapshot: snapshotBattle(resumedState),
       }),
       undefined,
+      {},
     );
     const objectOutcomes = resolveInterruptLifecycleDecision({
       state: result.state,
@@ -744,6 +748,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         };
       },
       undefined,
+      {},
     );
     const outcome = resolveInterruptLifecycleDecision({
       state: opened.state,

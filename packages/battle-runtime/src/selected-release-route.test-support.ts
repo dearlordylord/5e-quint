@@ -240,6 +240,10 @@ function battle(casters: readonly CombatantId[]): BattleRuntimeSession {
 export class Table {
   /** Whether it saves the open question and opens it again before it answers. */
   reopens = false;
+  /** The commands that this host could give to an implementation. */
+  readonly selectable = new Set<string>();
+  /** What this host selects and cannot run. */
+  readonly lacks = new Set<Selected>();
   private last: BattleRuntimeTransactionResult | null = null;
   private open: {
     readonly session: BattleRuntimeSession;
@@ -266,13 +270,16 @@ export class Table {
         ? {}
         : {
             interruptProcedureDeployment: {
-              selectOfferedInterruptProcedure: (subject) =>
-                subject.tag === "runtimeCommand" &&
-                subject.command === "releaseReadiedSpell"
-                  ? selection.get(subject.readiedSpellCasterId)
-                      ?.implementationId
-                  : undefined,
-              dependencies: dependenciesOf(selection.values()),
+              selectOfferedInterruptProcedure: (subject) => {
+                this.selectable.add(subject.command);
+                return selection.get(subject.readiedSpellCasterId)
+                  ?.implementationId;
+              },
+              dependencies: dependenciesOf(
+                [...selection.values()].filter(
+                  (selected) => !this.lacks.has(selected),
+                ),
+              ),
             },
           }),
     });
@@ -308,7 +315,7 @@ export class Table {
     );
   }
 
-  private reopen(): void {
+  reopen(): void {
     if (this.open === null) return;
     const { session } = this.open;
     // The save is opened by implementations that took these answers before.
@@ -342,6 +349,25 @@ export class Table {
     if (last.resolution.tag === "invalid")
       return `refused: ${last.resolution.message}`;
     return last.tag === "needsHoles" ? this.asks() : last.tag;
+  }
+
+  /** Keeps the open question, and returns the way back to it. */
+  keep(): () => void {
+    const { session, last, open } = this;
+    return () => {
+      this.session = session;
+      this.last = last;
+      this.open = open;
+    };
+  }
+
+  /** Why the last answer was refused, if it was. */
+  refusal(): string | null {
+    const { last } = this;
+    return last !== null &&
+      (last.tag === "defect" || last.resolution.tag === "invalid")
+      ? this.outcome()
+      : null;
   }
 
   /** The question that is open, also after a refusal. */

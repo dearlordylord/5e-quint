@@ -95,6 +95,7 @@ describe("interrupt lifecycle", () => {
       },
       continuationResumer,
       undefined,
+      {},
     );
 
     expect(
@@ -321,6 +322,7 @@ describe("interrupt lifecycle", () => {
       subjectResolver,
       continuationResumer,
       undefined,
+      {},
     );
 
     const fill = {
@@ -549,6 +551,7 @@ describe("interrupt lifecycle", () => {
         },
         continuationResumer,
         undefined,
+        {},
       ),
     });
     expect(outcome).toMatchObject({

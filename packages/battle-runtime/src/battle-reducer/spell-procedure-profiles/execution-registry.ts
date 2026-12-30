@@ -44,8 +44,6 @@ export type RegisteredSpellProcedureExecution<
 /** The release of a readied spell that a checkpoint gave to an implementation. */
 export type SelectedRelease = {
   readonly checkpoint: BattleInterruptCheckpoint;
-  /** The implementation that the caller still has, which may not be that one. */
-  readonly route: BattleProcedureRoute | undefined;
 };
 
 export type SelectedReleaseExecution = Pick<BattleProcedureRoute, "resolve">;

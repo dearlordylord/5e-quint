@@ -894,8 +894,11 @@ function spellExecutionBoundaryViolations(graph) {
   const canonicalRegistry = normalizedRepoPath(
     SPELL_DECLARATION_REGISTRY_MODULE,
   );
+  // No reducer module may import the registry, so it is not reachable from the
+  // dispatchers. It is where every execution is called, so it is read as well.
   const directResolutionViolations = [
     ...reachableFiles(graph, [dispatcher, glyphDispatcher]),
+    canonicalRegistry,
   ]
     .filter((file) => isWithin(file, executionReducerDirectory))
     .flatMap((file) => directResolveCalls(file))

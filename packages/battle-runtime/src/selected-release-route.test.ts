@@ -215,15 +215,9 @@ const PAUSES = [
   { pause: "restored", reopens: true },
 ];
 
-/** The style of an implementation that can play the scene to its end. */
+/** Each scene, by each style of implementation. */
 const playable = SCENES.flatMap((scene) =>
-  styles
-    .filter(
-      (style) =>
-        scene.secondWaitsFor === undefined ||
-        style === "that waits for its windows",
-    )
-    .map((style) => ({ ...scene, style })),
+  styles.map((style) => ({ ...scene, style })),
 );
 
 /** Every step that asks the implementation, with the implementation refusing it. */
@@ -290,6 +284,8 @@ describe("a readied Ray given to a selected implementation", () => {
       playThrough(table, game);
       finish(table, game);
       expect(selected.asked).not.toEqual([]);
+      // Neither the Opportunity Attack nor Shield can be given away.
+      expect([...table.selectable]).toEqual(["releaseReadiedSpell"]);
       expect(nativeReleases()).toEqual([]);
     },
   );
@@ -348,47 +344,6 @@ describe("a readied Ray given to a selected implementation", () => {
       const table = openScene(game, undefined);
       playThrough(table, game);
       finish(table, game);
-    },
-  );
-
-  // The transaction remembers one selected release, so the inner Ray displaces
-  // the outer one. An implementation that waits keeps its own place. For one that
-  // is replayed the outer release has nobody left, and says so.
-  test.for(
-    PAUSES.flatMap((pause) => [
-      {
-        ...pause,
-        answer: "no Shield",
-        take: (table: Table) => table.decline(mover),
-      },
-      {
-        ...pause,
-        answer: "Shield",
-        take: (table: Table) =>
-          table.react(mover, "castTriggeredReactionSpell"),
-      },
-    ]),
-  )(
-    "$pause: a replayed Ray displaced by a Ray at its hit is refused at $answer, not made natively",
-    ({ reopens, take: answer }) => {
-      const scene = SCENES.find((s) => s.secondWaitsFor === "attackHit");
-      if (scene === undefined) throw new Error("Expected the nested scene.");
-      const selected = selectedImplementation(implementationId, replayed);
-      const table = openScene(scene, selected);
-      for (const step of scene.steps.slice(0, 8)) take(table, step);
-      const before = table.view();
-      table.reopens = reopens;
-      answer(table);
-      expect({
-        outcome: table.outcome(),
-        asks: table.asks(),
-        ...table.view(),
-      }).toEqual({
-        outcome: "refused: The selected procedure route is unavailable.",
-        asks: SHIELD,
-        ...before,
-      });
-      expect(nativeReleases()).toEqual([]);
     },
   );
 });

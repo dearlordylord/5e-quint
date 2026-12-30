@@ -126,7 +126,11 @@ import type {
 } from "./spell-mechanics-admission.ts";
 import { snapshotBattle } from "../battle-snapshot.ts";
 import { bindCorePause } from "../../battle-core-wait.ts";
-import { procedureRouteForInterrupt } from "../interrupt-lifecycle.ts";
+import { checkpointProcedureRoute } from "../../battle-procedure-route.ts";
+import type {
+  BattleResolutionResult,
+  BattleState,
+} from "../../battle-state-execution.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { executeStoredGlyphSpellProcedure } from "./stored-glyph-resolution.ts";
 import {
@@ -1292,40 +1296,51 @@ function registeredSpellProcedureExecution<P extends RegisteredSpellProcedure>(
     procedure: declaration.procedure,
     executionSchema: declaration.executionSchema,
     discoverCastAct: declaration.discoverCastAct,
-    resolve: (resolution) => {
-      const result = declaration.resolve(resolution, registry);
-      return executionResultWithSnapshot(result, resolution.input.state);
-    },
+    resolve: (resolution) => declaredResult(declaration, resolution, registry),
   };
+}
+
+/** The one place that calls an execution, declared or selected. */
+function declaredResult<
+  Resolution extends { readonly input: { readonly state: BattleState } },
+>(
+  declaration: {
+    readonly resolve: (
+      resolution: Resolution,
+      registry: SpellProcedureExecutionRegistry,
+    ) => BattleResolutionResult;
+  },
+  resolution: Resolution,
+  registry: SpellProcedureExecutionRegistry,
+) {
+  const result = declaration.resolve(resolution, registry);
+  return executionResultWithSnapshot(result, resolution.input.state);
 }
 
 /**
  * The release goes to the implementation that its checkpoint names. Without that
  * implementation it is refused: no other one takes its place.
  */
-function selectedReleaseExecution({
-  checkpoint,
-  route,
-}: SelectedRelease): SelectedReleaseExecution {
+function selectedReleaseExecution(
+  { checkpoint }: SelectedRelease,
+  registry: SpellProcedureExecutionRegistry,
+): SelectedReleaseExecution {
+  const route = checkpointProcedureRoute(checkpoint);
   return {
     resolve: (admitted) => {
-      const { state, subject } = admitted.input;
-      const selected = procedureRouteForInterrupt(checkpoint, subject, route);
-      const result =
-        selected === undefined ||
-        selected.id !== checkpoint.activeInterrupt?.procedureRouteId
-          ? invalidResult(
-              state,
-              "staleSubject",
-              "The selected procedure route is unavailable.",
-            )
-          : (bindCorePause(selected.resolve(admitted), selected) ??
+      const { state } = admitted.input;
+      return route === undefined
+        ? invalidResult(
+            state,
+            "staleSubject",
+            "The selected procedure route is unavailable.",
+          )
+        : (bindCorePause(declaredResult(route, admitted, registry), route) ??
             invalidResult(
               state,
               "staleSubject",
               "The selected Core call did not open its native response window.",
             ));
-      return executionResultWithSnapshot(result, state);
     },
   };
 }
@@ -1362,7 +1377,7 @@ export function registeredSpellProcedureExecutions(): SpellProcedureExecutionReg
   function executionFor(requested: RegisteredSpellProcedure | SelectedRelease) {
     return typeof requested === "string"
       ? procedureExecution(requested)
-      : selectedReleaseExecution(requested);
+      : selectedReleaseExecution(requested, registry);
   }
   const registry: SpellProcedureExecutionRegistry = {
     executionFor,

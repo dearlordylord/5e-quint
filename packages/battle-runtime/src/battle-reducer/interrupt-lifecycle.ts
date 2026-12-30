@@ -7,7 +7,11 @@ import {
   withCoreControl,
   type CoreWaitBinding,
 } from "../battle-core-wait.ts";
-import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
+import {
+  admitProcedureRoute,
+  type BattleProcedureRoute,
+  type SelectedProcedureStep,
+} from "../battle-procedure-route.ts";
 import { interruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
@@ -118,20 +122,20 @@ export class InterruptLifecycleExecution {
     private readonly continuationResumer: ResumeInterruptContinuation,
     /** The session's senses, for the Reactions that need to see a creature. */
     readonly battleObserverSenses: BattleObserverSenses | undefined,
-    readonly procedureRoute?: BattleProcedureRoute,
+    readonly procedureStep: SelectedProcedureStep,
   ) {}
 
   static fromResolvers(
     subjectResolver: ResolveActiveInterruptSubject,
     continuationResumer: ResumeInterruptContinuation,
     battleObserverSenses: BattleObserverSenses | undefined,
-    procedureRoute?: BattleProcedureRoute,
+    procedureStep: SelectedProcedureStep,
   ): InterruptLifecycleExecution {
     return new InterruptLifecycleExecution(
       subjectResolver,
       continuationResumer,
       battleObserverSenses,
-      procedureRoute,
+      procedureStep,
     );
   }
 
@@ -428,18 +432,17 @@ export function offeredInterruptProcedureForSelection(input: {
   };
 }
 
-export function procedureRouteForInterrupt(
+/** The route that this decision begins, if it is the one for the chosen interrupt. */
+function beginsProcedureRoute(
   frame: BattleInterruptCheckpoint,
   subject: BattleSubject,
-  route: BattleProcedureRoute | undefined,
+  { begins }: SelectedProcedureStep,
 ): BattleProcedureRoute | undefined {
-  if (
-    route === undefined ||
-    route.checkpoint !== interruptCheckpointIdentity(frame) ||
-    !sameBattleSubject(route.subject, subject)
-  )
-    return undefined;
-  return route;
+  return begins !== undefined &&
+    begins.checkpoint === interruptCheckpointIdentity(frame) &&
+    sameBattleSubject(begins.subject, subject)
+    ? begins
+    : undefined;
 }
 
 export function resolveInterruptLifecycleDecision(input: {
@@ -471,19 +474,18 @@ export function resolveInterruptLifecycleDecision(input: {
   }
 
   const choice = admittedChoice.choice;
+  const route = beginsProcedureRoute(
+    frame,
+    choice.subject,
+    input.execution.procedureStep,
+  );
+  if (route !== undefined) admitProcedureRoute(route);
 
   const activeFrame: BattleInterruptCheckpoint = {
     ...frame,
     activeInterrupt: {
       responderId: input.fill.value.responderId,
-      ...optionalProperty(
-        "procedureRouteId",
-        procedureRouteForInterrupt(
-          frame,
-          choice.subject,
-          input.execution.procedureRoute,
-        )?.id,
-      ),
+      ...optionalProperty("procedureRouteId", route?.id),
       ...optionalProperty("reactionCommand", command),
       subject: choice.subject,
       fills: admittedChoice.selection.fills,
@@ -1062,7 +1064,7 @@ function closeInterruptCheckpoint(input: {
     ),
     input.frame,
   );
-  const binding = input.execution.procedureRoute?.coreWaitBinding;
+  const binding = input.execution.procedureStep.coreWait;
   const coreDefense = deferredCoreAttackHitReturn(
     input.frame,
     binding,
