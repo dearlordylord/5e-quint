@@ -118,28 +118,13 @@ theorem settle_creature {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
     (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length)
     {j : CreatureId} {c : Creature} (hc : s.creature? j = some c) :
     ∃ d, (settle rs s).creature? j = some d ∧ c.Fades d := by
-  obtain ⟨_, _, he⟩ | ⟨m, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;> rw [he]
-  · exact ⟨c, hc, (Creature.SameBody.refl c).fades⟩
-  · exact hm.creature hc
-  · obtain ⟨d, hd, hb⟩ := hm.creature hc
-    obtain ⟨e, he, hb'⟩ := State.passTurn_creature hd
-    obtain ⟨g, hg, hb''⟩ :=
-      (nextTurn_spec hrs (hm.wf hwf) (hm.undecided ho)).1.creature he
-    exact ⟨g, hg, hb.trans (hb'.trans hb'').fades⟩
+  exact (settle_frame hrs hwf hf).2.2 hc
 
 theorem settle_evolves {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
     (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) :
     s.Evolves (settle rs s) where
-  length := by
-    obtain ⟨_, _, he⟩ | ⟨m, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;> rw [he]
-    · exact Nat.le_refl _
-    · exact hm.length
-    · rw [(nextTurn_same hrs m).length, State.passTurn_length]; exact hm.length
-  order := by
-    obtain ⟨_, _, he⟩ | ⟨m, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;> rw [he]
-    · exact .refl _
-    · exact hm.order
-    · rw [(nextTurn_same hrs m).order, State.passTurn_order]; exact hm.order
+  length := (settle_frame hrs hwf hf).2.1
+  order := (settle_frame hrs hwf hf).1
   creature hc := by obtain ⟨d, hd, hb⟩ := settle_creature hrs hwf hf hc; exact ⟨d, hd, hb.evolves⟩
 
 theorem State.Ready.accepted {rs : RuleSet} {s s' : State} {i : Input} (h : s.Ready rs)

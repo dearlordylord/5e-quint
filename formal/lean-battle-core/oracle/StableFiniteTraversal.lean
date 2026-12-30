@@ -585,14 +585,129 @@ theorem adverse_callback_replay :
     (wrongCallbackResume.creature? 0).map (fun c => (c.marks,c.effects.map (·.turnsLeft))) =
       some ([startMark,startMark],[1]) := by decide
 
-def oldPublicAdvance : State := settle grantRules (endTurn grantRules grantSetup)
+def grantPre : State := { grantSetup with ending := false }
+def historicalLiteralAdvance : State :=
+  nextTurn grantRules (unwindTurn grantRules (endTurn grantRules grantPre))
+def publicAdvance : State := settle grantRules (endTurn grantRules grantPre)
 
-theorem public_advance_bridge_false : oldPublicAdvance ≠ grantRun.state := by
+theorem grant_pre_wf : grantPre.WF := by
+  constructor
+  · intro c hc
+    simp [grantPre, grantSetup, setup] at hc
+    rcases hc with rfl | rfl | rfl | rfl
+    · exact timedStable_wf 0 [grantFeature]
+    · exact timedStable_wf _ _
+    · exact StablePhaseRelation.living_wf _
+    · exact loneFoe_wf
+  · decide
+  · decide
+  · decide
+
+theorem grant_pre_ready : grantPre.Ready grantRules := by
+  apply State.Ready.pending
+  · exact ⟨grant_pre_wf, by decide, by simp [grantPre, grantSetup, setup]⟩
+  · rfl
+  · exact ⟨rfl, by decide⟩
+
+theorem grant_public_premises :
+    grantPre.winner = none ∧ grantPre.outcome? = none ∧ grantPre.stack = [] ∧
+    (endTurn grantRules grantPre).stack = [] := by decide
+
+theorem historical_literal_domain :
+    (endTurn grantRules grantPre).outcome? = none ∧
+    (unwindTurn grantRules (endTurn grantRules grantPre)).stack = [] ∧
+    (unwindTurn grantRules (endTurn grantRules grantPre)).ending = true := by decide
+
+theorem historical_literal_bridge_false : historicalLiteralAdvance ≠ grantRun.state := by
   intro h
-  have hc : oldPublicAdvance.turn = 2 ∧ grantRun.state.turn = 0 := by decide
+  have hc : historicalLiteralAdvance.turn = 2 ∧ grantRun.state.turn = 0 := by decide
   have hh := congrArg State.turn h
   rw [hc.1, hc.2] at hh
   contradiction
+
+theorem public_advance_bridge : publicAdvance = grantRun.state := by decide
+
+theorem public_end_command :
+    step grantRules grantPre (.command .endTurn) = .ok grantRun.state := by
+  calc
+    step grantRules grantPre (.command .endTurn) = .ok publicAdvance := rfl
+    _ = .ok grantRun.state := congrArg Except.ok public_advance_bridge
+
+namespace ThreeActor
+
+def feature : Feature := ⟨701⟩
+def stable : Creature :=
+  { stableActor with features := [feature] }
+def grant : Instr := grantInstr
+def rules : RuleSet :=
+  { reactions := [{ id := ⟨702⟩, magic := .effect, trigger := .turnStarts, role := .target, aim := .self, forced := true, sourceRequires := [.hasFeature feature], body := [grant] }] }
+def pre : State :=
+  { roster := [stable,living .party,living .foes], order := [0,1,2], turn := 2 }
+def actual : State := settle rules (endTurn rules pre)
+def legacy : State := nextTurn rules { pre with ending := true, heard := {} }
+def grantCtx : Ctx := { source := 0, target := 0, facts := { magic := .effect, answers := some .turnStarts } }
+
+theorem rules_wf : rules.WF := by decide
+
+theorem pre_wf : pre.WF := by
+  constructor
+  · intro c hc
+    simp [pre] at hc
+    rcases hc with rfl | rfl | rfl
+    · constructor <;> simp [stable, stableActor, StablePhaseRelation.living]
+    · constructor <;> simp [StablePhaseRelation.living]
+    · constructor <;> simp [StablePhaseRelation.living]
+  · decide
+  · decide
+  · decide
+
+theorem public_pre_ready : pre.Ready rules := by
+  apply State.Ready.pending
+  · exact ⟨pre_wf, by decide, by simp [pre]⟩
+  · rfl
+  · change false = false ∧ true = true
+    exact ⟨rfl,rfl⟩
+
+theorem literal_preconditions :
+    pre.winner = none ∧ pre.outcome? = none ∧ pre.stack = [] ∧ (endTurn rules pre).stack = [] := by decide
+
+theorem actual_step : step rules pre (.command .endTurn) = .ok actual := rfl
+
+theorem reached_stable_question :
+    actual.turn = 0 ∧ actual.stack = [.proc grantCtx [grant]] ∧ actual.actsAt actual.turn = false ∧
+      (Frame.proc grantCtx [grant]).need rules actual = some (.dice [{ count := 1,sides := 4 }]) := by decide
+
+theorem legacy_selects_living : legacy.turn = 1 ∧ legacy.stack = [] ∧ legacy.aliveAt legacy.turn = true := by decide
+
+theorem historical_literal_public_claim_false :
+    step rules pre (.command .endTurn) ≠ .ok (nextTurn rules { pre with ending := true, heard := {} }) := by
+  intro h
+  have he : actual = legacy := Except.ok.inj (actual_step.symm.trans h)
+  have ht := congrArg State.turn he
+  have ha : actual.turn = 0 := reached_stable_question.1
+  have hl : legacy.turn = 1 := legacy_selects_living.1
+  rw [ha,hl] at ht
+  contradiction
+
+theorem checked_counterexample :
+    rules.WF ∧ pre.WF ∧ pre.Ready rules ∧
+    pre.winner = none ∧ pre.outcome? = none ∧ pre.stack = [] ∧ (endTurn rules pre).stack = [] ∧
+    step rules pre (.command .endTurn) ≠ .ok (nextTurn rules { pre with ending := true, heard := {} }) :=
+  ⟨rules_wf,pre_wf,public_pre_ready,literal_preconditions.1,literal_preconditions.2.1,
+    literal_preconditions.2.2.1,literal_preconditions.2.2.2,historical_literal_public_claim_false⟩
+
+theorem historical_literal_domain :
+    (endTurn rules pre).outcome? = none ∧
+    (unwindTurn rules (endTurn rules pre)).stack = [] ∧
+    (unwindTurn rules (endTurn rules pre)).ending = true ∧
+    nextTurn rules (unwindTurn rules (endTurn rules pre)) = legacy := by decide
+
+#print axioms checked_counterexample
+#print axioms actual_step
+#print axioms reached_stable_question
+#print axioms historical_literal_domain
+
+end ThreeActor
 
 theorem advance_ready_or_changed {rs : RuleSet} (hrs : rs.WF) (s : State) (hs : s.WF)
     (hu : s.outcome? = none) (he : s.ending = true) (hstack : s.stack = []) (hw : s.winner = none) :
@@ -647,7 +762,12 @@ theorem completed_current_end_once :
 #print axioms advance_ready_or_changed
 #print axioms finite_frontier_kind
 #print axioms finite_count
-#print axioms public_advance_bridge_false
+#print axioms grant_pre_ready
+#print axioms grant_public_premises
+#print axioms historical_literal_domain
+#print axioms historical_literal_bridge_false
+#print axioms public_advance_bridge
+#print axioms public_end_command
 
 #print axioms finite_frontier
 #print axioms consecutive_quiet_to_live

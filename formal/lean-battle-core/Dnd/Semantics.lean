@@ -199,6 +199,117 @@ private theorem unwindTurn_due (hs : rs.SingleBlows) {m : State}
     exact ⟨Nat.le_trans ht.1 (Nat.zero_le _), ht.2⟩
   · exact hbase
 
+private theorem phaseFrames_due (hs : rs.SingleBlows) (s : State) :
+    ∀ f ∈ StablePublic.phaseFrames rs s, f.due = 0 ∧ f.single = true := by
+  intro f hf
+  rcases StablePublic.mem_phaseFrames hf with hf | ⟨a,op,_,_,rfl,hop⟩
+  · obtain ⟨_,hf⟩ := mem_turnFrames hf
+    exact spawn_due hs hf
+  · cases op <;> first | (cases hop; done) | exact ⟨rfl,rfl⟩
+
+private theorem enter_due (hs : rs.SingleBlows) (s : State) :
+    due (StablePublic.enter rs s).stack = 0 ∧
+      ∀ f ∈ (StablePublic.enter rs s).stack, f.single = true := by
+  have hp := phaseFrames_due hs (StablePublic.begin s)
+  have hu := unwind_due hs _ (StablePublic.begin s) (fun f hf => (hp f hf).2)
+  rw [due_zero fun f hf => (hp f hf).1] at hu
+  exact ⟨Nat.le_zero.mp hu.1,hu.2⟩
+
+private theorem endEffects_due (hs : rs.SingleBlows) (s : State) :
+    due (StablePublic.endEffects rs s).stack = 0 ∧
+      ∀ f ∈ (StablePublic.endEffects rs s).stack, f.single = true := by
+  let e := endTurn rs s s.heard
+  have hp : ∀ f ∈ e.stack, f.due = 0 ∧ f.single = true := by
+    intro f hf
+    rcases List.mem_append.mp hf with hf | hf
+    · obtain ⟨_,hf⟩ := mem_turnFrames hf
+      exact spawn_due hs hf
+    · obtain ⟨r,_,rfl,_⟩ := mem_windows.mp hf
+      exact ⟨rfl,rfl⟩
+  have hu := unwind_due hs e.stack e (fun f hf => (hp f hf).2)
+  rw [due_zero fun f hf => (hp f hf).1] at hu
+  exact ⟨Nat.le_zero.mp hu.1,hu.2⟩
+
+private theorem visit_due (hs : rs.SingleBlows) (s : State) (p : Nat)
+    (h : ∀ f ∈ s.stack, f.single = true) :
+    match StablePublic.visit rs s p with
+    | .quiet t | .stopped _ t => due t.stack ≤ due s.stack ∧ ∀ f ∈ t.stack, f.single = true := by
+  have hm := enter_due hs (StablePublic.select s p)
+  have he := endEffects_due hs (StablePublic.enter rs (StablePublic.select s p))
+  have hm' := Nat.le_trans (Nat.le_of_eq hm.1) (Nat.zero_le (due s.stack))
+  have he' := Nat.le_trans (Nat.le_of_eq he.1) (Nat.zero_le (due s.stack))
+  cases ho : s.outcome? with
+  | some w =>
+    simp only [StablePublic.visit,ho]
+    exact ⟨Nat.zero_le _,by simp [StablePublic.terminal]⟩
+  | none =>
+    by_cases hp : p < s.order.length
+    · simp only [StablePublic.visit,ho,hp,↓reduceIte]
+      by_cases hd : (StablePublic.select s p).lifeOf ((StablePublic.select s p).actorId?.getD 0) = .dead
+      · simp only [hd,↓reduceIte]
+        exact ⟨Nat.le_refl _,h⟩
+      · simp only [hd,↓reduceIte]
+        by_cases hord : ((StablePublic.enter rs (StablePublic.select s p)).order != s.order) = true
+        · simp only [hord,↓reduceIte]
+          exact ⟨hm',hm.2⟩
+        · simp only [hord]
+          cases hout : (StablePublic.enter rs (StablePublic.select s p)).outcome? with
+          | some w =>
+            exact ⟨Nat.zero_le _,by simp [StablePublic.terminal]⟩
+          | none =>
+            by_cases hstack : ((StablePublic.enter rs (StablePublic.select s p)).stack != []) = true
+            · simp only [hstack,↓reduceIte]
+              exact ⟨hm',hm.2⟩
+            · simp only [hstack]
+              by_cases hlive : (StablePublic.enter rs (StablePublic.select s p)).aliveAt
+                  (StablePublic.enter rs (StablePublic.select s p)).turn = true
+              · simp only [hlive,↓reduceIte]
+                exact ⟨hm',hm.2⟩
+              · simp only [hlive]
+                by_cases heord : ((StablePublic.endEffects rs (StablePublic.enter rs
+                    (StablePublic.select s p))).order != s.order) = true
+                · simp only [heord,↓reduceIte]
+                  exact ⟨he',he.2⟩
+                · simp only [heord]
+                  cases heout : (StablePublic.endEffects rs (StablePublic.enter rs
+                      (StablePublic.select s p))).outcome? with
+                  | some w =>
+                    exact ⟨Nat.zero_le _,by simp [StablePublic.terminal]⟩
+                  | none =>
+                    by_cases hestack : ((StablePublic.endEffects rs (StablePublic.enter rs
+                        (StablePublic.select s p))).stack != []) = true
+                    all_goals simp only [hestack,↓reduceIte]; exact ⟨he',he.2⟩
+    · simp only [StablePublic.visit,ho,hp,↓reduceIte]
+      exact ⟨Nat.le_refl _,h⟩
+
+private theorem scan_due (hs : rs.SingleBlows) (ps : List Nat) (s : State)
+    (h : ∀ f ∈ s.stack, f.single = true) :
+    due (StablePublic.scan rs ps s).state.stack ≤ due s.stack ∧
+      ∀ f ∈ (StablePublic.scan rs ps s).state.stack, f.single = true := by
+  induction ps generalizing s with
+  | nil =>
+    unfold StablePublic.scan
+    split
+    · exact ⟨Nat.zero_le _,by simp [StablePublic.terminal]⟩
+    · exact ⟨Nat.le_refl _,h⟩
+  | cons p ps ih =>
+    have hv := visit_due hs s p h
+    cases he : StablePublic.visit rs s p with
+    | stopped why t => simpa only [StablePublic.scan,he] using hv
+    | quiet t =>
+      simp only [he] at hv
+      obtain ⟨h₁,h₂⟩ := ih t hv.2
+      simpa only [StablePublic.scan,he] using And.intro (Nat.le_trans h₁ hv.1) h₂
+
+private theorem advance_due (hs : rs.SingleBlows) (s : State)
+    (h : ∀ f ∈ s.stack, f.single = true) :
+    due (StablePublic.advance rs s).state.stack ≤ due s.stack ∧
+      ∀ f ∈ (StablePublic.advance rs s).state.stack, f.single = true := by
+  unfold StablePublic.advance
+  split
+  · exact scan_due hs _ (StablePublic.endBoundary s) h
+  · exact ⟨Nat.le_refl _,h⟩
+
 private theorem settle_due (hs : rs.SingleBlows) {m : State} (h : ∀ f ∈ m.stack, f.single = true) :
     due (settle rs m).stack ≤ due m.stack ∧ ∀ f ∈ (settle rs m).stack, f.single = true := by
   unfold settle; split
@@ -206,16 +317,8 @@ private theorem settle_due (hs : rs.SingleBlows) {m : State} (h : ∀ f ∈ m.st
   · dsimp only
     obtain ⟨h₁, h₂⟩ := unwindTurn_due hs h
     split
-    · have hsp : ∀ f ∈ startFrames rs (unwindTurn rs m).passTurn,
-          f.due = 0 ∧ f.single = true := fun f hf => by
-        rcases mem_startFrames hf with hf | ⟨a, op, _, _, rfl, hop⟩
-        · obtain ⟨_, hf⟩ := mem_turnFrames hf; exact spawn_due hs hf
-        · cases op <;> first | (cases hop; done) | exact ⟨rfl, rfl⟩
-      obtain ⟨k₁, k₂⟩ := unwind_due hs
-        (startFrames rs (unwindTurn rs m).passTurn) (unwindTurn rs m).passTurn
-        fun f hf => (hsp f hf).2
-      rw [due_zero fun f hf => (hsp f hf).1] at k₁
-      exact ⟨Nat.le_trans k₁ (Nat.zero_le _), k₂⟩
+    · obtain ⟨k₁,k₂⟩ := advance_due hs (unwindTurn rs m) h₂
+      exact ⟨Nat.le_trans k₁ h₁,k₂⟩
     · exact ⟨h₁, h₂⟩
 
 private theorem resolve_attack (s : State) (ctx : Ctx) {i : Instr} (input : Input) (held : Bool)

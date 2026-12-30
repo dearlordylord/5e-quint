@@ -1165,4 +1165,157 @@ theorem launch_drops (rs : RuleSet) (s : State) (a : CreatureId) (spec : ActionS
   · exact ((h.drops a).trans (State.dropConcentration_drops _ _)).control _ _
   · exact (h.control _ _).drops a
 
+
+def Frame.NoJoin : Frame → Prop
+  | .proc _ todo => ∀ i ∈ todo, ∀ c k, i.op ≠ .summon c k
+  | .cast .. => False
+  | _ => True
+
+theorem State.lapse_order (s : State) (id : CreatureId) : (s.lapse id).order = s.order := by
+  unfold lapse
+  split <;> rfl
+
+theorem State.giveEffect_order (s : State) (t : CreatureId) (k : EffectKind) (x : CreatureId)
+    (l : Option Nat) : (s.giveEffect t k x l).order = s.order := by
+  unfold giveEffect
+  split
+  · rfl
+  · dsimp only
+    split
+    · exact State.lapse_order _ _
+    · rfl
+
+theorem State.dismiss_order (s : State) (id t : CreatureId) : (s.dismiss id t).order = s.order := by
+  unfold dismiss
+  repeat' split
+  all_goals rfl
+
+theorem exec_order_of_noJoin (rs : RuleSet) (s : State) (ctx : Ctx) {i : Instr}
+    (hi : ∀ c k, i.op ≠ .summon c k) : (exec rs s ctx i).order = s.order := by
+  unfold exec
+  split
+  · rfl
+  · dsimp only
+    split <;> first
+      | rfl
+      | exact absurd ‹_› (hi _ _)
+      | exact State.giveEffect_order ..
+      | exact State.lapse_order ..
+      | exact State.dismiss_order ..
+      | (rcases s.reshape_cases ctx.source ‹_› with h | h <;> rw [h] <;> rfl)
+
+theorem runAuto_order_length_of_noJoin (rs : RuleSet) (todo : List Instr) (ctx : Ctx) (s : State)
+    (h : ∀ i ∈ todo, ∀ c k, i.op ≠ .summon c k) :
+    (runAuto rs ctx todo s).1.order = s.order ∧
+      (runAuto rs ctx todo s).1.roster.length = s.roster.length := by
+  induction todo generalizing ctx s with
+  | nil => exact ⟨rfl, rfl⟩
+  | cons i is ih =>
+    unfold runAuto
+    split
+    · exact ⟨rfl, rfl⟩
+    · have ht := ih (ctx.skip i) (exec rs s ctx i) (fun j hj => h j (by simp [hj]))
+      exact ⟨ht.1.trans (exec_order_of_noJoin rs s ctx (h i (by simp))),
+        ht.2.trans (exec_length rs s ctx (h i (by simp)))⟩
+
+theorem unwind_order_length_of_noJoin (rs : RuleSet) (fs : List Frame) (s : State)
+    (h : ∀ f ∈ fs, f.NoJoin) :
+    (unwind rs fs s).order = s.order ∧ (unwind rs fs s).roster.length = s.roster.length := by
+  induction fs generalizing s with
+  | nil => exact ⟨rfl, rfl⟩
+  | cons f fs ih =>
+    have ih := ih (h := fun g hg => h g (by simp [hg]))
+    cases f with
+    | offer | volley | window =>
+      unfold unwind unwindWith
+      split
+      · exact ⟨rfl, rfl⟩
+      · exact ih s
+    | cast a spec ts facts => exact (h (.cast a spec ts facts) (by simp)).elim
+    | proc ctx todo =>
+      have hr := runAuto_order_length_of_noJoin rs todo ctx s (h (.proc ctx todo) (by simp))
+      unfold unwind unwindWith
+      split <;> rename_i heq <;> rw [heq] at hr
+      · exact ⟨(ih _).1.trans hr.1, (ih _).2.trans hr.2⟩
+      · split <;> exact hr
+
+namespace StablePublic
+
+theorem begin_same (s : State) : s.SameBody (begin s) :=
+  ((State.mapEffects_same _ _).trans (State.refresh_same _ _)).trans (State.wipe_same _ _)
+
+theorem endBoundary_same (s : State) : s.SameBody (endBoundary s) := State.mapEffects_same _ _
+
+theorem select_wf {s : State} (hs : s.WF) {p : Nat} (hp : p < s.order.length) :
+    (select s p).WF := ⟨hs.roster_wf, hs.order_perm, hp, hs.roster_ne⟩
+
+theorem select_later (s : State) (p : Nat) :
+    s.round < (select s p).round ∨
+      (s.round = (select s p).round ∧ s.turn < (select s p).turn) := by
+  unfold select
+  split <;> simp_all <;> omega
+
+theorem select_same_body (s : State) (p : Nat) :
+    ({ s with turn := p, round := (select s p).round } : State).SameBody (select s p) :=
+  (State.SameBody.refl _).control _ _ false
+
+theorem itinerary_perm (s : State) : (itinerary s).Perm (List.range s.order.length) := by
+  unfold itinerary
+  exact List.perm_append_comm.trans (List.Perm.refl _ |>.trans (by rw [List.take_append_drop]))
+
+theorem itinerary_complete (s : State) (p : Nat) : p ∈ itinerary s ↔ p < s.order.length := by
+  rw [(itinerary_perm s).mem_iff, List.mem_range]
+
+theorem itinerary_nodup (s : State) : (itinerary s).Nodup :=
+  (itinerary_perm s).nodup_iff.mpr List.nodup_range
+
+theorem itinerary_length (s : State) : (itinerary s).length = s.order.length := by
+  simpa using (itinerary_perm s).length_eq
+
+theorem itinerary_ne_nil {s : State} (hs : s.WF) : itinerary s ≠ [] := by
+  intro h
+  have := itinerary_length s
+  rw [h] at this
+  have := hs.turn_lt
+  simp only [List.length_nil] at *
+  omega
+
+theorem scan_prefix (rs : RuleSet) (ps : List Nat) (s : State) :
+    (scan rs ps s).attempted.IsPrefix ps := by
+  induction ps generalizing s with
+  | nil => unfold scan; split <;> exact ⟨[],rfl⟩
+  | cons p ps ih =>
+    cases hv : visit rs s p with
+    | stopped why t => exact ⟨ps, by simp [scan,hv]⟩
+    | quiet t =>
+      obtain ⟨tail, ht⟩ := ih t
+      exact ⟨tail, by simpa [scan,hv] using congrArg (List.cons p) ht⟩
+
+theorem finite_count (rs : RuleSet) (s : State) :
+    (scan rs (itinerary s) s).attempted.Nodup ∧
+      (scan rs (itinerary s) s).attempted.length ≤ s.order.length := by
+  obtain ⟨tail, ht⟩ := scan_prefix rs (itinerary s) s
+  have hn := itinerary_nodup s
+  rw [← ht, List.nodup_append] at hn
+  have hl := congrArg List.length ht
+  have hi := (itinerary_perm s).length_eq
+  simp only [List.length_append, List.length_range] at hl hi
+  exact ⟨hn.1, by omega⟩
+
+end StablePublic
+
+
+theorem State.aliveAt_false_of_fades {s t : State} (hs : s.WF) (ho : t.order = s.order)
+    (hf : ∀ {j c}, s.creature? j = some c → ∃ d, t.creature? j = some d ∧ c.Fades d)
+    (p : Nat) (hd : s.aliveAt p = false) : t.aliveAt p = false := by
+  rw [← Bool.not_eq_true] at hd ⊢
+  intro hl
+  obtain ⟨a, d, ha, htd, hdl⟩ := State.aliveAt_iff.mp hl
+  rw [ho] at ha
+  have hlt := hs.mem_order.mp (List.mem_of_getElem? ha)
+  obtain ⟨c, hc⟩ : ∃ c, s.creature? a = some c := ⟨s.roster[a], List.getElem?_eq_getElem hlt⟩
+  obtain ⟨d', hd', hcd⟩ := hf hc
+  cases htd.symm.trans hd'
+  exact hcd.down (fun hup => hd (State.aliveAt_iff.mpr ⟨a,c,ha,hc,hup⟩)) hdl
+
 end Dnd
