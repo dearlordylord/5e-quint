@@ -1,3 +1,5 @@
+import { movementFeet } from "@dnd/shared/types";
+import { attackTargetFill } from "../battle-runtime.test-support.ts";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   A,
@@ -25,8 +27,20 @@ function readiedAgainstRebuke() {
   table.trigger(B, A);
   table.take(A, "releaseReadiedAttack", {
     targetId: B,
-    targetFacts: (holes) => holes.flatMap(damageFacts),
+    askTargetFacts: true,
   });
+  const target = table.hole("targetChoice");
+  expect(damageFacts(target)).not.toHaveLength(0);
+  table.answer(
+    attackTargetFill(
+      target,
+      A,
+      B,
+      undefined,
+      damageFacts(target),
+      movementFeet(5),
+    ),
+  );
   table.roll(14, 9);
   return table;
 }
