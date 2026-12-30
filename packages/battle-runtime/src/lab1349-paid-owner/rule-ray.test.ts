@@ -200,7 +200,7 @@ test.each(
     const fight = rayFight({ ray, counterspeller: true });
     fight.openRayRoll();
     fight.roll(8);
-    fight.castShield(true);
+    fight.castShield();
     expect(fight.view()).toEqual({
       ...before,
       asks: "spellCast",

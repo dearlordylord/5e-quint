@@ -11,7 +11,7 @@ import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-r
 
 /** A Reaction spell, as far as published rules are concerned. */
 type ReactionSpell = {
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly procedure: string;
   readonly spellCombiningKey?: SpellCombiningKey;
 };
 

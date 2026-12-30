@@ -33,6 +33,7 @@ import {
   reactionModifierReductionRollFill,
   reactionModifierUnitRef,
   spellSlotInvocationRef,
+  spellTargetAllocationFill,
   startBattleSessionRight,
   testCharacterD20Statistics,
   unitLibrary,
@@ -45,11 +46,12 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { combatantId, type CombatantId } from "../identity.ts";
-import { classLevel, movementFeet } from "@dnd/shared/types";
+import { classLevel } from "@dnd/shared/types";
 import {
   POINT_IN_PLAIN_VIEW,
   spellTargetFill,
 } from "../unit-profile-admission-spell-fill.test-support.ts";
+import { reactorSeesCastingFill } from "../reaction-spell-battle.test-support.ts";
 import { spellRecord } from "../unit-profile-admission-spell-record.test-support.ts";
 import type { resolveCoreReadiedSpell } from "./candidate-ray.ts";
 
@@ -317,27 +319,19 @@ export function rayFight(options: FightOptions) {
       }).subject,
     );
   function target(casterId: CombatantId, unseen = false) {
-    const fill = spellTargetFill(
-      hole("targetChoice"),
-      "ray_of_frost",
-      casterId,
-      DEFENDER,
-    );
-    answer(
-      unseen
-        ? {
-            ...fill,
-            spatialFacts: [
-              ...(fill.spatialFacts ?? []),
-              {
-                kind: "attackTargetCannotSeeAttacker",
-                attackerId: casterId,
-                targetId: DEFENDER,
-              },
-            ],
-          }
-        : fill,
-    );
+    const question = hole("targetChoice");
+    const fill = spellTargetFill(question, "ray_of_frost", casterId, DEFENDER);
+    const unseenFacts = unseen
+      ? (question.spellAttackFactRequests ?? []).flatMap((request) =>
+          request.kind === "attackTargetCannotSeeAttacker"
+            ? [{ ...request, targetId: DEFENDER }]
+            : [],
+        )
+      : [];
+    answer({
+      ...fill,
+      spatialFacts: [...(fill.spatialFacts ?? []), ...unseenFacts],
+    });
   }
   /** Three darts, all at the defender. */
   function throwDarts() {
@@ -353,22 +347,14 @@ export function rayFight(options: FightOptions) {
         mode: { tag: "cast" },
       }).subject,
     );
-    const { holeId, allocationCount, sourceProcedureRef } = hole(
-      "spellTargetAllocation",
+    const darts = hole("spellTargetAllocation");
+    answer(
+      spellTargetAllocationFill(
+        darts,
+        [{ targetId: DEFENDER, count: darts.allocationCount }],
+        TURN,
+      ),
     );
-    answer({
-      kind: "spellTargetAllocation",
-      holeId,
-      value: { allocations: [{ targetId: DEFENDER, count: allocationCount }] },
-      spatialFacts: [
-        {
-          kind: "spellTarget",
-          casterId: TURN,
-          targetId: DEFENDER,
-          sourceProcedureRef,
-        },
-      ],
-    });
   }
 
   return {
@@ -417,41 +403,17 @@ export function rayFight(options: FightOptions) {
     damage(...dice: readonly number[]) {
       answer(damageRollFillWithGroups(hole("rolledDice"), [dice]));
     },
-    castShield(counterspellerSees = false) {
+    /** Whoever could counter the casting is near and sees the defender. */
+    castShield() {
       const { choice, procedureRef } = castChoice(DEFENDER);
-      const facts = choice.initialHoles.find(
-        ({ kind }) => kind === "targetSpatialFacts",
-      );
-      const [request] =
-        facts?.kind === "targetSpatialFacts" &&
-        "spellCastReactionRequests" in facts
-          ? (facts.spellCastReactionRequests ?? [])
-          : [];
       decide(DEFENDER, {
         kind: "castTriggeredReactionSpell",
         procedureRef,
-        fills:
-          facts === undefined
-            ? []
-            : [
-                {
-                  kind: "targetSpatialFacts",
-                  holeId: facts.holeId,
-                  spatialFacts:
-                    request === undefined
-                      ? []
-                      : [
-                          {
-                            kind: "spellCasterWithinReactionRange",
-                            reactorId: request.reactorId,
-                            casterId: request.casterId,
-                            sourceProcedureRef: request.sourceProcedureRef,
-                            rangeFeet: movementFeet(60),
-                            reactorCanSeeCaster: counterspellerSees,
-                          },
-                        ],
-                },
-              ],
+        fills: choice.initialHoles.flatMap((one) =>
+          one.kind === "targetSpatialFacts"
+            ? [reactorSeesCastingFill(one)]
+            : [],
+        ),
       });
     },
     counterspell(shieldSaves: boolean) {

@@ -525,11 +525,13 @@ async function playShield(
 }
 
 test.each(
-  SURFACES.flatMap((surface) => rays.map((ray) => [surface, ray] as const)),
+  SURFACES.flatMap((surface) =>
+    rays.map((ray) => ({ surface, ray, name: ray.name })),
+  ),
 )(
-  "%s restores free Shield against a $1.name Ready Ray and finishes Tactical Shift",
+  "$surface restores free Shield against a $name Ready Ray and finishes Tactical Shift",
   { timeout: SHARED_HOST_TEST_TIMEOUT_MILLISECONDS },
-  async (surface, ray) => {
+  async ({ surface, ray }) => {
     await inSavedPlayDirectory((path) => playShield(surface, path, ray));
   },
 );
