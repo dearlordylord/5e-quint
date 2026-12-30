@@ -63,6 +63,16 @@ const lacking = thirtyOne.filter((id) => leftOut[id]);
 console.log(
   `\n${lacking.length} of ${thirtyOne.length} records leave out a sentence that matters in battle`,
 );
+// The commonest gap, over the whole catalog.
+const sees = catalog.filter((id) =>
+  /you can see/.test(texts.get(id)!.text.replaceAll("\n", " ")),
+);
+const blind = sees.filter(
+  (id) => !/isible|sight|seen/i.test(JSON.stringify(unitOf(id).mechanics)),
+);
+console.log(
+  `"you can see" stands in the text of ${sees.length} of ${catalog.length} battle Units, and ${blind.length} of their records say nothing of sight`,
+);
 if (wrong > 0) {
   console.log(`FAIL ${wrong} claims about what is left out are wrong`);
   process.exitCode = 1;

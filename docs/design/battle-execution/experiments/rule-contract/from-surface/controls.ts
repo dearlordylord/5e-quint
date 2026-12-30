@@ -104,9 +104,10 @@ function verdict(id: string, path: Path, before: any, unit: Unit) {
     // The rule names it among its omissions, or no compiler reads it on purpose.
     if (!isDeepStrictEqual(before.omits, after.omits))
       return { kind: "omitted", by: "" };
+    // Three families are one function, so their name alone changes nothing.
     const isLeft = path.some((step) =>
       [
-        ...["school", "components", "filter"],
+        ...["family", "school", "components", "filter"],
         ...["holeId", "label", "displayName"],
       ].includes(step as string),
     );

@@ -122,7 +122,9 @@ if (what === "pieces")
     );
 else if (what === "units")
   for (const [id, pieces] of second)
-    console.log(`${id}\t${[...pieces].join(", ") || "covered"}`);
+    console.log(
+      `${id}\t${[...pieces].map((piece) => `${piece} (${classOf(piece)})`).join(", ") || "covered"}`,
+    );
 else {
   const words = (pass: boolean, ids: readonly string[]) =>
     new Set(ids.flatMap((id) => compileRecord(unitOf(id), pass).used));

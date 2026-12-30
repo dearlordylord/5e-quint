@@ -685,6 +685,8 @@ const targets: Table<Targets> = place<Targets>("attachment", {
     return strictly("attachment:target", one, c, (word) => {
       if (!["one", "choose_up_to"].includes(word.mode))
         need(c, `attachment:target[${word.mode}]`);
+      if (word.mode === "one" && count !== 1)
+        need(c, "attachment:target[one of several]");
       const whom = (word.targetKinds ?? ["creature"]).join();
       if (whom === "creature,object") {
         const key = "attachment:target of creatures and objects";
