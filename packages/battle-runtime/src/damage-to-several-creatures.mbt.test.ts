@@ -228,16 +228,11 @@ const createDriver = () =>
       },
       doIceKnife: (picks) => {
         current = castAt(battle(), "ice_knife", (hole) => {
-          switch (hole.kind) {
-            case "targetChoice":
-              return targetFill(hole, ward);
-            case "attackRoll":
-              return attack(hole, 1);
-            case "rolledDice":
-              return dice(hole, diceTo(picks.roll, 2, 6));
-            default:
-              return areaSaves(hole, ward, picks);
-          }
+          if (hole.kind === "targetChoice") return targetFill(hole, ward);
+          if (hole.kind === "attackRoll") return attack(hole, 1);
+          return hole.kind === "rolledDice"
+            ? dice(hole, diceTo(picks.roll, 2, 6))
+            : areaSaves(hole, ward, picks);
         });
       },
       doMagicMissile: ({ warderFirst, onWarder, onWard }) => {
