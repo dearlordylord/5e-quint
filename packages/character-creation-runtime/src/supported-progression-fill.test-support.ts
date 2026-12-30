@@ -114,18 +114,9 @@ const DEFAULT_STANDARD_ARRAY_ASSIGNMENT = {
 // instead of re-deriving a local pass count.
 export const DEFAULT_MAX_FILL_PASSES = 12;
 
-/** Creation closes a loadout slot after one answer, so a batch answers one question per slot. */
-export function oneLoadoutQuestionPerSlot(
-  holes: readonly CreationHole[],
-): readonly CreationHole[] {
-  const claimed = new Set<string>();
-  return holes.filter((hole) => {
-    if (hole.source.tag !== "loadout") return true;
-    if (claimed.has(hole.source.slot)) return false;
-    claimed.add(hole.source.slot);
-    return true;
-  });
-}
+export type LoadoutOptionIds = Partial<
+  Record<LoadoutSource["slot"], CreationChoiceOptionId>
+>;
 
 export function testAbilityScoreAssignment(
   scores: RawAbilityScoreAssignment,
@@ -392,6 +383,7 @@ export function supportedFillForHole(input: {
     Record<CharacterDraftChoicePath, readonly CreationChoiceOptionId[]>
   >;
   readonly fixtureOptionIds?: SupportedFillFixtureOptionIds;
+  readonly loadoutOptionIds?: LoadoutOptionIds;
   /** Require an explicit preference instead of the fixture fallback for this source. */
   readonly requirePreferredOptionForSource?: (
     source: UnitChoiceSource,
@@ -460,9 +452,13 @@ export function supportedFillForHole(input: {
         defaultUnitChoiceOptionIds(source.choiceKey)
       );
     }),
-    // Loadout holes carry granted equipment rather than chooser preferences, so
-    // they intentionally fall back to the discovered hole options below.
-    Match.when({ tag: "loadout" }, () => undefined),
+    // A slot answer applies when the character owns it; else the first option.
+    Match.when({ tag: "loadout" }, (source) => {
+      const optionId = input.loadoutOptionIds?.[source.slot];
+      return optionId === undefined || !holeOptionIds.includes(optionId)
+        ? undefined
+        : [optionId];
+    }),
     Match.exhaustive,
   );
   const holeOptionIdSet = new Set(holeOptionIds);
@@ -504,7 +500,8 @@ export function completeSupportedProgressionDraft(input: {
     Record<CharacterDraftChoicePath, readonly CreationChoiceOptionId[]>
   >;
   readonly fixtureOptionIds?: SupportedFillFixtureOptionIds;
-  readonly selectLoadout?: (source: LoadoutSource) => boolean;
+  /** The answer to each loadout question; the first option otherwise. */
+  readonly loadoutOptionIds?: LoadoutOptionIds;
   readonly requirePreferredOptionForSource?: (
     source: UnitChoiceSource,
   ) => boolean;
@@ -527,9 +524,6 @@ export function completeSupportedProgressionDraft(input: {
     ...(input.supportProfile === undefined
       ? {}
       : { supportProfile: input.supportProfile }),
-    ...(input.selectLoadout === undefined
-      ? {}
-      : { selectLoadout: input.selectLoadout }),
     fillForHole: (hole) =>
       supportedFillForHole({
         hole,
@@ -556,6 +550,9 @@ export function completeSupportedProgressionDraft(input: {
         ...(input.fixtureOptionIds === undefined
           ? {}
           : { fixtureOptionIds: input.fixtureOptionIds }),
+        ...(input.loadoutOptionIds === undefined
+          ? {}
+          : { loadoutOptionIds: input.loadoutOptionIds }),
         ...(input.requirePreferredOptionForSource === undefined
           ? {}
           : {
@@ -583,7 +580,6 @@ type CreationDraftFillInput = {
   readonly draftId: string;
   readonly unitLibrary: UnitCatalog;
   readonly fillForHole: (hole: CreationHole) => CreationFill;
-  readonly selectLoadout?: (source: LoadoutSource) => boolean;
   readonly supportProfile?: CharacterCreationSupportProfile;
 };
 
@@ -623,15 +619,11 @@ export function fillCreationDraftUntilComplete(input: CreationDraftFillInput):
       return { tag: "complete", draft };
     }
 
-    const claimedLoadoutSlots = new Set<LoadoutSource["slot"]>();
-    const fills = holes.flatMap((hole) => {
-      if (hole.source.tag === "loadout") {
-        if (input.selectLoadout?.(hole.source) === false) return [];
-        if (claimedLoadoutSlots.has(hole.source.slot)) return [];
-        claimedLoadoutSlots.add(hole.source.slot);
-      }
-      return [input.fillForHole(hole)];
-    });
+    // Loadout goes last, so its questions offer the purchased items too.
+    const otherHoles = holes.filter((hole) => hole.source.tag !== "loadout");
+    const fills = (otherHoles.length > 0 ? otherHoles : holes).map(
+      input.fillForHole,
+    );
     const batch = fillCreationHoles({
       draft,
       unitLibrary: input.unitLibrary,

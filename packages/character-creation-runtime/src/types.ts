@@ -347,7 +347,6 @@ export type CreationHoleSource =
     }
   | {
       readonly tag: "loadout";
-      readonly equipmentUnitId: LoadoutEquipmentUnitId;
       readonly slot: LoadoutSlot;
     };
 export type UnitChoiceSource = Extract<
@@ -558,23 +557,12 @@ function parseUnitChoiceOccurrence(
   });
 }
 
-export type LoadoutSourceKeyText =
-  `e:${number}:${LoadoutEquipmentUnitId}:s:${LoadoutSlot}`;
+export type LoadoutSourceKeyText = `s:${LoadoutSlot}`;
 export type LoadoutSourceKey = LoadoutSourceKeyText &
   Brand.Brand<"LoadoutSourceKey">;
 const LoadoutSourceKey = Brand.nominal<LoadoutSourceKey>();
 
 export type LoadoutSourceKeyIssue =
-  | {
-      readonly tag: "loadoutSourceKeyPrefixMismatch";
-      readonly value: string;
-    }
-  | { readonly tag: "loadoutSourceKeyMissingLength"; readonly value: string }
-  | {
-      readonly tag: "loadoutSourceKeyInvalidLength";
-      readonly value: string;
-      readonly lengthText: string;
-    }
   | {
       readonly tag: "loadoutSourceKeyMissingSlotPrefix";
       readonly value: string;
@@ -586,82 +574,21 @@ export type LoadoutSourceKeyIssue =
     };
 
 export function loadoutSourceKey(source: LoadoutSource): LoadoutSourceKey {
-  // Template evidence is local to the source/key isomorphism.
-  return LoadoutSourceKey(
-    `e:${source.equipmentUnitId.length}:${source.equipmentUnitId}:s:${source.slot}` as LoadoutSourceKeyText,
-  );
+  return LoadoutSourceKey(`s:${source.slot}`);
 }
 
 export function parseLoadoutSourceKey(
   value: string,
 ): Result.Result<LoadoutSource, LoadoutSourceKeyIssue> {
-  const prefix = "e:";
-  if (!value.startsWith(prefix)) {
-    return Result.fail({ tag: "loadoutSourceKeyPrefixMismatch", value });
-  }
-
-  const lengthStart = prefix.length;
-  const lengthEnd = value.indexOf(":", lengthStart);
-  if (lengthEnd < 0) {
-    return Result.fail({ tag: "loadoutSourceKeyMissingLength", value });
-  }
-
-  const lengthText = value.slice(lengthStart, lengthEnd);
-  const equipmentUnitIdLength = Number(lengthText);
-  if (
-    !Number.isInteger(equipmentUnitIdLength) ||
-    equipmentUnitIdLength < 1 ||
-    String(equipmentUnitIdLength) !== lengthText
-  ) {
-    return Result.fail({
-      tag: "loadoutSourceKeyInvalidLength",
-      value,
-      lengthText,
-    });
-  }
-
-  const equipmentUnitIdStart = lengthEnd + 1;
-  const equipmentUnitIdEnd = equipmentUnitIdStart + equipmentUnitIdLength;
-  const equipmentUnitIdText = value.slice(
-    equipmentUnitIdStart,
-    equipmentUnitIdEnd,
-  );
-  if (equipmentUnitIdText.length !== equipmentUnitIdLength) {
-    return Result.fail({
-      tag: "loadoutSourceKeyInvalidLength",
-      value,
-      lengthText,
-    });
-  }
-  const equipmentUnitId = loadoutEquipmentUnitId(equipmentUnitIdText);
-  if (Result.isFailure(equipmentUnitId)) {
-    return Result.fail({
-      tag: "loadoutSourceKeyInvalidLength",
-      value,
-      lengthText,
-    });
-  }
-
-  const slotPrefix = ":s:";
-  if (!value.startsWith(slotPrefix, equipmentUnitIdEnd)) {
+  const slotPrefix = "s:";
+  if (!value.startsWith(slotPrefix)) {
     return Result.fail({ tag: "loadoutSourceKeyMissingSlotPrefix", value });
   }
-
-  const slot = value.slice(equipmentUnitIdEnd + slotPrefix.length);
-  if (!LOADOUT_SLOTS.some((candidate) => candidate === slot)) {
-    return Result.fail({
-      tag: "loadoutSourceKeyUnsupportedSlot",
-      value,
-      slot,
-    });
-  }
-
-  return Result.succeed({
-    tag: "loadout",
-    equipmentUnitId: equipmentUnitId.success,
-    // LOADOUT_SLOTS membership check above establishes the literal union.
-    slot: slot as LoadoutSlot,
-  });
+  const slot = value.slice(slotPrefix.length);
+  const loadoutSlot = LOADOUT_SLOTS.find((candidate) => candidate === slot);
+  return loadoutSlot === undefined
+    ? Result.fail({ tag: "loadoutSourceKeyUnsupportedSlot", value, slot })
+    : Result.succeed({ tag: "loadout", slot: loadoutSlot });
 }
 
 export type CreationHoleIdText =

@@ -16,11 +16,11 @@ test("initial creation replay rejects two decisions for the same loadout slot", 
   const { creation } = buildFor("fighter", 1).development;
   const weaponDecisions: CharacterCreationDecisions["choices"] = [
     {
-      source: loadoutSource(unitId("weapon_longsword"), "weapon"),
+      source: loadoutSource("weapon"),
       optionIds: [creationChoiceOptionId("explicit_choice_longsword")],
     },
     {
-      source: loadoutSource(unitId("weapon_spear"), "weapon"),
+      source: loadoutSource("weapon"),
       optionIds: [creationChoiceOptionId("explicit_choice_spear")],
     },
   ];

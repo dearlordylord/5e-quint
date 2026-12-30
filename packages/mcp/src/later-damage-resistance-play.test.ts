@@ -332,7 +332,8 @@ describe.each(SURFACES)(
         await table.act(
           ({ summary }) =>
             summary ===
-            "Take the Attack action with Dagger. Draw the carried Dagger and equip it in the main hand before the attack.",
+            // Creation leaves the Dagger in hand.
+            "Take the Attack action with Dagger.",
           [
             attacksFrom(OGRE, 5),
             hits,

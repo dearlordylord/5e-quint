@@ -137,16 +137,10 @@ function unitChoiceKeyFill(
 
 function loadoutChoiceFill(
   draft: CharacterDraft,
-  equipmentUnitId: UnitRecord["id"],
   slot: LoadoutSlot,
   ...optionIds: ReadonlyArray<CreationChoiceOptionId>
 ): CreationFill {
-  return currentChoiceFill(
-    draft,
-    (hole) =>
-      hole.source.tag === "loadout" && hole.source.equipmentUnitId === equipmentUnitId && hole.source.slot === slot,
-    ...optionIds
-  )
+  return currentChoiceFill(draft, (hole) => hole.source.tag === "loadout" && hole.source.slot === slot, ...optionIds)
 }
 
 function characterDraftPreset(draftId: string): CharacterDraft {
@@ -225,9 +219,9 @@ function completeFighterPreset(draftId: string, classPath: ProgressionCreationFi
     )
   ])
   return applyPresetFills(draft, [
-    loadoutChoiceFill(draft, PHASE1_ARMOR_CHAIN_MAIL_UNIT_ID, LOADOUT_ARMOR_SLOT, PHASE1_LOADOUT_ARMOR_OPTION_ID),
-    loadoutChoiceFill(draft, PHASE1_SHIELD_UNIT_ID, LOADOUT_SHIELD_SLOT, PHASE1_LOADOUT_SHIELD_OPTION_ID),
-    loadoutChoiceFill(draft, PHASE1_WEAPON_LONGSWORD_UNIT_ID, LOADOUT_WEAPON_SLOT, PHASE1_LOADOUT_WEAPON_OPTION_ID)
+    loadoutChoiceFill(draft, LOADOUT_ARMOR_SLOT, PHASE1_LOADOUT_ARMOR_OPTION_ID),
+    loadoutChoiceFill(draft, LOADOUT_SHIELD_SLOT, PHASE1_LOADOUT_SHIELD_OPTION_ID),
+    loadoutChoiceFill(draft, LOADOUT_WEAPON_SLOT, PHASE1_LOADOUT_WEAPON_OPTION_ID)
   ])
 }
 

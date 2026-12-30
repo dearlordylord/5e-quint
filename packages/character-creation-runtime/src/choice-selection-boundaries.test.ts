@@ -254,16 +254,10 @@ describe("choice-selection structural equality", () => {
       ),
     ).toBe(false);
     expect(
-      sameCreationHoleSource(
-        loadoutSource(authoredUnitId("class_fighter"), "weapon"),
-        loadoutSource(authoredUnitId("class_fighter"), "weapon"),
-      ),
+      sameCreationHoleSource(loadoutSource("weapon"), loadoutSource("weapon")),
     ).toBe(true);
     expect(
-      sameCreationHoleSource(
-        loadoutSource(authoredUnitId("class_fighter"), "weapon"),
-        loadoutSource(authoredUnitId("class_fighter"), "armor"),
-      ),
+      sameCreationHoleSource(loadoutSource("weapon"), loadoutSource("armor")),
     ).toBe(false);
     expect(
       sameCreationHoleSource(draftSource("draft.background"), fighterSkills),
@@ -276,7 +270,7 @@ describe("choice-selection structural equality", () => {
     } as const satisfies CharacterSelectedChoiceOption;
     const loadoutChoice = {
       kind: "loadout",
-      source: loadoutSource(authoredUnitId("weapon_longsword"), "weapon"),
+      source: loadoutSource("weapon"),
       options: [longsword],
     } as const satisfies CharacterChoiceSelection;
     const choices = [unitChoice([athletics, nonSkillOption]), loadoutChoice];
@@ -319,12 +313,12 @@ describe("choice-selection structural equality", () => {
     const reorderedSkills = unitChoice([arcana, athletics]);
     const selectedWeapon = {
       kind: "loadout",
-      source: loadoutSource(authoredUnitId("class_fighter"), "weapon"),
+      source: loadoutSource("weapon"),
       options: [{ optionId: creationChoiceOptionId("weapon_longsword") }],
     } as const satisfies CharacterChoiceSelection;
     const sameWeaponOptionFromAnotherSlot = {
       ...selectedWeapon,
-      source: loadoutSource(authoredUnitId("class_fighter"), "armor"),
+      source: loadoutSource("armor"),
     } as const satisfies CharacterChoiceSelection;
 
     expect(choiceSelectionOptionIds(selectedSkills)).toEqual([

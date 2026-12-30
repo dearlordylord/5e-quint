@@ -85646,7 +85646,7 @@
             "\"class_tool_proficiency_choice\"",
             "\"class_cantrip_choices\"",
             "\"class_prepared_spell_choices\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -85730,7 +85730,7 @@
             "\"class_tool_proficiency_choice\"",
             "\"class_cantrip_choices\"",
             "\"class_prepared_spell_choices\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -85815,7 +85815,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -85873,7 +85873,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -85933,7 +85933,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86013,7 +86013,7 @@
             "\"druid_primal_order\"",
             "\"primal_order\"",
             "\"warden\"",
-            "const result = finalizeCharacterDraft({ draft: afterLoadout, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterLoadout),",
             "return result.build;"
           ]
         },
@@ -86076,7 +86076,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86144,7 +86144,7 @@
             "\"druid_primal_order\"",
             "\"primal_order\"",
             "\"warden\"",
-            "const result = finalizeCharacterDraft({ draft: afterLoadout, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterLoadout),",
             "return result.build;"
           ]
         },
@@ -86250,9 +86250,9 @@
             "readonly weaponPurchase?: LevelOneDruidWeaponPurchase;",
             "defaultDruidWeaponPurchase",
             "(input.weaponPurchase ?? defaultDruidWeaponPurchase).unitId",
-            "testLoadoutHoleId(weaponPurchase.unitId, \"weapon\")",
+            "testLoadoutHoleId(\"weapon\")",
             "weaponPurchase.loadout",
-            "const result = finalizeCharacterDraft({ draft: afterLoadout, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterLoadout),",
             "return result.build;"
           ]
         },
@@ -86333,7 +86333,7 @@
             "\"class_cantrip_choices\"",
             "\"class_prepared_spell_choices\"",
             "\"cleric_divine_order\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86406,7 +86406,7 @@
             "\"class_cleric\"",
             "\"class_cantrip_choices\"",
             "\"class_prepared_spell_choices\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86484,7 +86484,7 @@
             "\"class_cleric\"",
             "\"class_cantrip_choices\"",
             "\"class_prepared_spell_choices\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86570,7 +86570,7 @@
             "\"class_cleric\"",
             "\"class_cantrip_choices\"",
             "\"class_prepared_spell_choices\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86652,7 +86652,7 @@
             "\"class_cleric\"",
             "\"class_cantrip_choices\"",
             "\"class_prepared_spell_choices\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86748,7 +86748,7 @@
             "\"class_cantrip_choices\"",
             "\"warlock_eldritch_invocations\"",
             "\"eldritch_invocations\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86812,7 +86812,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86875,7 +86875,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -86951,7 +86951,7 @@
             "\"class_cantrip_choices\"",
             "\"warlock_eldritch_invocations\"",
             "\"eldritch_invocations\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -87023,7 +87023,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -87099,7 +87099,7 @@
             "\"class_cantrip_choices\"",
             "\"warlock_eldritch_invocations\"",
             "\"eldritch_invocations\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -87174,7 +87174,7 @@
             "\"class_prepared_spell_choices\"",
             "\"warlock_eldritch_invocations\"",
             "\"eldritch_invocations\"",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -87524,7 +87524,7 @@
             "\"background_criminal\"",
             "\"class_equipment_choice\"",
             "\"equipment_purchase\"",
-            "\"wielded_one_handed\"",
+            "\"weapon_longsword:one_handed\"",
             "input.expectedBuildLabel",
             "return result.build;"
           ]
@@ -87631,7 +87631,7 @@
             "\"background_criminal\"",
             "\"class_equipment_choice\"",
             "\"equipment_purchase\"",
-            "\"wielded_one_handed\"",
+            "\"weapon_longsword:one_handed\"",
             "input.expectedBuildLabel",
             "return result.build;"
           ]
@@ -87825,7 +87825,7 @@
             "\"background_criminal\"",
             "\"class_equipment_choice\"",
             "\"equipment_purchase\"",
-            "\"wielded_one_handed\"",
+            "\"weapon_longsword:one_handed\"",
             "input.expectedBuildLabel",
             "return result.build;"
           ]
@@ -88063,7 +88063,7 @@
             "\"background_criminal\"",
             "\"class_equipment_choice\"",
             "\"equipment_purchase\"",
-            "\"wielded_one_handed\"",
+            "\"weapon_longsword:one_handed\"",
             "input.expectedBuildLabel",
             "return result.build;"
           ]
@@ -88385,7 +88385,7 @@
             "\"background_criminal\"",
             "\"class_equipment_choice\"",
             "\"equipment_purchase\"",
-            "\"wielded_one_handed\"",
+            "\"weapon_longsword:one_handed\"",
             "input.expectedBuildLabel",
             "return result.build;"
           ]
@@ -88474,7 +88474,7 @@
             "\"background_criminal\"",
             "\"class_equipment_choice\"",
             "\"equipment_purchase\"",
-            "\"wielded_one_handed\"",
+            "\"weapon_longsword:one_handed\"",
             "input.expectedBuildLabel",
             "return result.build;"
           ]
@@ -88775,7 +88775,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -88845,7 +88845,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -88915,7 +88915,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -88980,7 +88980,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89053,7 +89053,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         }
@@ -89092,7 +89092,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89152,7 +89152,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89213,7 +89213,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89267,7 +89267,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89323,7 +89323,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89398,7 +89398,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89471,7 +89471,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89567,7 +89567,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89661,7 +89661,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89740,7 +89740,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89819,7 +89819,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89880,7 +89880,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -89943,7 +89943,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },
@@ -90002,7 +90002,7 @@
           "needles": [
             "const draft = createCharacterDraft({",
             "fillCreationHoles({",
-            "const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });",
+            "draft: withEmptyLoadoutSlots(afterPurchase),",
             "return result.build;"
           ]
         },

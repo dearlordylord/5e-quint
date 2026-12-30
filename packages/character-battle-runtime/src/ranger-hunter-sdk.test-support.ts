@@ -62,6 +62,9 @@ export function ranger(
       source.choiceKey === "equipment_purchase"
         ? [creationChoiceOptionId("weapon_longsword")]
         : undefined,
+    loadoutOptionIds: {
+      weapon: creationChoiceOptionId("weapon_longsword:one_handed"),
+    },
     preferredOptionIdsBySource: {
       [testUnitChoiceSourceKey(
         unitId("ranger_weapon_mastery"),

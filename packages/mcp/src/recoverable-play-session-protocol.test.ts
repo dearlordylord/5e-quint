@@ -2801,10 +2801,7 @@ async function prepareWholenessBattle(client: Client) {
     ),
   ]);
   await apply(3, [
-    choice(
-      loadoutHoleId("weapon_quarterstaff", "weapon"),
-      "wielded_one_handed",
-    ),
+    choice(loadoutHoleId("weapon"), "weapon_quarterstaff:one_handed"),
   ]);
   expect(
     (await invoke("finalize_character", { draftId })).finalization,
@@ -3440,10 +3437,7 @@ async function finalizeRestorationCharacter(
         ]),
   ]);
   await apply(3, [
-    choice(
-      loadoutHoleId("weapon_quarterstaff", "weapon"),
-      "wielded_one_handed",
-    ),
+    choice(loadoutHoleId("weapon"), "weapon_quarterstaff:one_handed"),
   ]);
   expect(
     (await invoke("finalize_character", { draftId })).finalization,

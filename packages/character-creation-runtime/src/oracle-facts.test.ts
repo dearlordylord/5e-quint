@@ -46,7 +46,6 @@ import {
   eldritchInvocationId,
   exactChoiceCardinality,
   copperPieceAmount,
-  loadoutEquipmentUnitId,
   sorcererMetamagicOptionId,
   toolProficiencyId,
   unitChoiceKey,
@@ -894,18 +893,15 @@ describe("Character Creation owner facts", () => {
   test("projects every Hole source, cardinality, option, and Fill shape", () => {
     const unitId = unitChoiceSourceUnitId("synthetic_feature");
     const choiceKey = unitChoiceKey("class_feature_feat_choice");
-    const equipmentUnitId = loadoutEquipmentUnitId("synthetic_equipment");
     const between = boundedChoiceCardinality({ min: 1, max: 2 });
     const exact = exactChoiceCardinality(1);
     expect(Result.isSuccess(unitId)).toBe(true);
     expect(Result.isSuccess(choiceKey)).toBe(true);
-    expect(Result.isSuccess(equipmentUnitId)).toBe(true);
     expect(between).toBeDefined();
     expect(exact).toBeDefined();
     if (
       Result.isFailure(unitId) ||
       Result.isFailure(choiceKey) ||
-      Result.isFailure(equipmentUnitId) ||
       between === undefined ||
       exact === undefined
     ) {
@@ -949,7 +945,6 @@ describe("Character Creation owner facts", () => {
       holeId: creationHoleId("cc:draft:draft.background"),
       source: {
         tag: "loadout",
-        equipmentUnitId: equipmentUnitId.success,
         slot: "weapon",
       },
       cardinality: exact,
