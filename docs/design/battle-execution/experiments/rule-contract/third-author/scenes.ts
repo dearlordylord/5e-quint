@@ -773,7 +773,6 @@ export const scenes: readonly Scene[] = [
         total: 8,
         against: 13,
         outcome: "failure",
-        then: { "goblin.conditions": ["Restrained"] },
       },
       {
         step: "roll",
@@ -786,6 +785,7 @@ export const scenes: readonly Scene[] = [
         total: 14,
         against: 13,
         outcome: "success",
+        then: { "goblin.conditions": ["Restrained"] },
       },
       {
         step: "action",
@@ -1525,6 +1525,11 @@ export const scenes: readonly Scene[] = [
         quote:
           "On a hit, the target takes Bludgeoning damage equal to 1 plus your Strength modifier.",
       },
+      {
+        at: "playing-the-game.md:1205",
+        quote:
+          "When you would reduce a creature to 0 Hit Points with a melee attack, you can instead reduce the creature to 1 Hit Point and give it the Unconscious condition.",
+      },
     ],
     start: {
       "monk.action": "ready",
@@ -1595,6 +1600,15 @@ export const scenes: readonly Scene[] = [
         values: [1],
         add: { Dexterity: 3 },
         total: 4,
+      },
+      {
+        step: "choice",
+        id: "a2.knockOut",
+        by: "monk",
+        question:
+          "This melee attack would reduce the Goblin to 0 Hit Points. Leave it at 1 and Unconscious instead?",
+        legal: ["reduce to 0", "knock out"],
+        answer: "reduce to 0",
       },
       {
         step: "damage",
@@ -2192,7 +2206,6 @@ export const scenes: readonly Scene[] = [
         then: {
           "wizard.slots2": 2,
           "wizard.action": "spent",
-          "wizard.concentration": "alter_self",
         },
       },
       {
@@ -2210,7 +2223,10 @@ export const scenes: readonly Scene[] = [
         question: "Which growth?",
         legal: ["claws", "fangs", "horns", "hooves"],
         answer: "claws",
-        then: { "effect.alter_self": "claws" },
+        then: {
+          "effect.alter_self": "claws",
+          "wizard.concentration": "alter_self",
+        },
       },
       {
         step: "action",
@@ -2301,7 +2317,7 @@ export const scenes: readonly Scene[] = [
         then: {
           "wizard.slots2": 1,
           "wizard.action": "spent",
-          "wizard.concentration": "alter_self",
+          "wizard.concentration": "none",
           "tough.conditions": [],
         },
       },
@@ -2320,7 +2336,10 @@ export const scenes: readonly Scene[] = [
         question: "Which growth?",
         legal: ["claws", "fangs", "horns", "hooves"],
         answer: "claws",
-        then: { "effect.alter_self": "claws" },
+        then: {
+          "effect.alter_self": "claws",
+          "wizard.concentration": "alter_self",
+        },
       },
       {
         step: "action",
