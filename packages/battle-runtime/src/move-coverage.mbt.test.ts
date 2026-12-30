@@ -11,12 +11,10 @@ import {
 } from "@dnd/shared-algebras/armor-class-algebra";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { discoverBattleActs } from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
-import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
-import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
-import * as heads from "./battle-reducer/multiple-heads.ts";
+import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   booleanField,
@@ -68,7 +66,7 @@ import {
   type BattleFill,
   type BattleHole,
   type BattleMovementOutcome,
-  type BattleState,
+  type BattleSnapshot,
 } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
@@ -192,20 +190,6 @@ type Call = {
   readonly applied: boolean;
 };
 
-/**
- * Every route by which a creature takes damage ends in `resolveHpDamage`, and each
- * call of it passes through this function. A writer that goes around it still shows
- * in the Hit Points that the calls and the dice do not explain.
- */
-const spyOnDamage = () => vi.spyOn(heads, "creatureHeadsAfterDamage");
-type DamageSpy = ReturnType<typeof spyOnDamage>;
-
-/** Only the thorns deal Piercing damage: the Greatclub is Bludgeoning, the Ray Cold. */
-const thornsWritten = (spy: DamageSpy) =>
-  spy.mock.calls.filter(([, { damageTypes }]) =>
-    damageTypes.includes("piercing"),
-  ).length;
-
 function name(id: CombatantId) {
   const known = NAMES.get(id);
   if (known === undefined) throw Error(`Unexpected combatant ${id}.`);
@@ -304,8 +288,10 @@ function initialBattle(shape: Shape) {
   });
 }
 
-function hitPoints(state: BattleState, id: CombatantId) {
-  const target = state.combatants.get(id);
+function hitPoints(snapshot: BattleSnapshot, id: CombatantId) {
+  const target = snapshot.combatants.find(
+    ({ combatantId }) => combatantId === id,
+  );
   if (target === undefined) throw Error(`Missing combatant ${id}.`);
   return Number(target.hp) + Number(target.tempHp);
 }
@@ -315,8 +301,10 @@ type Play = {
   readonly transaction: BattlePendingTransaction | null;
 };
 
-function createDriver(spy: DamageSpy) {
+function createDriver() {
   let session: BattleRuntimeSession;
+  let checkpoint: BattleSnapshot;
+  let moveCheckpoint: BattleSnapshot;
   let transaction: BattlePendingTransaction | null = null;
   let frontier: Frontier | null = null;
   let movements: readonly BattleMovementOutcome[] = [];
@@ -330,7 +318,6 @@ function createDriver(spy: DamageSpy) {
   let calls: readonly Call[] = [];
   let calleeTurnsDown = false;
   let restoring = false;
-  let writesInsideCallee = 0;
   let nativeWrites = 0;
   let unexplainedHp = 0;
 
@@ -348,16 +335,12 @@ function createDriver(spy: DamageSpy) {
             respondToDamage:
               by === "Core" ? host.respondToDamage : host.withoutResponse,
             applyOnce(accepted) {
-              const written = thornsWritten(spy);
               const result = host.applyOnce(accepted);
-              const writes = thornsWritten(spy) - written;
-              writesInsideCallee += writes;
-              // A host that only reports success has not applied anything.
               applied =
                 result !== undefined &&
-                writes > 0 &&
-                hitPoints(session.state, request.targetId) -
-                  hitPoints(result.state, request.targetId) ===
+                Number(result.receipt.hpLoss) === Number(request.amount) &&
+                hitPoints(moveCheckpoint, request.targetId) -
+                  hitPoints(snapshotBattle(result.state), request.targetId) ===
                   Number(request.amount);
               return result;
             },
@@ -371,10 +354,9 @@ function createDriver(spy: DamageSpy) {
       };
       // The Runtime may ask again for damage that was turned down, since nothing
       // happened. To open a save it replays the damage that landed before.
-      const known = restoring ? { ...call, applied: true } : call;
       const repeated =
         (restoring || !applied) &&
-        JSON.stringify(calls.at(-1)) === JSON.stringify(known);
+        JSON.stringify(calls.at(-1)) === JSON.stringify(call);
       if (!repeated) calls = [...calls, call];
       return answer;
     };
@@ -402,48 +384,49 @@ function createDriver(spy: DamageSpy) {
   const rayDependencies = new Map([[rayImplementation, resolveRay]]);
 
   /**
-   * Counts the damage that `play` wrote without the callee, and every Hit Point that
-   * changed beyond what the callee applied in this very step and the Ray dealt.
+   * Reconciles the checkpoint with the accepted callee damage and Ray roll.
+   * A speculative replay that commits nothing changes no Hit Points here.
    */
   function watching<Value>(
     play: () => Value,
-    outcome: (value: Value) => { state: BattleState; cold: number },
+    outcome: (value: Value) => { checkpoint: BattleSnapshot; cold: number },
   ) {
-    const before = session.state;
-    const written = thornsWritten(spy);
+    const before = checkpoint;
     const earlierCalls = calls.length;
-    writesInsideCallee = 0;
     const value = play();
     if (pinned === undefined) return value;
-    nativeWrites += thornsWritten(spy) - written - writesInsideCallee;
-    const { state: after, cold } = outcome(value);
-    for (const id of before.combatants.keys()) {
+    const { checkpoint: after, cold } = outcome(value);
+    for (const { combatantId: id } of before.combatants) {
       const explained = calls
         .slice(earlierCalls)
         .filter(({ applied, target }) => applied && target === name(id))
         .reduce((sum, { amount }) => sum + amount, id === MOVER ? cold : 0);
-      unexplainedHp += Math.abs(
-        hitPoints(before, id) - hitPoints(after, id) - explained,
-      );
+      const unexplained =
+        hitPoints(before, id) - hitPoints(after, id) - explained;
+      if (unexplained > 0) nativeWrites += 1;
+      unexplainedHp += Math.abs(unexplained);
     }
     return value;
   }
 
   function creature(id: CombatantId) {
-    const value = session.state.combatants.get(id);
+    const value = checkpoint.combatants.find(
+      ({ combatantId }) => combatantId === id,
+    );
     if (value === undefined) throw Error(`Missing combatant ${id}.`);
     return value;
   }
 
-  function currentFrontier() {
-    if (transaction === null) throw Error("Expected a pending transaction.");
+  function currentEnvelope(play: Play = { session, transaction }) {
+    if (play.transaction === null)
+      throw Error("Expected a pending transaction.");
     const view = battlePendingTransactionEnvelopeForSession(
-      transaction,
-      session,
+      play.transaction,
+      play.session,
     );
     if (view.tag !== "valid")
       throw Error(`Unreadable pending frontier: ${view.tag}.`);
-    return view.envelope.frontier;
+    return view.envelope;
   }
 
   type Sent = Parameters<
@@ -511,7 +494,7 @@ function createDriver(spy: DamageSpy) {
               }),
         }),
       ({ tag, resolution }) => ({
-        state: resolution.session.state,
+        checkpoint: resolution.envelope.checkpoint,
         // A refused step rolls no damage of the Ray.
         cold: tag === "settled" || tag === "needsHoles" ? cold : 0,
       }),
@@ -536,7 +519,7 @@ function createDriver(spy: DamageSpy) {
     )
       throw Error(`Expected the question to stay open, got ${result.tag}.`);
     ({ session } = result.resolution);
-    frontier = currentFrontier();
+    ({ checkpoint, frontier } = currentEnvelope());
     expect(save()).toEqual(before);
   }
 
@@ -549,12 +532,13 @@ function createDriver(spy: DamageSpy) {
     refused = false;
     session = result.resolution.session;
     transaction = result.tag === "needsHoles" ? result.transaction : null;
-    frontier = result.resolution.envelope.frontier;
+    ({ checkpoint, frontier } = result.resolution.envelope);
     movements =
       result.resolution.tag === "resolved"
         ? (result.resolution.movements ?? [])
         : [];
-    if (transaction !== null) expect(currentFrontier()).toEqual(frontier);
+    if (transaction !== null)
+      expect(currentEnvelope()).toEqual({ checkpoint, frontier });
   }
 
   function start(subject: BattleSubject, fills: readonly BattleFill[] = []) {
@@ -677,6 +661,7 @@ function createDriver(spy: DamageSpy) {
   function initialize(initial: Scene, { quiet }: { readonly quiet: boolean }) {
     scene = initial;
     session = initialBattle(scene.shape);
+    checkpoint = snapshotBattle(session.state);
     castSpikeGrowth(EARLIER);
     endTurn(EARLIER);
     castSpikeGrowth(LATER);
@@ -701,6 +686,7 @@ function createDriver(spy: DamageSpy) {
   }
 
   function startMove() {
+    moveCheckpoint = checkpoint;
     const { subject } = findAct(session, {
       tag: "runtimeCommand",
       actorId: MOVER,
@@ -722,18 +708,18 @@ function createDriver(spy: DamageSpy) {
   }
 
   function hazardSource(caster: CombatantId): HazardSource {
-    const area = creature(caster).activeEffects.find(
-      ({ kind }) => kind === "areaMovementDistanceDamage",
+    const request = hole("movement").factRequests.find(
+      (request) => request.kind === "areaDifficultTerrain",
     );
-    if (area?.kind !== "areaMovementDistanceDamage")
-      throw Error(`Expected ${name(caster)}'s active Spike Growth.`);
-    const { effectRef, sourceProcedureRef, areaId } = area;
+    const source = request?.sources.find(
+      ({ kind, sourceCombatantId }) =>
+        kind === "areaMovementDistanceDamage" && sourceCombatantId === caster,
+    );
+    if (source?.kind !== "areaMovementDistanceDamage")
+      throw Error(`Expected ${name(caster)}'s offered Spike Growth.`);
     return {
+      ...source,
       kind: "areaMovementDistanceDamage",
-      effectRef,
-      sourceProcedureRef,
-      areaId,
-      sourceCombatantId: caster,
       damageDistanceFeet: movementFeet(5),
     };
   }
@@ -901,9 +887,9 @@ function createDriver(spy: DamageSpy) {
             dependencies,
           ),
         (opened) => ({
-          state: Result.isSuccess(opened)
-            ? opened.success.session.state
-            : session.state,
+          checkpoint: Result.isSuccess(opened)
+            ? currentEnvelope(opened.success).checkpoint
+            : checkpoint,
           cold: 0,
         }),
       );
@@ -914,13 +900,13 @@ function createDriver(spy: DamageSpy) {
 
   /** The saved pause, opened by the host that has the implementation. */
   function reopen(saved: ReturnType<typeof save>) {
-    const before = { state: session.state, frontier: currentFrontier() };
+    const before = currentEnvelope();
     ({ session, transaction } = Result.getOrThrow(
       open(saved, moveDependencies),
     ));
-    frontier = currentFrontier();
+    ({ checkpoint, frontier } = currentEnvelope());
     refused = false;
-    expect({ state: session.state, frontier }).toEqual(before);
+    expect({ checkpoint, frontier }).toEqual(before);
   }
 
   const restore = () => reopen(save());
@@ -1046,14 +1032,14 @@ function createDriver(spy: DamageSpy) {
       const passenger = creature(PASSENGER);
       const ray = creature(RAY);
       return {
-        actor: name(currentActorId(session.state)),
+        actor: name(checkpoint.currentActorId),
         ...questionView(),
         refused,
         moverHp: Number(mover.hp),
         passengerHp: Number(passenger.hp),
-        speed: Number(effectiveWalkSpeed(session.state, mover)),
-        movementSpent: Number(mover.movementSpentFeet),
-        passengerSpent: Number(passenger.movementSpentFeet),
+        speed: Number(mover.movement.speedFeet),
+        movementSpent: Number(mover.movement.spentFeet),
+        passengerSpent: Number(passenger.movement.spentFeet),
         movements: movements.map((movement) => {
           expect(movement.moverId).toBe(MOVER);
           return {
@@ -1066,7 +1052,9 @@ function createDriver(spy: DamageSpy) {
         unexplainedHp,
         ogreReaction: creature(OGRE).reactionAvailable,
         rayReaction: ray.reactionAvailable,
-        rayHeld: session.state.readiedSpells.has(RAY),
+        rayHeld: checkpoint.readiedResponses.spells.some(
+          ({ casterId }) => casterId === RAY,
+        ),
       };
     },
   };
@@ -1136,10 +1124,6 @@ function quintView(raw: unknown) {
   };
 }
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
 // Each scene has its own walk, so that a red one does not hide the others. 36 steps
 // are one more than the longest walk; the model rests to pad a shorter one.
 it.each([
@@ -1169,7 +1153,6 @@ it.each([
 ] as const)(
   "%s",
   async (_label, init) => {
-    const spy = spyOnDamage();
     await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
@@ -1178,10 +1161,7 @@ it.each([
       init,
       step: "step",
       invariants: ["coverageSafety"],
-      driver: defineDriver(actions, () => {
-        spy.mockClear();
-        return createDriver(spy);
-      }),
+      driver: defineDriver(actions, createDriver),
       maxSteps: 36,
       needsAllSteps: true,
       stateCheck: stateCheck(quintView, (expected, actual) => {
