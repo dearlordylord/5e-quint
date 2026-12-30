@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-save-protected-creatures
+import { cancelsAction } from "./cancelled-action.test-support.ts";
 import { combatantId } from "@dnd/battle-runtime";
 import {
   type CharacterBuild,
@@ -338,7 +339,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
     });
   });
 
-  it("asks nobody to be spared when the Evoker can't see Sacred Flame's target", async () => {
+  it("refuses Sacred Flame at a target that the Evoker can't see", async () => {
     const battle = createdEvokerBattle(sacredFlameEvoker());
     const session = withSightConditions(
       battle.session,
@@ -349,28 +350,11 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
       },
     );
     await Table.play(surface, { ...battle, session }, async (table) => {
-      const questions: Json[] = [];
-      const played = await table.act(casts("Use Sacred Flame"), [
-        noting(questions),
-        castsAt(SECOND_SKELETON),
-        saves({
-          outcomes: [
-            {
-              targetId: SECOND_SKELETON,
-              succeeded: true,
-              d20TestRoll: rolledD20(18),
-            },
-          ],
-        }),
-        rollsSpellDamage(2, 2),
-      ]);
-      // Potent Cantrip halves the damage of a cantrip whose save succeeds.
-      expect(questions.map(({ kind }) => kind)).toEqual([
-        "targetChoice",
-        "savingThrowOutcome",
-        "rolledDice",
-      ]);
-      expect(played.operation.result.result?.tag).toBe("resolved");
+      // spells.md, "Sacred Flame": "a creature that you can see within range".
+      await expect(
+        table.act(casts("Use Sacred Flame"), [castsAt(SECOND_SKELETON)]),
+      ).rejects.toThrow(`can't see ${SECOND_SKELETON}`);
+      await cancelsAction(table);
       await table.goesOn();
     });
   });

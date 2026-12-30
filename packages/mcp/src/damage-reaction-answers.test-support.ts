@@ -104,7 +104,11 @@ export const castsAt =
   (
     targetId: string,
     reports: (hole: Json) => readonly Json[] = () => [],
-    place: { readonly distanceFeet?: number; readonly cover?: string } = {},
+    place: {
+      readonly distanceFeet?: number;
+      readonly cover?: string;
+      readonly attackerCover?: string;
+    } = {},
   ): Answer =>
   (hole) => {
     if (hole.kind !== "targetChoice" || hole.attack !== undefined)

@@ -31,15 +31,22 @@ import {
 import { touches } from "./nowhere-to-go-battle.test-support.ts";
 
 describe.each(SURFACES)("on the %s surface", (surface) => {
-  it("Hex at a target whose distance nobody asked for is refused, and the question takes its cover", async () => {
+  // Hex asks for the distance, since its caster must see the target, but it is no
+  // attack that the caster's own cover could hide.
+  it("Hex at a target with a fact that nobody asked for is refused, and so is one 95 feet away; the question takes its cover", async () => {
     await Table.play(surface, casterAndOgre("class_warlock"), async (table) => {
       const strength = says("abilityChoice", "str");
       await expect(
         table.act(casts("Hex"), [
           strength,
-          castsAt(OGRE, undefined, { distanceFeet: 30 }),
+          castsAt(OGRE, undefined, { attackerCover: "half" }),
         ]),
-      ).rejects.toThrow("doesn't ask for spellTarget.distanceFeet");
+      ).rejects.toThrow("doesn't ask for spellTarget.attackerCover");
+      await expect(
+        table.settle(await table.played("read_battle_state", {}), [
+          castsAt(OGRE, undefined, { distanceFeet: 95 }),
+        ]),
+      ).rejects.toThrow("95 feet, past the spell's supported range of 90 feet");
       await table.settle(await table.played("read_battle_state", {}), [
         castsAt(OGRE, undefined, { cover: "half" }),
         strength,
