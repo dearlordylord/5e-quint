@@ -236,6 +236,8 @@ module battleRuntimeDruidWildShapeFormLifecycleMbt {
     ),
   }
 
+  // The druid dies outright. Speed 0 comes with Unconscious, which a creature that
+  // dies outright doesn't get (playing-the-game.md, "Falling Unconscious").
   action doDeathReversion = all {
     qDruidStatus == ableDruidStatus,
     qActiveForm != trueForm,
@@ -246,7 +248,7 @@ module battleRuntimeDruidWildShapeFormLifecycleMbt {
       0,
       baseFormArmorClass,
       mediumSize,
-      0,
+      baseFormSpeedFeet,
       baseFormShoveDc,
       false,
       0,
