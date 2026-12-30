@@ -108,7 +108,7 @@ One number is what the engine does and not what the text decides. Shield gives "
 Battle Runtime layer, two files with one shared table.
 
 - `selected-release-route.test.ts`: five scenes with one implementation for both Rays, each kind, live and restored; every step refused once; no save opens without the implementation; native play gives the same numbers. The scene with the second Ray at the hit of the first is now played with the replayed kind too. The four cases that held the dead end are gone.
-- `selected-release-nesting.test.ts`: the table above for six casts of replayed, waiting and native Rays, live and with a restore before every answer. After each answer it checks which implementation was asked. While one step is taken, the implementations of the other releases refuse everything, so a wrong one would be seen. Two casts are played through every answer to every question.
+- `selected-release-nesting.test.ts`: the table above for six casts of replayed, waiting and native Rays, live and with a restore before every third answer in each of three plays. After each answer it checks which implementation was asked. While one step is taken, the implementations of the other releases refuse everything, so a wrong one would be seen. Two casts are played through every answer to every question.
 
 At `a98d57306b` on a clean copy of the package, 37 named cases of the two files. Each control is one change to the sources.
 
@@ -129,8 +129,12 @@ Other runs on this code:
 
 - Types of `battle-runtime` and of `mcp` with its codec, import ownership, circular imports, complexity, table facts, authored-ID dispatch: green. The certificate of authored-ID collisions was refreshed for the changed functions. Its rows are the engine's own words "command" and "runtimeCommand".
 - The waiting implementation in its older tests (`tactical-shift-core-return`, `ordinary-move-spike-core-return`, `lab1349-paid-owner`) and the two Move route files: 199 cases, all green.
-- Public MCP, 15 of the 44 files: 246 of 248 cases. The two failures are `countercharm-play.test.ts`, "keeps the new roll when the save's Disadvantage ends in the Reaction window", which fail at `5155aac409` too.
-- Not run yet when this was written: the whole Battle Runtime suite, the 9 MBT files of selected Moves and Rays, and the other 29 MCP files.
+- The same exploration of two Rays that got stuck in 28 of 917 plays before: 0 of 917 now, and never the native release for a selected Ray.
+- Battle Runtime without the MBT files, 773 files in eight parts: 11,434 cases pass and 4 fail. `casting-reactions.test.ts`, "each open once when a spell released at the casting hits first", fails at `5155aac409` too. Two cases of `saving-throw-decisions-across-reactions.test.ts` ran out of time beside other runs, and all 18 of that file pass alone. The fourth was a case of the new file that also ran out of time. It is now three cases, and the whole file passes, 251 cases.
+- Quint MBT: the 9 files of selected Moves and Rays, 48 cases, all pass.
+- Public MCP, 44 files: 480 of 482 cases. The two failures are `countercharm-play.test.ts`, "keeps the new roll when the save's Disadvantage ends in the Reaction window", which fail at `5155aac409` too.
+
+The sources are the same in all of these runs. Three commits after `a98d57306b` changed only `selected-release-nesting.test.ts`, so that its cases do less restoring each.
 
 ## The reviewer's points
 
