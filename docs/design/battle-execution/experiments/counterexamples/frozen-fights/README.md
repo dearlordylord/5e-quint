@@ -168,6 +168,9 @@ In `packages/battle-runtime`:
 pnpm exec vitest run src/native-frozen-fights.test.ts
 ```
 
+It reports 239 passes and 15 expected failures: the 12 wrong scenes and the three
+wrong answers that are taken.
+
 ## Not covered
 
 - Quint MBT and MCP play.
