@@ -13,12 +13,15 @@ import {
   type BattleSpellProcedureExecution,
 } from "../character-execution-queries.ts";
 import type {
+  BattleCreatureState,
   BattleFill,
+  BattleHoleId,
   BattleInterruptCheckpoint,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
+import type { DamageType } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 import type { TriggeredReactionSaveGatedDamageExecution } from "./spell-procedure-profiles/resolution-contract.ts";
 import {
@@ -43,8 +46,9 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
   damageByTypeWithCurseDamage,
+  spellDamageReductionRollCheck,
 } from "./damage-helpers.ts";
-import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
+import { resolveSpellDamageApplication } from "./damage-relationship-decisions.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -588,41 +592,28 @@ export function resolveTriggeredReactionSaveGatedDamage(
     spellDamageByType,
     fillSet.damageRoll.holeId,
   );
-  const sourcePenalty = applyAvailableSourceDamageRollPenalty(
+  const reduction = reactionDamageAfterLoweringDice({
     damageSource,
+    target,
     spellDamageByType,
-    fillSet.damageRoll.holeId,
+    damageRollHoleId: fillSet.damageRoll.holeId,
     sourceDamageRollPenaltyRoll,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (sourcePenalty.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      damageRollAdjustmentRefusal(
-        sourcePenalty,
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+    spellDamageReductionRolls: fillSet.spellDamageReductionRolls,
+    afterPenalty: (damageByType) =>
+      damageByTypeWithCurseDamage(
+        input.state,
+        damageAmountByTypeAfterSaveDamageResult(damageByType, saveDamageResult),
+        damageResolution.curseDamage,
       ),
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (sourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(input.state, input.subject, [
-      ...sourcePenalty.holes,
-    ]);
-  }
+  });
+  if (reduction.tag !== "ok")
+    return reduction.tag === "needsHoles"
+      ? needsHolesResult(input.state, input.subject, [...reduction.holes])
+      : invalidResult(input.state, "invalidFill", reduction.message);
   const damageAmount = damageAmountByTypeAfterTargetAdjustments(
     input.state,
-    target,
-    damageByTypeWithCurseDamage(
-      input.state,
-      damageAmountByTypeAfterSaveDamageResult(
-        sourcePenalty.damageByType,
-        saveDamageResult,
-      ),
-      damageResolution.curseDamage,
-    ),
+    reduction.target,
+    reduction.damageByType,
   );
   const concentrationSave = concentrationSavingThrowHole(
     input.state,
@@ -753,6 +744,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
       saveDamageResult,
       damageDisposition,
       sourceDamageRollPenaltyRoll,
+      spellDamageReductionRoll: reduction.roll,
       saveGatedConditionDamageRepeatSave: {
         kind: "repeatSave",
         fills: saveGatedConditionWithRepeatLifecycleFills,
@@ -764,14 +756,11 @@ export function resolveTriggeredReactionSaveGatedDamage(
       spatialFacts: fillSet.targetSpatialFacts,
     },
   );
-  const damage =
-    application === undefined
-      ? { tag: "ok" as const, state: castingState, consumedFills: [] }
-      : resolveDamageRelationshipApplication({
-          application,
-          damageEventHoleId: fillSet.damageRoll.holeId,
-          fills: input.fills,
-        });
+  const damage = resolveSpellDamageApplication(application, {
+    state: castingState,
+    damageEventHoleId: fillSet.damageRoll.holeId,
+    fills: input.fills,
+  });
   if (damage.tag === "needsHoles") {
     return needsHolesResult(input.state, input.subject, damage.holes);
   }
@@ -828,4 +817,46 @@ function payForSaveGatedDamageReaction(
         casterId: reactorId,
         slot: resource,
       });
+}
+
+/**
+ * A reaction spell's damage after its caster's Ray of Enfeeblement 1d8
+ * (spells.md:4499) and the target's Resistance die (spells.md:4632).
+ */
+function reactionDamageAfterLoweringDice(stage: {
+  readonly damageSource: BattleCreatureState | undefined;
+  readonly target: BattleCreatureState;
+  readonly spellDamageByType: ReadonlyMap<DamageType, number>;
+  readonly damageRollHoleId: BattleHoleId;
+  readonly sourceDamageRollPenaltyRoll:
+    | Extract<BattleFill, { readonly kind: "rolledDice" }>
+    | undefined;
+  readonly spellDamageReductionRolls: readonly Extract<
+    BattleFill,
+    { readonly kind: "rolledDice" }
+  >[];
+  readonly afterPenalty: (
+    damageByType: ReadonlyMap<DamageType, number>,
+  ) => ReadonlyMap<DamageType, number>;
+}): ReturnType<typeof spellDamageReductionRollCheck> {
+  const sourcePenalty = applyAvailableSourceDamageRollPenalty(
+    stage.damageSource,
+    stage.spellDamageByType,
+    stage.damageRollHoleId,
+    stage.sourceDamageRollPenaltyRoll,
+  );
+  if (sourcePenalty.tag === "needsHoles") return sourcePenalty;
+  if (sourcePenalty.tag === "invalid")
+    return {
+      tag: "invalid",
+      message: damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
+    };
+  return spellDamageReductionRollCheck(
+    stage.target,
+    stage.afterPenalty(sourcePenalty.damageByType),
+    stage.spellDamageReductionRolls,
+  );
 }

@@ -888,6 +888,51 @@ export function damageRollAdjustmentRefusal(
     : fallback;
 }
 
+export const SPELL_DAMAGE_REDUCTION_MISMATCH =
+  "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.";
+
+/**
+ * The Resistance spell's die against one damage to the target, from the rolls
+ * sent: the die taken off, a question for it, or a refusal. A die that this
+ * damage does not ask for is refused, so it can't be lost.
+ */
+export function spellDamageReductionRollCheck(
+  target: BattleCreatureState,
+  damageByType: ReadonlyMap<DamageType, number>,
+  rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
+):
+  | (Extract<
+      ReturnType<typeof applyAvailableSpellDamageReduction>,
+      { readonly tag: "ok" }
+    > & {
+      readonly roll:
+        | Extract<BattleFill, { readonly kind: "rolledDice" }>
+        | undefined;
+    })
+  | Extract<
+      ReturnType<typeof applyAvailableSpellDamageReduction>,
+      { readonly tag: "needsHoles" }
+    >
+  | { readonly tag: "invalid"; readonly message: string } {
+  const roll = spellDamageReductionRollForTarget(rolls, target, damageByType);
+  if (rolls.some((candidate) => candidate !== roll))
+    return { tag: "invalid", message: SPELL_DAMAGE_REDUCTION_MISMATCH };
+  const reduction = applyAvailableSpellDamageReduction(
+    target,
+    damageByType,
+    roll,
+  );
+  if (reduction.tag === "invalid")
+    return {
+      tag: "invalid",
+      message: damageRollAdjustmentRefusal(
+        reduction,
+        SPELL_DAMAGE_REDUCTION_MISMATCH,
+      ),
+    };
+  return reduction.tag === "ok" ? { ...reduction, roll } : reduction;
+}
+
 export function applyAvailableSpellDamageReduction(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,

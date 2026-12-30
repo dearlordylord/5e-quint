@@ -102,6 +102,7 @@ import {
   damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
+  spellDamageReductionRollCheck,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
@@ -138,6 +139,7 @@ import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
   resolvedSpellDamageApplication,
   spellDamageApplication,
+  type SpellDamageApplicationResult,
   spellAttackRollHole,
   spellBurstDamageByType,
   spellBurstDamageHole,
@@ -538,6 +540,97 @@ function attackBurstTargetRefusal(
       );
 }
 
+/**
+ * The hit's damage after the caster's Ray of Enfeeblement 1d8 (spells.md:4499)
+ * and the target's Resistance die (spells.md:4632), else the die to ask for.
+ */
+function attackBurstHitDamage(stage: {
+  readonly input:
+    | ActionSpellBattleResolutionInput
+    | BonusActionSpellBattleResolutionInput;
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly damageByType: ReadonlyMap<DamageType, number> | undefined;
+  readonly damageRoll:
+    | Extract<BattleFill, { readonly kind: "rolledDice" }>
+    | undefined;
+  readonly fillSet: {
+    readonly sourceDamageRollPenaltyRolls: readonly Extract<
+      BattleFill,
+      { readonly kind: "rolledDice" }
+    >[];
+    readonly spellDamageReductionRolls: readonly Extract<
+      BattleFill,
+      { readonly kind: "rolledDice" }
+    >[];
+  };
+}):
+  | {
+      readonly tag: "ok";
+      readonly damageAmount: number;
+      readonly reductionRoll:
+        | Extract<BattleFill, { readonly kind: "rolledDice" }>
+        | undefined;
+    }
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  const { damageByType, damageRoll } = stage;
+  if (damageByType === undefined || damageRoll === undefined)
+    return { tag: "ok", damageAmount: 0, reductionRoll: undefined };
+  const source = stage.state.combatants.get(stage.actorId);
+  const penalty = applyAvailableSourceDamageRollPenalty(
+    source,
+    damageByType,
+    damageRoll.holeId,
+    sourceDamageRollPenaltyRollForDamageRoll(
+      stage.fillSet.sourceDamageRollPenaltyRolls,
+      source,
+      damageByType,
+      damageRoll.holeId,
+    ),
+  );
+  const reduction =
+    penalty.tag === "ok"
+      ? spellDamageReductionRollCheck(
+          stage.target,
+          penalty.damageByType,
+          stage.fillSet.spellDamageReductionRolls,
+        )
+      : penalty.tag === "needsHoles"
+        ? penalty
+        : {
+            tag: "invalid" as const,
+            message: damageRollAdjustmentRefusal(
+              penalty,
+              "Source damage roll penalty does not match an active source-side damage penalty.",
+            ),
+          };
+  if (reduction.tag === "needsHoles")
+    return {
+      tag: "result",
+      result: needsHolesResult(stage.input.state, stage.input.subject, [
+        ...reduction.holes,
+      ]),
+    };
+  if (reduction.tag === "invalid")
+    return {
+      tag: "result",
+      result: invalidResult(
+        stage.input.state,
+        "invalidFill",
+        reduction.message,
+      ),
+    };
+  return {
+    tag: "ok",
+    damageAmount: damageAmountByTypeAfterTargetAdjustments(
+      stage.state,
+      reduction.target,
+      reduction.damageByType,
+    ),
+    reductionRoll: reduction.roll,
+  };
+}
 function resolveAttackBurstSaveDamageSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -1116,47 +1209,17 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
           attackDamageByType,
           input.fillSet.attackBurstDamageRoll.holeId,
         );
-  const attackSourcePenalty =
-    attackDamageByType !== undefined &&
-    input.fillSet.attackBurstDamageRoll !== undefined
-      ? applyAvailableSourceDamageRollPenalty(
-          postAttackHitUsesState.combatants.get(input.actorId),
-          attackDamageByType,
-          input.fillSet.attackBurstDamageRoll.holeId,
-          sourceDamageRollPenaltyRollForDamageRoll(
-            input.fillSet.sourceDamageRollPenaltyRolls,
-            postAttackHitUsesState.combatants.get(input.actorId),
-            attackDamageByType,
-            input.fillSet.attackBurstDamageRoll.holeId,
-          ),
-        )
-      : ({ tag: "ok", damageByType: new Map() } as const);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (attackSourcePenalty.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      damageRollAdjustmentRefusal(
-        attackSourcePenalty,
-        "Source damage roll penalty does not match an active source-side damage penalty.",
-      ),
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (attackSourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(input.input.state, input.input.subject, [
-      ...attackSourcePenalty.holes,
-    ]);
-  }
-  const attackDamageAmount =
-    hitTarget && input.fillSet.attackBurstDamageRoll !== undefined
-      ? damageAmountByTypeAfterTargetAdjustments(
-          postAttackHitUsesState,
-          target,
-          attackSourcePenalty.damageByType,
-        )
-      : 0;
+  const attackHit = attackBurstHitDamage({
+    input: input.input,
+    state: postAttackHitUsesState,
+    actorId: input.actorId,
+    target,
+    damageByType: attackDamageByType,
+    damageRoll: input.fillSet.attackBurstDamageRoll,
+    fillSet: input.fillSet,
+  });
+  if (attackHit.tag === "result") return attackHit.result;
+  const attackDamageAmount = attackHit.damageAmount;
   const attackDamageEventKey = saveGatedConditionDamageOccurrenceKeyForHole(
     attackBurstDamageDispositionHoleKey("attack", target.combatantId).holeId,
   );
@@ -1316,14 +1379,17 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
                 ),
                 input.fillSet.attackBurstDamageRoll.holeId,
               ),
+            spellDamageReductionRoll: attackHit.reductionRoll,
             damageSourceId: input.actorId,
             spatialFacts: input.fillSet.targetSpatialFacts,
           },
         )
       : undefined;
+  const attackDealt = attackBurstHitApplication(input.input, attackApplication);
+  if (attackDealt.tag === "result") return attackDealt.result;
   const attackRelated = resolveDamageRelationshipSequence({
     state: postAttackHitUsesState,
-    items: [attackApplication],
+    items: [attackDealt.application],
     application: (_state, application) => application,
     damageEventHoleId:
       input.fillSet.attackBurstDamageRoll?.holeId ?? ATTACK_ROLL_HOLE_ID,
@@ -2168,5 +2234,34 @@ function legacyConcentrationFill(
     holeId: holeId(
       String(fill.holeId).replace(/^battle:spell:attack-burst-burst:/, ""),
     ),
+  };
+}
+
+/** The hit's damage to apply, if any, else the die it asks for or a refusal. */
+function attackBurstHitApplication(
+  input:
+    | ActionSpellBattleResolutionInput
+    | BonusActionSpellBattleResolutionInput,
+  result: SpellDamageApplicationResult | undefined,
+):
+  | {
+      readonly tag: "ok";
+      readonly application:
+        | Extract<
+            SpellDamageApplicationResult,
+            { readonly tag: "ok" }
+          >["application"]
+        | undefined;
+    }
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  if (result === undefined || result.tag === "noTarget")
+    return { tag: "ok", application: undefined };
+  if (result.tag === "ok") return result;
+  return {
+    tag: "result",
+    result:
+      result.tag === "needsHoles"
+        ? needsHolesResult(input.state, input.subject, [...result.holes])
+        : invalidResult(input.state, "invalidFill", result.message),
   };
 }

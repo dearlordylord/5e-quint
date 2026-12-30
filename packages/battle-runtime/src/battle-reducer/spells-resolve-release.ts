@@ -97,7 +97,7 @@ import {
   damageLifecycleConcentrationSavingThrowHoles,
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
-import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
+import { resolveSpellDamageApplication } from "./damage-relationship-decisions.ts";
 import {
   damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
@@ -105,6 +105,7 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
+  spellDamageReductionRollCheck,
 } from "./damage-helpers.ts";
 import {
   spellAttackRollAfterRollDecisions,
@@ -1979,6 +1980,9 @@ type TargetedSpellDamageResolvedLifecycleInput =
     readonly sourceDamageRollPenaltyRoll:
       | TargetedSpellSourceDamagePenaltyRoll
       | undefined;
+    readonly spellDamageReductionRoll:
+      | TargetedSpellReleaseFillSet["spellDamageReductionRolls"][number]
+      | undefined;
     readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
     readonly concentrationFill: ReturnType<
       typeof concentrationSavingThrowFillFor
@@ -2156,10 +2160,19 @@ function resolveTargetedSpellDamageLifecycle(
     sourceDamageRollPenaltyRoll,
     sourcePenaltyDamageByType,
   } = lifecycleInput;
-  const spellDamageAmount = damageAmountByTypeAfterTargetAdjustments(
-    input.state,
+  const reduction = spellDamageReductionRollCheck(
     target,
     sourcePenaltyDamageByType,
+    fillSet.spellDamageReductionRolls,
+  );
+  if (reduction.tag === "needsHoles")
+    return needsHolesResult(input.state, input.subject, [...reduction.holes]);
+  if (reduction.tag === "invalid")
+    return invalidResult(input.state, "invalidFill", reduction.message);
+  const spellDamageAmount = damageAmountByTypeAfterTargetAdjustments(
+    input.state,
+    reduction.target,
+    reduction.damageByType,
   );
   const damageAmountInput = {
     input,
@@ -2190,6 +2203,7 @@ function resolveTargetedSpellDamageLifecycle(
     invocation,
     critical,
     sourceDamageRollPenaltyRoll,
+    spellDamageReductionRoll: reduction.roll,
     spellTargetDamageRiders,
     concentrationFill: concentrationPreparation.concentrationFill,
     concentrationLifecycleFills:
@@ -2216,6 +2230,7 @@ function applyTargetedSpellDamageLifecycle(
       damageDisposition: input.damageDisposition,
       spellTargetDamageRiders: input.spellTargetDamageRiders,
       sourceDamageRollPenaltyRoll: input.sourceDamageRollPenaltyRoll,
+      spellDamageReductionRoll: input.spellDamageReductionRoll,
       saveGatedConditionDamageRepeatSave: {
         kind: "repeatSave",
         fills: input.stagedConditionLifecycleFills,
@@ -2227,24 +2242,21 @@ function applyTargetedSpellDamageLifecycle(
       spatialFacts: input.fillSet.targetSpatialFacts,
     },
   );
-  const damage =
-    application === undefined
-      ? undefined
-      : resolveDamageRelationshipApplication({
-          application,
-          damageEventHoleId: input.damageRoll.holeId,
-          fills: input.input.fills,
-        });
-  if (damage?.tag === "needsHoles")
+  const damage = resolveSpellDamageApplication(application, {
+    state: input.releaseDamageBaseState,
+    damageEventHoleId: input.damageRoll.holeId,
+    fills: input.input.fills,
+  });
+  if (damage.tag === "needsHoles")
     return needsHolesResult(
       input.input.state,
       input.input.subject,
       damage.holes,
     );
-  if (damage?.tag === "invalid")
+  if (damage.tag === "invalid")
     return invalidResult(input.input.state, "invalidFill", damage.message);
   const damaged = stateWithSpellAttackRiderDamageRollAbilityModifierUses(
-    damage?.state ?? input.releaseDamageBaseState,
+    damage.state,
     spellOwnDamageGroupCount(input.invocation),
     input.spellTargetDamageRiders,
     input.damageRoll,
