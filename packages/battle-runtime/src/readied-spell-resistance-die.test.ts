@@ -25,6 +25,7 @@ import {
   spellAct,
   spellTargetFill,
   withResistanceEffect,
+  withSyntheticConcentration,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
@@ -35,7 +36,10 @@ import {
 const TARGET_HP = 30;
 
 /** Fire Bolt readied by the caster, released on the target's turn. */
-function releasedFireBolt(wardedAgainst: DamageType) {
+function releasedFireBolt(
+  wardedAgainst: DamageType,
+  { targetConcentrates = false } = {},
+) {
   const session = spellBattle({
     cantrips: [spellRecord("fire_bolt")],
     targetHp: TARGET_HP,
@@ -49,12 +53,15 @@ function releasedFireBolt(wardedAgainst: DamageType) {
       fills: [],
     }),
   ).state;
-  const state = withResistanceEffect(
+  const warded = withResistanceEffect(
     requireResolved(endTurn({ state: held, actorId: spellCasterId })).state,
     spellTargetId,
     wardedAgainst,
     false,
   );
+  const state = targetConcentrates
+    ? withSyntheticConcentration(warded, spellTargetId)
+    : warded;
   const release: BattleSubject = {
     tag: "runtimeCommand",
     actorId: spellTargetId,
@@ -112,6 +119,15 @@ describe("a readied spell's damage and the Resistance die", () => {
     expect(Number(requireCombatant(released.state, spellTargetId).hp)).toBe(
       TARGET_HP - 3,
     );
+  });
+
+  test("the target's Concentration save is for the damage left after the die", () => {
+    const { hit } = releasedFireBolt("fire", { targetConcentrates: true });
+    const die = damageRollFillWithGroups(dieQuestion(hit()), [[1]]);
+    // 4 Fire lowered by 1.
+    expect(
+      requireResultHole(hit(die), "concentrationSavingThrow"),
+    ).toMatchObject({ combatantId: spellTargetId, damageAmount: 3 });
   });
 
   test("a released Fire Bolt asks for no die against a Cold ward, and refuses one", () => {
