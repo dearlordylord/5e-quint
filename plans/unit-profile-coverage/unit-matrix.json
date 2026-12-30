@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 604,
-      "numerator": 514,
-      "percent": "85.1%"
+      "numerator": 515,
+      "percent": "85.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 692,
-      "numerator": 601,
-      "percent": "86.8%"
+      "numerator": 602,
+      "percent": "87%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 602
+      "value": 603
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 320,
+      "denominator": 321,
       "numerator": 263,
-      "percent": "82.2%"
+      "percent": "81.9%"
     },
     "profileClassificationCoverage": {
-      "denominator": 602,
-      "numerator": 602,
+      "denominator": 603,
+      "numerator": 603,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 264,
-      "numerator": 259,
+      "denominator": 265,
+      "numerator": 260,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 264,
-      "numerator": 253,
+      "denominator": 265,
+      "numerator": 254,
       "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 310,
-      "numerator": 296,
+      "denominator": 311,
+      "numerator": 297,
       "percent": "95.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 310,
-      "numerator": 308,
+      "denominator": 311,
+      "numerator": 309,
       "percent": "99.4%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 309,
-      "numerator": 303,
+      "denominator": 310,
+      "numerator": 304,
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 264,
-      "numerator": 259,
+      "denominator": 265,
+      "numerator": 260,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 264,
-      "numerator": 259,
+      "denominator": 265,
+      "numerator": 260,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 276,
+      "denominator": 277,
       "numerator": 213,
-      "percent": "77.2%"
+      "percent": "76.9%"
     },
     "supportedProfileCoverage": {
-      "denominator": 515,
-      "numerator": 320,
-      "percent": "62.1%"
+      "denominator": 516,
+      "numerator": 321,
+      "percent": "62.2%"
     }
   },
   "profiles": [
@@ -9415,7 +9415,8 @@
         "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
       ],
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts"
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
       ],
       "sourceBoundary": "A typed class feature links to its named mark spell. Positive damage to a creature with that owned mark can offer the spell's extra damage against one different visible creature within the authored distance of the first target, once per turn.",
       "taskRefs": [
@@ -10964,6 +10965,57 @@
       ]
     },
     {
+      "id": "magic-item.worn-thrown-detonation",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/thrown-detonation-algebra.ts",
+        "packages/shared-algebras/src/worn-item-algebra.ts",
+        "packages/character-creation-runtime/src/character-build-worn-detonation.ts",
+        "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
+        "packages/battle-runtime/src/battle-reducer/saved-area-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
+      ],
+      "sourceBoundary": "A magic item with thrown_spell_detonation mechanics that its owner wears. The spell record it names gives the area, the save's ability, the damage and what the area burns; the item gives the level, the save DC, how far the charges go and what each further charge adds. The build admits a spell that is one Sphere around a point with a save for half damage and that burns loose flammable objects. The table owns where the charges land and what is in the area. The Character Sheet keeps the charges left, which never return.",
+      "taskRefs": [
+        "GH648-NECKLACE-OF-FIREBALLS"
+      ],
+      "title": "Charges thrown off a worn magic item detonate as a spell",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/worn-item-detonation.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/shared-algebras/src/thrown-detonation-algebra.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/shared-algebras/src/worn-item-algebra.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-detonation.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/worn-item-detonation.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/worn-item-detonation-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
       "id": "magic-item.initiative-perception-advantage-template",
       "profileKind": "persistent-effect",
       "qntOwners": [
@@ -11946,13 +11998,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 310,
-        "numerator": 296,
+        "denominator": 311,
+        "numerator": 297,
         "percent": "95.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 310,
-        "numerator": 308,
+        "denominator": 311,
+        "numerator": 309,
         "percent": "99.4%"
       }
     },
@@ -16856,6 +16908,23 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ITEM.WORN_THROWN_DETONATION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Charges thrown off a worn item detonate as a spell that nobody casts"
+          }
+        ],
+        "profileId": "magic-item.worn-thrown-detonation",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
             "runtime": "battle",
             "status": "covered",
@@ -17349,8 +17418,8 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 309,
-          "numerator": 303,
+          "denominator": 310,
+          "numerator": 304,
           "percent": "98.1%"
         }
       },
@@ -21549,6 +21618,29 @@
             }
           ],
           "unitId": "magic_item_mithral_armor"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_THROWN_DETONATION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Charges thrown off a worn item detonate as a spell that nobody casts"
+                }
+              ],
+              "profileId": "magic-item.worn-thrown-detonation",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_necklace_of_fireballs"
         },
         {
           "joinStatus": "covered",
@@ -26363,7 +26455,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 68,
+    "rowCount": 69,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -26688,6 +26780,23 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_headband_of_intellect"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_necklace_of_fireballs.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-thrown-detonation"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_necklace_of_fireballs"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -34152,6 +34261,22 @@
         "spell.invocation-source-turn-strike-save-damage"
       ],
       "taskId": "SPELLS-L4-FAITHFUL-HOUND"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Worn item detonation examples cover the dice for one to nine charges, the charges and action a throw costs, more charges than are left, an item on the ground, a Wild Shape form, an Antimagic Field, a spent action, the range, the bounds of the damage roll, both saves and which objects burn.",
+      "profileIds": [
+        "magic-item.worn-thrown-detonation"
+      ],
+      "taskId": "GH648-NECKLACE-OF-FIREBALLS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover the published necklace from a character's owned copy: its bead count and cap, the area, save and dice taken from Fireball's record, a throw of each number of beads, both saves, an area without creatures, burning objects, refused areas and rolls, Concentration, a penalty to the roll, a creature's own damage reduction, a 0 Hit Point choice, Hellish Rebuke, Antimagic Fields, Wild Shape, a necklace on the ground, save and restore, and the beads left on the Character Sheet.",
+      "profileIds": [
+        "magic-item.worn-thrown-detonation"
+      ],
+      "taskId": "GH648-NECKLACE-OF-FIREBALLS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -52225,7 +52350,8 @@
             "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
           ],
           "runtimeOwners": [
-            "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts"
+            "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
           ],
           "sourceBoundary": "A typed class feature links to its named mark spell. Positive damage to a creature with that owned mark can offer the spell's extra damage against one different visible creature within the authored distance of the first target, once per turn.",
           "taskRefs": [
@@ -77322,7 +77448,8 @@
           "packages/mcp/src/free-rebuke-created-play.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
-          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+          "packages/mcp/src/released-spell-rebuke-play.test.ts",
+          "packages/mcp/src/worn-item-detonation-play.test.ts"
         ]
       },
       "unitId": "hellish_rebuke"
@@ -83081,6 +83208,91 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "magic-item.worn-thrown-detonation"
+        ],
+        "supportedMechanics": [
+          "Worn by its owner, the necklace takes a Magic action to throw one or more of its beads up to 60 feet. They detonate together as a level 3 Fireball: each creature in a 20-foot-radius Sphere makes a DC 15 Dexterity saving throw and takes 8d6 Fire damage, or half as much on a success, with 1d6 more for each bead after the first, up to 12d6.",
+          "Flammable objects in the area that aren't being worn or carried start burning.",
+          "The Character Sheet records how many beads its owner found, up to 9, and keeps those that are left. Beads never return."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-thrown-detonation",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/thrown-detonation-algebra.ts",
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-detonation.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
+            "packages/battle-runtime/src/battle-reducer/saved-area-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
+          ],
+          "sourceBoundary": "A magic item with thrown_spell_detonation mechanics that its owner wears. The spell record it names gives the area, the save's ability, the damage and what the area burns; the item gives the level, the save DC, how far the charges go and what each further charge adds. The build admits a spell that is one Sphere around a point with a save for half damage and that burns loose flammable objects. The table owns where the charges land and what is in the area. The Character Sheet keeps the charges left, which never return.",
+          "taskRefs": [
+            "GH648-NECKLACE-OF-FIREBALLS"
+          ],
+          "title": "Charges thrown off a worn magic item detonate as a spell",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/worn-item-detonation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/shared-algebras/src/thrown-detonation-algebra.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/shared-algebras/src/worn-item-algebra.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-detonation.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/worn-item-detonation.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-detonation-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_necklace_of_fireballs.json",
+      "tablePlays": {
+        "isSubset": false,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/worn-item-detonation-play.test.ts"
+        ]
+      },
+      "unitId": "magic_item_necklace_of_fireballs"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
@@ -86079,24 +86291,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_medallion_of_thoughts.json",
       "unitId": "magic_item_medallion_of_thoughts"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_necklace_of_fireballs.json",
-      "unitId": "magic_item_necklace_of_fireballs"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
