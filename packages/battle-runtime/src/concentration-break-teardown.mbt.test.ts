@@ -1098,6 +1098,48 @@ describe("Concentration over several turns", () => {
     expect(concentrationShown(resisted)).toEqual(EVERYONE_UNAFFECTED);
   });
 
+  // rules-glossary.md:455. The random walks seldom come here, so each question
+  // of the new casting is asked once on purpose.
+  it("rolls the new casting without the caster's own ended spell", () => {
+    const secondTurn = afterCommand(openedBattle(STURDY, STURDY), "endTurn");
+    const aRoundLater = (play: BattlePlay) =>
+      afterCommand(
+        afterCommand(afterCommand(play, "endTurn"), "endTurn"),
+        "endTurn",
+      );
+    const blessed = aRoundLater(afterBless(secondTurn, CREATURES));
+    expect(projection(afterHoldPersonCast(blessed, "first"))).toEqual({
+      question: "savingThrow",
+      ability: "wis",
+      repeatSave: null,
+      blessed: [],
+      otherChanges: [],
+    });
+    const plainAttack = {
+      question: "attackRoll",
+      blessed: false,
+      rollMode: "normal",
+    };
+    expect(projection(afterSpiritualWeaponCast(blessed, "first"))).toEqual(
+      plainAttack,
+    );
+    const held = afterWisdomSave(
+      afterHoldPersonCast(secondTurn, "blaster"),
+      "blaster",
+      false,
+    );
+    const stillHeld = afterWisdomSave(
+      afterCommand(afterCommand(held, "endTurn"), "endTurn"),
+      "blaster",
+      false,
+    );
+    expect(
+      projection(
+        afterSpiritualWeaponCast(afterCommand(stillHeld, "endTurn"), "blaster"),
+      ),
+    ).toEqual(plainAttack);
+  });
+
   // rules-glossary.md:459 and playing-the-game.md:1229.
   it("ends the spell on every creature when its caster drops to 0 Hit Points", () => {
     const blessed = afterBless(
