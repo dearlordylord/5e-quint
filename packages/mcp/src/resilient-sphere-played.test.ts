@@ -354,7 +354,7 @@ describe.each(SURFACES)(
       plays(surface, async (table) => {
         const before = await labels(table);
         await refusesEach(table, SPHERE, "targetChoice", [
-          // The table doesn't say that the Ogre is in range and seen.
+          // The table doesn't say that the Ogre is in range.
           [says("targetChoice", OGRE), NOT_IN_RANGE],
           [
             castsAt(OGRE, undefined, { cover: "total" }),

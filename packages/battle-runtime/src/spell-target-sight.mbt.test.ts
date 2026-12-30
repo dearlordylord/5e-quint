@@ -15,7 +15,10 @@ import {
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleProcedureExecutionRefForTest,
+  spellTargetAllocationFill,
+} from "./battle-runtime.test-support.ts";
 import {
   defineDriver,
   mbtPickSchemas,
@@ -26,7 +29,10 @@ import {
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import type { ObserverSightLineFacts } from "./battle-reducer/observer-sight.ts";
-import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
+import {
+  settleBattleRuntimeTransaction,
+  type BattleRuntimeTransactionResult,
+} from "./battle-runtime-transaction.ts";
 import {
   senseFeature,
   withEffect,
@@ -186,39 +192,35 @@ function chosenTarget(picks: Picks): Projection {
     question.targetSightRequest?.sightFactsRequiredFor.includes(spellTargetId);
   if (required === undefined)
     throw new Error("The question doesn't ask what the caster sees.");
-  const { casterId, sourceProcedureRef } =
-    question.spellTargetSpatialFactRequest;
-  const result = resolveBattleRuntimeSubject({
+  const darts = spellTargetAllocationFill(
+    question,
+    [{ targetId: spellTargetId, count: question.allocationCount }],
+    spellCasterId,
+  );
+  const result = settleBattleRuntimeTransaction({
     session,
-    subject: act.subject,
-    fills: [
-      {
-        kind: "spellTargetAllocation",
-        holeId: question.holeId,
-        value: {
-          allocations: [
-            { targetId: spellTargetId, count: question.allocationCount },
-          ],
-        },
-        spatialFacts: [
-          {
-            kind: "spellTarget",
-            casterId,
-            targetId: spellTargetId,
-            sourceProcedureRef,
-            ...(picks.hasSpatialFacts
-              ? {
-                  distanceFeet: movementFeet(picks.distanceFeet),
-                  cover: picks.totalCover
-                    ? ("total" as const)
-                    : ("none" as const),
-                  targetSightFacts: VIEWS[picks.view],
-                }
-              : {}),
-          },
-        ],
-      },
-    ],
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: act.subject,
+      fills: [
+        picks.hasSpatialFacts
+          ? {
+              ...darts,
+              spatialFacts: darts.spatialFacts.map((fact) =>
+                fact.kind === "spellTarget"
+                  ? {
+                      ...fact,
+                      distanceFeet: movementFeet(picks.distanceFeet),
+                      cover: picks.totalCover ? "total" : "none",
+                      targetSightFacts: VIEWS[picks.view],
+                    }
+                  : fact,
+              ),
+            }
+          : darts,
+      ],
+    },
   });
   return {
     outcome: "Chosen",
@@ -228,23 +230,23 @@ function chosenTarget(picks: Picks): Projection {
 }
 
 function answerOf(
-  result: ReturnType<typeof resolveBattleRuntimeSubject>,
+  result: BattleRuntimeTransactionResult,
   picks: Picks,
 ): Answer {
   if (result.tag === "needsHoles") {
-    expect(result.envelope.frontier).toMatchObject({
+    expect(result.resolution.envelope.frontier).toMatchObject({
       kind: "holes",
       holes: [expect.objectContaining({ kind: "rolledDice" })],
     });
     return "Accepted";
   }
-  if (result.tag !== "invalid") throw new Error(JSON.stringify(result));
-  if (/supply distanceFeet and targetSightFacts/.test(result.message))
+  if (result.tag !== "invalid") throw new Error(result.tag);
+  const { message } = result.resolution;
+  if (/supply distanceFeet and targetSightFacts/.test(message))
     return "AsksForFacts";
-  if (/Total Cover|past the spell's range/.test(result.message))
-    return "OutOfReach";
+  if (/Total Cover|past the spell's range/.test(message)) return "OutOfReach";
   // A target that is both unseen and out of reach is refused for its sight.
-  expect(result.message).toMatch(/can't see/);
+  expect(message).toMatch(/can't see/);
   return picks.totalCover || picks.distanceFeet > 120
     ? "OutOfReach"
     : "NotSeen";

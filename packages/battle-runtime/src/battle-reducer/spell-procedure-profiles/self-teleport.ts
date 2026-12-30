@@ -640,19 +640,13 @@ function resolveSelfTeleport(
     ]);
   }
   const destination = destinationFill.value;
-  const validation =
-    validateSelfTeleportDestination(
-      input.invocation,
-      input.actorId,
-      destinationFill,
-      destination,
-    ) ??
-    spellPlaceSightIssue(
-      input.input.state,
-      input.actorId,
-      input.invocation,
-      destination.distanceFeet,
-    );
+  const validation = validateSelfTeleportDestination(
+    input.input.state,
+    input.invocation,
+    input.actorId,
+    destinationFill,
+    destination,
+  );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (validation !== null) {
     return invalidResult(input.input.state, "invalidFill", validation);
@@ -721,6 +715,7 @@ function selfTeleportOutcomeDestination(
 
 /* v8 ignore start -- @preserve -- Malformed teleport witness: discovery binds the destination hole to this caster and spell and offers only nonzero destinations within the invocation range. */
 function validateSelfTeleportDestination(
+  state: BattleState,
   invocation: BattleExecutableSpellInvocation<SelfTeleportInvocation>,
   actorId: CombatantId,
   fill: Extract<BattleFill, { readonly kind: "teleportDestination" }>,
@@ -741,7 +736,12 @@ function validateSelfTeleportDestination(
   if (destination.distanceFeet > invocation.maxDistanceFeet) {
     return `Spell destination must be within ${invocation.maxDistanceFeet} feet.`;
   }
-  return null;
+  return spellPlaceSightIssue(
+    state,
+    actorId,
+    invocation,
+    destination.distanceFeet,
+  );
 }
 /* v8 ignore stop -- @preserve */
 

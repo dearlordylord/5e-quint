@@ -49,6 +49,8 @@ const FOG = {
   obscuredBy: "heavyObscurement",
 } satisfies ObserverSightLineFacts;
 
+type SlotLevel = NonNullable<Parameters<typeof spells>[1]>;
+
 /** What the table says of a chosen creature. */
 type Place = {
   readonly feet?: number;
@@ -58,7 +60,7 @@ type Place = {
 const caster = (
   spellId: string,
   sense?: Sense,
-  level: 1 | 2 | 3 = 1,
+  level: SlotLevel = 1,
 ): Traits => ({
   ...spells([spellId, "see_invisibility"], level, [], 4),
   characterUnitRefs: senseUnitRefs(sense, "wizard"),
@@ -68,7 +70,7 @@ const caster = (
 function scene(
   how: "plain" | "B Invisible" | "A Blinded",
   spellId: string,
-  { sense, level }: { sense?: Sense; level?: 1 | 2 | 3 } = {},
+  { sense, level }: { sense?: Sense; level?: SlotLevel } = {},
 ): HuntTable {
   const t = battleOf(
     false,
@@ -172,6 +174,23 @@ describe.each(SPELLS)("%s", (spellId, level, range) => {
     t.cast(spellId);
     expect(refusal(t, B)).toBeNull();
   });
+});
+
+// spells.md:4615, "Resilient Sphere": "a Large or smaller creature or object
+// within range". It says nothing of sight, so an unseen creature is enclosed.
+test("Resilient Sphere needs no sight of its target", () => {
+  const t = scene("B Invisible", "resilient_sphere", { level: 4 });
+  t.cast("resilient_sphere");
+  const hole = targetHole(t);
+  expect(hole.choices).toContain(B);
+  expect(hole).not.toHaveProperty("targetSightRequest");
+  expect(refusal(t, B)).toBeNull();
+});
+
+test("a creature that isn't in the battle is refused as that", () => {
+  const t = scene("plain", "command");
+  t.cast("command");
+  expect(refusal(t, D)).toMatch(/must be combatants/);
 });
 
 describe("the senses of the caster", () => {

@@ -146,6 +146,35 @@ import {
   magicalEffectTargetsInterdictionMessage,
 } from "./magic-suppression-magical-effect-interdiction.ts";
 
+type ObjectContactCast = Parameters<
+  typeof resolveObjectContactDamageSpellAct
+>[0];
+
+/** Why the caster can't cast at the object: it sees none, or the table doesn't confirm it. */
+function contactObjectIssue({
+  input,
+  actorId,
+  invocation,
+  objectTarget,
+}: Pick<ObjectContactCast, "input" | "actorId" | "invocation"> & {
+  readonly objectTarget: NonNullable<
+    ObjectContactCast["fillSet"]["objectTarget"]
+  >;
+}): string | null {
+  const sightIssue = spellPlaceSightIssue(input.state, actorId, invocation);
+  if (sightIssue !== null) return sightIssue;
+  return spellManufacturedMetalObjectTargetFact(
+    objectTarget.spatialFacts.filter(
+      (fact) => fact.kind === "spellManufacturedMetalObjectTarget",
+    ),
+    actorId,
+    objectTarget.objectId,
+    invocation,
+  ) === null
+    ? "Object-contact damage requires a visible manufactured metal object within spell range."
+    : null;
+}
+
 type ObjectContactDamageInvocation = Extract<
   SupportedSpellInvocation,
   { readonly procedure: "objectContactDamage" }
@@ -195,35 +224,12 @@ export function resolveObjectContactDamageSpellAct(input: {
       spellObjectTargetHole(input.actorId, input.invocation),
     ]);
   }
-  const sightIssue = spellPlaceSightIssue(
-    input.input.state,
-    input.actorId,
-    input.invocation,
-  );
-  if (sightIssue !== null)
-    return invalidResult(input.input.state, "invalidFill", sightIssue);
   const objectTarget = input.fillSet.objectTarget;
-  const metalFact = spellManufacturedMetalObjectTargetFact(
-    objectTarget.spatialFacts.filter(
-      (
-        fact,
-      ): fact is Extract<
-        (typeof objectTarget.spatialFacts)[number],
-        { readonly kind: "spellManufacturedMetalObjectTarget" }
-      > => fact.kind === "spellManufacturedMetalObjectTarget",
-    ),
-    input.actorId,
-    objectTarget.objectId,
-    input.invocation,
-  );
+  const objectIssue = contactObjectIssue({ ...input, objectTarget });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (metalFact === null) {
+  if (objectIssue !== null) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Object-contact damage requires a visible manufactured metal object within spell range.",
-    );
+    return invalidResult(input.input.state, "invalidFill", objectIssue);
   }
   /* v8 ignore stop -- @preserve */
   const contactSelection = validateObjectContactTargets({
