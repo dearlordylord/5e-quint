@@ -35,9 +35,11 @@ import {
   heightenedStepOfTheWindCarryFillsForTest,
   monksFocusResource,
   movementFill,
+  resource,
   startBattleSessionRight,
   supportedBattleUnitRef,
   testMovementPath,
+  unitFeatureDecisionFill,
   unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -725,6 +727,127 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       if (reacts) t.pass(C);
       expect(over(t)).toEqual({ hp: 32, spent: 30, moved: [30] });
     });
+  });
+
+  // classes.md:4832: "Whenever you activate your Second Wind with a Bonus Action,
+  // you can move up to half your Speed without provoking Opportunity Attacks." The
+  // Fighter orders the healing and the move (rules-glossary.md:1297). A Barbarian's
+  // Fast Movement makes its Speed 40, so the shift has 20 feet for 10 in the spikes.
+  //
+  // The Second Wind is spent as it is activated. If it moves first, the healing is
+  // still to come when it drops: what has begun goes on after its creature drops to
+  // 0 Hit Points (ASSUMPTIONS A190), and its throws are "reset to zero when you
+  // regain any Hit Points" (playing-the-game.md:1237). It wakes where it fell: the
+  // rest of its walk ended with the drop.
+  describe("Tactical Shift", () => {
+    type Order = "healFirst" | "moveFirst";
+    const orders = ["moveFirst", "healFirst"] as const;
+    const secondWind = resource();
+    const shifter = (currentHp: number): Traits => ({
+      currentHp,
+      classLevels: [
+        { className: "fighter", level: 5 },
+        { className: "barbarian", level: 5 },
+      ],
+      resources: [secondWind],
+      characterUnitRefs: [
+        "fighter_second_wind",
+        "fighter_tactical_shift",
+        "barbarian_fast_movement",
+      ].map((id) => supportedBattleUnitRef(unitLibrary.requireUnit(id))),
+    });
+    /** A of 40 Hit Points heals 3 + 5 and shifts 10 feet through the spikes. */
+    const shifts = (currentHp: number, order: Order) => {
+      const t = rayHeld(saved, 40, shifter(currentHp));
+      const wind = t
+        .acts()
+        .find(({ subject }) => subject.tag === "unitFeature")?.subject;
+      if (wind === undefined) throw new Error("Expected the Second Wind.");
+      t.begin(wind);
+      t.damage([3]);
+      t.answer(unitFeatureDecisionFill(t.hole("unitFeatureDecision"), "use"));
+      t.answer(unitFeatureDecisionFill(t.hole("unitFeatureDecision"), order));
+      t.answer(pathThrough(t, [[D, 10]], [inside(10)]));
+      return t;
+    };
+    const usesLeft = (t: HuntTable) => {
+      const { origin } = t.creature(A);
+      const [pool] = origin.kind === "character" ? origin.resources : [];
+      return pool;
+    };
+    /** Paid once, whatever came between: one use, the Bonus Action, no movement. */
+    const shifted = (t: HuntTable) => {
+      const fresh = usesLeft(rayHeld(saved, 40, shifter(40)));
+      expect(usesLeft(t)).toMatchObject({
+        usesRemaining:
+          Number(fresh && "usesRemaining" in fresh ? fresh.usesRemaining : 0) -
+          1,
+      });
+      expect(t.state().currentTurnResources.currentHasBonusAction).toBe(false);
+      const { spent, ...rest } = over(t);
+      expect(spent).toBe(0);
+      return rest;
+    };
+
+    test.each([
+      // The healing stops at the maximum of 40 when it comes first.
+      ["moveFirst", 36],
+      ["healFirst", 32],
+    ] as const)("%s: a Reaction is offered after each 5 feet", (order, hp) => {
+      const t = shifts(36, order);
+      hurts(t, [2, 2]);
+      expect(t.asks()).toBe(RAY_OFFER);
+      expect(t.hp(A)).toBe(order === "moveFirst" ? 32 : 36);
+      t.pass(C);
+      hurts(t, [2, 2]);
+      expect(t.asks()).toBe(RAY_OFFER);
+      expect(t.hp(A)).toBe(order === "moveFirst" ? 28 : 32);
+      t.pass(C);
+      expect(shifted(t)).toEqual({ hp, moved: [20] });
+    });
+
+    test.each(orders)("%s: a Ray after the last 5 feet", (order) => {
+      const t = shifts(20, order);
+      hurts(t, [2, 2]);
+      t.pass(C);
+      hurts(t, [2, 2]);
+      frosted(t);
+      expect(shifted(t)).toEqual({ hp: 20 - 4 - 4 - 5 + 8, moved: [20] });
+    });
+
+    // Speed 30 leaves 15 feet for the shift, and all of it costs 20.
+    test.each(orders)(
+      "%s: a Ray after the first 5 feet makes the rest impossible",
+      (order) => {
+        const t = shifts(20, order);
+        hurts(t, [2, 2]);
+        frosted(t);
+        expect(shifted(t)).toEqual({ hp: 20 - 4 - 5 + 8, moved: [10] });
+      },
+    );
+
+    test("moveFirst: the first 5 feet drop the Fighter, and it heals where it fell", () => {
+      const t = shifts(3, "moveFirst");
+      hurts(t, [2, 2]);
+      expect(t.asks()).toBe(RAY_OFFER);
+      expect(t.hp(A)).toBe(0);
+      t.pass(C);
+      expect(shifted(t)).toEqual({ hp: 8, moved: [10] });
+    });
+
+    test.each([
+      ["moveFirst", 8, 8],
+      ["healFirst", 1, 0],
+    ] as const)(
+      "%s: a Ray that drops the Fighter ends its shift",
+      (order, before, after) => {
+        const t = shifts(before, order);
+        hurts(t, [2, 2]);
+        frosted(t);
+        expect(shifted(t)).toEqual({ hp: after, moved: [10] });
+        if (after === 0) isDying(t);
+      },
+    );
   });
 
   // The other walks let nobody react to the spikes, but they end the same way: the
