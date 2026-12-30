@@ -26,6 +26,7 @@ export type World = Readonly<{
   creatures: Readonly<Record<string, Creature>>;
   turn: number;
   sneakUsed?: number;
+  // HP lost under each displayed label. Labels may repeat.
   losses: Readonly<Record<string, number>>;
 }>;
 
@@ -93,24 +94,27 @@ export function roundDown(value: number) {
   return Math.floor(value);
 }
 
-type FixtureOptions = Readonly<{
+export type FixtureOptions = Readonly<{
   rules?: readonly Rules[];
   observeQuestion?: (prompt: string, world: World, index: number) => void;
 }>;
 
-export function run<A>(
+type Played<A> = Readonly<{ world: World; questions: readonly string[] }> &
+  ({ kind: "waiting"; prompt: string } | { kind: "finished"; result: A });
+
+export function play<A>(
   procedure: Procedure<A>,
   initial: World,
   answers: readonly unknown[],
   { rules = [], observeQuestion }: FixtureOptions = {},
-) {
+): Played<A> {
   let world = structuredClone(initial);
   const questions: string[] = [];
   const damageResponses = rules.flatMap(({ damageTaken }) =>
     damageTaken ? [damageTaken] : [],
   );
 
-  function execute<T>(body: Procedure<T>): T {
+  function* execute<T>(body: Procedure<T>): Generator<string, T, unknown> {
     let step = body.next();
     while (!step.done) {
       const operation = step.value;
@@ -126,27 +130,45 @@ export function run<A>(
         }
         case "damage":
           step = body.next(
-            execute(DamageApplication.resolve(operation, damageResponses)),
+            yield* execute(
+              DamageApplication.resolve(operation, damageResponses),
+            ),
           );
           break;
-        case "ask": {
-          const index = questions.length;
-          observeQuestion?.(operation.prompt, structuredClone(world), index);
-          questions.push(operation.prompt);
-          if (index >= answers.length)
-            throw new Error(`Missing answer: ${operation.prompt}`);
-          step = body.next(answers[index]);
+        case "ask":
+          step = body.next(yield operation.prompt);
           break;
-        }
       }
     }
     return step.value;
   }
 
-  const result = execute(procedure);
+  const dialogue = execute(procedure);
+  let step = dialogue.next();
+  while (!step.done) {
+    const prompt = step.value;
+    const index = questions.length;
+    observeQuestion?.(prompt, structuredClone(world), index);
+    questions.push(prompt);
+    if (index >= answers.length)
+      return { kind: "waiting", world, questions, prompt };
+    step = dialogue.next(answers[index]);
+  }
   if (questions.length !== answers.length)
     throw new Error("Unused fixture answers");
-  return { world, questions, result };
+  return { kind: "finished", world, questions, result: step.value };
+}
+
+export function run<A>(
+  procedure: Procedure<A>,
+  initial: World,
+  answers: readonly unknown[],
+  options?: FixtureOptions,
+) {
+  const played = play(procedure, initial, answers, options);
+  if (played.kind === "waiting")
+    throw new Error(`Missing answer: ${played.prompt}`);
+  return played;
 }
 
 export function changeCreature(
@@ -307,10 +329,9 @@ class DamageApplication {
     const hit = application.#hit;
     const result = yield* apply<DamageResult>((world) => {
       checkHitPointAmount(amount);
-      if (Object.hasOwn(world.losses, id))
-        throw new Error(`Repeated damage: ${id}`);
       const creature = world.creatures[target];
       const hpLoss = Math.min(creature.hp, amount);
+      const priorLoss = Object.hasOwn(world.losses, id) ? world.losses[id] : 0;
       const dead =
         creature.dead || damageMeetsHitPointMaximumDeathTest(creature, amount);
       return [
@@ -320,7 +341,7 @@ class DamageApplication {
             hp: creature.hp - hpLoss,
             dead,
           }),
-          losses: { ...world.losses, [id]: hpLoss },
+          losses: { ...world.losses, [id]: priorLoss + hpLoss },
         },
         Object.freeze({
           id,
