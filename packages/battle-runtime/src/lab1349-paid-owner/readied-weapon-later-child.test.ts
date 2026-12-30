@@ -86,17 +86,17 @@ test.each([false, true])("native later Ready child returns to Slow but retains t
 
 test.each([false, true])("selected later Ready child exposes admission limit (saved=%s)", (saved) => {
   const latest = selected();
-  const bindings: core.CoreWaitBinding[] = [];
+  let call: core.CoreWaitBinding | undefined;
   const readControl = core.coreControl;
   vi.spyOn(core, "coreControl").mockImplementation((result) => {
     const control = readControl(result);
-    if (control?.kind === "boundCorePause") bindings.push(control.binding);
+    if (control?.kind === "boundCorePause" && control.binding.window === "call")
+      call = control.binding;
     return control;
   });
   const table = laterReady(saved);
   const checkpoint = currentInterruptCheckpoint(table.state());
   if (checkpoint === null) throw new Error("Expected the offered later Ready checkpoint.");
-  const call = bindings.findLast((binding) => binding.window === "call");
   if (call === undefined) throw new Error("Expected the original Core call binding.");
   expect(interruptCheckpointIdentity(checkpoint)).not.toBe(call.nativeCheckpoint);
   const before = table.state();
