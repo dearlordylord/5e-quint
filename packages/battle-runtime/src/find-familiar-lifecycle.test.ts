@@ -3570,8 +3570,9 @@ describe("Find Familiar lifecycle", () => {
         ),
       ],
     });
-    // Still a question: the sphere stands.
-    expect(asked).toMatchObject({ tag: "needsHoles", state });
+    // Still a question: the sphere stands, and the familiar has its Reaction.
+    if (asked.tag !== "needsHoles") throw new Error("Expected a question.");
+    expect(asked.state.combatants).toEqual(state.combatants);
   });
 
   test("commits the familiar Reaction through a declined spell-cast interrupt and resumes the wrapper fills", () => {
