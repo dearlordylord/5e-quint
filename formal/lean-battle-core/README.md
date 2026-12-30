@@ -1,6 +1,6 @@
 # Lean model of the battle rules
 
-Follow the [battle roadmap](ROADMAP.md) for the current replay goal, evidence and next investigations.
+See the [battle roadmap](ROADMAP.md) for current work. BEDR planners can [delegate an independent check](BEDR-VERIFICATION.md) or choose an [execution law](EXECUTION-LAWS.md) to investigate.
 
 A model of the D&D 5e battle rules (SRD 5.2.1) in Lean 4, with proofs about every battle that it can play, and three comparisons that check it:
 
