@@ -307,7 +307,7 @@ const check = stateCheck(
       complete: booleanField(s, "complete"),
     };
   },
-  (actual, expected) => {
+  (expected, actual) => {
     console.info("G2 Quint / runtime", { expected, actual });
     expect(actual).toEqual(expected);
     return true;
