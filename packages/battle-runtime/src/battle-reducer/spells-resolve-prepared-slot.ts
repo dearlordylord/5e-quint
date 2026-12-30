@@ -10,11 +10,9 @@ import { optionalProperty } from "../optional-property.ts";
 import {
   resolveSpellDamageRollWithCurses,
   spellCurseDamageRidersForTargets,
-  spellCurseDamageTo,
   withSpellCurseDamageRiders,
 } from "./spell-curse-damage.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { damageAmount as toDamageAmount } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import type { DamageType } from "@dnd/surface/surface/types";
 import {
@@ -25,7 +23,6 @@ import {
   type BattleCreatureState,
   type BattleFill,
   type BattleHoleId,
-  type BattleOrdinaryHole,
   type BattleResolutionResult,
   type BattleRolledDiceFill,
   type BattleState,
@@ -43,24 +40,11 @@ import {
 } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { CombatantId } from "../identity.ts";
+import { pendingDamageRelationshipResult } from "./damage-relationship-decisions.ts";
 import {
-  damageDispositionFillFor,
-  damageDispositionFillsValidation,
-  damageDispositionForTarget,
-  zeroHitPointReplacementDispositionHole,
-} from "./attack-damage-apply.ts";
-import {
-  concentrationSavingThrowHole,
-  damageLifecycleConcentrationSavingThrowHoles,
-  damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
-  damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
-  fillsMatchingHoleIds,
-} from "./damage-apply.ts";
-import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
-import {
-  resolveDamageRelationshipSequence,
-  pendingDamageRelationshipResult,
-} from "./damage-relationship-decisions.ts";
+  dealSpellDamageToSeveralCreatures,
+  type SpellDamageToCreature,
+} from "./spell-damage-to-several-creatures.ts";
 import {
   damageRollAdjustmentRefusal,
   addDamageAmountForType,
@@ -68,10 +52,6 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
-  damageByTypeWithCurseDamage,
-  damageTakenByTarget,
-  NO_DAMAGE_TAKEN,
-  type DamageTaken,
 } from "./damage-helpers.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -88,7 +68,6 @@ import {
   targetingSaveInterdictionCheck,
 } from "./targeting-save-interdiction.ts";
 import {
-  resolvedSpellDamageApplication,
   allocatedSpellDamageDice,
   repeatedDamageAllocationNegatedForTarget,
   spellDamageHole,
@@ -109,7 +88,6 @@ import { type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
 import { spendSpellCastResources } from "./spells-resolve-resources.ts";
 
-import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 export function resolvePreparedSlotSpellRelease(input: {
   readonly input: ActionSpellBattleResolutionInput;
   readonly actorId: CombatantId;
@@ -432,7 +410,7 @@ export function resolvePreparedSlotSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const damageByAllocationIndex = new Map<number, DamageTaken>();
+  const creatures: SpellDamageToCreature[] = [];
   for (const [
     allocationIndex,
     allocation,
@@ -485,325 +463,48 @@ export function resolvePreparedSlotSpellAct(input: {
         ...sourcePenalty.holes,
       ]);
     }
-    damageByAllocationIndex.set(
-      allocationIndex,
-      damageTakenByTarget(
-        input.input.state,
-        target,
-        damageByTypeWithCurseDamage(
-          input.input.state,
-          sourcePenalty.damageByType,
-          spellCurseDamageTo(
-            damageRollResolution.curseDamage,
-            allocation.targetId,
+    creatures.push({
+      targetId: allocation.targetId,
+      damageByType: sourcePenalty.damageByType,
+    });
+  }
+  const dealt = dealSpellDamageToSeveralCreatures({
+    state:
+      input.spendsCastResources === false
+        ? input.input.state
+        : battleStateAfterTargetActionEarlyEndForActor(
+            input.input.state,
+            input.actorId,
           ),
-        ),
-      ),
-    );
-  }
-
-  const allocationTargetDamageAmounts = targetAllocation.allocations.flatMap(
-    (allocation, allocationIndex) => {
-      const target = input.input.state.combatants.get(allocation.targetId);
-      /* v8 ignore start -- @preserve -- Validated allocation IDs come from the current combatant map; resolver state transitions replace combatant values without deleting keys. */
-      if (target === undefined) {
-        return [];
-      }
-      /* v8 ignore stop -- @preserve */
-      const damageAmount =
-        damageByAllocationIndex.get(allocationIndex)?.damageAmount ?? 0;
-      return [{ target, damageAmount }];
-    },
-  );
-  const concentrationSaves = allocationTargetDamageAmounts.flatMap(
-    ({ target, damageAmount }) => {
-      return damageLifecycleConcentrationSavingThrowHoles({
-        state: input.input.state,
-        target,
-        damageAmount,
-      });
-    },
-  );
-  const missingConcentrationSaves = concentrationSaves.filter(
-    (concentrationSave) =>
-      concentrationSavingThrowFillFor(
-        input.fillSet.concentrationSavingThrows,
-        concentrationSave,
-      ) === undefined,
-  );
-  if (isReadonlyArrayNonEmpty(missingConcentrationSaves)) {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingConcentrationSaves,
-    );
-  }
-  const concentrationSaveIds = new Set<BattleHoleId>(
-    concentrationSaves.map((concentrationSave) => concentrationSave.holeId),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    input.fillSet.concentrationSavingThrows.some(
-      (fill) => !concentrationSaveIds.has(fill.holeId),
-    )
-  ) {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Concentration Saving Throw fill is only valid for a concentrating damaged target.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const damageDispositionHoles = allocationTargetDamageAmounts.flatMap(
-    ({ target, damageAmount }) => {
-      const hole = zeroHitPointReplacementDispositionHole({
-        state: input.input.state,
-        damageSourceId: input.actorId,
-        target,
-        damageAmount,
-      });
-      return hole === null ? [] : [hole];
-    },
-  );
-  const damageDispositionValidation = damageDispositionFillsValidation({
-    holes: damageDispositionHoles,
-    fills: input.fillSet.damageDispositions,
+    casterId: input.actorId,
+    damageRollHoleId: damageRoll.holeId,
+    creatures,
+    curseDamage: damageRollResolution.curseDamage,
+    fillSet: input.fillSet,
   });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (damageDispositionValidation !== null) {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      damageDispositionValidation,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const missingDamageDispositionHoles: BattleOrdinaryHole[] =
-    damageDispositionHoles.filter(
-      (hole) =>
-        damageDispositionFillFor(input.fillSet.damageDispositions, hole) ===
-        undefined,
-    );
-  if (isReadonlyArrayNonEmpty(missingDamageDispositionHoles)) {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingDamageDispositionHoles,
-    );
-  }
-  const stagedConditionSaveChecks = targetAllocation.allocations.map(
-    (allocation, allocationIndex) => {
-      const target = input.input.state.combatants.get(allocation.targetId);
-      /* v8 ignore start -- @preserve -- Validated allocation IDs come from the current combatant map; resolver state transitions replace combatant values without deleting keys. */
-      if (target === undefined) {
-        return { tag: "ok" as const, holes: [] };
-      }
-      /* v8 ignore stop -- @preserve */
-      const damageAmount =
-        damageByAllocationIndex.get(allocationIndex)?.damageAmount ?? 0;
-      const holes =
-        damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-          state: input.input.state,
-          target,
-          damageAmount,
-          damageOccurrenceKey:
-            saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-              holeId: damageRoll.holeId,
-              targetId: target.combatantId,
-            }),
-        });
-      return damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck(
-        {
-          state: input.input.state,
-          target,
-          damageAmount,
-          fills: fillsMatchingHoleIds(
-            input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-            holes,
-          ),
-          damageOccurrenceKey:
-            saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-              holeId: damageRoll.holeId,
-              targetId: target.combatantId,
-            }),
-        },
-      );
-    },
-  );
-  const invalidStagedConditionSaveCheck = stagedConditionSaveChecks.find(
-    (check) => check.tag === "invalid",
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (invalidStagedConditionSaveCheck?.tag === "invalid") {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      invalidStagedConditionSaveCheck.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const missingStagedConditionSaveHoles: BattleOrdinaryHole[] =
-    stagedConditionSaveChecks.flatMap((check) =>
-      check.tag === "needsHoles"
-        ? check.holes.map((hole): BattleOrdinaryHole => hole)
-        : [],
-    );
-  if (isReadonlyArrayNonEmpty(missingStagedConditionSaveHoles)) {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingStagedConditionSaveHoles,
-    );
-  }
-  const stagedConditionSaveHoleIds = new Set<BattleHoleId>(
-    stagedConditionSaveChecks.flatMap((check) =>
-      check.tag === "invalid" ? [] : check.holes.map((hole) => hole.holeId),
-    ),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.some(
-      (fill) => !stagedConditionSaveHoleIds.has(fill.holeId),
-    )
-  ) {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "damage-triggered repeat-save condition damage repeat save fill must match a requested damaged target.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  const spellEffectState =
-    input.spendsCastResources === false
-      ? input.input.state
-      : battleStateAfterTargetActionEarlyEndForActor(
-          input.input.state,
-          input.actorId,
-        );
-  const related = resolveDamageRelationshipSequence({
-    state: spellEffectState,
-    items: targetAllocation.allocations,
-    application: (state, allocation, allocationIndex) => {
-      const target = state.combatants.get(allocation.targetId);
-      /* v8 ignore start -- @preserve -- Validated allocation IDs are unique current members; an earlier damage application can remove only its own zero-HP familiar, never a distinct later allocation target. */
-      if (target === undefined) {
-        return undefined;
-      }
-      /* v8 ignore stop -- @preserve */
-      const damage =
-        damageByAllocationIndex.get(allocationIndex) ?? NO_DAMAGE_TAKEN;
-      const { damageAmount } = damage;
-      const concentrationSave = concentrationSavingThrowHole(
-        state,
-        target,
-        damageAmount,
-      );
-      const concentrationLifecycleHoles =
-        damageLifecycleConcentrationSavingThrowHoles({
-          state,
-          target,
-          damageAmount,
-        });
-      const concentrationLifecycleFills = fillsMatchingHoleIds(
-        input.fillSet.concentrationSavingThrows,
-        concentrationLifecycleHoles,
-      );
-      const stagedConditionLifecycleHoles =
-        damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-          state,
-          target,
-          damageAmount,
-          damageOccurrenceKey:
-            saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-              holeId: damageRoll.holeId,
-              targetId: target.combatantId,
-            }),
-        });
-      const stagedConditionLifecycleFills = fillsMatchingHoleIds(
-        input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-        stagedConditionLifecycleHoles,
-      );
-
-      return resolvedSpellDamageApplication(
-        state,
-        {
-          ...damage,
-          targetId: allocation.targetId,
-          spellDamageReductionConsumption: { kind: "none" },
-        },
-        false,
-        {
-          concentrationSavingThrow:
-            concentrationSave === null
-              ? undefined
-              : concentrationSavingThrowFillFor(
-                  concentrationLifecycleFills,
-                  concentrationSave,
-                ),
-          linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-            concentrationLifecycleFills,
-          damageDisposition: damageDispositionForTarget(
-            damageDispositionHoles,
-            input.fillSet.damageDispositions,
-            allocation.targetId,
-          ),
-          saveGatedConditionDamageRepeatSave: {
-            kind: "repeatSave",
-            fills: stagedConditionLifecycleFills,
-            occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-              holeId: damageRoll.holeId,
-              targetId: target.combatantId,
-            }),
-          },
-          damageSourceId: input.actorId,
-          spatialFacts: input.fillSet.targetSpatialFacts,
-        },
-      );
-    },
-    damageEventHoleId: damageRoll.holeId,
-    fills: input.fillSet.damageRelationshipDecisions.receivedFills(),
-    scope: {
-      kind: "targets",
-      targetIds: targetAllocation.allocations.map(({ targetId }) => targetId),
-    },
-  });
-  if (related.tag !== "ok")
-    return pendingDamageRelationshipResult(related, {
+  if (dealt.tag !== "ok")
+    return pendingDamageRelationshipResult(dealt, {
       errorState: input.input.state,
       awaitState: input.input.state,
       subject: input.input.subject,
     });
-  const damaged = related.state;
-  const spent = paidPreparedSlotSpell(input, damaged);
+  const spent = paidPreparedSlotSpell(input, dealt.state);
   if (spent.tag === "invalid") {
     return spent;
   }
   const nextState = spent.state;
   if (input.opensAfterDamageReactionWindow !== false) {
-    const afterDamageEvents = targetAllocation.allocations.flatMap(
-      (allocation, allocationIndex): readonly BattleAfterDamageEvent[] => {
-        const target = input.input.state.combatants.get(allocation.targetId);
-        /* v8 ignore start -- @preserve -- Validated allocation IDs come from the current combatant map and the after-damage projection reads that unchanged map. */
-        if (target === undefined) {
-          return [];
-        }
-        /* v8 ignore stop -- @preserve */
-        const damageAmount =
-          damageByAllocationIndex.get(allocationIndex)?.damageAmount ?? 0;
-        return [
-          {
-            damageSourceId: input.actorId,
-            damagedId: allocation.targetId,
-            damageAmount: toDamageAmount(damageAmount),
-            reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-              facts: targetAllocation.spatialFacts,
-              damagedId: allocation.targetId,
-              damageSourceId: input.actorId,
-            }),
-          },
-        ];
-      },
+    const afterDamageEvents = dealt.damageResults.map(
+      ({ targetId, amount }): BattleAfterDamageEvent => ({
+        damageSourceId: input.actorId,
+        damagedId: targetId,
+        damageAmount: amount,
+        reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+          facts: targetAllocation.spatialFacts,
+          damagedId: targetId,
+          damageSourceId: input.actorId,
+        }),
+      }),
     );
     const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
       state: nextState,

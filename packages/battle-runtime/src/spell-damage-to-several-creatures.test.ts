@@ -329,29 +329,38 @@ describe.each(MODES)(
       },
     );
 
-    test("Resistance's die is asked while its caster concentrates", () => {
-      const session = started(
-        who(A, 30, "druid", [], {}, ["resistance"]),
-        who(W, 20, "wizard", CASTS),
-        who(B, 5, "fighter"),
-      );
-      const shielded = holding(session, "resistance", {
-        targetChoice: (hole) =>
-          knownWillingSpellTargetFill(hole, "resistance", A, B),
-        damageTypeChoice: (hole) => damageTypeChoiceFill(hole, "fire"),
-      });
-      const burned = (order: Order) =>
-        run(burningHands, shielded, order, {
-          concentrationSavingThrow: loses,
-          rolledDice: (hole, nth) =>
-            nth === 0 ? dice(hole, [3, 3, 2]) : damageRollFill(hole, 3),
+    test.each([
+      ["Burning Hands", burningHands, "fire"],
+      ["the burst of Ice Knife", iceKnife, "cold"],
+      ["Heat Metal", heatMetal, "fire"],
+    ] as const)(
+      "Resistance's die is asked while its caster concentrates: %s",
+      (_name, strike, damageType) => {
+        const session = started(
+          who(A, 30, "druid", [], {}, ["resistance"]),
+          who(W, 20, "wizard", CASTS),
+          who(B, 5, "fighter"),
+        );
+        const shielded = holding(session, "resistance", {
+          targetChoice: (hole) =>
+            knownWillingSpellTargetFill(hole, "resistance", A, B),
+          damageTypeChoice: (hole) => damageTypeChoiceFill(hole, damageType),
         });
+        const struck = (order: Order) =>
+          run(strike, shielded, order, {
+            concentrationSavingThrow: loses,
+            rolledDice: (hole, nth) =>
+              nth > 0
+                ? damageRollFill(hole, 3)
+                : dice(hole, strike === burningHands ? [3, 3, 2] : [4, 4]),
+          });
 
-      expect(askedOf(burned(A_FIRST), "rolledDice")).toHaveLength(1);
-      expect(lives(burned(A_FIRST))).toEqual([32, 32]);
-      expect(askedOf(burned(B_FIRST), "rolledDice")).toHaveLength(2);
-      expect(lives(burned(B_FIRST))).toEqual([32, 35]);
-    });
+        expect(askedOf(struck(A_FIRST), "rolledDice")).toHaveLength(1);
+        expect(lives(struck(A_FIRST))).toEqual([32, 32]);
+        expect(askedOf(struck(B_FIRST), "rolledDice")).toHaveLength(2);
+        expect(lives(struck(B_FIRST))).toEqual([32, 35]);
+      },
+    );
 
     test("Hideous Laughter asks for a save only while its caster concentrates", () => {
       const session = holding(
@@ -365,10 +374,8 @@ describe.each(MODES)(
       );
       const burned = (order: Order) =>
         run(burningHands, session, order, {
-          savingThrowOutcome: (hole, nth, state) =>
-            nth === 0
-              ? allFail(W, ...order)(hole)
-              : failsAlone(B)(hole, nth, state),
+          savingThrowOutcome: (hole, nth) =>
+            nth === 0 ? allFail(W, ...order)(hole) : failsAlone(B)(hole),
           concentrationSavingThrow: loses,
         }).log;
 
@@ -461,10 +468,8 @@ describe.each(MODES)(
           session,
           order,
           {
-            savingThrowOutcome: (hole, nth, state) =>
-              nth === 0
-                ? allFail(W, ...order)(hole)
-                : failsAlone(W)(hole, nth, state),
+            savingThrowOutcome: (hole, nth) =>
+              nth === 0 ? allFail(W, ...order)(hole) : failsAlone(W)(hole),
             rolledDice: (hole, nth) =>
               dice(hole, nth === 0 ? [3, 3, 2] : [10, 10]),
           },
@@ -492,10 +497,8 @@ describe.each(MODES)(
           session,
           order,
           {
-            savingThrowOutcome: (hole, nth, state) =>
-              nth === 0
-                ? allFail(W, ...order)(hole)
-                : failsAlone(W)(hole, nth, state),
+            savingThrowOutcome: (hole, nth) =>
+              nth === 0 ? allFail(W, ...order)(hole) : failsAlone(W)(hole),
             rolledDice: (hole, nth) =>
               dice(hole, nth === 0 ? [3, 3, 2] : [5, 5]),
           },
