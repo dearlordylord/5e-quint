@@ -2,7 +2,10 @@
   "id": "warding_bond",
   "name": "Warding Bond",
   "srd": [
-    { "at": "spells.md:5878", "quote": "1 hour" },
+    {
+      "at": "spells.md:5878",
+      "quote": "1 hour"
+    },
     {
       "at": "spells.md:5880",
       "quote": "You touch another creature that is willing and create a mystic connection between you and the target until the spell ends. While the target is within 60 feet of you, it gains a +1 bonus to AC and saving throws, and it has Resistance to all damage. Also, each time it takes damage, you take the same amount of damage."
@@ -16,7 +19,22 @@
     "Components: V, S, M (a pair of platinum rings worth 50+ GP each, which you and the target must wear for the duration)",
     "that is willing"
   ],
-  "spell": { "level": 2 },
+  "spell": {
+    "level": 2,
+    "time": "action",
+    "targets": {
+      "who": "another",
+      "upTo": 1,
+      "if": [
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 5
+        }
+      ]
+    }
+  },
   "statements": [
     {
       "kind": "after",
@@ -24,23 +42,26 @@
         "kind": "spell_cast",
         "spell": "this_spell",
         "caster": "me",
-        "target": "another"
+        "target": "anyone"
       },
-      "if": [
-        { "kind": "within_feet", "from": "me", "to": "target", "feet": 5 }
-      ],
       "do": [
         {
           "kind": "begin",
           "on": "target",
           "lasts": {
             "kind": "timed",
-            "value": { "amount": 1, "unit": "hour" }
+            "value": {
+              "amount": 1,
+              "unit": "hour"
+            }
           },
           "statements": [
             {
               "kind": "give",
-              "effect": { "kind": "modify_ac", "bonus": 1 },
+              "effect": {
+                "kind": "modify_ac",
+                "bonus": 1
+              },
               "while": [
                 {
                   "kind": "within_feet",
@@ -52,7 +73,10 @@
             },
             {
               "kind": "give",
-              "effect": { "kind": "modify_saving_throws", "bonus": 1 },
+              "effect": {
+                "kind": "modify_saving_throws",
+                "bonus": 1
+              },
               "while": [
                 {
                   "kind": "within_feet",
@@ -64,7 +88,10 @@
             },
             {
               "kind": "give",
-              "effect": { "kind": "resistance", "to": "all" },
+              "effect": {
+                "kind": "resistance",
+                "to": "all"
+              },
               "while": [
                 {
                   "kind": "within_feet",
@@ -76,20 +103,30 @@
             },
             {
               "kind": "after",
-              "event": { "kind": "damage_taken", "target": "me" },
+              "event": {
+                "kind": "damage_taken",
+                "target": "me"
+              },
               "do": [
                 {
                   "kind": "damage",
                   "dealer": "nobody",
                   "to": "source",
-                  "amount": { "kind": "same_as_damage_taken" },
+                  "amount": {
+                    "kind": "same_as_damage_taken"
+                  },
                   "type": "untyped"
                 }
               ]
             },
             {
               "kind": "end",
-              "when": [{ "kind": "at_0_hit_points", "who": "source" }]
+              "when": [
+                {
+                  "kind": "at_0_hit_points",
+                  "who": "source"
+                }
+              ]
             },
             {
               "kind": "end",

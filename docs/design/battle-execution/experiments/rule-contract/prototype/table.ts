@@ -32,7 +32,11 @@ export function read(text: string): any {
 }
 
 const here = new URL(".", import.meta.url);
-const folders = { rules: "the five", neighbours: "their neighbours" };
+const folders = {
+  rules: "the five",
+  neighbours: "their neighbours",
+  further: "the ten hard ones, but Great Weapon Fighting and Hellish Rebuke",
+};
 export const documents: ReadonlyMap<string, unknown> = new Map();
 for (const folder of Object.keys(folders))
   for (const file of readdirSync(new URL(`${folder}/`, here))) {
@@ -45,6 +49,53 @@ for (const folder of Object.keys(folders))
 
 /** Text only. Nothing that lived in the last step can reach the next one. */
 export const saved = (save: Save): Save => read(JSON.stringify(save));
+
+/** Every place where a rule begins something. */
+export function placesIn(document: unknown): readonly string[] {
+  const find = (at: any, path: string): string[] =>
+    typeof at !== "object" || at === null
+      ? []
+      : at.kind === "begin"
+        ? [path]
+        : Object.entries(at).flatMap(([key, value]) =>
+            find(value, `${path}/${key}`),
+          );
+  return find(document, "");
+}
+export const held = (on: string, rule: string, item?: string): Instance => ({
+  id: item ? `${on}'s ${rule} of the ${item}` : `${on}'s ${rule}`,
+  rule,
+  at: "",
+  on,
+  ...(item ? { item } : {}),
+});
+/** What a rule has begun in the one of its places that contains this text. */
+export function begunIn(
+  rule: string,
+  where: string,
+  on: string,
+  source: string,
+  rounds: number,
+  document = documents.get(rule),
+): Instance {
+  const [at, another] = placesIn(document).filter((place) =>
+    place.includes(where),
+  );
+  if (!at || another)
+    throw new Error(`${rule} doesn't begin one thing: ${at}, ${another}`);
+  return {
+    id: `${source}'s ${rule} on ${on}`,
+    ...{ rule, at, on, source },
+    until: { turnOf: source, fromRound: rounds },
+    ...(rounds === 10 ? { concentration: true } : {}),
+  };
+}
+export const begun = (
+  rule: string,
+  on: string,
+  source: string,
+  rounds: number,
+) => begunIn(rule, "", on, source, rounds);
 
 export const creature = (given: Partial<Creature>): Creature => ({
   kind: "character",
@@ -60,13 +111,24 @@ export const creature = (given: Partial<Creature>): Creature => ({
   saves: {},
   slots: {},
   freeCastings: {},
+  uses: {},
   reaction: true,
+  bonusAction: true,
   weapons: {},
+  speed: 30,
+  prone: false,
   at: [0, 0],
   cannotSee: [],
   ...given,
 });
 
+/** What is counted within one turn. */
+export const newTurn = {
+  castWithSlot: [],
+  usedThisTurn: [],
+  moved: 0,
+  dashes: 0,
+};
 /** A battle before its first action. The first creature has the turn. */
 export function battle(setup: {
   creatures: Readonly<Record<string, Partial<Creature>>>;
@@ -79,11 +141,8 @@ export function battle(setup: {
   const order = setup.order ?? Object.keys(setup.creatures);
   return saved({
     world: {
-      settled: 0,
-      round: 1,
-      order,
-      turn: order[0],
-      castWithSlot: [],
+      ...{ settled: 0, round: 1, order, turn: order[0] },
+      ...newTurn,
       creatures: Object.fromEntries(
         Object.entries(setup.creatures).map(([id, given]) => [
           id,
@@ -110,7 +169,7 @@ export function take(core: Core, save: Save, input: Input): Save {
   const { world } = now;
   if ("action" in input)
     return { ...save, world, action: input.action, answers: [] };
-  if ("turn" in input) world.turn = input.turn;
+  if ("turn" in input) Object.assign(world, newTurn, { turn: input.turn });
   else world.creatures[input.sight.of].cannotSee = input.sight.cannotSee;
   return { ...save, world, action: { kind: "nothing" }, answers: [] };
 }

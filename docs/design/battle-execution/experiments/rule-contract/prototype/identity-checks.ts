@@ -2,8 +2,8 @@
 // Core and on broken ones.
 import { isDeepStrictEqual } from "node:util";
 import type { Action, Answer, Instance, Opened, Question, Save } from "./core";
-import { held, play, scenes } from "./frozen";
-import { battle, documents, inputs, read, saved, take } from "./table";
+import { play, scenes } from "./frozen";
+import { battle, documents, held, inputs, read, saved, take } from "./table";
 import type { Core } from "./table";
 
 export type Checked = Readonly<{ line: string; problem: string | undefined }>;

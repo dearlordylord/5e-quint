@@ -186,46 +186,6 @@ const SHEETS: Record<string, Partial<Creature>> = {
   wizard: { spellSaveDc: cast.wizard.spellSaveDc },
 };
 
-/** Where a rule begins something. It must be one place, or it must be named. */
-export function begunBy(
-  rule: string,
-  texts: ReadonlyMap<string, unknown> = documents,
-): string {
-  const find = (at: any, path: string): string[] =>
-    typeof at !== "object" || at === null
-      ? []
-      : at.kind === "begin"
-        ? [path]
-        : Object.entries(at).flatMap(([key, value]) =>
-            find(value, `${path}/${key}`),
-          );
-  const [place, another] = find(texts.get(rule), "");
-  if (!place || another)
-    throw new Error(`${rule} doesn't begin one thing: ${place}, ${another}`);
-  return place;
-}
-export const held = (on: string, rule: string, item?: string): Instance => ({
-  id: `${on}'s ${rule}`,
-  rule,
-  at: "",
-  on,
-  ...(item ? { item } : {}),
-});
-export const begun = (
-  rule: string,
-  on: string,
-  source: string,
-  rounds: number,
-): Instance => ({
-  id: `${source}'s ${rule} on ${on}`,
-  rule,
-  at: begunBy(rule),
-  on,
-  source,
-  until: { turnOf: source, fromRound: rounds },
-  ...(rounds === 10 ? { concentration: true } : {}),
-});
-
 function worldOf({ start }: Scene): World {
   const ids = [
     ...new Set(

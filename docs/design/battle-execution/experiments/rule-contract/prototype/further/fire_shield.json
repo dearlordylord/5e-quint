@@ -1,0 +1,162 @@
+{
+  "id": "fire_shield",
+  "name": "Fire Shield",
+  "srd": [
+    {
+      "at": "spells.md:2466",
+      "quote": "10 minutes"
+    },
+    {
+      "at": "spells.md:2470",
+      "quote": "The flames provide you with a warm shield or a chill shield, as you choose. The warm shield grants you Resistance to Cold damage, and the chill shield grants you Resistance to Fire damage."
+    },
+    {
+      "at": "spells.md:2472",
+      "quote": "In addition, whenever a creature within 5 feet of you hits you with a melee attack roll, the shield erupts with flame. The attacker takes 2d8 Fire damage from a warm shield or 2d8 Cold damage from a chill shield."
+    }
+  ],
+  "omits": [
+    "shedding Bright Light in a 10-foot radius and Dim Light for an additional 10 feet"
+  ],
+  "spell": {
+    "level": 4,
+    "time": "action"
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "me"
+      },
+      "do": [
+        {
+          "kind": "choose",
+          "by": "me",
+          "options": [
+            {
+              "name": "warm shield",
+              "do": [
+                {
+                  "kind": "begin",
+                  "on": "me",
+                  "lasts": {
+                    "kind": "timed",
+                    "value": {
+                      "amount": 10,
+                      "unit": "minute"
+                    }
+                  },
+                  "statements": [
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "resistance",
+                        "to": "cold"
+                      }
+                    },
+                    {
+                      "kind": "after",
+                      "event": {
+                        "kind": "attack_hit",
+                        "attacker": "another",
+                        "target": "me",
+                        "weapon": {
+                          "is": "melee"
+                        }
+                      },
+                      "if": [
+                        {
+                          "kind": "within_feet",
+                          "from": "me",
+                          "to": "attacker",
+                          "feet": 5
+                        }
+                      ],
+                      "wait": "until_the_attack_is_over",
+                      "do": [
+                        {
+                          "kind": "damage",
+                          "dealer": "me",
+                          "to": "attacker",
+                          "amount": {
+                            "kind": "dice",
+                            "count": 2,
+                            "sides": 8,
+                            "plus": 0
+                          },
+                          "type": "fire"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "chill shield",
+              "do": [
+                {
+                  "kind": "begin",
+                  "on": "me",
+                  "lasts": {
+                    "kind": "timed",
+                    "value": {
+                      "amount": 10,
+                      "unit": "minute"
+                    }
+                  },
+                  "statements": [
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "resistance",
+                        "to": "fire"
+                      }
+                    },
+                    {
+                      "kind": "after",
+                      "event": {
+                        "kind": "attack_hit",
+                        "attacker": "another",
+                        "target": "me",
+                        "weapon": {
+                          "is": "melee"
+                        }
+                      },
+                      "if": [
+                        {
+                          "kind": "within_feet",
+                          "from": "me",
+                          "to": "attacker",
+                          "feet": 5
+                        }
+                      ],
+                      "wait": "until_the_attack_is_over",
+                      "do": [
+                        {
+                          "kind": "damage",
+                          "dealer": "me",
+                          "to": "attacker",
+                          "amount": {
+                            "kind": "dice",
+                            "count": 2,
+                            "sides": 8,
+                            "plus": 0
+                          },
+                          "type": "cold"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

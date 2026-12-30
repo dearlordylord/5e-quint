@@ -8,18 +8,17 @@ import type {
   Creature,
   Instance,
 } from "./core";
-import { begun, held } from "./frozen";
-import { battle, documents, saved, take } from "./table";
+import { battle, begun, documents, held, saved, take } from "./table";
 import type { Core } from "./table";
 
 type Asks = Readonly<{
   /** `about` and the decider of the only question that may be open now. */
   asks: readonly [about: string, decider: string];
-  /** For a choice, the label of the chosen option. */
+  /** For a choice, the label of the chosen option, or the labels. */
   answer: Answer;
   options?: readonly string[];
 }>;
-type OwnScene = Readonly<{
+export type OwnScene = Readonly<{
   id: string;
   /** What the SRD says, with the line that decides it. */
   because: string;
@@ -27,12 +26,18 @@ type OwnScene = Readonly<{
   rules: readonly Instance[];
   documents?: readonly unknown[];
   reading?: ConcentrationReading;
-  steps: readonly (Action | Asks | Readonly<{ refused: Action }>)[];
+  steps: readonly (
+    | Action
+    | Asks
+    | Readonly<{ refused: Action }>
+    /** Uses what a rule lets this creature do now, by its name. */
+    | Readonly<{ uses: string; who: string; among: readonly string[] }>
+  )[];
   /** The part of the final world that matters. */
   end: Record<string, unknown>;
 }>;
 
-const swordsman: Partial<Creature> = {
+export const swordsman: Partial<Creature> = {
   hp: 50,
   maxHp: 50,
   weapons: {
@@ -45,21 +50,25 @@ const swordsman: Partial<Creature> = {
     },
   },
 };
-const caster: Partial<Creature> = { hp: 40, maxHp: 40, spellSaveDc: 13 };
-const attack = (attacker: string, target: string): Action => ({
+export const caster: Partial<Creature> = { hp: 40, maxHp: 40, spellSaveDc: 13 };
+export const attack = (attacker: string, target: string): Action => ({
   kind: "attack",
   attacker,
   target,
   weapon: "mace",
 });
-const cast = (caster: string, spell: string, target: string): Action => ({
+export const cast = (
+  caster: string,
+  spell: string,
+  ...targets: string[]
+): Action => ({
   kind: "cast",
   caster,
   spell,
-  target,
+  targets,
 });
-const endTurn: Action = { kind: "end_turn" };
-const asks = (
+export const endTurn: Action = { kind: "end_turn" };
+export const asks = (
   about: string,
   decider: string,
   answer: Answer,
@@ -335,22 +344,26 @@ export const ownScenes: readonly OwnScene[] = [
   {
     id: "out-of-reach",
     because:
-      "A Humanoid that you can see within 60 feet (spells.md:3212, 3216). You touch another creature (5880). An invalid target still costs the slot (236).",
+      "Choose a Humanoid that you can see within range (spells.md:3216, range 60 feet at 3212). You touch another creature (5880). None of these targets can be chosen, so nothing is cast and nothing is paid.",
     creatures: {
       cleric: { ...caster, slots: { 2: 4 }, cannotSee: ["ghost"] },
       far: { at: [65, 0] },
       ghost: { at: [30, 0] },
     },
-    rules: [held("cleric", "hold_person"), held("cleric", "warding_bond")],
-    steps: ["far", "ghost"]
-      .map((target) => cast("cleric", "hold_person", target))
-      .concat(
-        ["cleric", "ghost"].map((target) =>
-          cast("cleric", "warding_bond", target),
-        ),
-      )
-      .flatMap((casting) => [casting, endTurn, endTurn, endTurn]),
-    end: { begun: [], "cleric.slots": { 2: 0 } },
+    rules: [
+      held("cleric", "hold_person"),
+      held("cleric", "warding_bond"),
+      held("cleric", "flaming_sphere"),
+      begun("flaming_sphere", "far", "cleric", 10),
+    ],
+    steps: [
+      { refused: cast("cleric", "hold_person", "far") },
+      { refused: cast("cleric", "hold_person", "ghost") },
+      { refused: cast("cleric", "hold_person", "cleric", "cleric") },
+      { refused: cast("cleric", "warding_bond", "cleric") },
+      { refused: cast("cleric", "warding_bond", "ghost") },
+    ],
+    end: { begun: ["flaming_sphere"], "cleric.slots": { 2: 4 } },
   },
   {
     id: "turn-owner-orders",
@@ -404,6 +417,17 @@ export function playOwn(
     const question = now.state === "asks" ? now.question : undefined;
     if (!("asks" in step)) {
       if (question) return problem("the open question", question.id, "none");
+      if ("uses" in step) {
+        const { who, uses, among } = step;
+        const options = core.options(now.world, save.rules, who);
+        const names = options.map(({ name }) => name).toSorted();
+        if (!isDeepStrictEqual(names, among))
+          return problem(`what ${who} may use`, names, among);
+        const option = options.find(({ name }) => name === uses)!.id;
+        const action = { kind: "use", who, option } as const;
+        save = saved(take(core, save, { action }));
+        continue;
+      }
       if (!("refused" in step)) {
         save = saved(take(core, save, { action: step }));
         continue;
@@ -421,11 +445,14 @@ export function playOwn(
       return problem("the question", seen, step.asks);
     asked.push(question!.id);
     let { answer } = step;
-    if (question!.kind === "choose") {
-      const labels = question!.among.map(({ label }) => label).toSorted();
+    if (question!.kind === "choose" || question!.kind === "choose_some") {
+      const { among } = question!;
+      const labels = among.map(({ label }) => label).toSorted();
       if (!isDeepStrictEqual(labels, step.options))
         return problem("what is offered", labels, step.options);
-      answer = question!.among.find(({ label }) => label === answer)!.id;
+      const idOf = (wanted: unknown) =>
+        among.find(({ label }) => label === wanted)!.id;
+      answer = Array.isArray(answer) ? answer.map(idOf) : idOf(answer);
     }
     save = saved(take(core, save, { answer, to: question!.id }));
   }

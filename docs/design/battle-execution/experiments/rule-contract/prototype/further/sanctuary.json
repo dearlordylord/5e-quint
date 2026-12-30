@@ -1,0 +1,127 @@
+{
+  "id": "sanctuary",
+  "name": "Sanctuary",
+  "srd": [
+    {
+      "at": "spells.md:4707",
+      "quote": "1 minute"
+    },
+    {
+      "at": "spells.md:4709",
+      "quote": "You ward a creature within range. Until the spell ends, any creature who targets the warded creature with an attack roll or a damaging spell must succeed on a Wisdom saving throw or either choose a new target or lose the attack or spell. This spell doesn't protect the warded creature from areas of effect. The spell ends if the warded creature makes an attack roll, casts a spell, or deals damage."
+    }
+  ],
+  "omits": [
+    "or a damaging spell. (No word tells a damaging spell from another, so only attack rolls are answered.)"
+  ],
+  "spell": {
+    "level": 1,
+    "time": "bonus_action",
+    "targets": {
+      "who": "anyone",
+      "upTo": 1,
+      "if": [
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 30
+        }
+      ]
+    }
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "anyone"
+      },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "target",
+          "lasts": {
+            "kind": "timed",
+            "value": {
+              "amount": 1,
+              "unit": "minute"
+            }
+          },
+          "statements": [
+            {
+              "kind": "before",
+              "event": {
+                "kind": "attack_aimed",
+                "attacker": "another",
+                "target": "me",
+                "weapon": "any"
+              },
+              "do": [
+                {
+                  "kind": "save",
+                  "who": "attacker",
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "spell_save_dc",
+                    "of": "source"
+                  },
+                  "onFail": [
+                    {
+                      "kind": "cancel"
+                    },
+                    {
+                      "kind": "attack",
+                      "by": "attacker",
+                      "weapon": "of_this_attack",
+                      "at": "another",
+                      "orNobody": true
+                    }
+                  ],
+                  "onSuccess": []
+                }
+              ]
+            },
+            {
+              "kind": "end",
+              "when": {
+                "kind": "attack_hit",
+                "attacker": "me",
+                "target": "anyone",
+                "weapon": "any"
+              }
+            },
+            {
+              "kind": "end",
+              "when": {
+                "kind": "attack_missed",
+                "attacker": "me",
+                "target": "anyone",
+                "weapon": "any"
+              }
+            },
+            {
+              "kind": "end",
+              "when": {
+                "kind": "spell_cast",
+                "spell": "any",
+                "caster": "me",
+                "target": "anyone"
+              }
+            },
+            {
+              "kind": "end",
+              "when": {
+                "kind": "damage_dealt",
+                "dealer": "me",
+                "target": "anyone"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
