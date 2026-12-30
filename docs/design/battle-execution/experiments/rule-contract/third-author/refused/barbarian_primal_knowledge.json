@@ -1,0 +1,50 @@
+{
+  "id": "barbarian_primal_knowledge",
+  "name": "Primal Knowledge",
+  "srd": [
+    {
+      "at": "classes.md:282",
+      "quote": "You gain proficiency in another skill of your choice from the skill list available to Barbarians at level 1."
+    },
+    {
+      "at": "classes.md:284",
+      "quote": "while your Rage is active, you can channel primal power when you attempt certain tasks; whenever you make an ability check using one of the following skills, you can make it as a Strength check even if it normally uses a different ability: Acrobatics, Intimidation, Perception, Stealth, or Survival."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "proficiency",
+        "skill": {
+          "chosen": "skill"
+        }
+      }
+    },
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "use_ability",
+        "ability": "str",
+        "on": ["ability_check"],
+        "with": [
+          "acrobatics",
+          "intimidation",
+          "perception",
+          "stealth",
+          "survival"
+        ]
+      },
+      "while": [
+        {
+          "kind": "is_active",
+          "rule": {
+            "id": "barbarian_rage"
+          },
+          "who": "me"
+        }
+      ]
+    }
+  ]
+}

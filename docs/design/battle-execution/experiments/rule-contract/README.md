@@ -45,6 +45,8 @@ The [frozen expectations](expectations/README.md) for the first fight were writt
 
 The five kinds of statement stay fixed. The words inside them do not. A [count over a random sample](vocabulary/README.md) of 63 of the 246 battle Units at levels 1–5 needs 148 words, the last Units still add 1.2 words each, and half the words serve one Unit. The whole catalog would need roughly 270–410. This is not worse than today: for the same 59 Units the published Surface uses 169 words and the contract 136. The words look like the size of the rules text itself. So the contract cannot be defended as a small language. Its remaining claim is that Core orders, asks, charges and restores without knowing which rule a word came from. Thirty missing pieces in the sample are such general laws. The Units were coded by one person from the text, and nothing was played.
 
+[A third author with twelve randomly drawn Units](third-author/README.md) confirms the cost. One can be written whole, two in part, and nine do not decode, for want of 31 new words. That raises the estimate for the catalog to about 320–490. The laws of Core and the kinds of statement held. An outside author cannot work with this vocabulary yet, and a second vocabulary beside Surface would have to grow to the size of Surface. The next question is therefore whether the kernel can read what Surface already publishes.
+
 Two questions follow and are open. Is "you may do this at a price" a `give`? Twelve of 63 Units need it. May a `change` have a decider? If either counts as a sixth kind, the overturn condition below is met.
 
 ## What would overturn this

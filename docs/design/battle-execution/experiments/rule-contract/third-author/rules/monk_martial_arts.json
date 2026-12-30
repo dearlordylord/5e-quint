@@ -1,0 +1,46 @@
+{
+  "id": "monk_martial_arts",
+  "name": "Martial Arts",
+  "srd": [
+    {
+      "at": "classes.md:5137",
+      "quote": "You gain the following benefits while you are unarmed or wielding only Monk weapons and you aren't wearing armor or wielding a Shield."
+    },
+    {
+      "at": "classes.md:5139",
+      "quote": "You can make an Unarmed Strike as a Bonus Action."
+    },
+    {
+      "at": "classes.md:5141",
+      "quote": "You can roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons."
+    },
+    {
+      "at": "classes.md:5143",
+      "quote": "You can use your Dexterity modifier instead of your Strength modifier for the attack and damage rolls of your Unarmed Strikes and Monk weapons."
+    }
+  ],
+  "omits": [
+    "while you are unarmed or wielding only Monk weapons and you aren't wearing armor or wielding a Shield",
+    "You can roll 1d6 in place of the normal damage. (The sheet must say so. Here the Unarmed Strike is an item with a d6.)",
+    "You can use your Dexterity modifier instead of your Strength modifier. (The sheet must say so.)",
+    "when you use the Grapple or Shove option of your Unarmed Strike, you can use your Dexterity modifier"
+  ],
+  "statements": [
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "option",
+        "name": "Bonus Unarmed Strike",
+        "pay": ["bonus_action"],
+        "do": [
+          {
+            "kind": "attack",
+            "by": "me",
+            "weapon": "this_item",
+            "at": "another"
+          }
+        ]
+      }
+    }
+  ]
+}

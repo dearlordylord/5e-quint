@@ -1,0 +1,112 @@
+{
+  "id": "monk_martial_arts",
+  "name": "Martial Arts",
+  "srd": [
+    {
+      "at": "classes.md:5137",
+      "quote": "You gain the following benefits while you are unarmed or wielding only Monk weapons and you aren't wearing armor or wielding a Shield."
+    },
+    {
+      "at": "classes.md:5139",
+      "quote": "You can make an Unarmed Strike as a Bonus Action."
+    },
+    {
+      "at": "classes.md:5141",
+      "quote": "You can roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons."
+    },
+    {
+      "at": "classes.md:5143",
+      "quote": "You can use your Dexterity modifier instead of your Strength modifier for the attack and damage rolls of your Unarmed Strikes and Monk weapons."
+    }
+  ],
+  "omits": [
+    "when you use the Grapple or Shove option of your Unarmed Strike, you can use your Dexterity modifier"
+  ],
+  "statements": [
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "option",
+        "name": "Bonus Unarmed Strike",
+        "pay": ["bonus_action"],
+        "do": [
+          {
+            "kind": "attack",
+            "by": "me",
+            "weapon": "unarmed_strike",
+            "at": "another"
+          }
+        ]
+      },
+      "while": [
+        {
+          "kind": "wears_no_armor",
+          "who": "me"
+        },
+        {
+          "kind": "wields_no_shield",
+          "who": "me"
+        },
+        {
+          "kind": "wields_only",
+          "who": "me",
+          "weapons": "monk_weapons"
+        }
+      ]
+    },
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "use_ability",
+        "ability": "dex",
+        "on": ["attack_roll", "damage_roll"],
+        "with": ["unarmed_strike", "monk_weapons"]
+      },
+      "while": [
+        {
+          "kind": "wears_no_armor",
+          "who": "me"
+        },
+        {
+          "kind": "wields_no_shield",
+          "who": "me"
+        },
+        {
+          "kind": "wields_only",
+          "who": "me",
+          "weapons": "monk_weapons"
+        }
+      ]
+    },
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "damage_die",
+        "die": {
+          "kind": "by_level",
+          "of": "monk",
+          "sides": {
+            "1": 6,
+            "5": 8
+          }
+        },
+        "with": ["unarmed_strike", "monk_weapons"]
+      },
+      "while": [
+        {
+          "kind": "wears_no_armor",
+          "who": "me"
+        },
+        {
+          "kind": "wields_no_shield",
+          "who": "me"
+        },
+        {
+          "kind": "wields_only",
+          "who": "me",
+          "weapons": "monk_weapons"
+        }
+      ]
+    }
+  ]
+}
