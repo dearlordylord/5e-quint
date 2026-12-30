@@ -18,7 +18,6 @@ import {
   resolveSpellDamageRollWithCurses,
   type SpellCurseDamage,
   spellCurseDamageRidersForTargets,
-  spellCurseDamageTo,
   withSpellCurseDamageRiders,
 } from "./spell-curse-damage.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
@@ -45,7 +44,6 @@ import {
   type BattleFill,
   type BattleHoleId,
   type BattleRolledDiceFill,
-  type BattleOrdinaryHole,
   type BattleResolutionResult,
   type BattleState,
   type BonusActionSpellBattleResolutionInput,
@@ -68,7 +66,6 @@ import {
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
-import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import type { CombatantId } from "../identity.ts";
 import {
@@ -87,7 +84,6 @@ import {
 } from "./attack-roll.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
-  concentrationSavingThrowFillForDamagedTarget,
   damageLifecycleConcentrationSavingThrowHoles,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
@@ -96,8 +92,9 @@ import {
 import {
   resolveDamageRelationshipSequence,
   pendingDamageRelationshipResult,
-  damageRelationshipFillBelongsToEvent,
 } from "./damage-relationship-decisions.ts";
+import type { DamageQuestionKeys } from "./damage-lifecycle-answers.ts";
+import { dealSpellDamageToSeveralCreatures } from "./spell-damage-to-several-creatures.ts";
 import {
   damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
@@ -105,9 +102,6 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
-  damageByTypeWithCurseDamage,
-  damageTakenByTarget,
-  type DamageTaken,
 } from "./damage-helpers.ts";
 import {
   spellAttackRollAfterRollDecisions,
@@ -136,7 +130,6 @@ import {
 } from "./targeting-save-interdiction.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
-  resolvedSpellDamageApplication,
   spellDamageApplication,
   spellAttackRollHole,
   spellBurstDamageByType,
@@ -1448,24 +1441,7 @@ function resolveAttackBurstBurstStage(
   if (roll.tag !== "continue") return roll;
   const penalty = resolveAttackBurstSourcePenalty(roll);
   if (penalty.tag !== "continue") return penalty;
-  return resolveAttackBurstDamageLifecycle(penalty);
-}
-
-function resolveAttackBurstDamageLifecycle(
-  context: Extract<
-    ReturnType<typeof resolveAttackBurstSourcePenalty>,
-    { tag: "continue" }
-  >,
-): BattleResolutionResult {
-  const dispositions = resolveAttackBurstDispositions(context);
-  if (dispositions.tag !== "continue") return dispositions;
-  const concentration = resolveAttackBurstConcentration(dispositions);
-  if (concentration.tag !== "continue") return concentration;
-  const repeat = resolveAttackBurstRepeatSaves(concentration);
-  if (repeat.tag !== "continue") return repeat;
-  const damage = applyAttackBurstDamage(repeat);
-  if (damage.tag !== "continue") return damage;
-  return finishAttackBurstDamage(damage);
+  return dealAttackBurstDamage(penalty);
 }
 
 function prepareAttackBurstContinuation(
@@ -1696,403 +1672,64 @@ function resolveAttackBurstSourcePenalty(
   return { ...context, burstSourcePenalty };
 }
 
-function resolveAttackBurstDispositions(
+function dealAttackBurstDamage(
   context: Extract<
     ReturnType<typeof resolveAttackBurstSourcePenalty>,
     { tag: "continue" }
   >,
-) {
-  const {
-    input,
-    damagedByAttack,
-    failedTargets,
-    burstSourcePenalty,
-    burstDamageRollResolution,
-  } = context;
-  const burstDamageByTargetId = new Map(
-    failedTargets.flatMap((targetId): readonly [CombatantId, DamageTaken][] => {
-      const burstTarget = damagedByAttack.combatants.get(targetId);
-      /* v8 ignore start -- @preserve -- Internal replay invariant: validated Ice Knife save outcomes name roster targets, and a failed save reaches this projection only after the burst damage roll is filled. */
-      if (burstTarget === undefined || input.fillSet.damageRoll === undefined) {
-        return [];
-      }
-      /* v8 ignore stop -- @preserve */
-      return [
-        [
-          targetId,
-          damageTakenByTarget(
-            damagedByAttack,
-            burstTarget,
-            damageByTypeWithCurseDamage(
-              damagedByAttack,
-              burstSourcePenalty.damageByType,
-              spellCurseDamageTo(
-                burstDamageRollResolution.curseDamage,
-                targetId,
-              ),
-            ),
-          ),
-        ],
-      ];
-    }),
-  );
-  const burstDamageDispositionHoles = Array.from(
-    burstDamageByTargetId,
-    ([targetId, { damageAmount }]) => {
-      const burstTarget = damagedByAttack.combatants.get(targetId);
-      /* v8 ignore start -- @preserve -- Internal replay invariant: burstDamageByTargetId contains only targets retained from the immediately preceding validated roster projection. */
-      if (burstTarget === undefined) {
-        return null;
-      }
-      /* v8 ignore stop -- @preserve */
-      return zeroHitPointReplacementDispositionHole({
-        state: damagedByAttack,
-        damageSourceId: input.actorId,
-        target: burstTarget,
-        damageAmount,
-        holeKey: attackBurstDamageDispositionHoleKey("burst", targetId),
-      });
-    },
-  ).flatMap((hole) => (hole === null ? [] : [hole]));
-  const damageDispositionHoles = burstDamageDispositionHoles;
-  const damageDispositionValidation = damageDispositionFillsValidation({
-    holes: damageDispositionHoles,
-    fills: input.fillSet.damageDispositions,
+): BattleResolutionResult {
+  const { input, damagedByAttack, failedTargets, burstSourcePenalty } = context;
+  const dealt = dealSpellDamageToSeveralCreatures({
+    state: damagedByAttack,
+    casterId: input.actorId,
+    // Nobody is damaged, and nothing asked, unless the burst was rolled.
+    damageRollHoleId: input.fillSet.damageRoll?.holeId ?? ATTACK_ROLL_HOLE_ID,
+    creatures: failedTargets.map((targetId) => ({
+      targetId,
+      damageByType: burstSourcePenalty.damageByType,
+    })),
+    curseDamage: context.burstDamageRollResolution.curseDamage,
+    fillSet: input.fillSet,
+    questionKeys: attackBurstQuestionKeys,
   });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (damageDispositionValidation !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      damageDispositionValidation,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const missingBurstDamageDispositionHoles = burstDamageDispositionHoles.filter(
-    (hole) =>
-      damageDispositionFillFor(input.fillSet.damageDispositions, hole) ===
-      undefined,
-  );
-  if (isReadonlyArrayNonEmpty(missingBurstDamageDispositionHoles)) {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingBurstDamageDispositionHoles,
-    );
-  }
-  return { ...context, burstDamageByTargetId, burstDamageDispositionHoles };
-}
-
-function resolveAttackBurstConcentration(
-  context: Extract<
-    ReturnType<typeof resolveAttackBurstDispositions>,
-    { tag: "continue" }
-  >,
-) {
-  const { input, damagedByAttack, burstDamageByTargetId } = context;
-  const concentrationDamageByTargetId = burstDamageByTargetId;
-  const concentrationSaves = Array.from(
-    concentrationDamageByTargetId,
-    ([targetId, { damageAmount }]) => {
-      const damagedTarget = damagedByAttack.combatants.get(targetId);
-      /* v8 ignore start -- @preserve -- Internal replay invariant: concentrationDamageByTargetId contains only this burst occurrence's validated damaged targets. */
-      if (damagedTarget === undefined) {
-        return [];
-      }
-      /* v8 ignore stop -- @preserve */
-      return damageLifecycleConcentrationSavingThrowHoles({
-        state: damagedByAttack,
-        target: damagedTarget,
-        damageAmount,
-      }).map(burstConcentrationHole);
-    },
-  ).flat();
-  const missingConcentrationSaves = concentrationSaves.filter(
-    (concentrationSave) =>
-      concentrationSavingThrowFillFor(
-        input.fillSet.concentrationSavingThrows,
-        concentrationSave,
-      ) === undefined,
-  );
-  if (isReadonlyArrayNonEmpty(missingConcentrationSaves)) {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingConcentrationSaves,
-    );
-  }
-  const concentrationSaveIds = new Set<BattleHoleId>(
-    concentrationSaves.map((concentrationSave) => concentrationSave.holeId),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    input.fillSet.concentrationSavingThrows.some(
-      (fill) => !concentrationSaveIds.has(fill.holeId),
-    )
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Concentration Saving Throw fill is only valid for a concentrating damaged target.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  return {
-    ...context,
-    concentrationDamageByTargetId,
-  };
-}
-
-function resolveAttackBurstRepeatSaves(
-  context: Extract<
-    ReturnType<typeof resolveAttackBurstConcentration>,
-    { tag: "continue" }
-  >,
-) {
-  const { input, damagedByAttack, failedTargets, burstDamageByTargetId } =
-    context;
-  const burstStagedConditionSaveChecks = failedTargets.map((targetId) => {
-    const damagedTarget = damagedByAttack.combatants.get(targetId);
-    const damageAmount = burstDamageByTargetId.get(targetId)?.damageAmount ?? 0;
-    const burstDamageEventKey = saveGatedConditionDamageOccurrenceKeyForHole(
-      attackBurstDamageDispositionHoleKey("burst", targetId).holeId,
-    );
-    /* v8 ignore start -- @preserve -- Internal replay invariant: failedTargets was validated against the battle roster, and attack damage application preserves those combatants. */
-    if (damagedTarget === undefined) {
-      return { tag: "ok" as const, holes: [] };
-    }
-    /* v8 ignore stop -- @preserve */
-    const holes =
-      damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-        state: damagedByAttack,
-        target: damagedTarget,
-        damageAmount,
-        damageOccurrenceKey: burstDamageEventKey,
-      });
-    return damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck(
-      {
-        state: damagedByAttack,
-        target: damagedTarget,
-        damageAmount,
-        fills: fillsMatchingHoleIds(
-          input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-          holes,
-        ),
-        damageOccurrenceKey: burstDamageEventKey,
-      },
-    );
-  });
-  const invalidBurstStagedConditionSaveCheck =
-    burstStagedConditionSaveChecks.find((check) => check.tag === "invalid");
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (invalidBurstStagedConditionSaveCheck?.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      invalidBurstStagedConditionSaveCheck.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const missingBurstStagedConditionSaveHoles: BattleOrdinaryHole[] =
-    burstStagedConditionSaveChecks.flatMap((check) =>
-      check.tag === "needsHoles"
-        ? check.holes.map((hole): BattleOrdinaryHole => hole)
-        : [],
-    );
-  if (isReadonlyArrayNonEmpty(missingBurstStagedConditionSaveHoles)) {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingBurstStagedConditionSaveHoles,
-    );
-  }
-  const stagedConditionSaveHoleIds = new Set<BattleHoleId>(
-    [
-      ...burstStagedConditionSaveChecks.flatMap((check) =>
-        check.tag === "invalid" ? [] : check.holes,
-      ),
-    ].map((hole) => hole.holeId),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.some(
-      (fill) => !stagedConditionSaveHoleIds.has(fill.holeId),
-    )
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "damage-triggered repeat-save condition damage repeat save fill must match a requested damaged target.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  return context;
-}
-
-function applyAttackBurstDamage(
-  context: Extract<
-    ReturnType<typeof resolveAttackBurstRepeatSaves>,
-    { tag: "continue" }
-  >,
-) {
-  const {
-    input,
-    damagedByAttack,
-    failedTargets,
-    burstDamageByTargetId,
-    burstDamageDispositionHoles,
-    concentrationDamageByTargetId,
-  } = context;
-  const burstEvent = input.fillSet.damageRoll?.holeId;
-  const burstRelated =
-    burstEvent === undefined
-      ? { tag: "ok" as const, state: damagedByAttack }
-      : resolveDamageRelationshipSequence({
-          state: damagedByAttack,
-          items: failedTargets,
-          application: (state, targetId) => {
-            const damage = burstDamageByTargetId.get(targetId);
-            const damagedTarget = state.combatants.get(targetId);
-            /* v8 ignore start -- @preserve -- Internal replay invariant: every failed Ice Knife save target is retained in burstDamageByTargetId with its roster combatant before burst application. */
-            if (damage === undefined || damagedTarget === undefined) {
-              return undefined;
-            }
-            /* v8 ignore stop -- @preserve */
-            const { damageAmount } = damage;
-            const concentrationLifecycleHoles =
-              damageLifecycleConcentrationSavingThrowHoles({
-                state,
-                target: damagedTarget,
-                damageAmount:
-                  concentrationDamageByTargetId.get(targetId)?.damageAmount ??
-                  damageAmount,
-              });
-            const concentrationLifecycleFills = fillsMatchingHoleIds(
-              input.fillSet.concentrationSavingThrows,
-              concentrationLifecycleHoles.map(burstConcentrationHole),
-            ).map(legacyConcentrationFill);
-            const burstDamageEventKey =
-              saveGatedConditionDamageOccurrenceKeyForHole(
-                attackBurstDamageDispositionHoleKey("burst", targetId).holeId,
-              );
-            const stagedConditionLifecycleFills = fillsMatchingHoleIds(
-              input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-              damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-                state,
-                target: damagedTarget,
-                damageAmount,
-                damageOccurrenceKey: burstDamageEventKey,
-              }),
-            );
-
-            return resolvedSpellDamageApplication(
-              state,
-              {
-                ...damage,
-                targetId,
-                spellDamageReductionConsumption: { kind: "none" },
-              },
-              false,
-              {
-                concentrationSavingThrow:
-                  concentrationSavingThrowFillForDamagedTarget(
-                    concentrationLifecycleFills,
-                    concentrationLifecycleHoles,
-                    targetId,
-                  ),
-                linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-                  concentrationLifecycleFills,
-                damageDisposition: damageDispositionForTarget(
-                  burstDamageDispositionHoles,
-                  input.fillSet.damageDispositions,
-                  targetId,
-                ),
-                saveGatedConditionDamageRepeatSave: {
-                  kind: "repeatSave",
-                  fills: stagedConditionLifecycleFills,
-                  occurrenceKey: burstDamageEventKey,
-                },
-                damageSourceId: input.actorId,
-                spatialFacts: input.fillSet.targetSpatialFacts,
-              },
-            );
-          },
-          damageEventHoleId: burstEvent,
-          fills: input.fillSet.damageRelationshipDecisions
-            .receivedFills()
-            .filter(
-              (fill) =>
-                input.fillSet.attackBurstDamageRoll === undefined ||
-                !damageRelationshipFillBelongsToEvent(
-                  fill,
-                  input.fillSet.attackBurstDamageRoll.holeId,
-                ),
-            ),
-          scope: { kind: "targets", targetIds: failedTargets },
-        });
-  if (burstRelated.tag !== "ok")
-    return pendingDamageRelationshipResult(burstRelated, {
+  if (dealt.tag !== "ok")
+    return pendingDamageRelationshipResult(dealt, {
       errorState: input.input.state,
       awaitState: input.input.state,
       subject: input.input.subject,
     });
-  const damagedByBurst = burstRelated.state;
-
-  return { ...context, damagedByBurst };
-}
-
-function finishAttackBurstDamage(
-  context: Extract<
-    ReturnType<typeof applyAttackBurstDamage>,
-    { tag: "continue" }
-  >,
-): BattleResolutionResult {
-  const { input, failedTargets, burstDamageByTargetId, damagedByBurst } =
-    context;
-  const afterResources = damagedByBurst;
-
-  const afterDamageEvents: BattleAfterDamageEvent[] = [
-    ...failedTargets.flatMap((targetId): readonly BattleAfterDamageEvent[] => {
-      const damageAmount = burstDamageByTargetId.get(targetId)?.damageAmount;
-      return damageAmount === undefined || damageAmount <= 0
-        ? []
-        : [
-            {
-              damageSourceId: input.actorId,
-              damagedId: targetId,
-              damageAmount: toDamageAmount(damageAmount),
-              reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-                facts: input.fillSet.targetSpatialFacts,
-                damagedId: targetId,
-                damageSourceId: input.actorId,
-              }),
-            },
-          ];
-    }),
-  ];
-  const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
-    state: afterResources,
+  return openAfterDamageSequenceInterruptWindow({
+    state: dealt.state,
     subject: input.input.subject,
-    events: afterDamageEvents,
+    events: dealt.damageResults
+      .filter(({ amount }) => amount > 0)
+      .map(({ targetId, amount }) => ({
+        damageSourceId: input.actorId,
+        damagedId: targetId,
+        damageAmount: amount,
+        reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+          facts: input.fillSet.targetSpatialFacts,
+          damagedId: targetId,
+          damageSourceId: input.actorId,
+        }),
+      })),
     objectDamages: [],
     objectIgnitions: [],
     droppedObjects: [],
     // The explosion is a new damage occurrence after the hit's Reactions.
     handledInterruptTrigger: undefined,
   });
-  if (afterDamageReactionWindow.tag === "needsHoles") {
-    return afterDamageReactionWindow;
-  }
+}
 
+/** The burst can damage the creature that the shard hit, so it asks its own. */
+function attackBurstQuestionKeys(targetId: CombatantId): DamageQuestionKeys {
+  const holeKey = attackBurstDamageDispositionHoleKey("burst", targetId);
   return {
-    tag: "resolved",
-    state: afterResources,
-    snapshot: snapshotBattle(afterResources),
+    holeKey,
+    holeOf: burstConcentrationHole,
+    damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
+      holeKey.holeId,
+    ),
   };
 }
 
@@ -2159,14 +1796,4 @@ function burstConcentrationHole(
 ): import("../battle-state-execution.ts").BattleConcentrationSavingThrowHole {
   const id = `battle:spell:attack-burst-burst:${base.holeId}`;
   return { ...base, holeId: holeId(id), holeInstanceKey: holeInstanceKey(id) };
-}
-function legacyConcentrationFill(
-  fill: Extract<BattleFill, { kind: "concentrationSavingThrow" }>,
-): Extract<BattleFill, { kind: "concentrationSavingThrow" }> {
-  return {
-    ...fill,
-    holeId: holeId(
-      String(fill.holeId).replace(/^battle:spell:attack-burst-burst:/, ""),
-    ),
-  };
 }

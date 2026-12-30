@@ -1284,25 +1284,9 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       subject: act.subject,
       fills: [allocationFill, damageFill],
     });
-    const concentrationSave = requireResultHole(
-      awaitingRepeatSave,
-      "concentrationSavingThrow",
-    );
-    expect(concentrationSave).toMatchObject({
-      combatantId: spellCasterId,
-      damageAmount: 3,
-    });
-    const awaitingLaughterSave = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [
-        allocationFill,
-        damageFill,
-        concentrationSavingThrowFill(concentrationSave, true),
-      ],
-    });
+    // The damage that the bond passes on follows the damage it shares (A172).
     const repeatSave = requireResultHole(
-      awaitingLaughterSave,
+      awaitingRepeatSave,
       "savingThrowOutcome",
     );
     expect(repeatSave).toMatchObject({
@@ -1311,6 +1295,25 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       },
       targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
     });
+    const repeatSaveFill = savingThrowOutcomeFill(repeatSave, [
+      {
+        targetId: spellTargetId,
+        succeeded: true,
+        withoutRoll: true as const,
+      },
+    ]);
+    const concentrationSave = requireResultHole(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [allocationFill, damageFill, repeatSaveFill],
+      }),
+      "concentrationSavingThrow",
+    );
+    expect(concentrationSave).toMatchObject({
+      combatantId: spellCasterId,
+      damageAmount: 3,
+    });
 
     const resolved = resolveBattleSubject({
       state,
@@ -1318,14 +1321,8 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       fills: [
         allocationFill,
         damageFill,
+        repeatSaveFill,
         concentrationSavingThrowFill(concentrationSave, true),
-        savingThrowOutcomeFill(repeatSave, [
-          {
-            targetId: spellTargetId,
-            succeeded: true,
-            withoutRoll: true as const,
-          },
-        ]),
       ],
     });
     expect(resolved).toMatchObject({ tag: "resolved" });

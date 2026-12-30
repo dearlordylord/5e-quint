@@ -89,16 +89,21 @@ export function damageLifecycleAnswers({
   }
 }
 
+/** What tells the questions of one damage from those of another. */
+export type DamageQuestionKeys = {
+  readonly damageOccurrenceKey: ReturnType<
+    typeof saveGatedConditionDamageOccurrenceKeyForHole
+  >;
+} & Pick<Parameters<typeof damageLifecycleConcentrationAnswers>[0], "holeOf"> &
+  Pick<Parameters<typeof zeroHitPointReplacementDispositionHole>[0], "holeKey">;
+
 /**
  * The same questions for one of several damages. It reads only the fills that
  * answer them, so the caller checks that no other fill is left over.
  */
 export function damageApplicationAnswers(
-  input: Omit<DamageLifecycleInput, "subject" | "damageRollHoleId"> & {
-    readonly damageOccurrenceKey: ReturnType<
-      typeof saveGatedConditionDamageOccurrenceKeyForHole
-    >;
-  },
+  input: Omit<DamageLifecycleInput, "subject" | "damageRollHoleId"> &
+    DamageQuestionKeys,
 ):
   | AnsweredDamage
   | {

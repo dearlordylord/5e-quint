@@ -18,10 +18,11 @@
 // - #1540: a caster can end Concentration on another creature's turn, too. Here
 //   it ends only on the caster's own turn.
 // - #1427: three features deal damage and ask for no save. None is used here.
-// - #1593: two creatures save their Concentration at the same time. The one
-//   whose turn it is orders the saves (rules-glossary.md:1297), so if the caster
-//   of Bless fails first, the other save has no d4. The battle keeps the d4. Only
-//   that d4 isn't compared.
+//
+// One roll of the cone can hurt both casters. The one whose turn it is orders what
+// follows (rules-glossary.md:1297), and the second is damaged on what the first
+// damage left (ASSUMPTIONS.md A172). So if the caster of Bless is struck first and
+// fails its save, the other save has no d4 (#1593).
 //
 // Also not compared:
 // - #1241: how long a spell lasts. No walk reaches its end.
@@ -36,19 +37,8 @@ module battleRuntimeConcentrationBreakTeardownMbt {
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
   import zeroHitPointLifecycle.* from "../shared-algebras/proofs/rule-core/zero-hit-point-lifecycle"
 
-  type Damage = { first: int, second: int }
-
-  type BlessDie =
-    | AddsBlessDie
-    | NoBlessDie
-    | OrderOfSavesDecides
-
-  type ConcentrationSave = {
-    creature: Creature,
-    damage: int,
-    dc: int,
-    blessDie: BlessDie,
-  }
+  // One creature's damage from the cone.
+  type Strike = { creature: Creature, damage: int }
 
   type Question =
     | NoQuestion
@@ -56,7 +46,8 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     | SpiritualWeaponAttack({ blessed: bool, advantage: bool })
     | HoldPersonRepeatSave({ creature: Creature, caster: Creature, blessed: Set[Creature] })
     | ConeOfColdSave({ dice: int, blessed: Set[Creature] })
-    | ConcentrationSaves({ damage: Damage, saves: Set[ConcentrationSave] })
+    // The save against the damage of `strike`, and the damage still to come.
+    | ConcentrationSave({ strike: Strike, dc: int, blessed: bool, later: List[Strike] })
     | DeathSave({ creature: Creature, blessed: Set[Creature] })
 
   type OfferedSpell =
@@ -103,20 +94,6 @@ module battleRuntimeConcentrationBreakTeardownMbt {
 
   pure def blessed(battle: ConcentrationBattle): Set[Creature] =
     creatures.filter(creature => isUnder(battle, creature, Bless))
-
-  // Bless can end before a creature saves only if its caster saves, too.
-  pure def blessDieOf(
-    battle: ConcentrationBattle,
-    creature: Creature,
-    savers: Set[Creature],
-  ): BlessDie = {
-    val casters = spellsOn(battle, creature)
-      .filter(effect => effect.spell == Bless)
-      .map(effect => effect.caster)
-    if (casters == Set()) NoBlessDie
-    else if (casters.subseteq(savers.exclude(Set(creature)))) OrderOfSavesDecides
-    else AddsBlessDie
-  }
 
   // spells.md:1144, 1146: 8d8, and 1d8 more for each slot level above 5.
   pure def coneOfColdDice(slotLevel: int): int = 8 + slotLevel - 5
@@ -320,22 +297,47 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     }
   }
 
-  pure def afterCone(
+  // Deals the damage that asks for no save, up to the first that does. The cone
+  // holds two creatures at most.
+  pure def afterStrikes(
     battle: ConcentrationBattle,
-    damage: Damage,
-    firstSucceeded: bool,
-    secondSucceeded: bool,
-  ): ConcentrationBattle = {
-    val firstStruck =
-      if (damage.first == 0) battle
-      else afterDamage(battle, FirstCaster, damage.first, firstSucceeded)
-    if (damage.second == 0) firstStruck
-    else afterDamage(firstStruck, SecondCaster, damage.second, secondSucceeded)
+    strikes: List[Strike],
+  ): { battle: ConcentrationBattle, question: Question } = {
+    val reached = [1, 2].foldl({ battle: battle, due: strikes }, (now, _) =>
+      if (now.due.length() == 0 or concentrates(now.battle, now.due[0].creature)) now
+      else {
+        battle:
+          afterDamage(now.battle, now.due[0].creature, now.due[0].damage, true),
+        due: now.due.tail(),
+      }
+    )
+    {
+      battle: reached.battle,
+      question:
+        if (reached.due.length() == 0) NoQuestion
+        else ConcentrationSave({
+          strike: reached.due[0],
+          dc: concentrationSavingThrowDc(reached.due[0].damage),
+          blessed: isUnder(reached.battle, reached.due[0].creature, Bless),
+          later: reached.due.tail(),
+        }),
+    }
   }
 
-  // Who stands in the cone, who saves against it, and the one roll for both.
+  action dealStrikes(battle: ConcentrationBattle, strikes: List[Strike]): bool = {
+    val dealt = afterStrikes(battle, strikes)
+    sameTurn(dealt.battle, dealt.question)
+  }
+
+  // Who stands in the cone and in which order it strikes them, who saves against
+  // it, and the one roll for both.
   action doAnswerConeOfCold = {
-    nondet inCone = Set(Set(FirstCaster), Set(SecondCaster), Set(FirstCaster, SecondCaster)).oneOf()
+    nondet struck = Set(
+      [FirstCaster],
+      [SecondCaster],
+      [FirstCaster, SecondCaster],
+      [SecondCaster, FirstCaster],
+    ).oneOf()
     nondet firstSucceeds = Set(true, false).oneOf()
     nondet secondSucceeds = Set(true, false).oneOf()
     nondet firstDie = 1.to(8).oneOf()
@@ -343,30 +345,19 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     match qQuestion {
       | ConeOfColdSave(asked) => {
           val rolled = firstDie + (asked.dice - 1) * otherDice
-          pure def damageTo(creature: Creature, succeeds: bool): int =
-            if (not(inCone.contains(creature))) 0
-            else if (succeeds) rolled / 2
-            else rolled
-          val damage = {
-            first: damageTo(FirstCaster, firstSucceeds),
-            second: damageTo(SecondCaster, secondSucceeds),
+          pure def strikeOn(creature: Creature): Strike = {
+            creature: creature,
+            damage:
+              if (if (creature == FirstCaster) firstSucceeds else secondSucceeds)
+                rolled / 2
+              else rolled,
           }
-          val savers = inCone.filter(creature => concentrates(qBattle, creature))
-          val saves = savers.map(creature => {
-            val taken = if (creature == FirstCaster) damage.first else damage.second
-            {
-              creature: creature,
-              damage: taken,
-              dc: concentrationSavingThrowDc(taken),
-              blessDie: blessDieOf(qBattle, creature, savers),
-            }
-          })
+          val strikes =
+            struck.foldl(List(), (dealt, creature) => dealt.append(strikeOn(creature)))
           all {
-            inCone.subseteq(coneTargets(qBattle)),
-            if (saves == Set())
-              sameTurn(afterCone(qBattle, damage, true, true), NoQuestion)
-            else
-              sameTurn(qBattle, ConcentrationSaves({ damage: damage, saves: saves })),
+            struck.select(creature => not(coneTargets(qBattle).contains(creature)))
+              .length() == 0,
+            dealStrikes(qBattle, strikes),
           }
         }
       | _ => all { false, sameTurn(qBattle, NoQuestion) }
@@ -374,13 +365,12 @@ module battleRuntimeConcentrationBreakTeardownMbt {
   }
 
   action doSaveConcentration = {
-    nondet firstSucceeds = Set(true, false).oneOf()
-    nondet secondSucceeds = Set(true, false).oneOf()
+    nondet succeeded = Set(true, false).oneOf()
     match qQuestion {
-      | ConcentrationSaves(asked) =>
-          sameTurn(
-            afterCone(qBattle, asked.damage, firstSucceeds, secondSucceeds),
-            NoQuestion,
+      | ConcentrationSave(asked) =>
+          dealStrikes(
+            afterDamage(qBattle, asked.strike.creature, asked.strike.damage, succeeded),
+            asked.later,
           )
       | _ => all { false, sameTurn(qBattle, NoQuestion) }
     }

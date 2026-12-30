@@ -10,6 +10,7 @@ import {
 import {
   damageAmount as toDamageAmount,
   type DamageAmount,
+  type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 
 import type {
@@ -25,6 +26,7 @@ import type {
   BattleCreatureState,
   BattleFill,
   BattleHoleId,
+  BattleOrdinaryHole,
   BattleState,
   BattleTemporaryHitPointChoiceHole,
   BattleTemporaryHitPointChoiceFill,
@@ -637,22 +639,25 @@ export function resolveDamageRelationshipApplication(
   };
 }
 
-type PendingDamageRelationshipHoles = Extract<
-  DamageRelationshipApplicationResolution,
-  { readonly tag: "needsHoles" }
->["holes"];
+/** Damage that waits for an answer, or whose answers don't fit it. */
+export type UnansweredDamage =
+  | {
+      readonly tag: "needsHoles";
+      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+    }
+  | { readonly tag: "invalid"; readonly message: string };
 
 type PendingDamageRelationshipResult =
   | ReturnType<typeof invalidResult>
   | ReturnType<
-      typeof needsHolesResult<PendingDamageRelationshipHoles, BattleSubject>
+      typeof needsHolesResult<
+        ReadonlyNonEmptyArray<BattleOrdinaryHole>,
+        BattleSubject
+      >
     >;
 
 export function pendingDamageRelationshipResult(
-  pending: Exclude<
-    DamageRelationshipApplicationResolution,
-    { readonly tag: "ok" }
-  >,
+  pending: UnansweredDamage,
   input: {
     readonly errorState: BattleState;
     readonly awaitState: BattleState;
@@ -671,12 +676,12 @@ export function resolveDamageRelationshipSequence<Item>(input: {
     state: BattleState,
     item: Item,
     index: number,
-  ) => BattleHitPointDamageApplication | undefined;
+  ) => BattleHitPointDamageApplication | UnansweredDamage | undefined;
   readonly damageEventHoleId: BattleHoleId;
   readonly fills: readonly BattleFill[];
   readonly scope: DamageRelationshipApplicationInput["scope"];
 }):
-  | Exclude<DamageRelationshipApplicationResolution, { readonly tag: "ok" }>
+  | UnansweredDamage
   | {
       readonly tag: "ok";
       readonly state: BattleState;
@@ -690,6 +695,7 @@ export function resolveDamageRelationshipSequence<Item>(input: {
   for (const [index, item] of input.items.entries()) {
     const application = input.application(state, item, index);
     if (application === undefined) continue;
+    if ("tag" in application) return application;
     const resolved = resolveDamageRelationshipApplication({
       application,
       damageEventHoleId: input.damageEventHoleId,
