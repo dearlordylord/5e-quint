@@ -97,20 +97,14 @@ describe("the uses a magic weapon gets back at dawn", () => {
   });
 
   test("are listed once for each such weapon, with the copies that still have one", () => {
-    const listed = (weaponDawnUses: DawnUses) =>
-      weaponsWithDawnUse({
-        equipment: { ...equipment, weaponDawnUses },
-        unitLibrary,
-      });
-    expect(listed([])).toEqual([{ itemId: javelins, readyCopies: 3 }]);
-    expect(listed([spent(offHandJavelin, 2)])).toEqual([
-      { itemId: javelins, readyCopies: 1 },
-    ]);
+    const listed = (owner: RetainedCharacterEquipment) =>
+      weaponsWithDawnUse({ equipment: owner, unitLibrary });
+    expect(listed(equipment)).toEqual([{ itemId: javelins, readyCopies: 3 }]);
     expect(
-      weaponsWithDawnUse({
-        equipment: { owned: [ownedWeapon(plusOneJavelin)] },
-        unitLibrary,
-      }),
+      listed({ ...equipment, weaponDawnUses: [spent(offHandJavelin, 2)] }),
+    ).toEqual([{ itemId: javelins, readyCopies: 1 }]);
+    expect(
+      listed({ owned: [ownedWeapon(plusOneJavelin)], loadout: {} }),
     ).toEqual([]);
   });
 
