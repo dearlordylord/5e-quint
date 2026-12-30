@@ -193,7 +193,11 @@ const offersThatFail = (
   return [...reports, ...passes, ...releases];
 };
 
-export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
+export function huntTable(
+  initial: BattleRuntimeSession,
+  saved: boolean,
+  triesEveryOffer = true,
+) {
   let session = initial;
   let transaction: Transaction = null;
   let frontier: Needs["resolution"]["envelope"]["frontier"] | null = null;
@@ -231,7 +235,7 @@ export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
       session = result.resolution.session;
       transaction = result.transaction;
       frontier = result.resolution.envelope.frontier;
-      const failing = offersThatFail(result, asks());
+      const failing = triesEveryOffer ? offersThatFail(result, asks()) : [];
       if (failing.length > 0)
         throw new Error(`Offered, but can't be taken:\n${failing.join("\n")}`);
       if (saved)
