@@ -139,6 +139,9 @@ export function hellishRebuke(
       if (sourceSight === undefined) return;
       const distance = sourceSight.spatial?.distanceFeet;
       if (distance === undefined || distance > 60) return;
+      // The damage source is the spell's target, and a target "can't be behind
+      // Total Cover" (spells.md:228), even where the holder can see it.
+      if (sourceSight.spatial?.cover === "total") return;
       const sight = yield* read(
         fixtureObserverSight(holder, source, sourceSight),
       );
