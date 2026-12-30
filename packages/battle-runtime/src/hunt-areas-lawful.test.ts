@@ -309,7 +309,7 @@ describe.each(MODES)("0 Hit Points in an area, %s", (_mode, restore) => {
   test("Dark One's Blessing for two kills comes before the Rebuke", () => {
     // classes.md:9747: Charisma modifier 3 plus Warlock level 3.
     const unit = unitLibrary.requireUnit("warlock_dark_ones_blessing");
-    const levels = [{ className: "warlock" as const, level: classLevel(3) }];
+    const levels = [{ className: "warlock", level: classLevel(3) }] as const;
     const opened = started(
       who(W, 20, "warlock", ["burning_hands"], {
         classLevels: levels,
