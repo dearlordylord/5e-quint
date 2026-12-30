@@ -414,9 +414,7 @@ const cases = Object.entries(AREAS).flatMap(([name, area]) =>
 );
 
 /** The areas that ask about each drop to 0 on the state it happens in. */
-const inTurn = cases.filter(
-  ([name]) => name !== "Fireball" && name !== "Ice Knife",
-);
+const inTurn = cases.filter(([name]) => name !== "Ice Knife");
 
 describe("battle runtime: an area's own and shared damage to one creature", () => {
   test.each(cases)(

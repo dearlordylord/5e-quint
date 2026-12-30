@@ -11,7 +11,6 @@ import {
   applyBattleHitPointDamage,
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   attackRollFill,
-  battleProcedureExecutionRefForTest,
   battleId,
   characterBattleFeatureInitForTest,
   characterSeed,
@@ -46,8 +45,6 @@ import {
 } from "./battle-reducer/damage-relationship-decisions.ts";
 import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import { applyChainedSpellDamage } from "./battle-reducer/spells-resolve-chained.ts";
-import { orderedConcentrationSavingThrowHoles } from "./battle-reducer/ordered-concentration-saves.ts";
-import type { BattleCreatureState } from "./index.ts";
 import { battleEnemyZeroHitPointTemporaryHitPointsSupportForUnit } from "./unit-feature-support.ts";
 
 type DarkOnesBlessingSupportProfile = Exclude<
@@ -707,56 +704,6 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
     );
 
     expect(tempHp(result, warlockId)).toBe(6);
-  });
-
-  test("a concentrating Warlock that one damage drops after an enemy keeps its save (A229)", () => {
-    const session = darkOnesBlessingSession({
-      warlockCha: 16,
-      warlockLevel: 3,
-      warlockHp: 3,
-    });
-    const warlock = session.state.combatants.get(warlockId);
-    const enemy = session.state.combatants.get(enemyId);
-    if (warlock === undefined || enemy === undefined)
-      throw new Error("Expected the Warlock and the enemy.");
-    const concentrating = {
-      ...warlock,
-      concentration: {
-        effectKind: "spellEffect" as const,
-        sourceProcedureRef: battleProcedureExecutionRefForTest("hex"),
-      },
-    };
-    const state: BattleState = {
-      ...session.state,
-      combatants: new Map(session.state.combatants).set(
-        warlockId,
-        concentrating,
-      ),
-    };
-    const savers = (order: readonly BattleCreatureState[]) => {
-      const saves = orderedConcentrationSavingThrowHoles({
-        state,
-        damages: order.map((target) => ({
-          target,
-          damageAmount: 5,
-          damageTypes: ["fire"],
-        })),
-        fills: [],
-        damageDispositions: new Map(),
-        damageEventHoleId: holeId("damage"),
-        sharedDispositionFills: [],
-      });
-      if (saves.tag === "invalid") throw new Error(saves.message);
-      return saves.holes.map(({ kind, ...hole }) => [
-        kind,
-        "combatantId" in hole ? hole.combatantId : hole.targetId,
-      ]);
-    };
-
-    expect(savers([enemy, concentrating])).toEqual([
-      ["concentrationSavingThrow", warlockId],
-    ]);
-    expect(savers([concentrating, enemy])).toEqual([]);
   });
 
   test("rejects another creature's zero-HP event that doesn't qualify", () => {

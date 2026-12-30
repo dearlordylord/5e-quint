@@ -668,7 +668,11 @@ export function resolveDamageRelationshipSequence<Item>(input: {
     state: BattleState,
     item: Item,
     index: number,
-  ) => BattleHitPointDamageApplication | undefined;
+  ) =>
+    | BattleHitPointDamageApplication
+    // What has to be answered before this damage is dealt.
+    | Exclude<DamageRelationshipDecisionFillCheck, { readonly tag: "ok" }>
+    | undefined;
   readonly damageEventHoleId: BattleHoleId;
   readonly fills: readonly BattleFill[];
   readonly scope: DamageRelationshipApplicationInput["scope"];
@@ -678,6 +682,7 @@ export function resolveDamageRelationshipSequence<Item>(input: {
   for (const [index, item] of input.items.entries()) {
     const application = input.application(state, item, index);
     if (application === undefined) continue;
+    if ("tag" in application) return application;
     const resolved = resolveDamageRelationshipApplication({
       application,
       damageEventHoleId: input.damageEventHoleId,

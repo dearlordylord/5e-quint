@@ -836,14 +836,15 @@ battle doesn't ask for it in another question.
   later saves. A save after Bless has ended gets no d4. A creature that the end
   of Haste leaves Incapacitated loses its own Concentration without a save. A
   creature that has failed is not asked again in the same damage.
-- Every drop to 0 Hit Points comes before all of the saves, also the drop of a
-  creature that is listed later. A creature that its own damage, the damage it
-  shares (Warding Bond), or both drop to 0 loses Concentration and makes no
-  save, and its auras and its Warding Bond no longer help the others' saves.
-- If a creature has a way to avoid 0 Hit Points, the battle asks about it before
-  any of the saves.
-- A creature that could gain Temporary Hit Points as an earlier creature drops
-  to 0 keeps its save.
+- All of the damage comes before all of the saves, and so does every drop to 0
+  Hit Points, also that of a creature that is listed later. A creature that its
+  own damage, the damage it shares (Warding Bond), or both drop to 0 loses
+  Concentration and makes no save, and its auras and its Warding Bond no longer
+  help the others' saves.
+- Whatever decides who drops is asked before the saves, in the order of the
+  damage: a way to avoid 0 Hit Points (Relentless Endurance), or whether a
+  creature that dropped was an enemy (Dark One's Blessing). Temporary Hit Points
+  gained that way count against the damage that comes later.
 - Damage shared through Warding Bond is dealt after the damage it comes from, so
   the warded creature saves before the one that warded it.
 
