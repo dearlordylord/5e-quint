@@ -344,7 +344,9 @@ describe("spell target sight MBT parity", () => {
             getState: () => projection,
           };
         }),
-        maxSteps: 12,
+        // Each step is a battle of its own: enough of them to meet a target in
+        // plain view past the range.
+        maxSteps: 60,
         stateCheck: stateCheck(
           normalizeQuintState,
           (runtime: Projection, quint: Projection) => {
