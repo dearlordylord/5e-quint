@@ -3228,6 +3228,13 @@ function resolveOperation(
     : (unaskedAnswerRefusal(input, resolution) ?? resolution);
 }
 
+/**
+ * Refuses an operation that answers what no open question asks: a fact of the
+ * table, or a Concentration save that is already made. The question stays open.
+ * An answer that is wrong in another way keeps its own refusal, and only those
+ * before it are checked. A saved game is replayed without this check: its
+ * answers were taken before.
+ */
 function unaskedAnswerRefusal(
   input: OperationToResolve,
   resolution: BattleRuntimeResolutionResult,
