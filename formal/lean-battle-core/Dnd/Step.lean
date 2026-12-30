@@ -2019,6 +2019,89 @@ def unwindTurn (rs : RuleSet) (s : State) : State :=
     unwind rs s.stack s
   else s
 
+
+
+namespace StablePublic
+
+def itinerary (s : State) : List Nat :=
+  (List.range s.order.length).drop (s.turn + 1) ++ (List.range s.order.length).take (s.turn + 1)
+
+def select (s : State) (p : Nat) : State :=
+  { s with turn := p, round := if p ≤ s.turn then s.round + 1 else s.round, ending := false }
+
+def begin (s : State) : State :=
+  let ids := s.actorId?.toList
+  (((s.mapEffects (tickAll (ids.map (·, .starts)))).refresh ids).wipe ids)
+
+def phaseFrames (rs : RuleSet) (s : State) : List Frame :=
+  let saves := s.saveDue.filter (fun f => (f.need rs s).isSome)
+  saves ++ (s.rechargeDue ++ if saves = [] then turnFrames rs s .turnStarts s.heard else [])
+
+def enter (rs : RuleSet) (s : State) : State :=
+  let s := begin s
+  unwind rs (phaseFrames rs s) s
+
+def endEffects (rs : RuleSet) (s : State) : State :=
+  let e := endTurn rs s s.heard
+  unwind rs e.stack e
+
+def endBoundary (s : State) : State :=
+  s.mapEffects (tickAll (s.actorId?.toList.map (·, .ends)))
+
+inductive Stop | terminal | living | startPending | endPending | changedOrder | invalid | exhausted
+  deriving DecidableEq, Repr
+
+inductive Visit where
+  | quiet (state : State)
+  | stopped (why : Stop) (state : State)
+
+def terminal (s : State) (w : Team) : State := { s with stack := [], winner := some w }
+
+def visit (rs : RuleSet) (s : State) (p : Nat) : Visit :=
+  match s.outcome? with
+  | some w => .stopped .terminal (terminal s w)
+  | none =>
+    if p < s.order.length then
+      let b := select s p
+      if b.lifeOf (b.actorId?.getD 0) = .dead then .quiet (endBoundary (begin b)) else
+      let m := enter rs b
+      if m.order != s.order then .stopped .changedOrder m else
+      match m.outcome? with
+      | some w => .stopped .terminal (terminal m w)
+      | none =>
+        if m.stack != [] then .stopped .startPending m else
+        if m.aliveAt m.turn then .stopped .living m else
+        let e := endEffects rs m
+        if e.order != s.order then .stopped .changedOrder e else
+        match e.outcome? with
+        | some w => .stopped .terminal (terminal e w)
+        | none =>
+          if e.stack != [] then .stopped .endPending e else .quiet (endBoundary e)
+    else .stopped .invalid s
+
+structure Result where
+  state : State
+  why : Stop
+  attempted : List Nat
+
+def scan (rs : RuleSet) : List Nat → State → Result
+  | [], s =>
+    match s.outcome? with
+    | some w => ⟨terminal s w, .terminal, []⟩
+    | none => ⟨s, .exhausted, []⟩
+  | p :: ps, s =>
+    match visit rs s p with
+    | .stopped why t => ⟨t, why, [p]⟩
+    | .quiet t =>
+      let r := scan rs ps t
+      { r with attempted := p :: r.attempted }
+
+def advance (rs : RuleSet) (s : State) : Result :=
+  if s.stack = [] ∧ s.ending = true ∧ s.winner = none then scan rs (itinerary s) (endBoundary s)
+  else ⟨s,.invalid,[]⟩
+
+end StablePublic
+
 /-- Stops a decided battle. Otherwise finds the next Hole, and passes the turn if it
 was ended or if the creature whose turn it is cannot use it. -/
 def settle (rs : RuleSet) (s : State) : State :=
@@ -2026,7 +2109,7 @@ def settle (rs : RuleSet) (s : State) : State :=
   | some w => { s with stack := [], winner := some w }
   | none =>
     let s := unwindTurn rs s
-    if s.stack = [] ∧ (s.ending = true ∨ s.aliveAt s.turn = false) then nextTurn rs s else s
+    if s.stack = [] ∧ (s.ending = true ∨ s.aliveAt s.turn = false) then (StablePublic.advance rs s).state else s
 
 /-! ## Commands -/
 
