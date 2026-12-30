@@ -387,6 +387,36 @@ describe.each(MODES)(
       expect(lives(strike(B, A), A, B)).toEqual([32, 36]);
     });
 
+    test("what the first ends can make the order of two others matter", () => {
+      // A protects B from Fire, and B has warded C. Protected, B takes 4 twice
+      // and falls in either order. Without the protection its own 8 fells it.
+      const session = started(
+        who(A, 30, "cleric", ["protection_from_energy"]),
+        who(B, 25, "cleric", ["warding_bond"], { currentHp: 7 }),
+        who(W, 20, "wizard", ["burning_hands"]),
+        who(C, 5, "fighter"),
+      );
+      const protectedB = endTurn(
+        play(session, cast(session, "protection_from_energy"), {
+          targetChoice: (hole) =>
+            knownWillingSpellTargetFill(hole, "protection_from_energy", A, B),
+          damageTypeChoice: (hole) => damageTypeChoiceFill(hole, "fire"),
+        }).session,
+      ).session;
+      const turn = bonded(protectedB, B, C);
+      const strike = (...first: Ids) =>
+        burn(turn, [A, B, C], {
+          simultaneousDamageOrder: inOrder(...first),
+          concentrationSavingThrow: loses,
+        });
+
+      expect(ordersOf(strike(A, B, C))).toEqual([
+        { actorId: W, damagedIds: [A, B, C] },
+      ]);
+      expect(lives(strike(A, B, C), B, C)).toEqual(["dying, 0 failed", 32]);
+      expect(lives(strike(A, C, B), B, C)).toEqual(["dying, 0 failed", 36]);
+    });
+
     test("a spell released on another creature's turn is ordered by that creature", () => {
       const d = combatantId("d");
       // W holds Burning Hands and releases it when D's Fire Bolt hits C.
