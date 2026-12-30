@@ -23,7 +23,7 @@ const fight = (id: string): Scene => {
   return scene;
 };
 
-const DROPPED_CASTER_SAVES =
+const SURPLUS_SAVE =
   "b a1.dice: a question the scene doesn't have: cleric, Concentration save";
 const NEVER_ASKED = (step: string) => `b ${step}: the battle never asks this`;
 const NO_BANE =
@@ -31,19 +31,19 @@ const NO_BANE =
 
 /** What is wrong today, scene by scene. A repair turns its scene red here. */
 const WRONG: Readonly<Record<string, readonly string[]>> = {
-  "share-drops-the-caster": [DROPPED_CASTER_SAVES],
+  "share-drops-the-caster": [SURPLUS_SAVE],
   "unseen-attacker": [
     'b a1.hit: the options: expected "decline, shield", got "decline, shield, uncannyDodge"',
   ],
   "push-before-damage": [
-    DROPPED_CASTER_SAVES,
+    SURPLUS_SAVE,
     "a a1.dice: rogue.hp is 38 while the next question is open",
     "a a1.dice: cleric.hp is 33 while the next question is open",
     "a end: rogue.hp: expected 32, got 38",
     "a end: cleric.hp: expected 38, got 33",
   ],
   "dodge-then-push-before-damage": [
-    DROPPED_CASTER_SAVES,
+    SURPLUS_SAVE,
     "a a1.dice: rogue.hp is 41 while the next question is open",
     "a a1.dice: cleric.hp is 36 while the next question is open",
     "a end: rogue.hp: expected 38, got 41",
