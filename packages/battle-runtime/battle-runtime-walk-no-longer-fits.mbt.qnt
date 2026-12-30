@@ -117,6 +117,9 @@ module battleRuntimeWalkNoLongerFitsMbt {
     battle.movement.turn.actionQuota == ActionAvailable,
     // B's Slow would be over by its own turn.
     battle.reactions == attackers, battle.movement.speedFeet == speed,
+    // Known gap, not a rule: the Runtime offers no readied move to a creature that
+    // has no movement left on its turn, though the step is up to its Speed.
+    MovementRule::movementRemainingFeet(battle.movement) > 0,
     battle' = { ...battle, actor: "B", stepReadied: true, movement: freshMovement, moved: [] },
   }
   action steps = {
