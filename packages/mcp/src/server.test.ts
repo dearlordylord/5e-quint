@@ -3745,7 +3745,7 @@ describe("MCP server route", () => {
       envelope: {
         frontier: {
           kind: "holes",
-          holes: [{ kind: "attackRoll", holeId: "battle:attack:roll" }],
+          holes: [{ kind: "attackRoll", holeId: "battle:attack:roll#1.1" }],
         },
       },
     });
@@ -3805,7 +3805,7 @@ describe("MCP server route", () => {
           holes: [
             {
               kind: "rolledDice",
-              holeId: "battle:attack:damage-result:1d8+3-slashing",
+              holeId: "battle:attack:damage-result:1d8+3-slashing#1.1",
               critical: false,
             },
           ],
@@ -3992,7 +3992,7 @@ describe("MCP server route", () => {
       holes: [
         {
           kind: "rolledDice",
-          holeId: "battle:attack:damage-result:1d6+2-slashing",
+          holeId: "battle:attack:damage-result:1d6+2-slashing#2.1",
           attack: {
             kind: "statBlockAttack",
           },

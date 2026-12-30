@@ -360,9 +360,10 @@ describe.each(SURFACES)("a Monk 6 on the %s surface", (surface) => {
         speedFeet: 45,
         remainingFeet: 45,
       });
-      const dashWalk = await (
-        await table.openAct("Use Move.")
-      ).answer(walk(question.holeId, 45));
+      const further = await table.openAct("Use Move.");
+      const dashWalk = await further.answer(
+        walk(further.question("movement").holeId, 45),
+      );
       expect(resultTag(dashWalk)).toBe("resolved");
       expect(movementOf(dashWalk, "monk")).toMatchObject({
         spentFeet: 90,
