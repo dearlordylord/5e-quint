@@ -118,15 +118,17 @@ export function battleReducerRouteHolesForResolution(
   );
 }
 
-/** The use decision, order and option kinds, each routed as itself. */
+/** The use decision, order, option and healing pool touch kinds, each routed as itself. */
 const SHARED_HOLE_AND_FILL_ROUTE_KINDS = [
   "spellCurseChoice",
   "triggeredUseDecision",
+  "simultaneousDamageOrder",
   "simultaneousEffectOrder",
   "cunningStrikeOption",
   "unitFeatureDecision",
   "heroicInspirationDamageDieDecision",
   "heroicInspirationDamageDieReplacement",
+  "healingPoolTouch",
 ] as const;
 
 function isSharedHoleAndFillRouteKind(

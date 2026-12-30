@@ -45,7 +45,7 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
   const ogreAttacks = (table: Table, weapon: string, distanceFeet: number) =>
     table.act(
       ({ summary }) => summary.includes(weapon),
-      [attacksFrom(BARBARIAN, distanceFeet), hits, rollsTwos, declines],
+      [attacksFrom(BARBARIAN, distanceFeet), hits, rollsTwos],
     );
 
   it("is offered after a hit the table reports from 5 feet, and strikes back", async () => {
@@ -96,10 +96,8 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
       );
       expect(offeredCommands(provoked)).toContain("opportunityAttack");
       const hit = await table.react(provoked, "opportunityAttack", [
-        attacksFrom(BARBARIAN, 5),
         hits,
         rollsTwos,
-        declines,
       ]);
       expect(offeredCommands(hit)).toContain("retaliationAttack");
     });
@@ -116,10 +114,8 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
         [walksAwayFrom(OGRE)],
       );
       const hit = await table.react(provoked, "opportunityAttack", [
-        attacksFrom(BARBARIAN, 5),
         hits,
         rollsTwos,
-        declines,
       ]);
       const retaliated = await table.react(hit, "retaliationAttack", [
         attacksFrom(OGRE, 5),
@@ -141,7 +137,7 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
       const questions: Json[] = [];
       await table.act(
         ({ summary }) => summary.includes("with Longsword"),
-        [noting(questions), attacksFrom(OGRE, 5), misses, declines],
+        [noting(questions), attacksFrom(OGRE, 5), misses],
       );
       expect(questions).toContainEqual(
         expect.objectContaining({ kind: "attackRoll", rollMode: "advantage" }),
@@ -158,8 +154,10 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
         ({ label }) => label === "Move",
         [walksAwayFrom(OGRE)],
       );
-      const plainly = [attacksFrom(BARBARIAN, 5), hits, rollsTwos, declines];
-      const hit = await table.react(provoked, "opportunityAttack", plainly);
+      const hit = await table.react(provoked, "opportunityAttack", [
+        hits,
+        rollsTwos,
+      ]);
       await table.react(hit, "retaliationAttack", [
         attacksFrom(OGRE, 5),
         hits,
@@ -169,7 +167,7 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
       const questions: Json[] = [];
       await table.act(
         ({ summary }) => summary.includes("with Longsword"),
-        [noting(questions), attacksFrom(OGRE, 5), misses, declines],
+        [noting(questions), attacksFrom(OGRE, 5), misses],
       );
       const roll = questions.find(({ kind }) => kind === "attackRoll");
       expect(roll).not.toHaveProperty("ongoingFeatureActivations");
@@ -248,23 +246,17 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
           reactorCanSeeSource: true,
         },
       ];
-      const throwsFromTenFeet = (reports: (hole: Json) => readonly Json[]) => [
-        attacksFrom(BARBARIAN, 10, reports),
-        hits,
-        rollsTwos,
-        declines,
-      ];
       await expect(
         table.act(
           ({ summary }) => summary.includes("with Javelin as a ranged attack"),
-          throwsFromTenFeet(near),
+          [attacksFrom(BARBARIAN, 10, near)],
         ),
       ).rejects.toThrow(
         "ogre is reported 10 feet from barbarian, so it can't be within 5 feet",
       );
       const thrown = await table.settle(
         await table.played("read_battle_state", {}),
-        throwsFromTenFeet(() => []),
+        [attacksFrom(BARBARIAN, 10), hits, rollsTwos],
       );
       expect(thrown.operation.result.result?.tag).toBe("resolved");
     });
@@ -281,7 +273,7 @@ describe.each(SURFACES)("Hellish Rebuke on the %s surface", (surface) => {
   ) =>
     table.act(
       ({ summary }) => summary.includes("with Greatclub"),
-      [attacksFrom(WARLOCK, 5, reports), hits, rollsTwos, declines],
+      [attacksFrom(WARLOCK, 5, reports), hits, rollsTwos],
     );
 
   it("is offered after an attack whose question asked for sight of the attacker", async () => {

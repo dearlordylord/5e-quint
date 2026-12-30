@@ -42,6 +42,7 @@ export type CompositeAndCountermagicEffectAtom = Extract<
       | "reflect_triggering_spell"
       | "waste_triggering_spell_or_effect"
       | "end_ongoing_spells"
+      | "end_all_curses"
       | "maximize_healing_received"
       | "transform_target";
   }
@@ -278,6 +279,16 @@ export function traceDivinationTableAnswerEffectAtom(
   });
   return id;
 }
+
+const negatedSpellLabel = ({
+  maxSpellLevel,
+}: Extract<
+  CompositeAndCountermagicEffectAtom,
+  { readonly kind: "negate_triggering_spell" }
+>): string =>
+  maxSpellLevel === undefined
+    ? "negate_triggering_spell"
+    : `negate_triggering_spell\nmax level: ${maxSpellLevel}`;
 
 export function traceCompositeAndCountermagicEffectAtom(
   e: CompositeAndCountermagicEffectAtom,
@@ -706,10 +717,7 @@ export function traceCompositeAndCountermagicEffectAtom(
         id,
         category: "effect",
         atomKind: "negate_triggering_spell",
-        label:
-          e.maxSpellLevel === undefined
-            ? "negate_triggering_spell"
-            : `negate_triggering_spell\nmax level: ${e.maxSpellLevel}`,
+        label: negatedSpellLabel(e),
       });
       return id;
     }
@@ -740,6 +748,16 @@ export function traceCompositeAndCountermagicEffectAtom(
         category: "effect",
         atomKind: "end_ongoing_spells",
         label: `end_ongoing_spells\nmax level: ${e.maxSpellLevel}`,
+      });
+      return id;
+    }
+    case "end_all_curses": {
+      const id = ids("eff");
+      nodes.push({
+        id,
+        category: "effect",
+        atomKind: "end_all_curses",
+        label: `end_all_curses\ncursed magic item: ${e.cursedMagicItem}`,
       });
       return id;
     }

@@ -15,7 +15,7 @@ module battleRuntimeSpiritualWeaponTests {
       initialState,
       4,
       fill,
-      fact,
+      SpiritualWeaponAttacks(fact),
       true,
       5,
       3,
@@ -46,11 +46,43 @@ module battleRuntimeSpiritualWeaponTests {
     val validCast = SpiritualWeaponCastForcePosition({ positionId: 1, distanceFromCasterFeet: 60 })
     val mismatchedFact = { target: Goblin, forcePositionId: 2, reachFeet: 5 }
     val validFact = { target: Goblin, forcePositionId: 1, reachFeet: 5 }
-    val overRangeResult = resolveFighterSpiritualWeaponAttackProxy(initialState, 2, overRange, validFact, true, 5, 3, true)
-    val mismatchedResult = resolveFighterSpiritualWeaponAttackProxy(initialState, 2, validCast, mismatchedFact, true, 5, 3, true)
+    val overRangeResult = resolveFighterSpiritualWeaponAttackProxy(initialState, 2, overRange, SpiritualWeaponAttacks(validFact), true, 5, 3, true)
+    val mismatchedResult = resolveFighterSpiritualWeaponAttackProxy(initialState, 2, validCast, SpiritualWeaponAttacks(mismatchedFact), true, 5, 3, true)
     all {
       assert(overRangeResult == initialState),
       assert(mismatchedResult == initialState),
+    }
+  }
+
+  run test_spiritual_weapon_appears_and_moves_without_an_attack = {
+    val cast = resolveFighterSpiritualWeaponAttackProxy(
+      initialState,
+      2,
+      SpiritualWeaponCastForcePosition({ positionId: 1, distanceFromCasterFeet: 60 }),
+      SpiritualWeaponMakesNoAttack,
+      true,
+      5,
+      3,
+      true,
+    )
+    val later = { ...cast, bonusActionAvailable: true, initiative: { ...cast.initiative, round: 2 } }
+    val moved = resolveFighterSpiritualWeaponRepeatAttack(
+      later,
+      SpiritualWeaponRepositionForcePosition({ positionId: 2, moveDistanceFeet: 20 }),
+      SpiritualWeaponMakesNoAttack,
+      true,
+      5,
+      true,
+    )
+    all {
+      assert(cast.fighter.concentrating),
+      assert(not(cast.bonusActionAvailable)),
+      assert(spiritualWeaponActorHasCommittedSpellSlotUse(cast, Fighter)),
+      assert(cast.fighter.activeEffects.contains(spiritualWeaponEffect(Fighter, 1, 2, 3, 1))),
+      assert(cast.goblin == initialState.goblin),
+      assert(not(moved.bonusActionAvailable)),
+      assert(moved.fighter.activeEffects.contains(spiritualWeaponEffect(Fighter, 2, 2, 3, 1))),
+      assert(moved.goblin == initialState.goblin),
     }
   }
 
@@ -66,7 +98,7 @@ module battleRuntimeSpiritualWeaponTests {
     }
     val fill = SpiritualWeaponRepositionForcePosition({ positionId: 2, moveDistanceFeet: 20 })
     val fact = { target: Goblin, forcePositionId: 2, reachFeet: 5 }
-    val repeated = resolveFighterSpiritualWeaponRepeatAttack(active, fill, fact, true, 4, true)
+    val repeated = resolveFighterSpiritualWeaponRepeatAttack(active, fill, SpiritualWeaponAttacks(fact), true, 4, true)
     all {
       assert(not(repeated.bonusActionAvailable)),
       assert(not(spiritualWeaponActorHasCommittedSpellSlotUse(repeated, Fighter))),
@@ -98,7 +130,7 @@ module battleRuntimeSpiritualWeaponTests {
     }
     val fill = SpiritualWeaponRepositionForcePosition({ positionId: 2, moveDistanceFeet: 21 })
     val fact = { target: Goblin, forcePositionId: 2, reachFeet: 5 }
-    val repeated = resolveFighterSpiritualWeaponRepeatAttack(active, fill, fact, true, 4, true)
+    val repeated = resolveFighterSpiritualWeaponRepeatAttack(active, fill, SpiritualWeaponAttacks(fact), true, 4, true)
     all {
       assert(repeated == active),
     }
@@ -115,7 +147,7 @@ module battleRuntimeSpiritualWeaponTests {
     }
     val fill = SpiritualWeaponRepositionForcePosition({ positionId: 2, moveDistanceFeet: 20 })
     val fact = { target: Goblin, forcePositionId: 2, reachFeet: 5 }
-    val repeated = resolveFighterSpiritualWeaponRepeatAttack(active, fill, fact, true, 4, true)
+    val repeated = resolveFighterSpiritualWeaponRepeatAttack(active, fill, SpiritualWeaponAttacks(fact), true, 4, true)
     all {
       assert(repeated == active),
     }
@@ -147,7 +179,7 @@ module battleRuntimeSpiritualWeaponTests {
     }
     val fill = SpiritualWeaponRepositionForcePosition({ positionId: 2, moveDistanceFeet: 20 })
     val fact = { target: Goblin, forcePositionId: 2, reachFeet: 5 }
-    val repeated = resolveFighterSpiritualWeaponRepeatAttack(active, fill, fact, true, 4, true)
+    val repeated = resolveFighterSpiritualWeaponRepeatAttack(active, fill, SpiritualWeaponAttacks(fact), true, 4, true)
     all {
       assert(activeEffectsContainSpiritualWeaponEffectId(active.fighter.activeEffects, spiritualWeaponEffectId(Fighter))),
       assert(repeated == active),

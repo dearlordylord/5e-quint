@@ -203,12 +203,14 @@
         "dimension_door",
         "divination",
         "fabricate",
+        "faithful_hound",
         "fire_shield",
         "greater_invisibility",
         "ice_storm",
         "locate_creature",
         "phantasmal_killer",
         "polymorph",
+        "resilient_sphere",
         "stone_shape",
         "stoneskin",
         "vitriolic_sphere",
@@ -680,6 +682,10 @@
           "spellLevel": 4
         },
         {
+          "spellId": "faithful_hound",
+          "spellLevel": 4
+        },
+        {
           "spellId": "fire_shield",
           "spellLevel": 4
         },
@@ -701,6 +707,10 @@
         },
         {
           "spellId": "polymorph",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "resilient_sphere",
           "spellLevel": 4
         },
         {

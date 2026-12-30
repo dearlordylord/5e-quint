@@ -64,6 +64,11 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "standFromProne":
     case "detachFromCreature":
     case "dropProne":
+    case "mountCreature":
+    case "dismount":
+    case "moveMount":
+    case "directMount":
+    case "standMountFromProne":
     case "escapeGrappleWithMovement":
     case "fixedCostMovementReplacement":
     case "creatureFalls":
@@ -84,6 +89,9 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "reportReadyTrigger":
     case "reportEmanationAuraMembers":
     case "reportLightExposure":
+    case "reportCreatureTypeWardedAreaOccupants":
+    case "reportSoundlessAreaOccupants":
+    case "reportIllusoryImageDiscerners":
     case "resolveFallDamageLanding":
     case "resolveGrantedFlightEnd":
     case "resolveMeleeHitRetaliatoryDamage":
@@ -96,7 +104,9 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "persistentAreaSaveDamageSave":
     case "directionalPersistentAreaSave":
     case "movableZoneSave":
+    case "creatureTypeWardedAreaCrossingSave":
     case "persistentAreaSaveDamageExit":
+    case "saveToStayMounted":
       return "runtimeSavingThrow";
     case "endPersistentAreaSaveConditionEscapeForDeparture":
     case "endPersistentAreaSaveConditionEscapeForAreaRemoval":
@@ -105,6 +115,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "endAttachment":
     case "endPersistentAreaSaveDamageForEnvironment":
     case "linkedDefenseResistanceDamageShareSeparation":
+    case "completeSuggestedActivity":
     case "endConcentration":
     case "endOngoingFeature":
     case "endMistCloudFormWithBonusAction":
@@ -113,6 +124,9 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "designateDirectedMove":
     case "movableZoneReposition":
     case "movableZoneRam":
+    case "dealPhantasmDamage":
+    case "orderSummonedCreatures":
+    case "moveIllusoryImage":
       return "runtimeEffectControl";
     case "releaseSpellCreatedHeldObject":
       return "runtimeHeldObjectRelease";
@@ -180,9 +194,12 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
         case "shakeAwakeFromStagedCondition":
         case "shakeAwakeFromAreaControl":
         case "stanchWound":
+        case "studyPhantasm":
+        case "studyIllusoryImage":
         case "detachCreature":
         case "extinguishFire":
         case "endMistCloudForm":
+        case "rollEnclosingBarrier":
           return "actionConditionIntervention";
         default:
           return unknownSubjectKind(tag, discriminatorValue);

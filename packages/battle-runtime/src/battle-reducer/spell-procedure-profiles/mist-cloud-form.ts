@@ -10,6 +10,7 @@
 // can't do, `mist-cloud-form-end.ts` the ways back, and
 // `movement-speed-facts.ts` how it moves (ASSUMPTIONS A174).
 
+import { optionalProperty } from "../../optional-property.ts";
 import { movementFeet } from "@dnd/shared/types";
 import {
   spellDurationValuePath,
@@ -45,6 +46,7 @@ import {
 } from "../codec-building-blocks.ts";
 import { breakBattleConcentration } from "../damage-apply.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
+import { castEffectiveSpellLevel } from "../metamagic-support.ts";
 import { spellSelectionResolution } from "../needs-holes-result.ts";
 import {
   mistCloudFormEffects,
@@ -394,7 +396,7 @@ function resolve(input: SpellProcedureProfileResolveInput<Invocation>) {
       singleTargetListMessage:
         "Single-target mist cloud form spells require one target choice.",
       invalidSingleTargetMessage:
-        "A mist cloud form spell's target must be a creature within reach of a touch.",
+        "A mist cloud form spell's target must be a willing creature within reach of a touch.",
       multiTargetChoiceMessage:
         "Multi-target mist cloud form spells require a target list.",
     }),
@@ -419,6 +421,7 @@ function resolve(input: SpellProcedureProfileResolveInput<Invocation>) {
     resolution: input,
     targetIds,
     castingResource: { kind: "magicAction" },
+    ...optionalProperty("metamagicApplications", input.metamagicApplications),
     applyEffect: (resourced) =>
       targetIds.reduce(
         (next, targetId) => withActiveEffects(next, input, targetId),
@@ -431,13 +434,15 @@ function withActiveEffects(
   state: BattleState,
   {
     actorId,
-    invocation: { sourceProcedureRef, activeEffects },
+    invocation,
+    metamagicApplications,
   }: Pick<
     SpellProcedureProfileResolveInput<Invocation>,
-    "actorId" | "invocation"
+    "actorId" | "invocation" | "metamagicApplications"
   >,
   targetId: CombatantId,
 ): BattleState {
+  const { sourceProcedureRef, activeEffects } = invocation;
   const source = { sourceProcedureRef, sourceCombatantId: actorId };
   return replaceAllocatedTargetSpellActiveEffects(
     state,
@@ -446,7 +451,14 @@ function withActiveEffects(
       "sourceProcedureRef" in effect &&
       activeEffectSourceRefsMatch(effect, sourceProcedureRef, actorId),
     [
-      { ...activeEffects.form, ...source },
+      {
+        ...activeEffects.form,
+        ...source,
+        sourceSpellLevel: castEffectiveSpellLevel(
+          invocation,
+          metamagicApplications,
+        ),
+      },
       { ...activeEffects.flySpeed, ...source },
       ...activeEffects.damageResistances.map((effect) => ({
         ...effect,

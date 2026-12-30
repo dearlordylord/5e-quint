@@ -8,37 +8,45 @@ import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared-algebras/elapsed-time-a
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
-import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import {
-  requireResolved,
+  answered,
+  askedHole,
+  begun,
+  commandAct,
+  openedPlay,
+  submitToBattle,
+} from "../battle-play.test-support.ts";
+import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
+import {
   spellRecord,
   wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
-import type { BattleState } from "../battle-state-execution.ts";
+import type { BattleFill, BattleState } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import {
   GASEOUS_FORM_EFFECTS,
+  acted,
+  effectKinds,
+  fallsPending,
   moonbeamOn,
+  sessionWithState,
+  settledSession,
+  turnEnded,
   withMistCloudForm,
 } from "../gaseous-form.test-support.ts";
 import type { CombatantId } from "../identity.ts";
 import {
-  discoverBattleActCandidates,
-  endTurn,
-  resolveBattleSubject,
+  discoverBattleActs,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
 } from "../index.ts";
 import { moonbeamUnitId } from "../unit-profile-admission-catalog.test-support.ts";
-import {
-  requireCombatant,
-  requireResultHole,
-} from "../unit-profile-admission-creature-fixture.test-support.ts";
+import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
+import { spellAct } from "../unit-profile-admission-spell-fill.test-support.ts";
 import { applyBattleHitPointDamage } from "./damage-apply.ts";
 import {
+  afterPotion,
   potionBattle,
-  resolved,
-  use,
   type Method,
   type PotionBattle,
 } from "./held-potion.test-support.ts";
@@ -50,6 +58,7 @@ import { revertShapeShiftedCombatantToTrueForm } from "./shape-shifting.ts";
 import { tickBattleStateDurationEffects } from "./turn-boundary-lifecycle.ts";
 
 const POTION = "magic_item_potion_of_gaseous_form";
+const DISPEL_MAGIC = "dispel_magic";
 
 const endWithBonusAction = (actorId: CombatantId) =>
   ({
@@ -64,15 +73,6 @@ const endWithMagicAction = (actorId: CombatantId) =>
     action: "endMistCloudForm",
   }) as const satisfies BattleSubject;
 
-const act = (state: BattleState, subject: BattleSubject) =>
-  resolveBattleSubject({ state, subject, fills: [] });
-
-const nextTurn = (state: BattleState, actorId: CombatantId): BattleState =>
-  requireResolved(endTurn({ state, actorId })).state;
-
-const effectKinds = (state: BattleState, id: CombatantId) =>
-  requireCombatant(state, id).activeEffects.map(({ kind }) => kind);
-
 const speeds = (state: BattleState, id: CombatantId) => {
   const creature = requireCombatant(state, id);
   return representedMovementSpeedKinds(state, creature).map((kind) => [
@@ -81,14 +81,9 @@ const speeds = (state: BattleState, id: CombatantId) => {
   ]);
 };
 
-const fallsPending = ({ interruptStack }: BattleState) =>
-  interruptStack.flatMap((frame) =>
-    frame.kind === "grantedFlightEndFallCleanup" ? [frame.targetId] : [],
-  );
-
 /** The ways the creature whose turn it is can end a misty form. */
-const waysToEndForm = (state: BattleState) =>
-  discoverBattleActCandidates(state).flatMap(({ subject }) =>
+const waysToEndForm = (session: BattleRuntimeSession) =>
+  discoverBattleActs(session).flatMap(({ subject }) =>
     (subject.tag === "action" && subject.action === "endMistCloudForm") ||
     (subject.tag === "runtimeCommand" &&
       subject.command === "endMistCloudFormWithBonusAction")
@@ -96,15 +91,40 @@ const waysToEndForm = (state: BattleState) =>
       : [],
   );
 
+/** The holder's use of its potion, asked who swallows it. */
+const potionAsked = (session: BattleRuntimeSession) => {
+  const play = openedPlay(session);
+  const act = commandAct(play, "consumeHeldPotion");
+  if (act === undefined) throw new Error("Expected the held potion's act.");
+  return begun(play, act);
+};
+
+/** Takes the offered act that this subject names. */
+const ends = (session: BattleRuntimeSession, wanted: BattleSubject) =>
+  acted(
+    session,
+    discoverBattleActs(session).find(
+      ({ subject }) => JSON.stringify(subject) === JSON.stringify(wanted),
+    ),
+  );
+
+/** Sends an act that the battle may not offer. */
+const sentAnyway = (
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+  ...fills: readonly BattleFill[]
+) => submitToBattle(session, null, { kind: "ordinarySubject", subject, fills });
+
 /** The battle once the holder has used the potion, still on its turn. */
 const used = (battle: PotionBattle, method: Method = "drink") =>
-  resolved(use(battle, method));
+  afterPotion(battle, method).session;
 
 /** The holder's next turn, in the form the potion gave it. */
-function mistyHolderTurn(battle = potionBattle(POTION)): BattleState {
-  const { actorId, recipientId } = battle;
-  return nextTurn(nextTurn(used(battle), actorId), recipientId);
-}
+const mistyHolderTurn = (battle: PotionBattle) =>
+  turnEnded(turnEnded(used(battle)));
+
+const withMist = (session: BattleRuntimeSession, id: CombatantId) =>
+  sessionWithState(session, withMistCloudForm(session.state, id));
 
 describe("a Potion of Gaseous Form", () => {
   test.each(["drink", "administer"] as const)(
@@ -114,7 +134,7 @@ describe("a Potion of Gaseous Form", () => {
       const { actorId, recipientId } = battle;
       const [misty, other] =
         method === "drink" ? [actorId, recipientId] : [recipientId, actorId];
-      const state = used(battle, method);
+      const { state } = used(battle, method);
       expect(effectKinds(state, misty)).toEqual(GASEOUS_FORM_EFFECTS);
       expect(
         requireCombatant(state, misty).activeEffects.flatMap((effect) =>
@@ -145,7 +165,7 @@ describe("a Potion of Gaseous Form", () => {
   test("lasts an hour, and asks for a fall as it wears off", () => {
     const battle = potionBattle(POTION);
     const { actorId } = battle;
-    let ticked = tickBattleStateDurationEffects(used(battle));
+    let ticked = tickBattleStateDurationEffects(used(battle).state);
     for (let tick = 2; tick < ELAPSED_TIME_TICKS_PER_HOUR; tick += 1)
       ticked = tickBattleStateDurationEffects(ticked.value);
     expect(effectKinds(ticked.value, actorId)).toEqual(GASEOUS_FORM_EFFECTS);
@@ -159,7 +179,7 @@ describe("a Potion of Gaseous Form", () => {
 
   test("survives saving and restoring the battle", () => {
     const battle = potionBattle(POTION);
-    const session = battleRuntimeSessionWithState(battle.session, used(battle));
+    const session = used(battle);
     const restored = Result.getOrThrow(
       restoreBattleRuntimeContinuation(
         Result.getOrThrow(retainBattleRuntimeContinuation(session, null)),
@@ -172,7 +192,7 @@ describe("a Potion of Gaseous Form", () => {
 
   test("ends when its creature drops to 0 Hit Points", () => {
     const battle = potionBattle(POTION, { currentHp: 5 });
-    const state = used(battle);
+    const { state } = used(battle);
     const down = applyBattleHitPointDamage({
       state,
       target: requireCombatant(state, battle.actorId),
@@ -188,7 +208,7 @@ describe("a Potion of Gaseous Form", () => {
   test("ends when an effect returns its creature to its true form", () => {
     const battle = potionBattle(POTION);
     const reverted = revertShapeShiftedCombatantToTrueForm({
-      state: used(battle),
+      state: used(battle).state,
       combatantId: battle.actorId,
     });
     if (reverted.tag !== "reverted") throw new Error("Expected a reversion.");
@@ -201,76 +221,139 @@ describe("ending what the potion gave", () => {
   test("takes the creature's Bonus Action, and not a Magic action", () => {
     const battle = potionBattle(POTION);
     const { actorId } = battle;
-    const state = mistyHolderTurn(battle);
+    const session = mistyHolderTurn(battle);
     const subject = endWithBonusAction(actorId);
-    expect(waysToEndForm(state)).toEqual([subject]);
-    expect(act(state, endWithMagicAction(actorId)).tag).toBe("invalid");
+    expect(waysToEndForm(session)).toEqual([subject]);
+    expect(sentAnyway(session, endWithMagicAction(actorId)).tag).toBe(
+      "invalid",
+    );
 
-    const ended = requireResolved(act(state, subject)).state;
-    expect(effectKinds(ended, actorId)).toEqual([]);
-    expect(speeds(ended, actorId)).toEqual([["walk", 30]]);
-    expect(fallsPending(ended)).toEqual([actorId]);
-    expect(ended.currentTurnResources.currentHasBonusAction).toBe(false);
-    expect(canSpendAction(ended.currentTurnResources, "magic")).toBe(true);
+    const { state } = ends(session, subject);
+    expect(effectKinds(state, actorId)).toEqual([]);
+    expect(speeds(state, actorId)).toEqual([["walk", 30]]);
+    expect(fallsPending(state)).toEqual([actorId]);
+    expect(state.currentTurnResources.currentHasBonusAction).toBe(false);
+    expect(canSpendAction(state.currentTurnResources, "magic")).toBe(true);
   });
 
   test("waits for the next turn after the Bonus Action that drank it", () => {
     const battle = potionBattle(POTION);
-    const state = used(battle);
-    expect(waysToEndForm(state)).toEqual([]);
-    expect(act(state, endWithBonusAction(battle.actorId)).tag).toBe("invalid");
+    const session = used(battle);
+    expect(waysToEndForm(session)).toEqual([]);
+    expect(sentAnyway(session, endWithBonusAction(battle.actorId)).tag).toBe(
+      "invalid",
+    );
   });
 
   test("is up to the creature that the potion was administered to", () => {
     const battle = potionBattle(POTION);
-    const { actorId, recipientId } = battle;
-    const state = nextTurn(used(battle, "administer"), actorId);
+    const { recipientId } = battle;
+    const session = turnEnded(used(battle, "administer"));
     const subject = endWithBonusAction(recipientId);
-    expect(waysToEndForm(state)).toEqual([subject]);
-    expect(
-      effectKinds(requireResolved(act(state, subject)).state, recipientId),
-    ).toEqual([]);
+    expect(waysToEndForm(session)).toEqual([subject]);
+    expect(effectKinds(ends(session, subject).state, recipientId)).toEqual([]);
   });
 
   test("needs a form from a potion, and no answers", () => {
-    const { state: before, actorId } = potionBattle(POTION);
-    const cast = withMistCloudForm(before, actorId);
+    const battle = potionBattle(POTION);
+    const { session, actorId } = battle;
+    const cast = withMist(session, actorId);
     expect(waysToEndForm(cast)).toEqual([endWithMagicAction(actorId)]);
     const subject = endWithBonusAction(actorId);
-    for (const state of [before, cast])
-      expect(act(state, subject)).toMatchObject({
+    for (const without of [session, cast])
+      expect(sentAnyway(without, subject)).toMatchObject({
         tag: "invalid",
-        reason: "staleSubject",
-        message: "Ending the misty form is no longer available.",
+        resolution: {
+          reason: "staleSubject",
+          message: "Ending the misty form is no longer available.",
+        },
       });
-    const battle = potionBattle(POTION);
-    const { fills } = use(battle, "drink");
+    const { holeId, kind } = askedHole(
+      potionAsked(session),
+      "consumableRecipient",
+    );
     expect(
-      resolveBattleSubject({ state: mistyHolderTurn(battle), subject, fills }),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      sentAnyway(mistyHolderTurn(battle), subject, {
+        kind,
+        holeId,
+        value: { recipient: { kind: "drink" }, swallowed: true },
+      }).tag,
+    ).toBe("invalid");
   });
 
   test("leaves a casting's form, which its own Magic action ends", () => {
     const battle = potionBattle(POTION);
     const { actorId } = battle;
-    const both = withMistCloudForm(mistyHolderTurn(battle), actorId);
+    const both = withMist(mistyHolderTurn(battle), actorId);
     expect(waysToEndForm(both)).toEqual([
       endWithMagicAction(actorId),
       endWithBonusAction(actorId),
     ]);
-    const castLeft = requireResolved(
-      act(both, endWithBonusAction(actorId)),
-    ).state;
-    expect(effectKinds(castLeft, actorId)).toEqual([
+    const castLeft = ends(both, endWithBonusAction(actorId));
+    expect(effectKinds(castLeft.state, actorId)).toEqual([
       "mistCloudForm",
       "specialSpeedGrant",
     ]);
-    expect(fallsPending(castLeft)).toEqual([]);
-    const potionLeft = requireResolved(
-      act(both, endWithMagicAction(actorId)),
-    ).state;
-    expect(effectKinds(potionLeft, actorId)).toEqual(GASEOUS_FORM_EFFECTS);
+    expect(fallsPending(castLeft.state)).toEqual([]);
+    const potionLeft = ends(both, endWithMagicAction(actorId));
+    expect(effectKinds(potionLeft.state, actorId)).toEqual(
+      GASEOUS_FORM_EFFECTS,
+    );
     expect(waysToEndForm(potionLeft)).toEqual([endWithBonusAction(actorId)]);
+  });
+});
+
+// .references/srd-5.2.1/spells.md, "Dispel Magic": "Any ongoing spell of level 3
+// or lower on the target ends." A potion is no spell (ASSUMPTIONS A123).
+describe("Dispel Magic on what the potion gave", () => {
+  /** The other creature's turn, with Dispel Magic, after the holder drank. */
+  function dispellerTurn() {
+    const battle = potionBattle(
+      POTION,
+      {},
+      {
+        spellcasting: wizardSpellcasting({
+          preparedSpells: [spellRecord(DISPEL_MAGIC)],
+          spellSlots: [{ spellLevel: 3, count: 1 }],
+        }),
+      },
+    );
+    return { ...battle, session: turnEnded(used(battle)) };
+  }
+
+  /** Casts it on the holder, and gives what the cast could be aimed at. */
+  function dispels(session: BattleRuntimeSession, holderId: CombatantId) {
+    const asked = begun(
+      openedPlay(session),
+      spellAct({ session, spellId: DISPEL_MAGIC }),
+    );
+    const hole = askedHole(asked, "ongoingSpellTargetChoice");
+    const target = { kind: "combatant", combatantId: holderId } as const;
+    const { state } = settledSession(
+      answered(asked, {
+        kind: hole.kind,
+        holeId: hole.holeId,
+        value: target,
+        spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
+      }),
+    );
+    return { targets: hole.choices.map(({ kind }) => kind), state };
+  }
+
+  test("leaves the form, and can't be aimed at it", () => {
+    const { session, actorId } = dispellerTurn();
+    const { targets, state } = dispels(session, actorId);
+    expect(targets).toEqual(["combatant", "combatant"]);
+    expect(effectKinds(state, actorId)).toEqual(GASEOUS_FORM_EFFECTS);
+    expect(fallsPending(state)).toEqual([]);
+  });
+
+  test("ends a casting's form on the same creature", () => {
+    const { session, actorId } = dispellerTurn();
+    const { targets, state } = dispels(withMist(session, actorId), actorId);
+    expect(targets).toEqual(["combatant", "combatant", "magicalEffect"]);
+    expect(effectKinds(state, actorId)).toEqual(GASEOUS_FORM_EFFECTS);
+    expect(fallsPending(state)).toEqual([]);
   });
 });
 
@@ -287,37 +370,33 @@ describe("a creature that can't shape-shift", () => {
         }),
       },
     );
-    const { session, state, actorId, recipientId } = battle;
-    const casterTurn = battleRuntimeSessionWithState(
-      session,
-      nextTurn(state, actorId),
+    const { actorId, recipientId } = battle;
+    const session = turnEnded(
+      moonbeamOn(turnEnded(battle.session), recipientId, actorId),
     );
-    return {
-      ...battle,
-      state: nextTurn(
-        moonbeamOn(casterTurn, recipientId, actorId),
-        recipientId,
-      ),
-    };
+    return { ...battle, session, state: session.state };
   }
 
   test("isn't offered the potion, and can give it to another", () => {
     const battle = moonlitHolder(POTION);
-    const { state, subject, recipientId } = battle;
-    const hole = requireResultHole(act(state, subject), "consumableRecipient");
+    const { session, subject, recipientId } = battle;
+    const hole = askedHole(potionAsked(session), "consumableRecipient");
     expect(hole.choices).toEqual([recipientId]);
-    expect(use(battle, "drink").result).toMatchObject({
-      tag: "invalid",
-      reason: "invalidFill",
-    });
-    expect(effectKinds(used(battle, "administer"), recipientId)).toContain(
-      "mistCloudForm",
-    );
+    expect(
+      sentAnyway(session, subject, {
+        kind: hole.kind,
+        holeId: hole.holeId,
+        value: { recipient: { kind: "drink" }, swallowed: true },
+      }).tag,
+    ).toBe("invalid");
+    expect(
+      effectKinds(used(battle, "administer").state, recipientId),
+    ).toContain("mistCloudForm");
   });
 
   test("can drink a potion that changes no shape", () => {
     const battle = moonlitHolder("magic_item_potion_of_flying");
-    expect(effectKinds(used(battle), battle.actorId)).toContain(
+    expect(effectKinds(used(battle).state, battle.actorId)).toContain(
       "specialSpeedGrant",
     );
   });

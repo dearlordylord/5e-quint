@@ -1,0 +1,8 @@
+{
+  "about": "Each owed attack is another one, and there is one action.",
+  "roster": [
+    {"id": "bear", "sheet": "brown_bear", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18}
+  ],
+  "inputs": ["bite-again fighter", "multiattack", "bite-again fighter", "d20 2", "bite-again fighter", "bite fighter", "multiattack", "claw-again fighter", "d20 3", "claw-again fighter", "end"]
+}

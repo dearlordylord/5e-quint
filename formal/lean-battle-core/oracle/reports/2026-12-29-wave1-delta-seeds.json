@@ -1,0 +1,35 @@
+[
+  {
+    "seed": 1,
+    "inputs": 10,
+    "tsRows": 11,
+    "leanRows": 11,
+    "acceptedTsRows": 10,
+    "comparison": "ok",
+    "sameCaseAsPublished": true,
+    "sameTsHistoryAsPublished": true,
+    "sameNativeHistoryAsPublished": true
+  },
+  {
+    "seed": 2,
+    "inputs": 28,
+    "tsRows": 29,
+    "leanRows": 29,
+    "acceptedTsRows": 28,
+    "comparison": "ok",
+    "sameCaseAsPublished": true,
+    "sameTsHistoryAsPublished": true,
+    "sameNativeHistoryAsPublished": true
+  },
+  {
+    "seed": 3,
+    "inputs": 13,
+    "tsRows": 14,
+    "leanRows": 14,
+    "acceptedTsRows": 13,
+    "comparison": "ok",
+    "sameCaseAsPublished": true,
+    "sameTsHistoryAsPublished": true,
+    "sameNativeHistoryAsPublished": true
+  }
+]

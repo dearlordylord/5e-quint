@@ -1,4 +1,5 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   armorClass,
   attackInitialTargetHole,
@@ -35,6 +36,7 @@ import {
   wizardId,
   wizardSpellcasting,
   type BattleFill,
+  type BattleState,
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
 
@@ -77,8 +79,15 @@ export function releaseReadiedSpellAfterHit(input: {
   readonly invocation: Parameters<
     typeof requireCharacterSpellProcedureRefForTest
   >[2];
+  readonly characterUnitRefs?: NonNullable<
+    Parameters<typeof characterSeed>[0]["characterUnitRefs"]
+  >;
+  /** Others in the battle, after the Wizard and the Skeleton. */
+  readonly others?: Parameters<typeof startBattleSessionRight>[0]["combatants"];
+  /** A change to the battle before the Wizard readies the spell. */
+  readonly before?: (state: BattleState) => BattleState;
 }) {
-  const session = startBattleSessionRight({
+  const started = startBattleSessionRight({
     battleId: input.battleIdValue,
     combatants: [
       characterSeed({
@@ -88,10 +97,21 @@ export function releaseReadiedSpellAfterHit(input: {
         attack: null,
         classLevel: 5,
         spellcasting: wizardSpellcasting(input.spells),
+        ...(input.characterUnitRefs === undefined
+          ? {}
+          : { characterUnitRefs: input.characterUnitRefs }),
       }),
       skeletonCreatureInit({ initiative: 10 }),
+      ...(input.others ?? []),
     ],
   });
+  const session =
+    input.before === undefined
+      ? started
+      : battleRuntimeSessionForTest({
+          context: started.context,
+          state: input.before(started.state),
+        });
   const procedureRef = requireCharacterSpellProcedureRefForTest(
     session,
     wizardId,

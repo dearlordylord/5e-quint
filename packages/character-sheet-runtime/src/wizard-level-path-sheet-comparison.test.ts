@@ -6,6 +6,9 @@ import { unitLibrary } from "./test-support.test-support.ts";
 
 test("Wizard 9 and 10 sheets agree on proficiency bonus and resource maximums whether created directly or advanced from 8", () => {
   expectClassLevelSheetsAgree(wizardLevelPathScenario, unitLibrary, {
-    resourceMaximums: { 9: {}, 10: {} },
+    resourceMaximums: {
+      9: { "wizard_arcane_recovery:recovery": 1 },
+      10: { "wizard_arcane_recovery:recovery": 1 },
+    },
   });
 });

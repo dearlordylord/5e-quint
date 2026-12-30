@@ -1,0 +1,7 @@
+{
+  "guiding_bolt": {"expiry": ".endOfSource 1", "srd": "the next attack roll made against it before the end of your next turn has Advantage"},
+  "color_spray": {"expiry": ".endOfSource 1", "srd": "have the Blinded condition until the end of your next turn"},
+  "message": {"expiry": ".startOfSource 1", "srd": "The target (and only the target) hears the message and can reply in a whisper that only you can hear"},
+  "shield": {"expiry": ".startOfSource 1", "srd": "Until the start of your next turn, you have a +5 bonus to AC"},
+  "vicious_mockery": {"expiry": ".endOfBearer 1", "srd": "before the end of its next turn"}
+}

@@ -16,7 +16,8 @@ export function areaWindStrengthHole(
     kind: "areaWindStrength",
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: "Wind strength in the area",
+    label:
+      "Wind strength in the area: strong disperses the effect, notStrong leaves it",
     areaId,
   };
 }

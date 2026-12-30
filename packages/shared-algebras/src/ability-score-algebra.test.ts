@@ -3,6 +3,7 @@ import { Option, Result } from "effect";
 
 import {
   abilityScoreAssignment,
+  abilityScoreMethodIssues,
   abilityScoreToMod,
   abilityScoreValues,
   isPointBuyAssignment,
@@ -110,5 +111,71 @@ describe("ability score assignment algebra", () => {
     expect(isRandomGenerationAssignment({ ...rolled, dex: 2 })).toBe(false);
     expect(isRandomGenerationAssignment({ ...rolled, str: 19 })).toBe(false);
     expect(isRandomGenerationAssignment({ ...rolled, wis: 12.5 })).toBe(false);
+  });
+
+  test("explains the exact point-buy cost and each named score bound", () => {
+    const scores = { str: 15, dex: 15, con: 15, int: 15, wis: 15, cha: 15 };
+    expect(abilityScoreMethodIssues("pointBuy", scores)).toEqual([
+      { tag: "pointBuyBudgetExceeded", total: 54, budget: 27 },
+    ]);
+    expect(
+      abilityScoreMethodIssues("pointBuy", { ...scores, str: 7, cha: 16 }),
+    ).toEqual([
+      {
+        tag: "scoreOutsideMethodRange",
+        ability: "str",
+        value: 7,
+        min: 8,
+        max: 15,
+      },
+      {
+        tag: "scoreOutsideMethodRange",
+        ability: "cha",
+        value: 16,
+        min: 8,
+        max: 15,
+      },
+    ]);
+    expect(isPointBuyAssignment(scores)).toBe(false);
+    expect(
+      isPointBuyAssignment({ str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 }),
+    ).toBe(true);
+  });
+
+  test("accounts for missing and repeated standard-array values with multiplicity", () => {
+    expect(
+      abilityScoreMethodIssues("standardArray", {
+        str: 15,
+        dex: 15,
+        con: 15,
+        int: 12,
+        wis: 10,
+        cha: 8,
+      }),
+    ).toEqual([
+      { tag: "standardArrayMismatch", missing: [14, 13], extra: [15, 15] },
+    ]);
+    expect(
+      abilityScoreMethodIssues("standardArray", {
+        str: 8,
+        dex: 10,
+        con: 12,
+        int: 13,
+        wis: 14,
+        cha: 15,
+      }),
+    ).toEqual([]);
+  });
+
+  test("keeps fractional, nonfinite and out-of-range assignments invalid", () => {
+    const valid = { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 };
+    for (const value of [7, 16, 8.5, NaN, Infinity]) {
+      expect(isPointBuyAssignment({ ...valid, str: value })).toBe(false);
+    }
+    for (const value of [2, 19, 3.5, NaN, Infinity]) {
+      expect(isRandomGenerationAssignment({ ...valid, str: value })).toBe(
+        false,
+      );
+    }
   });
 });

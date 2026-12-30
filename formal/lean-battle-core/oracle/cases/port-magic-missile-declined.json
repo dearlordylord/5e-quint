@@ -1,0 +1,45 @@
+{
+ "about": "\"when you are hit by an attack roll or targeted by the Magic Missile spell\" It is asked once, before any dart.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "magic-missile"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "sorcerer",
+   "sheet": "caster-sorcerer",
+   "init": 9,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "shield"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "magic-missile sorcerer sorcerer ogre",
+   "decline",
+   "dice 1",
+   "dice 2",
+   "dice 3"
+  ],
+  "end"
+ ]
+}

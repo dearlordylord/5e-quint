@@ -34,21 +34,12 @@ export function grantedFlightEndFallCleanupFramesForExpiredEffects(
   }));
 }
 
-export function battleStateWithFlySpeedGrantEndFallCleanupFrames(
-  state: BattleState,
-  frames: readonly BattleFlySpeedGrantEndFallCleanupFrame[],
-): BattleState {
-  return frames.length === 0
-    ? state
-    : { ...state, interruptStack: [...state.interruptStack, ...frames] };
-}
-
 /**
- * Adds fall cleanup frames below the interrupt frames already open, so an open
- * window or continuation stays the current frame and the fall is asked once
- * it closes.
+ * Adds fall cleanup frames below the interrupt frames already open. An open
+ * window, and the Reaction being taken in one, stays the current frame, so it
+ * and what it interrupted finish first and the fall is asked right after.
  */
-export function battleStateWithGrantedFlightEndFallCleanupBelowOpenFrames(
+export function battleStateWithFlySpeedGrantEndFallCleanupFrames(
   state: BattleState,
   frames: readonly BattleFlySpeedGrantEndFallCleanupFrame[],
 ): BattleState {

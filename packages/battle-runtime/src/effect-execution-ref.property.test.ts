@@ -315,6 +315,7 @@ function occurrenceTemplateHasProductionOwnerSourceFacts(input: {
                             `effect-occurrence-property-light-object-${input.descriptor.marker}`,
                           ),
                         movableLight: () => false,
+                        area: () => false,
                       }),
                     ),
                   objectInvisibleRevealLightEmitter: () => false,

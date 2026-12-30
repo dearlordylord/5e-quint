@@ -37,10 +37,12 @@ import type { CombatantId } from "../identity.ts";
 import {
   parseAttackTargetChoiceFill,
   type BattleAttackTargetChoiceFill,
+  type TargetChoiceFill,
 } from "./roll-trigger-relationship-facts.ts";
 import {
   isSourceDamageRollPenaltyRollFill,
   isSpellDamageReductionRollFill,
+  LOWERING_DIE_MISMATCH,
 } from "./damage-helpers.ts";
 import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID,
@@ -149,6 +151,7 @@ export function selectedAttackFillSet(
     damageRoll,
     duplicateHitInterceptionRoll,
     spellDamageReductionRoll,
+    attackDamageReductionRedirectReductionRoll,
     sourceDamageRollPenaltyRolls,
     attackDamageReductionRedirectDamageType,
     attackDamageReductionRedirectDecision,
@@ -249,6 +252,7 @@ export function selectedAttackFillSet(
     damageRoll,
     duplicateHitInterceptionRoll,
     spellDamageReductionRoll,
+    attackDamageReductionRedirectReductionRoll,
     sourceDamageRollPenaltyRolls,
     attackDamageReductionRedirectDamageType,
     attackDamageReductionRedirectDecision,
@@ -358,6 +362,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     damageRoll: undefined,
     duplicateHitInterceptionRoll: undefined,
     spellDamageReductionRoll: undefined,
+    attackDamageReductionRedirectReductionRoll: undefined,
     sourceDamageRollPenaltyRolls: [],
     attackDamageReductionRedirectDamageType: undefined,
     attackDamageReductionRedirectDecision: undefined,
@@ -391,6 +396,35 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
 
 function selectedAttackFillError(message: string): SelectedAttackFillError {
   return { tag: "invalid", message };
+}
+
+/**
+ * The first Resistance die is the attack target's or the redirect target's;
+ * a second, different one can only be the redirect target's.
+ */
+function rememberSpellDamageReductionRoll(
+  fill: BattleRolledDiceFill,
+  context: SelectedAttackFillContext,
+): SelectedAttackFillError | null {
+  const first = context.spellDamageReductionRoll;
+  if (first === undefined || first.holeId === fill.holeId) {
+    return rememberSelectedAttackFill(
+      first,
+      fill,
+      "Spell damage reduction roll was filled twice.",
+      (value) => {
+        context.spellDamageReductionRoll = value;
+      },
+    );
+  }
+  return rememberSelectedAttackFill(
+    context.attackDamageReductionRedirectReductionRoll,
+    fill,
+    "Spell damage reduction roll was filled twice.",
+    (value) => {
+      context.attackDamageReductionRedirectReductionRoll = value;
+    },
+  );
 }
 
 function rememberSelectedAttackFill<T>(
@@ -500,7 +534,17 @@ function collectSelectedAttackFills(input: {
     });
     if (result !== null && result !== undefined) return result;
   }
-  return null;
+  return redirectReductionRollIssue(input.context);
+}
+
+/** A second Resistance die belongs to the redirect target, so one must be chosen. */
+function redirectReductionRollIssue(
+  context: SelectedAttackFillContext,
+): SelectedAttackFillError | null {
+  return context.attackDamageReductionRedirectReductionRoll !== undefined &&
+    context.attackDamageReductionRedirectTarget === undefined
+    ? selectedAttackFillError(LOWERING_DIE_MISMATCH)
+    : null;
 }
 
 function processSelectedAttackFill(input: {
@@ -607,7 +651,7 @@ function processSelectedAttackSupportedFill(input: {
       processMovementFill(value, context),
     ),
     Match.when({ kind: "targetChoice" }, (value) =>
-      processParsedTargetChoiceFill({
+      processTargetChoiceFill({
         fill: value,
         context,
         attackerId: input.attackerId,
@@ -670,28 +714,73 @@ function unsupportedAttackFill(fill: BattleFill): SelectedAttackFillError {
   );
 }
 
-function processParsedTargetChoiceFill(input: {
-  readonly fill: Extract<BattleFill, { readonly kind: "targetChoice" }>;
-  readonly context: SelectedAttackFillContext;
-  readonly attackerId: CombatantId;
-  readonly attackRelationshipDecisionRequired: boolean;
-}): SelectedAttackFillProcessingResult {
-  const parsed = parseAttackTargetChoiceFill(
-    input.fill,
-    input.attackerId,
-    input.attackRelationshipDecisionRequired,
-  );
-  if (parsed.tag === "invalid") return parsed;
-  return processTargetChoiceFill({
-    ...input,
-    fill: parsed.fill,
-  });
+type UseWithTargetQuestion = {
+  readonly decision:
+    | "weaponMasteryCleaveDecision"
+    | "huntersPreyHordeBreakerDecision"
+    | "attackDamageReductionRedirectDecision";
+  readonly target:
+    | "weaponMasteryCleaveTarget"
+    | "huntersPreyHordeBreakerTarget"
+    | "attackDamageReductionRedirectTarget";
+};
+
+/** The uses whose target question takes a decline, by that question. */
+const USE_DECLINED_AT_TARGET_HOLE: ReadonlyMap<
+  BattleFill["holeId"],
+  UseWithTargetQuestion
+> = new Map([
+  [
+    WEAPON_MASTERY_CLEAVE_TARGET_HOLE_ID,
+    {
+      decision: "weaponMasteryCleaveDecision",
+      target: "weaponMasteryCleaveTarget",
+    },
+  ],
+  [
+    HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_ID,
+    {
+      decision: "huntersPreyHordeBreakerDecision",
+      target: "huntersPreyHordeBreakerTarget",
+    },
+  ],
+  [
+    ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
+    {
+      decision: "attackDamageReductionRedirectDecision",
+      target: "attackDamageReductionRedirectTarget",
+    },
+  ],
+]);
+
+/**
+ * A chosen use with nobody to target counts as declined, as if its own
+ * decision had said so: nothing is spent, and no later answer of the use fits.
+ */
+function declineUseWithoutTarget(
+  fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
+  use: UseWithTargetQuestion,
+  context: SelectedAttackFillContext,
+): SelectedAttackFillProcessingResult {
+  const decision = context[use.decision];
+  if (
+    fill.value !== "decline" ||
+    decision?.value !== "use" ||
+    context[use.target] !== undefined
+  )
+    return selectedAttackFillError(
+      "Only a chosen use whose target isn't named yet can be declined at its target question.",
+    );
+  context[use.decision] = { ...decision, value: "decline" };
+  return null;
 }
 
 function processUnitFeatureDecisionFill(
   fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
+  const use = USE_DECLINED_AT_TARGET_HOLE.get(fill.holeId);
+  if (use !== undefined) return declineUseWithoutTarget(fill, use, context);
   if (
     fill.holeId ===
     ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID
@@ -807,7 +896,7 @@ function processMovementFill(
 }
 
 function parseAndRememberAttackTargetChoice(
-  fill: BattleAttackTargetChoiceFill,
+  fill: TargetChoiceFill,
   existing: BattleAttackTargetChoiceFill | undefined,
   message: string,
   attackerId: CombatantId,
@@ -825,8 +914,12 @@ function parseAndRememberAttackTargetChoice(
   return null;
 }
 
+/**
+ * Only the attack's own targets answer whether they are the attacker's enemy.
+ * The redirect's target is the reactor's to choose, so it has no such question.
+ */
 function processTargetChoiceFill(input: {
-  readonly fill: BattleAttackTargetChoiceFill;
+  readonly fill: TargetChoiceFill;
   readonly context: SelectedAttackFillContext;
   readonly attackerId: CombatantId;
   readonly attackRelationshipDecisionRequired: boolean;
@@ -852,7 +945,7 @@ function processTargetChoiceFill(input: {
 }
 
 function processHuntersPreyHordeBreakerTargetFill(input: {
-  readonly fill: BattleAttackTargetChoiceFill;
+  readonly fill: TargetChoiceFill;
   readonly context: SelectedAttackFillContext;
   readonly attackerId: CombatantId;
   readonly attackRelationshipDecisionRequired: boolean;
@@ -870,7 +963,7 @@ function processHuntersPreyHordeBreakerTargetFill(input: {
 }
 
 function processWeaponMasteryCleaveTargetFill(input: {
-  readonly fill: BattleAttackTargetChoiceFill;
+  readonly fill: TargetChoiceFill;
   readonly context: SelectedAttackFillContext;
   readonly attackerId: CombatantId;
   readonly attackRelationshipDecisionRequired: boolean;
@@ -888,7 +981,7 @@ function processWeaponMasteryCleaveTargetFill(input: {
 }
 
 function processPrimaryAttackTargetChoiceFill(input: {
-  readonly fill: BattleAttackTargetChoiceFill;
+  readonly fill: TargetChoiceFill;
   readonly context: SelectedAttackFillContext;
   readonly attackerId: CombatantId;
   readonly attackRelationshipDecisionRequired: boolean;
@@ -923,7 +1016,7 @@ function processPrimaryAttackTargetChoiceFill(input: {
 }
 
 function processAttackDamageReductionRedirectTargetFill(
-  fill: BattleAttackTargetChoiceFill,
+  fill: TargetChoiceFill,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
   return (
@@ -1161,14 +1254,7 @@ function processRolledDiceFill(
     );
   }
   if (isSpellDamageReductionRollFill(fill)) {
-    return rememberSelectedAttackFill(
-      context.spellDamageReductionRoll,
-      fill,
-      "Spell damage reduction roll was filled twice.",
-      (value) => {
-        context.spellDamageReductionRoll = value;
-      },
-    );
+    return rememberSpellDamageReductionRoll(fill, context);
   }
   if (isSourceDamageRollPenaltyRollFill(fill)) {
     if (

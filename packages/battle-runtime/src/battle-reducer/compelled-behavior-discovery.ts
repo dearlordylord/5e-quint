@@ -11,6 +11,7 @@ import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { combatantConditions } from "./combatant-conditions.ts";
 import {
   dashAwayIsPending,
+  dashAwayMovementHole,
   isDashAwayConditionEffect,
   type DashAwayConditionEffect,
 } from "./dash-away-condition.ts";
@@ -25,8 +26,12 @@ import type {
   CharacterBattleCreatureState,
   BattleHeldObjectFactsHole,
   BattleHoleId,
+  BattleMovementHole,
   BattleState,
 } from "../battle-state-execution.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import { movementHole } from "./movement-holes.ts";
+import { combatantCanMoveInState } from "./movement-speed.ts";
 
 export type CompelledNextTurnBehaviorEffect = Extract<
   BattleActiveEffect,
@@ -107,6 +112,41 @@ export function pendingMoveAwayConditionEffectsForActor(
       !isDashAwayConditionEffect(effect) ||
       dashAwayIsPending(state, actorId, effect),
   );
+}
+
+/**
+ * Where the effect makes its creature move, or null when it can't move at all.
+ * A creature that has nowhere to go answers it with `notTaken`.
+ */
+export function compelledMovementHole(
+  state: BattleState,
+  actorId: CombatantId,
+  effect: BattleActiveEffect & { readonly sourceCombatantId: CombatantId },
+  option: "approach" | "flee",
+  battleObserverSenses: BattleObserverSenses | undefined,
+): BattleMovementHole | null {
+  const sourceId = effect.sourceCombatantId;
+  const hole = isDashAwayConditionEffect(effect)
+    ? dashAwayMovementHole(state, actorId, battleObserverSenses, sourceId)
+    : combatantCanMoveInState(state, actorId)
+      ? movementHole(
+          state,
+          actorId,
+          battleObserverSenses,
+          option === "flee" ? sourceId : undefined,
+          false,
+        )
+      : null;
+  return hole === null
+    ? null
+    : {
+        ...hole,
+        compelledRoute: {
+          sourceId,
+          fact: option === "flee" ? "compelledFlee" : "compelledApproach",
+        },
+        acceptsNotTaken: true,
+      };
 }
 
 const COMPELLED_DROP_HELD_OBJECT_FACTS_HOLE_INSTANCE = holeInstanceKey(

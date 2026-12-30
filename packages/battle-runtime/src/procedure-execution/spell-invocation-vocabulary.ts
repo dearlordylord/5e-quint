@@ -1,5 +1,7 @@
+import type { CreatureType } from "@dnd/shared/game-facts";
 import type {
   MovementFeet,
+  ReadonlyNonEmptyArray,
   ResourceCount,
   Size,
   SpellSlotLevel,
@@ -160,6 +162,11 @@ export type SpellTargeting =
     }
   | { readonly kind: "pointOriginSphere"; readonly radiusFeet: MovementFeet }
   | {
+      // A Sphere from a point, or an Emanation of the same size from an object.
+      readonly kind: "pointOrObjectOriginSphere";
+      readonly radiusFeet: MovementFeet;
+    }
+  | {
       readonly kind: "pointOriginSphereDiameter";
       readonly diameterFeet: MovementFeet;
     }
@@ -167,6 +174,18 @@ export type SpellTargeting =
       readonly kind: "pointOriginCylinder";
       readonly radiusFeet: MovementFeet;
       readonly heightFeet: MovementFeet;
+    }
+  | {
+      // A Cylinder that hampers the creature types its caster chooses.
+      readonly kind: "creatureTypeWardedCylinder";
+      readonly radiusFeet: MovementFeet;
+      readonly heightFeet: MovementFeet;
+      readonly creatureTypeChoices: ReadonlyNonEmptyArray<CreatureType>;
+    }
+  | {
+      // A Cube at a spot the caster has to see.
+      readonly kind: "visibleSpotCube";
+      readonly sideFeet: MovementFeet;
     }
   | {
       readonly kind: "pointOriginCubeExcludingCaster";
@@ -196,9 +215,10 @@ export type SpellTargeting =
     }
   | {
       // Around something the spell puts in an unoccupied space its caster can
-      // see, which fills that space (Guardian of Faith's Large guardian).
+      // see. A Large one fills that space (Guardian of Faith's guardian); the
+      // rules may give it no size (Faithful Hound's hound).
       readonly kind: "unoccupiedSpaceOriginEmanation";
-      readonly occupantSize: "large";
+      readonly occupantSize?: "large";
       readonly radiusFeet: MovementFeet;
     };
 

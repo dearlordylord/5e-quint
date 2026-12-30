@@ -26,11 +26,13 @@ module battleRuntimeTriggeredReactionResolution {
           )
       | OpportunityAttackResumesCommandFleeMovement(movement) =>
           if (currentActor(state) == request.mover)
+            // The declared route goes on as it was admitted, full or short.
             followCommandFlee(
               state,
               movement.speedKind,
               movement.movementCost,
               false,
+              true,
             )
           else
             state

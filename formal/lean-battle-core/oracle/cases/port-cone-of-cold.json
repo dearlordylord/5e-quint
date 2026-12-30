@@ -1,0 +1,9 @@
+{
+  "about": "One roll of 8d8 for all, 9d8 with a level 6 slot. The DC is 8 + 6 + 3 = 17: a total of 16 fails.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["cone-of-cold"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5},
+    {"id": "frost", "sheet": "srd-frost-giant", "init": 4}
+  ],
+  "inputs": [["cone-of-cold giant frost", "dice 1 2 3 4 5 6 7 8", "d20 12", "d20 12"], "end", "end", "end", ["cone-of-cold/6 giant frost", "dice 1 1 1 1 1 1 1 1 1", "d20 20", "d20 1"]]
+}

@@ -17,8 +17,10 @@ import {
   progressionClassLevels,
   restoreCharacterBuild,
   retainCharacterBuild,
+  sorcererLevelGain,
   unitChoiceSourceKey,
   unitChoiceSourceUnitId,
+  warlockLevelGain,
   weaponMasteryLevelGain,
   type CharacterBuild,
   type CharacterBuildAdvancementIssue,
@@ -28,6 +30,7 @@ import {
   type CharacterBuildListPreparedSpellcastingLevelGain,
   type CharacterBuildProficiencies,
   type CharacterBuildSpellSlotPools,
+  type CharacterBuildWarlockPactMagicLevelGain,
   type CreationFill,
   type CreationHole,
   type UnitCatalog,
@@ -39,6 +42,8 @@ import {
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
+  SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
@@ -52,9 +57,11 @@ import {
 } from "./supported-progression-fill.test-support.ts";
 import type { CharacterCreationSupportProfile } from "./support-gates.ts";
 
-export type ComparedClassLevel = 9 | 10;
+export type ComparedClassLevel = 9 | 10 | 11;
 type DecisionLevel = 8 | ComparedClassLevel;
-const decisionLevels = [8, 9, 10] as const satisfies readonly DecisionLevel[];
+const decisionLevels = [
+  8, 9, 10, 11,
+] as const satisfies readonly DecisionLevel[];
 
 type ClassChoiceSource = {
   readonly unitId: UnitRecord["id"];
@@ -139,8 +146,8 @@ export type ClassTableRow = {
 };
 
 /**
- * `levels[8]` holds every decision through level 8; `levels[9]` and
- * `levels[10]` hold only what that level adds. Creating at N submits each
+ * `levels[8]` holds every decision through level 8; `levels[9]`,
+ * `levels[10]` and `levels[11]` hold only what that level adds. Creating at N submits each
  * choice source's options concatenated through N; advancing to N submits
  * level N's decisions as the level gain.
  */
@@ -149,9 +156,38 @@ export type ClassLevelPathScenario = {
   readonly classUnitId: UnitRecord["id"];
   readonly standardArrayAssignment: RawAbilityScoreAssignment;
   readonly supportProfile?: CharacterCreationSupportProfile;
-  readonly levels: Readonly<Record<DecisionLevel, ClassLevelDecisions>>;
-  readonly table: Readonly<Record<ComparedClassLevel, ClassTableRow>>;
+  /** Level 11 only for a class that creation opens at 11. */
+  readonly levels: Readonly<Record<8 | 9 | 10, ClassLevelDecisions>> &
+    Partial<Readonly<Record<11, ClassLevelDecisions>>>;
+  readonly table: Readonly<Record<9 | 10, ClassTableRow>> &
+    Partial<Readonly<Record<11, ClassTableRow>>>;
 };
+
+const previousDecisionLevel = {
+  9: 8,
+  10: 9,
+  11: 10,
+} as const satisfies Record<ComparedClassLevel, DecisionLevel>;
+
+function levelDecisions(
+  scenario: ClassLevelPathScenario,
+  level: DecisionLevel,
+): ClassLevelDecisions {
+  const found = scenario.levels[level];
+  if (found === undefined)
+    throw new Error(`${scenario.draftIdStem} has no level ${level}.`);
+  return found;
+}
+
+function tableRow(
+  scenario: ClassLevelPathScenario,
+  level: ComparedClassLevel,
+): ClassTableRow {
+  const found = scenario.table[level];
+  if (found === undefined)
+    throw new Error(`${scenario.draftIdStem} has no table row ${level}.`);
+  return found;
+}
 
 /** Every list is sorted, so set order and choice history never count. */
 export type ClassLevelSheetFacts = {
@@ -314,13 +350,16 @@ function choiceSource(source: ClassChoiceSource): UnitChoiceSource {
 const sourceKey = (source: ClassChoiceSource) =>
   unitChoiceSourceKey(choiceSource(source));
 
-function creationPreferences(
+export function classLevelPathCreationPreferences(
   scenario: ClassLevelPathScenario,
   level: DecisionLevel,
 ): PreferredSupportedFillOptionIdsBySource {
   const optionIdsBySource = new Map<string, string[]>();
   for (const decisionLevel of decisionLevels.filter((l) => l <= level)) {
-    const { choices, replacements = [] } = scenario.levels[decisionLevel];
+    const { choices, replacements = [] } = levelDecisions(
+      scenario,
+      decisionLevel,
+    );
     for (const decision of choices) {
       const key = sourceKey(decision);
       optionIdsBySource.set(key, [
@@ -349,7 +388,7 @@ function creationPreferences(
   );
 }
 
-function creationDraftInput(
+export function creationDraftInput(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
   level: DecisionLevel,
@@ -357,7 +396,10 @@ function creationDraftInput(
   const classPath = progressionFillClassPath(
     testProgression(unitLibrary, scenario.classUnitId, level),
   );
-  const preferredOptionIdsBySource = creationPreferences(scenario, level);
+  const preferredOptionIdsBySource = classLevelPathCreationPreferences(
+    scenario,
+    level,
+  );
   return {
     draftId: `draft:${scenario.draftIdStem}-direct-${level}`,
     unitLibrary,
@@ -465,7 +507,8 @@ const isClassCantripSource = isClassSource(CLASS_CANTRIP_CHOICE_KEY);
 function preparedSpellcastingGain(
   scenario: ClassLevelPathScenario,
   decisions: ClassLevelDecisions,
-): CharacterBuildListPreparedSpellcastingLevelGain {
+): CharacterBuildListPreparedSpellcastingLevelGain &
+  Pick<CharacterBuildWarlockPactMagicLevelGain, "gainedCantrips"> {
   const [replacement, ...extraReplacements] = decisions.replacements ?? [];
   if (extraReplacements.length > 0)
     throw new Error("A level gain replaces at most one prepared spell.");
@@ -491,25 +534,57 @@ function weaponMasterySelection(
   scenario: ClassLevelPathScenario,
   level: ComparedClassLevel,
 ) {
-  const [decision, ...extra] = scenario.levels[level].choices.filter(
+  const [decision, ...extra] = levelDecisions(scenario, level).choices.filter(
     ({ choiceKey }) => choiceKey === WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
   );
   if (decision === undefined) return undefined;
   if (extra.length > 0)
     throw new Error("A level gain selects one Weapon Mastery feature.");
-  const selected = creationPreferences(scenario, level)[sourceKey(decision)];
+  const selected = classLevelPathCreationPreferences(scenario, level)[
+    sourceKey(decision)
+  ];
   return {
     featureUnitId: decision.unitId,
     selectedWeaponUnitIds: (selected ?? []).map(unitId),
   };
 }
 
+function gainedMetamagicOptions(
+  decisions: ClassLevelDecisions,
+): readonly string[] | undefined {
+  const [decision, ...extra] = decisions.choices.filter(
+    ({ choiceKey }) => choiceKey === SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
+  );
+  if (extra.length > 0)
+    throw new Error("A level gain decides Metamagic options once.");
+  return decision?.optionIds;
+}
+
+function gainedInvocations(decisions: ClassLevelDecisions) {
+  return decisions.choices
+    .filter(({ choiceKey }) => choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY)
+    .flatMap(({ optionIds }) =>
+      optionIds.map((invocationId) => ({
+        kind: "nonRepeatable" as const,
+        invocationId,
+      })),
+    );
+}
+
+const TRANSLATED_CHOICE_KEYS: readonly UnitChoiceKey[] = [
+  CLASS_FEATURE_FEAT_CHOICE_KEY,
+  CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
+  WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
+  SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
+];
+
 function classLevelPathGain(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
   level: ComparedClassLevel,
 ): Result.Result<CharacterBuildClassLevelGain, CharacterBuildAdvancementIssue> {
-  const decisions = scenario.levels[level];
+  const decisions = levelDecisions(scenario, level);
   const unsupported = (decisions.replacements ?? []).find(
     (replacement) => !isPreparedSpellSource(scenario, replacement),
   );
@@ -518,9 +593,7 @@ function classLevelPathGain(
       `No level gain carries a replacement for ${sourceKey(unsupported)}.`,
     );
   const isTranslatedKey = (decision: ClassChoiceDecision) =>
-    decision.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY ||
-    decision.choiceKey === CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY ||
-    decision.choiceKey === WEAPON_MASTERY_OPTIONS_CHOICE_KEY ||
+    TRANSLATED_CHOICE_KEYS.includes(decision.choiceKey) ||
     isPreparedSpellSource(scenario, decision) ||
     isClassCantripSource(scenario, decision);
   const [firstChoice, ...otherChoices] = [
@@ -546,7 +619,7 @@ function classLevelPathGain(
   );
   const hitPointRule = { tag: "fixedHigherLevelGain" } as const;
   const listPrepared =
-    scenario.table[level].spellcasting.kind === "listPrepared";
+    tableRow(scenario, level).spellcasting.kind === "listPrepared";
   const weaponMastery = weaponMasterySelection(scenario, level);
   if (weaponMastery !== undefined) {
     if (listPrepared)
@@ -563,6 +636,17 @@ function classLevelPathGain(
       (gain) => ({ ...gain, ...gainedChoices }),
     );
   }
+  if (tableRow(scenario, level).spellcasting.kind === "pact")
+    return Result.map(
+      warlockLevelGain({
+        unitLibrary,
+        classUnitId,
+        hitPointRule,
+        pactMagic: preparedSpellcastingGain(scenario, decisions),
+        gainedInvocations: gainedInvocations(decisions),
+      }),
+      (gain) => ({ ...gain, ...gainedChoices }),
+    );
   if (!listPrepared)
     return Result.succeed({
       tag: "classLevelGain",
@@ -570,6 +654,18 @@ function classLevelPathGain(
       hitPointRule,
       ...gainedChoices,
     });
+  const metamagicOptions = gainedMetamagicOptions(decisions);
+  if (metamagicOptions !== undefined)
+    return Result.map(
+      sorcererLevelGain({
+        unitLibrary,
+        classUnitId,
+        hitPointRule,
+        preparedSpellcasting: preparedSpellcastingGain(scenario, decisions),
+        gainedOptions: metamagicOptions,
+      }),
+      (gain) => ({ ...gain, ...gainedChoices }),
+    );
   return Result.succeed({
     tag: "classLevelGainWithListPreparedSpellcasting",
     classUnitId,
@@ -650,7 +746,7 @@ function expectClassTableRow(
   scenario: ClassLevelPathScenario,
   level: ComparedClassLevel,
 ): void {
-  const row = scenario.table[level];
+  const row = tableRow(scenario, level);
   expect(facts.classLevels).toEqual([`${scenario.classUnitId}:${level}`]);
   expect(facts.hitPointMaximum).toBe(row.hitPointMaximum);
   expect(facts.hitDice.map((pool) => pool.total)).toEqual([row.hitDice]);
@@ -671,18 +767,22 @@ function expectClassTableRow(
 }
 
 /**
- * At every compared level through `comparedThrough`: direct creation, 8 then
- * one level at a time, and each after retain/restore, all equal and all
- * matching the table.
+ * At every compared level through `comparedThrough` (by default the scenario's
+ * last table row): direct creation, 8 then one level at a time, and each after
+ * retain/restore, all equal and all matching the table.
  */
 export function expectClassLevelPathsAgree(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
-  comparedThrough: ComparedClassLevel = 10,
+  comparedThrough: ComparedClassLevel = scenario.table[11] === undefined
+    ? 10
+    : 11,
 ): void {
   let advanced = createClassLevelPathBuild(scenario, unitLibrary, 8);
   let previousLevelFacts = classLevelSheetFacts(advanced, unitLibrary);
-  for (const level of ([9, 10] as const).filter((l) => l <= comparedThrough)) {
+  for (const level of ([9, 10, 11] as const).filter(
+    (l) => l <= comparedThrough,
+  )) {
     advanced = success(
       advanceClassLevelPathBuild(scenario, unitLibrary, advanced, level),
       `${scenario.draftIdStem} advance to ${level}`,
@@ -728,7 +828,7 @@ export function expectInvalidDecisionRejected(
 ): void {
   const { level, decision, failure, creationFailure } = rejection;
   const key = sourceKey(decision);
-  const { choices } = scenario.levels[level];
+  const { choices } = levelDecisions(scenario, level);
   if (choices.filter((choice) => sourceKey(choice) === key).length !== 1)
     throw new Error(`Level ${level} must decide ${key} exactly once.`);
   const invalid = {
@@ -736,7 +836,7 @@ export function expectInvalidDecisionRejected(
     levels: {
       ...scenario.levels,
       [level]: {
-        ...scenario.levels[level],
+        ...levelDecisions(scenario, level),
         choices: choices.map((choice) =>
           sourceKey(choice) === key ? decision : choice,
         ),
@@ -746,7 +846,7 @@ export function expectInvalidDecisionRejected(
   const previous = createClassLevelPathBuild(
     scenario,
     unitLibrary,
-    level === 9 ? 8 : 9,
+    previousDecisionLevel[level],
   );
   const snapshot = structuredClone(previous);
 
@@ -757,7 +857,8 @@ export function expectInvalidDecisionRejected(
 
   if (creationFailure !== undefined) {
     const input = creationDraftInput(invalid, unitLibrary, level);
-    const optionIds = creationPreferences(invalid, level)[key] ?? [];
+    const optionIds =
+      classLevelPathCreationPreferences(invalid, level)[key] ?? [];
     expect(
       fillCreationDraftUntilComplete({
         ...input,

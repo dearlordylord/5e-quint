@@ -42,10 +42,10 @@ const EXPECTED_OCCURRENCE_COUNTS = {
   procedure: 989,
   trait: 337,
   reactionTrigger: 0,
-  spellcastingGroup: 107,
-  spellReference: 309,
-  resourceDeclaration: 195,
-  resourceReference: 165,
+  spellcastingGroup: 111,
+  spellReference: 319,
+  resourceDeclaration: 196,
+  resourceReference: 166,
   procedureReference: 156,
 } as const;
 
@@ -65,7 +65,7 @@ describe("complete-catalog Stat Block procedure pressure", () => {
     expect(report.records.map(({ statBlockId }) => statBlockId)).toEqual(
       srdStatBlockCollection.statBlocks.map(({ id }) => id),
     );
-    expect(report.occurrenceCount).toBe(2712);
+    expect(report.occurrenceCount).toBe(2728);
     expect(report.occurrenceCounts).toEqual(EXPECTED_OCCURRENCE_COUNTS);
     expect(report.occurrences).toEqual(
       srdStatBlockCollection.statBlocks.flatMap((record, index) =>
@@ -85,7 +85,7 @@ describe("complete-catalog Stat Block procedure pressure", () => {
         restrictionPresence: "absent",
       },
       failedFacts: ["missingStatBlockSpellInvocationOwner"],
-      occurrenceCount: 286,
+      occurrenceCount: 296,
     });
     expect(
       report.capabilityProposals.find(
@@ -111,12 +111,12 @@ describe("complete-catalog Stat Block procedure pressure", () => {
     );
 
     expect(report.dispositionCounts).toEqual({
-      executable: 1580,
-      textOnly: 588,
+      executable: 1584,
+      textOnly: 586,
       tableOwned: 54,
       initializationOwned: 0,
       tableWorldContinuation: 0,
-      missingOwner: 490,
+      missingOwner: 504,
       malformed: 0,
     });
     expect(report.records.every(({ source }) => source.kind === "linked")).toBe(
@@ -149,7 +149,7 @@ describe("complete-catalog Stat Block procedure pressure", () => {
       (occurrence) => occurrence.kind === "resourceReference",
     );
 
-    expect(declarations).toHaveLength(195);
+    expect(declarations).toHaveLength(196);
     expect(
       declarations.filter(
         (occurrence) =>
@@ -813,10 +813,10 @@ describe("complete-catalog Stat Block procedure pressure", () => {
       },
     );
 
-    expect(shipped).toHaveLength(286);
+    expect(shipped).toHaveLength(296);
     expect(shippedCounts).toEqual({
-      total: 101,
-      shipped: 101,
+      total: 102,
+      shipped: 102,
       unresolved: 0,
     });
     expect(
@@ -832,11 +832,11 @@ describe("complete-catalog Stat Block procedure pressure", () => {
       ),
     ).toBe(true);
 
-    expect(unresolved).toHaveLength(286);
+    expect(unresolved).toHaveLength(296);
     expect(unresolvedCounts).toEqual({
-      total: 101,
+      total: 102,
       shipped: 0,
-      unresolved: 101,
+      unresolved: 102,
     });
     expect(
       unresolved.every(
@@ -850,8 +850,8 @@ describe("complete-catalog Stat Block procedure pressure", () => {
     const unresolvedFallbackRowId =
       'stat-block-290:{"kind":"spellReference","section":"actions","procedureOrdinal":4,"groupOrdinal":2,"spellOrdinal":4}';
     expect(identityFallbackCounts).toEqual({
-      total: 101,
-      shipped: 100,
+      total: 102,
+      shipped: 101,
       unresolved: 1,
     });
     expect(

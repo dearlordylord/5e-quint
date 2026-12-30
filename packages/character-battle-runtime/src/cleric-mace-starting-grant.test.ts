@@ -106,7 +106,7 @@ test("the Cleric's starting Mace can be equipped on the Sheet and used in Battle
       subject.tag === "action" &&
       subject.action === "attack" &&
       subject.attackDamageType === "bludgeoning" &&
-      subject.weaponChange === undefined &&
+      !("weaponChange" in subject) &&
       presentation.kind === "attack" &&
       presentation.name === "Mace",
   );

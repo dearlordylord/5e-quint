@@ -16,21 +16,16 @@ import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintVariantTag,
   quintVariantValue,
   quintVariantMappedValue,
-  run,
   stateCheck,
   type MbtWitnessLastResult,
   type ReducerRouteEvent,
@@ -50,6 +45,7 @@ import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.
 import {
   executeCompelledApproachMovementFill,
   executeCompelledFleeMovementFill,
+  notTakenFill,
   savingThrowOutcomeFill,
   spellAct,
   spellTargetListFill,
@@ -78,6 +74,11 @@ import {
   type CombatantId,
 } from "./index.ts";
 import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reducer-route.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const commandOptionNextTurnReplayScenarios = [
   "failed-save-records-pending",
@@ -89,22 +90,21 @@ const commandOptionNextTurnReplayScenarios = [
   "approach-within-five-ends-turn",
   "approach-movement-rejected",
   "approach-no-movement-cleanup",
+  "approach-nowhere-to-go",
   "flee-full-movement-ends-turn",
   "flee-partial-movement-rejected",
+  "flee-short-route-ends-turn",
+  "flee-nowhere-to-go",
   "flee-no-movement-cleanup",
   "flee-opportunity-attack-window",
   "flee-opportunity-attack-declined-continuation",
 ] as const;
 
-const commandOptionNextTurnScenarioNames = [
-  "init",
-  ...commandOptionNextTurnReplayScenarios,
-] as const;
-
-type CommandOptionNextTurnScenario =
-  (typeof commandOptionNextTurnScenarioNames)[number];
 type CommandOptionNextTurnReplayScenario =
   (typeof commandOptionNextTurnReplayScenarios)[number];
+type CommandOptionNextTurnScenario =
+  | "init"
+  | CommandOptionNextTurnReplayScenario;
 
 const commandOptionNextTurnScenarioByQuintTag = {
   CommandOptionNextTurnInit: "init",
@@ -117,8 +117,11 @@ const commandOptionNextTurnScenarioByQuintTag = {
   CommandApproachWithinFiveEndsTurn: "approach-within-five-ends-turn",
   CommandApproachMovementRejected: "approach-movement-rejected",
   CommandApproachNoMovementCleanup: "approach-no-movement-cleanup",
+  CommandApproachNowhereToGo: "approach-nowhere-to-go",
   CommandFleeFullMovementEndsTurn: "flee-full-movement-ends-turn",
   CommandFleePartialMovementRejected: "flee-partial-movement-rejected",
+  CommandFleeShortRouteEndsTurn: "flee-short-route-ends-turn",
+  CommandFleeNowhereToGo: "flee-nowhere-to-go",
   CommandFleeNoMovementCleanup: "flee-no-movement-cleanup",
   CommandFleeOpportunityAttackWindow: "flee-opportunity-attack-window",
   CommandFleeOpportunityAttackDeclinedContinuation:
@@ -191,13 +194,15 @@ const driverSchema = {
   doApproachWithinFiveEndsTurn: {},
   doApproachMovementRejected: {},
   doApproachNoMovementCleanup: {},
+  doApproachNowhereToGo: {},
   doFleeFullMovementEndsTurn: {},
   doFleePartialMovementRejected: {},
+  doFleeShortRouteEndsTurn: {},
+  doFleeNowhereToGo: {},
   doFleeNoMovementCleanup: {},
   doFleeOpportunityAttackWindow: {},
   doFleeOpportunityAttackDeclinedContinuation: {},
   doComplete: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -212,16 +217,6 @@ function createDriver() {
       projection = applyScenario(scenario);
     }
 
-    function replayNext(): void {
-      const currentIndex = commandOptionNextTurnScenarioNames.indexOf(
-        projection.scenario,
-      );
-      const nextScenario = commandOptionNextTurnScenarioNames[currentIndex + 1];
-      if (nextScenario !== undefined && nextScenario !== "init") {
-        replay(nextScenario);
-      }
-    }
-
     return {
       init: reset,
       doFailedSaveRecordsPending: () => replay("failed-save-records-pending"),
@@ -234,16 +229,18 @@ function createDriver() {
         replay("approach-within-five-ends-turn"),
       doApproachMovementRejected: () => replay("approach-movement-rejected"),
       doApproachNoMovementCleanup: () => replay("approach-no-movement-cleanup"),
+      doApproachNowhereToGo: () => replay("approach-nowhere-to-go"),
       doFleeFullMovementEndsTurn: () => replay("flee-full-movement-ends-turn"),
       doFleePartialMovementRejected: () =>
         replay("flee-partial-movement-rejected"),
+      doFleeShortRouteEndsTurn: () => replay("flee-short-route-ends-turn"),
+      doFleeNowhereToGo: () => replay("flee-nowhere-to-go"),
       doFleeNoMovementCleanup: () => replay("flee-no-movement-cleanup"),
       doFleeOpportunityAttackWindow: () =>
         replay("flee-opportunity-attack-window"),
       doFleeOpportunityAttackDeclinedContinuation: () =>
         replay("flee-opportunity-attack-declined-continuation"),
       doComplete: () => {},
-      step: replayNext,
       getState: () => projection,
     };
   });
@@ -258,7 +255,7 @@ describe("Command option and next-turn MBT", () => {
   it(
     "projects failed-save pending effects and RAW option consequences",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-command-option-next-turn.mbt.qnt",
@@ -266,11 +263,7 @@ describe("Command option and next-turn MBT", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(
-          commandOptionNextTurnReplayScenarios.length + 1,
-        ),
+        maxSteps: commandOptionNextTurnReplayScenarios.length + 1,
         stateCheck: commandOptionNextTurnStateCheck,
       });
     },
@@ -473,20 +466,12 @@ const physicalDropDriverSchema = {
   placeAndAwaitEndTurn: {},
   finishEndTurn: {},
   complete: {},
-  step: {},
 } as const;
 
 function physicalDropDriver() {
   return defineDriver(physicalDropDriverSchema, () => {
     const fixture = physicalDropFixture();
     let observation = fixture.initial();
-    const next = {
-      init: fixture.openPosition,
-      needsPosition: fixture.rejectWrongPosition,
-      invalidPosition: fixture.placeAndAwaitEndTurn,
-      needsEndTurnSave: fixture.finishEndTurn,
-      resolved: () => observation,
-    } satisfies Record<PhysicalDropStatus, () => PhysicalDropObservation>;
     return {
       init: () => {
         observation = fixture.initial();
@@ -504,9 +489,6 @@ function physicalDropDriver() {
         observation = fixture.finishEndTurn();
       },
       complete: () => {},
-      step: () => {
-        observation = next[observation.status]();
-      },
       getState: () => observation,
     };
   });
@@ -559,7 +541,7 @@ describe("Command physical copy MBT", () => {
   it(
     "grounds the discovered held copy before the delegated End Turn save",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-command-physical-drop.mbt.qnt",
@@ -567,9 +549,7 @@ describe("Command physical copy MBT", () => {
         init: "init",
         step: "step",
         driver: physicalDropDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(physicalDropStatuses.length),
+        maxSteps: physicalDropStatuses.length,
         stateCheck: stateCheck(physicalDropObservation, isDeepStrictEqual),
       });
     },
@@ -608,9 +588,23 @@ function applyScenarioSegment(
     "approach-movement-rejected":
       executeCompelledApproachMovementRejectedScenario,
     "approach-no-movement-cleanup": executeCompelledApproachNoMovementScenario,
-    "flee-full-movement-ends-turn": executeCompelledFleeScenario,
+    "approach-nowhere-to-go": () =>
+      executeWithNowhereToGoScenario("approach", "approach-nowhere-to-go"),
+    "flee-full-movement-ends-turn": () =>
+      executeCompelledFleeScenario({
+        scenario: "flee-full-movement-ends-turn",
+        distanceFeet: 30,
+      }),
     "flee-partial-movement-rejected":
       executeCompelledFleePartialRejectedScenario,
+    "flee-short-route-ends-turn": () =>
+      executeCompelledFleeScenario({
+        scenario: "flee-short-route-ends-turn",
+        distanceFeet: 10,
+        canGoNoFarther: true,
+      }),
+    "flee-nowhere-to-go": () =>
+      executeWithNowhereToGoScenario("flee", "flee-nowhere-to-go"),
     "flee-no-movement-cleanup": executeCompelledFleeNoMovementScenario,
     "flee-opportunity-attack-window":
       executeCompelledFleeOpportunityAttackScenario,
@@ -833,7 +827,14 @@ function executeCompelledApproachNoMovementScenario(): CommandOptionNextTurnProj
   });
 }
 
-function executeCompelledFleeScenario(): CommandOptionNextTurnProjection {
+function executeCompelledFleeScenario({
+  scenario,
+  ...route
+}: {
+  readonly scenario: CommandOptionNextTurnReplayScenario;
+  readonly distanceFeet: number;
+  readonly canGoNoFarther?: true;
+}): CommandOptionNextTurnProjection {
   const targetTurn = commandTargetTurn("flee");
   const command = requireRuntimeCommand(targetTurn, "executeCompelledFlee");
   const movement = requireHole(command.initialHoles, "movement");
@@ -843,7 +844,7 @@ function executeCompelledFleeScenario(): CommandOptionNextTurnProjection {
       subject: command.subject,
       fills: [
         executeCompelledFleeMovementFill(movement, {
-          distanceFeet: 30,
+          ...route,
           provokedOpportunityAttacks: [],
         }),
       ],
@@ -851,13 +852,39 @@ function executeCompelledFleeScenario(): CommandOptionNextTurnProjection {
   );
   return projectState({
     state: fled.state,
-    scenario: "flee-full-movement-ends-turn",
+    scenario,
     targetId: spellTargetId,
     result: fled,
     route: [
       ...routeEventsOf(command, "Command Flee discovery"),
       ...routeEventsOf(fled, "Command Flee movement"),
     ],
+  });
+}
+
+/** The table rules that the ordered move has nowhere to go. */
+function executeWithNowhereToGoScenario(
+  option: "approach" | "flee",
+  scenario: CommandOptionNextTurnReplayScenario,
+): CommandOptionNextTurnProjection {
+  const targetTurn = commandTargetTurn(option);
+  const command = requireRuntimeCommand(
+    targetTurn,
+    option === "flee" ? "executeCompelledFlee" : "executeCompelledApproach",
+  );
+  const stayed = requireResolved(
+    resolveBattleSubject({
+      state: targetTurn,
+      subject: command.subject,
+      fills: [notTakenFill(requireHole(command.initialHoles, "movement"))],
+    }),
+  );
+  return projectState({
+    state: stayed.state,
+    scenario,
+    targetId: spellTargetId,
+    result: stayed,
+    route: routeEventsOf(stayed, "Command with nowhere to go"),
   });
 }
 

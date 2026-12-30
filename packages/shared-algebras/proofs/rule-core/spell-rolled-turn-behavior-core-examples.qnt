@@ -47,4 +47,66 @@ module spellRolledTurnBehaviorCoreExamples {
     assert(sphereRadiusFeet(5) == 15),
     assert(sphereRadiusFeet(9) == 35),
   }
+
+  // spells.md:1157-1181, Confusion: one turn of a creature with Extra Attack and
+  // one casting on it, then its save at the end of that turn.
+  run test_turn_on_a_one_and_a_three = {
+    val behavior = turnBehavior(1, 3)
+    val remaining = castingsAfterSaves([1], Set())
+    all {
+      assert(behavior == MovesInDirection(South)),
+      assert(mayMove(behavior) == true),
+      assert(mayTakeAnyAction(behavior) == false),
+      assert(mayMakeMeleeAttack(behavior, 0, 2) == false),
+      assert(mayMakeMeleeAttack(behavior, 1, 2) == false),
+      assert(not(mayTakeBonusActionOrReaction([1]))),
+      assert(remaining == [1]),
+      assert(mayTakeBonusActionOrReaction(remaining) == false),
+    }
+  }
+
+  run test_turn_on_a_six = {
+    val behavior = turnBehavior(6, 1)
+    val remaining = castingsAfterSaves([1], Set())
+    all {
+      assert(behavior == NeitherMovesNorActs),
+      assert(mayMove(behavior) == false),
+      assert(mayTakeAnyAction(behavior) == false),
+      assert(mayMakeMeleeAttack(behavior, 0, 2) == false),
+      assert(mayMakeMeleeAttack(behavior, 1, 2) == false),
+      assert(not(mayTakeBonusActionOrReaction([1]))),
+      assert(remaining == [1]),
+      assert(mayTakeBonusActionOrReaction(remaining) == false),
+    }
+  }
+
+  run test_turn_on_a_seven = {
+    val behavior = turnBehavior(7, 1)
+    val remaining = castingsAfterSaves([1], Set())
+    all {
+      assert(behavior == MakesOneMeleeAttack),
+      assert(mayMove(behavior) == false),
+      assert(mayTakeAnyAction(behavior) == false),
+      assert(mayMakeMeleeAttack(behavior, 0, 2) == true),
+      assert(mayMakeMeleeAttack(behavior, 1, 2) == false),
+      assert(not(mayTakeBonusActionOrReaction([1]))),
+      assert(remaining == [1]),
+      assert(mayTakeBonusActionOrReaction(remaining) == false),
+    }
+  }
+
+  run test_turn_on_a_nine_then_a_successful_save = {
+    val behavior = turnBehavior(9, 1)
+    val remaining = castingsAfterSaves([1], Set(1))
+    all {
+      assert(behavior == ChoosesItsBehavior),
+      assert(mayMove(behavior) == true),
+      assert(mayTakeAnyAction(behavior) == true),
+      assert(mayMakeMeleeAttack(behavior, 0, 2) == true),
+      assert(mayMakeMeleeAttack(behavior, 1, 2) == true),
+      assert(not(mayTakeBonusActionOrReaction([1]))),
+      assert(remaining == []),
+      assert(mayTakeBonusActionOrReaction(remaining) == true),
+    }
+  }
 }

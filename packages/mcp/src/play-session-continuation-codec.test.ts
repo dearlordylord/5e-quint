@@ -1,3 +1,4 @@
+import { damageSourceFactsAsAsked } from "../../battle-runtime/src/damage-source-facts.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "../../battle-runtime/src/active-effect/condition-ledger.ts";
 import { POINT_IN_PLAIN_VIEW } from "../../battle-runtime/src/call-lightning.test-support.ts";
 import { battleAreaId } from "../../battle-runtime/src/identity.ts";
@@ -28,14 +29,13 @@ import {
   goblinId,
   interruptDecisionFill,
   monkDeflectAttacksFocusResource,
+  pushedTargetFill,
   reactionModifierChoice,
   reactionModifierReductionRollFill,
   reactionModifierUnitRefWithProfile,
-  requireCharacterSpellProcedureRefForTest,
   requireHole,
   savingThrowOutcomeFill,
   skeletonId,
-  spellSlotInvocationRef,
   startBattleSessionRight,
   statBlockCreatureInit,
   targetFill,
@@ -52,6 +52,7 @@ import {
 } from "../../battle-runtime/src/horde-breaker-weapon-mastery.test-support.ts";
 import { masteredLightAttack } from "../../battle-runtime/src/light-weapon-mastery.test-support.ts";
 import {
+  notTakenFill,
   spellAct,
   spellTargetFill,
 } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
@@ -308,7 +309,11 @@ describe("canonical Play Session continuation codec", () => {
         subject.command === "executeCompelledFlee",
     );
     assert(flee !== undefined);
-    expect(submitContinuationFill(root, flee.subject, [])).toBe("settled");
+    expect(
+      submitContinuationFill(root, flee.subject, [
+        notTakenFill(findHole(flee.initialHoles, "movement")),
+      ]),
+    ).toBe("settled");
     const attackSession = root.sessionStore.battleSession;
     assert(attackSession !== null);
     const attack = discoverBattleActs(attackSession).find(
@@ -560,6 +565,12 @@ describe("canonical Play Session continuation codec", () => {
           triggeredUseDecisionFill(
             requireHole(resolve(prefix), "triggeredUseDecision"),
             "use",
+          ),
+        );
+        prefix.push(
+          pushedTargetFill(
+            requireHole(resolve(prefix), "targetChoice"),
+            pushDisposition,
           ),
         );
       }
@@ -1339,23 +1350,18 @@ describe("canonical Play Session continuation codec", () => {
       findHole(attack.initialHoles, "targetChoice"),
       wizardId,
     );
-    const hellishRebuke = requireCharacterSpellProcedureRefForTest(
-      session,
-      wizardId,
-      spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-    );
     fill({
       ...targetChoice,
       spatialFacts: [
         ...(targetChoice.spatialFacts ?? []),
-        {
-          kind: "damageSourceWithinReactionRange",
-          reactorId: wizardId,
-          damageSourceId: fighterId,
-          sourceProcedureRef: hellishRebuke,
-          rangeFeet: movementFeet(60),
-          reactorCanSeeSource: true,
-        },
+        ...damageSourceFactsAsAsked(
+          findHole(attack.initialHoles, "targetChoice"),
+          {
+            nearSourceId: fighterId,
+            reactorIds: [wizardId],
+            reactorSeesSource: true,
+          },
+        ),
       ],
     });
     fill(

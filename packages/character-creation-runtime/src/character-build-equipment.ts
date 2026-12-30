@@ -437,7 +437,7 @@ export function ownedItemChargePoolInHand(input: {
 }
 
 const DAWN_OCCURRENCE_ORIGINS = ["localDawn", "gmSubstitute"] as const;
-const CheckedDawnOccurrenceSchema = Schema.Struct({
+export const CheckedDawnOccurrenceSchema = Schema.Struct({
   occurrenceId: DawnOccurrenceIdSchema,
   origin: Schema.Literals(DAWN_OCCURRENCE_ORIGINS),
 });

@@ -2,11 +2,8 @@
 import { battleId, combatantId } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import {
-  OwnedItemInstanceIdSchema,
-  classLevel,
-  resourceCount,
-} from "@dnd/shared/types";
+import { Hp, classLevel } from "@dnd/shared/types";
+import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
 import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard-level-path-scenario.test-support.ts";
@@ -29,12 +26,12 @@ import {
   testUnitChoiceSourceKey,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 import {
+  type ClassLevelPathScenario,
   classChoice,
   createClassLevelPathBuild,
 } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
-  attackExecutionSelectionForSubjectForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
   startBattleSessionRight,
@@ -43,7 +40,6 @@ import {
   testCharacterWeaponAttackForUnit,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import {
-  attackSubject,
   battleSessionFromSheets,
   characterSheet,
   monsterBattleInput,
@@ -55,6 +51,7 @@ import {
   type Battle,
   CASTER,
   FIGHTER,
+  type Json,
   OGRE,
   SATYR,
   SECOND_OGRE,
@@ -66,7 +63,7 @@ const hasCreationHistory = (
   sheet: ReturnType<typeof characterSheet>["sheet"],
 ): sheet is CharacterSheet => sheet.build.development !== undefined;
 
-const battleOf = (
+export const battleOf = (
   input: Parameters<typeof battleSessionFromSheets>[0],
 ): Battle => ({
   session: battleSessionFromSheets(input),
@@ -75,57 +72,81 @@ const battleOf = (
   ),
 });
 
-const barbarianInput = (initiative: number, level: 9 | 10 = 10) => ({
-  characterIdText: "character:barbarian",
-  combatantId: combatantId(BARBARIAN),
-  build: createClassLevelPathBuild(
-    barbarianLevelPathScenario,
-    unitLibrary,
-    level,
-  ),
-  initiative,
-  unitLibrary,
+/** The battle with this creature down to so many Hit Points. */
+export const withHitPoints = (battle: Battle, id: string, hitPoints: number) =>
+  withCreatureAt(battle, id, { hp: Hp(hitPoints) });
+
+/** The battle with this creature on so many Temporary Hit Points. */
+export const withTemporaryHitPoints = (
+  battle: Battle,
+  id: string,
+  hitPoints: number,
+) => withCreatureAt(battle, id, { tempHp: Hp(hitPoints) });
+
+function withCreatureAt(
+  { session, sheets }: Battle,
+  id: string,
+  hitPoints: { readonly hp: Hp } | { readonly tempHp: Hp },
+): Battle {
+  const creature = session.state.combatants.get(combatantId(id));
+  if (creature === undefined) throw new Error(`${id} isn't in the battle.`);
+  return {
+    session: battleRuntimeSessionForTest({
+      ...session,
+      state: {
+        ...session.state,
+        combatants: new Map(session.state.combatants).set(
+          combatantId(id),
+          Object.assign({ ...creature }, hitPoints),
+        ),
+      },
+    }),
+    sheets,
+  };
+}
+
+/** The path of a character who bought a Longsword. */
+export const buyingLongsword = (scenario: ClassLevelPathScenario) => ({
+  ...scenario,
+  levels: {
+    ...scenario.levels,
+    8: {
+      choices: [
+        ...scenario.levels[8].choices,
+        classChoice(
+          scenario.classUnitId,
+          EQUIPMENT_PURCHASE_CHOICE_KEY,
+        )(["weapon_longsword"]),
+      ],
+    },
+  },
 });
 
-const barbarian = (initiative: number, level: 9 | 10 = 10) =>
-  characterSheet(barbarianInput(initiative, level));
+export const longswordFighterScenario = buyingLongsword(
+  fighterLevelPathScenario,
+);
 
-/** A Berserker 10 with a potion in hand beside an Ogre, on its own turn. */
-export function potionHolderAndOgre(potion: string) {
-  const { build, ...holder } = barbarianInput(20);
-  const instanceId = OwnedItemInstanceIdSchema.make("potion:held");
-  return battleOf({
-    battleIdText: "battle:potion",
-    characters: [
-      characterSheet({
-        ...holder,
-        build: {
-          ...build,
-          equipment: {
-            ...build.equipment,
-            owned: [
-              ...build.equipment.owned,
-              {
-                kind: "itemInstance",
-                instanceId,
-                definitionId: unitId(potion),
-                remaining: resourceCount(1),
-              },
-            ],
-            loadout: { heldItem: { instanceId, hand: "left" } },
-          },
-        },
-      }),
-    ],
-    monsters: [
-      monsterBattleInput(
-        combatantId(OGRE),
-        10,
-        srdStatBlock(statBlockId("stat_block_ogre")),
-      ),
-    ],
+export const ogre = (id: string, initiative: number) =>
+  monsterBattleInput(
+    combatantId(id),
+    initiative,
+    srdStatBlock(statBlockId("stat_block_ogre")),
+  );
+
+export type Builder = Parameters<typeof characterSheet>[0]["build"];
+
+export const barbarian = (initiative: number, level: 9 | 10 = 10) =>
+  characterSheet({
+    characterIdText: "character:barbarian",
+    combatantId: combatantId(BARBARIAN),
+    build: createClassLevelPathBuild(
+      barbarianLevelPathScenario,
+      unitLibrary,
+      level,
+    ),
+    initiative,
+    unitLibrary,
   });
-}
 
 /** A Berserker 10 beside a Satyr, whose turn it is. */
 export const berserkerAndSatyr = () =>
@@ -141,22 +162,6 @@ const satyr = (initiative: number) =>
     initiative,
     srdStatBlock(statBlockId("stat_block_satyr")),
   );
-
-const longswordFighterScenario = {
-  ...fighterLevelPathScenario,
-  levels: {
-    ...fighterLevelPathScenario.levels,
-    8: {
-      choices: [
-        ...fighterLevelPathScenario.levels[8].choices,
-        classChoice(
-          unitId("class_fighter"),
-          EQUIPMENT_PURCHASE_CHOICE_KEY,
-        )(["weapon_longsword"]),
-      ],
-    },
-  },
-};
 
 /** A Fighter 10 with a Longsword and Tactical Master beside a Berserker 10. */
 export const tacticalMasterAndBerserker = () =>
@@ -282,13 +287,16 @@ export type ReadiedCantrip = keyof typeof CANTRIP_CASTERS;
 
 /** A caster who knows the cantrip, on its turn before those of two Ogres. */
 export const casterAndTwoOgres = (cantrip: ReadiedCantrip) =>
+  twoOgresAnd(CANTRIP_CASTERS[cantrip]());
+
+export const twoOgresAnd = (build: Builder) =>
   battleOf({
     battleIdText: "battle:readied-spell",
     characters: [
       characterSheet({
         characterIdText: "character:caster",
         combatantId: combatantId(CASTER),
-        build: CANTRIP_CASTERS[cantrip](),
+        build,
         initiative: 20,
         unitLibrary,
       }),
@@ -327,36 +335,29 @@ export function berserkerAndCaster(
   });
 }
 
-/** How the ogre attacks with its Greatclub, on its own turn or as a Reaction. */
-const greatclubSelection = () =>
-  attackExecutionSelectionForSubjectForTest(
-    attackSubject(
-      berserkerAndOgre("ogre").session,
-      combatantId(OGRE),
-      "Greatclub",
-    ),
-  );
+export const tenFeet = (
+  speedKind: "walk" | "fly",
+  threats: readonly Json[],
+): Json => ({
+  speedKind,
+  path: [
+    {
+      distanceFeet: 10,
+      activity: "ordinary",
+      difficultTerrain: "none",
+      movesCloserThroughDirectionalArea: false,
+      draggedGrappledTargetIds: [],
+    },
+  ],
+  provokedOpportunityAttacks: threats,
+});
 
-/** Walks 10 feet out of the creature's reach, which its Greatclub can answer. */
+/** Walks 10 feet out of the creature's reach, behind this cover from it, if any. */
 export const walksAwayFrom =
-  (reactorId: string): Answer =>
+  (reactorId: string, place: { readonly cover?: string } = {}): Answer =>
   (hole) =>
     hole.kind === "movement"
       ? {
-          value: {
-            speedKind: "walk",
-            path: [
-              {
-                distanceFeet: 10,
-                activity: "ordinary",
-                difficultTerrain: "none",
-                movesCloserThroughDirectionalArea: false,
-                draggedGrappledTargetIds: [],
-              },
-            ],
-            provokedOpportunityAttacks: [
-              { reactorId, distanceFeet: 5, ...greatclubSelection() },
-            ],
-          },
+          value: tenFeet("walk", [{ reactorId, distanceFeet: 5, ...place }]),
         }
       : undefined;

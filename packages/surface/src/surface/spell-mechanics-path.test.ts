@@ -25,6 +25,7 @@ import {
   spellMaterialComponentPath,
   spellMechanicsHeaderPath,
   spellMechanicsRootPath,
+  spellModalActivationModePath,
   spellOngoingAttachmentPath,
   spellOngoingAuthoredConditionalMechanicPath,
   spellOngoingConcurrentEffectLimitPath,
@@ -38,6 +39,7 @@ import {
   spellOngoingSpecialFunctionSpellEndingPath,
   spellOngoingSpecialFunctionTargetPath,
   spellRelevantEffectProtectionOutcomePath,
+  spellReanimationPath,
   spellSpawnedCreatureControlPath,
   spellSpawnedCreatureDismissalPath,
   spellSpawnedCreaturePath,
@@ -46,6 +48,7 @@ import {
   spellTemplatedSpawnReversionPath,
   spellTemplatedSpawnSizeTierPath,
   spellTemplatedSpawnStatBlockPath,
+  spellWardedCylinderPath,
   type SpellMechanicsBranchPath,
 } from "./spell-mechanics-path.ts";
 
@@ -124,6 +127,10 @@ describe("spell mechanics paths", () => {
       [
         spellActivationEffectPath(PositiveInteger(2), PositiveInteger(4)),
         "recordMechanics/procedure:2/effect:4",
+      ],
+      [
+        spellModalActivationModePath(PositiveInteger(2)),
+        "recordMechanics/procedure:2",
       ],
       [spellOngoingAttachmentPath(), "recordMechanics/effect:1"],
       [spellOngoingConcurrentEffectLimitPath(), "recordMechanics/resource"],
@@ -233,6 +240,15 @@ describe("spell mechanics paths", () => {
     ]);
   });
 
+  test("builds reanimation coordinates", () => {
+    expectBranchCoordinates([
+      [spellReanimationPath("remains"), "recordMechanics/procedure:1"],
+      [spellReanimationPath("creatures"), "recordMechanics/effect:1"],
+      [spellReanimationPath("control"), "recordMechanics/procedure:2"],
+      [spellReanimationPath("controlRenewal"), "recordMechanics/effect:2"],
+    ]);
+  });
+
   test("builds sibling glyph occurrence, trigger, and release coordinates", () => {
     expectBranchCoordinates([
       [spellGlyphOccurrencePath(), "recordMechanics/effect:1"],
@@ -240,6 +256,21 @@ describe("spell mechanics paths", () => {
       [spellGlyphReleasePath(), "recordMechanics/effect:2"],
       [spellGlyphExplosiveReleasePath(), "recordMechanics/procedure:2"],
       [spellGlyphStoredReleasePath(), "recordMechanics/procedure:3"],
+    ]);
+  });
+
+  test("builds sibling warded Cylinder coordinates in the tracer's order", () => {
+    expectBranchCoordinates([
+      [spellWardedCylinderPath("occurrence"), "recordMechanics/effect:1"],
+      [
+        spellWardedCylinderPath("creatureTypeChoice"),
+        "recordMechanics/procedure:1",
+      ],
+      [spellWardedCylinderPath("defaultDirection"), "recordMechanics/effect:2"],
+      [
+        spellWardedCylinderPath("reversedDirection"),
+        "recordMechanics/effect:3",
+      ],
     ]);
   });
 });

@@ -1,0 +1,30 @@
+{
+ "about": "Dancing Lights, and their next place for a Bonus Action.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "dancing-lights"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "dancing-lights",
+  "end",
+  "end",
+  "dancing-lights.move",
+  "end"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "about": "+2 also outside the own turn, and Rage is not extended by it.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 15},
+    {"id": "barbarian", "sheet": "barbarian1", "init": 20},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["rage", "end", "leave-reach barbarian", "opportunity-attack", "d20 15", "dice 1", "end", "end", "end", "attack barbarian", "d20 15", "dice 4", "end"]
+}

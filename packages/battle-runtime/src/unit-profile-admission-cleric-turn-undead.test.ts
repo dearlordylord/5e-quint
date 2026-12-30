@@ -24,6 +24,7 @@ import { applyBattleHitPointDamage } from "./battle-reducer/damage-apply.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-state-execution.ts";
 import { combatantCanSee } from "./battle-reducer/creature-state-leaves.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import {
   applyIsolatedHpDamageForTest,
   attackExecutionSelectionForSubjectForTest,
@@ -46,6 +47,7 @@ import {
   testCharacterD20Statistics,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import type {
   BattleActiveEffect,
   BattleFill,
@@ -73,6 +75,7 @@ import {
 import {
   executeCompelledApproachMovementFill,
   executeCompelledFleeMovementFill,
+  notTakenFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   battleId,
@@ -82,7 +85,9 @@ import {
   difficultyClass,
   discoverBattleActCandidates,
   discoverBattleActs,
+  elapsedTimeTicks,
   endTurn,
+  movementDeltaFeet,
   movementFeet,
   resolveBattleInterrupt,
   resolveBattleSubject,
@@ -607,6 +612,95 @@ describe("Sear Undead on a use of Turn Undead", () => {
     expect(turned(resolved, radiantResistantId)).toBe(true);
   });
 
+  // spells.md, "Resistance": "When the creature takes damage of the chosen
+  // type before the spell ends, the creature reduces the total damage taken by
+  // 1d4." "Ray of Enfeeblement": "it also subtracts 1d8 from all its damage
+  // rolls".
+  test("asks for the Cleric's Ray of Enfeeblement die, then a Resistance die for each Undead it protects", () => {
+    const cast = {
+      sourceProcedureRef: battleProcedureExecutionRefForTest("ally-spell"),
+      sourceCombatantId: allyId,
+      expiresAt: { kind: "concentration", combatantId: allyId },
+    } as const;
+    const base = turnUndeadBattle([], LEVEL_5_SEAR_CLERIC);
+    const session = battleRuntimeSessionForTest({
+      context: base.context,
+      state: [zombieId, skeletonId].reduce(
+        (state, ownerId) =>
+          battleStateWithAllocatedEffectForTest({
+            state,
+            ownerId,
+            effect: {
+              ...cast,
+              kind: "spellDamageReduction",
+              amount: { dice: 1, dieSize: 4 },
+              damageType: "radiant",
+              usedThisTurn: false,
+            },
+          }),
+        battleStateWithAllocatedEffectForTest({
+          state: base.state,
+          ownerId: spellCasterId,
+          effect: {
+            ...cast,
+            kind: "sourceDamageRollPenalty",
+            amount: { dice: 1, dieSize: 8 },
+          },
+        }),
+      ),
+    });
+    const zombieHp = Number(requireCombatant(session.state, zombieId).hp);
+    const skeletonHp = Number(requireCombatant(session.state, skeletonId).hp);
+    const outcomes = [failed(zombieId), failed(skeletonId)];
+    const dieFor = (holeId: BattleHole["holeId"], result: number) => ({
+      kind: "rolledDice" as const,
+      holeId,
+      value: rolledDiceGroups([[result]]),
+    });
+
+    const penalty = requireResultHole(
+      searUndead(session, outcomes, "use", [1, 2, 3]),
+      "rolledDice",
+    );
+    expect(penalty.label).toBe("Source damage roll penalty (1d8)");
+    const ray = dieFor(penalty.holeId, 4);
+    const asked = searUndead(session, outcomes, "use", [1, 2, 3], [ray]);
+    const reductions =
+      asked.tag === "needsHoles" ? battleResolutionHolesForTest(asked) : [];
+    expect(reductions.map((hole) => hole.label)).toEqual([
+      "Resistance damage reduction (1d4)",
+      "Resistance damage reduction (1d4)",
+    ]);
+    const [zombieDie, skeletonDie] = reductions;
+    if (zombieDie === undefined || skeletonDie === undefined)
+      throw new Error("Expected two Resistance dice.");
+    const dice = [
+      ray,
+      dieFor(zombieDie.holeId, 1),
+      dieFor(skeletonDie.holeId, 3),
+    ];
+    expect(
+      searUndead(session, outcomes, "use", [1, 2, 3], [...dice, ray]),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "A die that lowers the damage doesn't match its question.",
+    });
+
+    // 6 less 4 is 2: the Zombie takes 2 less 1, the Skeleton 2 less 3.
+    const resolved = recordResolvedState(
+      searUndead(session, outcomes, "use", [1, 2, 3], dice),
+    );
+    expect(Number(requireCombatant(resolved, zombieId).hp)).toBe(zombieHp - 1);
+    expect(Number(requireCombatant(resolved, skeletonId).hp)).toBe(skeletonHp);
+    expect(turned(resolved, zombieId)).toBe(true);
+    expect(turned(resolved, skeletonId)).toBe(true);
+    // Without Sear Undead nothing is dealt, so no die lowers it.
+    expect(searUndead(session, outcomes, "decline", [], [ray])).toMatchObject({
+      tag: "invalid",
+      message: "A die that lowers the damage doesn't match its question.",
+    });
+  });
+
   test("rejects a repeat save fill when no failed-save damage is dealt", () => {
     const session = turnUndeadBattle([], LEVEL_5_SEAR_CLERIC);
     const stray = {
@@ -693,7 +787,11 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
       resolveBattleSubject({
         state: zombieTurn,
         subject: requireFleeAct(zombieTurn).subject,
-        fills: [],
+        fills: [
+          notTakenFill(
+            requireHole(requireFleeAct(zombieTurn).initialHoles, "movement"),
+          ),
+        ],
       }),
     );
 
@@ -757,6 +855,19 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
     expect(requireCombatant(afterHit, zombieId).movementSpentFeet).toBe(
       movementFeet(30),
     );
+  });
+
+  test("lets an Undead that the Opportunity Attack leaves too slow stay and keep its turn", () => {
+    const afterHit = fleeIntoOpportunityAttackHit(
+      turnedZombieTurn(),
+      30,
+      slowedZombie,
+    );
+
+    expect(turned(afterHit, zombieId)).toBe(false);
+    expect(afterHit.interruptStack).toEqual([]);
+    expect(snapshotBattle(afterHit).currentActorId).toBe(zombieId);
+    expect(requireCombatant(afterHit, zombieId).movementSpentFeet).toBe(0);
   });
 
   test("lets a turned Undead start a turn that follows a death", () => {
@@ -899,7 +1010,7 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
     expect(flying(10)).toMatchObject({
       tag: "invalid",
       message:
-        "Command's Flee must spend the selected remaining Movement budget.",
+        "Command's Flee must spend the selected remaining Movement budget, unless value.compelledFlee.canGoNoFarther is true.",
     });
     const fled = recordResolvedState(flying(40));
     expect(requireCombatant(fled, ghostId).movementSpentFeet).toBe(
@@ -913,7 +1024,11 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
       resolveBattleSubject({
         state: commanded,
         subject: requireFleeAct(commanded).subject,
-        fills: [],
+        fills: [
+          notTakenFill(
+            requireHole(requireFleeAct(commanded).initialHoles, "movement"),
+          ),
+        ],
       }),
     );
 
@@ -999,6 +1114,13 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
         subject: requireCompelledAct(commanded, "executeCompelledApproach")
           .subject,
         fills: [
+          notTakenFill(
+            requireHole(
+              requireCompelledAct(commanded, "executeCompelledApproach")
+                .initialHoles,
+              "movement",
+            ),
+          ),
           {
             kind: "savingThrowOutcome",
             holeId: holeId("turn-undead-stray-save"),
@@ -1022,7 +1144,15 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
         state: commanded,
         subject: requireCompelledAct(commanded, "executeCompelledApproach")
           .subject,
-        fills: [],
+        fills: [
+          notTakenFill(
+            requireHole(
+              requireCompelledAct(commanded, "executeCompelledApproach")
+                .initialHoles,
+              "movement",
+            ),
+          ),
+        ],
       }),
     );
 
@@ -1076,33 +1206,35 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
 function fleeIntoOpportunityAttackHit(
   zombieTurn: BattleState,
   distanceFeet: number,
+  hitLeaves: (state: BattleState) => BattleState = (state) => state,
 ): BattleState {
   const flee = requireFleeAct(zombieTurn);
+  const movement = requireHole(flee.initialHoles, "movement");
   const fled = resolveBattleSubject({
     state: zombieTurn,
     subject: flee.subject,
     fills: [
       withApproaches(
-        executeCompelledFleeMovementFill(
-          requireHole(flee.initialHoles, "movement"),
-          {
-            distanceFeet,
-            provokedOpportunityAttacks: [
-              {
-                reactorId: allyId,
-                distanceFeet: movementFeet(5),
-                ...attackExecutionSelectionForSubjectForTest(
-                  characterAttackSubjectForTest(
-                    zombieTurn,
-                    allyId,
-                    "Unarmed Strike",
-                  ),
+        executeCompelledFleeMovementFill(movement, {
+          distanceFeet,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: allyId,
+              distanceFeet: movementFeet(5),
+              ...attackExecutionSelectionForSubjectForTest(
+                characterAttackSubjectForTest(
+                  zombieTurn,
+                  allyId,
+                  "Unarmed Strike",
                 ),
-              },
-            ],
-          },
-        ),
-        { sourceId: spellCasterId, movesCloser: false },
+              ),
+            },
+          ],
+        }),
+        ...(movement.frightenedSourceIds ?? []).map((sourceId) => ({
+          sourceId,
+          movesCloser: false,
+        })),
       ),
     ],
   });
@@ -1125,7 +1257,7 @@ function fleeIntoOpportunityAttackHit(
     throw new Error("Expected the Opportunity Attack roll.");
   }
   const hit = resolveBattleSubject({
-    state: attack.state,
+    state: hitLeaves(attack.state),
     subject: choice.subject,
     fills: [
       attackRollFill(requireResultHole(attack, "attackRoll"), {
@@ -1135,6 +1267,31 @@ function fleeIntoOpportunityAttackHit(
     ],
   });
   return recordResolvedState(hit);
+}
+
+/** As the Slow mastery of the weapon that hits it does. */
+function slowedZombie(state: BattleState): BattleState {
+  const zombie = requireCombatant(state, zombieId);
+  const slowed = {
+    kind: "speedModifier",
+    change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+    overlap: {
+      kind: "sameSpell",
+      spellCombiningKey: SpellCombiningKeySchema.make("turn-undead-slowed"),
+    },
+    effectRef: battleEffectExecutionRefForTest("turn-undead-slowed"),
+    sourceProcedureRef:
+      battleProcedureExecutionRefForTest("turn-undead-slowed"),
+    sourceCombatantId: allyId,
+    expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(1) },
+  } as const satisfies BattleActiveEffect;
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(zombieId, {
+      ...zombie,
+      activeEffects: [...zombie.activeEffects, slowed],
+    }),
+  };
 }
 
 function requireCompelledAct(

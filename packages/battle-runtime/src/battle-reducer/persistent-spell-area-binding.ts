@@ -12,6 +12,8 @@ import type {
   PersistentAreaSaveConditionSpellProcedureExecution,
   PersistentAreaTraitSpellProcedureExecution,
 } from "../procedure-execution/spell-procedure-execution.ts";
+import { combatantIsEnclosed } from "./enclosing-barrier.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 
 type EffectOf<Kind extends BattleActiveEffect["kind"]> = Extract<
@@ -32,7 +34,7 @@ export function boundPersistentAreaSaveConditionEffect(
   effect: EffectOf<"persistentAreaSaveCondition">,
 ): BoundPersistentAreaSaveConditionEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "persistentAreaSaveCondition"
+  return facts.procedure === "persistentAreaSaveCondition"
     ? { ...effect, save: { ability: facts.ability, dc: facts.dc } }
     : undefined;
 }
@@ -51,7 +53,7 @@ export function boundPersistentAreaSaveConditionEscapeEffect(
   effect: EffectOf<"persistentAreaSaveConditionEscape">,
 ): BoundPersistentAreaSaveConditionEscapeEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "persistentAreaSaveConditionEscape"
+  return facts.procedure === "persistentAreaSaveConditionEscape"
     ? {
         ...effect,
         sideFeet: facts.targeting.sideFeet,
@@ -75,7 +77,7 @@ export function boundPersistentAreaSaveCompositeEffect(
   effect: EffectOf<"persistentAreaSaveComposite">,
 ): BoundPersistentAreaSaveCompositeEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "persistentAreaSaveComposite"
+  return facts.procedure === "persistentAreaSaveComposite"
     ? {
         ...effect,
         hazard: facts.hazard,
@@ -97,7 +99,7 @@ export function boundAreaMovementDistanceDamageEffect(
   effect: EffectOf<"areaMovementDistanceDamage">,
 ): BoundAreaMovementDistanceDamageEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "areaMovementDistanceDamage"
+  return facts.procedure === "areaMovementDistanceDamage"
     ? {
         ...effect,
         damage: facts.damage,
@@ -118,12 +120,21 @@ export type BoundDirectionalPersistentAreaEffect =
       "movementCost" | "pushDistanceFeet"
     >;
 
+/** The Line starts from its caster, so there is none while the caster is away. */
 export function boundDirectionalPersistentAreaEffect(
   state: BattleState,
   effect: EffectOf<"directionalPersistentArea">,
 ): BoundDirectionalPersistentAreaEffect | undefined {
+  // The Line cannot cross its caster's barrier or reach out from another plane.
+  if (
+    combatantIsEnclosed(state, effect.sourceCombatantId) ||
+    combatantIsAwayFromBattlefield(
+      state.combatants.get(effect.sourceCombatantId),
+    )
+  )
+    return undefined;
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "directionalPersistentArea"
+  return facts.procedure === "directionalPersistentArea"
     ? {
         ...effect,
         line: facts.targeting,
@@ -141,7 +152,7 @@ export function persistentAreaTraitRadiusFeet(
   | PersistentAreaTraitSpellProcedureExecution["targeting"]["radiusFeet"]
   | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "persistentAreaTrait"
+  return facts.procedure === "persistentAreaTrait"
     ? facts.targeting.radiusFeet
     : undefined;
 }
@@ -153,7 +164,7 @@ export function magicalDarknessPointOriginRadiusFeet(
   | MagicalDarknessPointOriginSpellProcedureExecution["targeting"]["radiusFeet"]
   | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "magicalDarknessPointOrigin"
+  return facts.procedure === "magicalDarknessPointOrigin"
     ? facts.targeting.radiusFeet
     : undefined;
 }
@@ -165,7 +176,7 @@ export function magicSuppressionEmanationRadiusFeet(
   | MagicSuppressionEmanationSpellProcedureExecution["targeting"]["radiusFeet"]
   | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "magicSuppressionEmanation"
+  return facts.procedure === "magicSuppressionEmanation"
     ? facts.targeting.radiusFeet
     : undefined;
 }

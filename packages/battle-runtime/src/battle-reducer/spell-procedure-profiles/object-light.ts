@@ -44,12 +44,9 @@ import {
   spellMechanicsHeaderPath,
   spellMechanicsRootPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
-import {
-  battleSpellEffectOccurrenceId,
-  type BattleObjectId,
-  type CombatantId,
-} from "../../identity.ts";
+import { type BattleObjectId, type CombatantId } from "../../identity.ts";
 import { allocateBattleStoredLightEmitterForCreature } from "../../effect-execution-ref.ts";
+import { nextSpellLightEffectOccurrenceId } from "../spell-light-effect-occurrence.ts";
 import {
   type BattleActDiscoveryCandidate,
   type BattleCreatureState,
@@ -89,7 +86,11 @@ import {
   SizeSchema,
   LeveledSpellInvocationResourceSchema,
 } from "../codec-building-blocks.ts";
-import { discoverDistantSpellMetamagicSelections } from "../metamagic-support.ts";
+import {
+  discoverDistantSpellMetamagicSelections,
+  distantSpellRangeModifierFact,
+  distantSpellRangeModifierForApplications,
+} from "../metamagic-support.ts";
 import {
   spellConsumedMaterialEvidencePaths,
   spellMechanicsObjectHasOnlyKeys,
@@ -131,7 +132,7 @@ type ObjectLightMechanics = Extract<
   SpellMechanics,
   { readonly family: "activation" }
 >;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for ObjectLightVariant.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for ObjectLightVariant.
 const OBJECT_LIGHT_VARIANTS = [
   "lightCantripObject",
   "permanentTouchedObject",
@@ -149,7 +150,7 @@ type ObjectLightMechanicsFacts = SpellProcedureMechanicsFacts &
     readonly brightRadiusFeet: ReturnType<typeof movementFeet>;
     readonly dimAdditionalFeet: ReturnType<typeof movementFeet>;
   };
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for ObjectLightFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for ObjectLightFailedFact.
 const OBJECT_LIGHT_FAILED_FACTS = [
   "level",
   "school",
@@ -871,7 +872,13 @@ function discoverObjectLightCastAct(
         mode: { tag: "cast" as const },
         metamagic,
       },
-      initialHoles: [spellObjectTargetHole(actorId, invocation)],
+      initialHoles: [
+        spellObjectTargetHole(
+          actorId,
+          invocation,
+          distantSpellRangeModifierFact(invocation),
+        ),
+      ],
     };
   });
   return [baseCastAct, ...metamagicCastActs];
@@ -901,11 +908,9 @@ function applyObjectLightEffect(
       kind: "spellLightEmitter",
       sourceProcedureRef: invocation.sourceProcedureRef,
       sourceCombatantId: actorId,
-      sourceEffectId: objectLightSpellEffectOccurrenceId(
+      sourceEffectId: nextSpellLightEffectOccurrenceId(
         state,
-        actorId,
-        objectId,
-        invocation,
+        `${actorId}:${invocation.sourceProcedureRef}:${objectId}:object-light:`,
       ),
       sourceSpellLevel: spellInvocationEffectiveSpellLevel(invocation),
       attachment: { kind: "object", objectId },
@@ -919,31 +924,6 @@ function applyObjectLightEffect(
     combatants: new Map(state.combatants).set(actorId, allocation.owner),
     lightEmitters: [...retainedEmitters, allocation.emitter],
   };
-}
-
-function objectLightSpellEffectOccurrenceId(
-  state: BattleState,
-  actorId: CombatantId,
-  objectId: BattleObjectId,
-  invocation: BattleExecutableSpellInvocation<ObjectLightInvocation>,
-) {
-  const prefix = `${actorId}:${invocation.sourceProcedureRef}:${objectId}:object-light:`;
-  const nextOrdinal =
-    Math.max(
-      0,
-      ...state.lightEmitters.flatMap((emitter) => {
-        if (
-          emitter.kind !== "spellLightEmitter" ||
-          !("sourceEffectId" in emitter) ||
-          !emitter.sourceEffectId.startsWith(prefix)
-        ) {
-          return [];
-        }
-        const ordinal = Number(emitter.sourceEffectId.slice(prefix.length));
-        return Number.isInteger(ordinal) && ordinal > 0 ? [ordinal] : [];
-      }),
-    ) + 1;
-  return battleSpellEffectOccurrenceId(`${prefix}${nextOrdinal}`);
 }
 
 function resolveObjectLight(
@@ -964,7 +944,11 @@ function resolveObjectLight(
   /* v8 ignore stop -- @preserve */
   if (input.fillSet.objectTarget === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
-      spellObjectTargetHole(input.actorId, input.invocation),
+      spellObjectTargetHole(
+        input.actorId,
+        input.invocation,
+        distantSpellRangeModifierForApplications(input.metamagicApplications),
+      ),
     ]);
   }
   const objectTarget = input.fillSet.objectTarget;
@@ -1003,12 +987,9 @@ function resolveObjectLight(
     );
   }
 
-  const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(
-    input,
-    [],
-    { kind: "magicAction" },
-    undefined,
-  );
+  const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(input, [], {
+    kind: "magicAction",
+  });
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
   }

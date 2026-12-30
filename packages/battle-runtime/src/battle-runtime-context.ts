@@ -15,6 +15,7 @@ import type {
   CombatantId,
 } from "./identity.ts";
 import type { WeaponId } from "@dnd/shared/game-facts";
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   CreatureTraitEffect,
   WeaponRecord,
@@ -46,6 +47,12 @@ export type SpellPresentationSource = {
   readonly invocation: AuthoredSelectedSpellInvocation;
 };
 
+/** What each creature shows that one casting can bring in, in the order of the spell's forms. */
+export type SummonableCreaturePresentations = {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly creatures: ReadonlyNonEmptyArray<BattleStatBlockPresentationSource>;
+};
+
 /**
  * Authored composition ownership used by presentation and cross-runtime
  * settlement. Reducer state and snapshots must never retain this value.
@@ -63,6 +70,8 @@ export type CharacterBattleRuntimeContext = {
   /** The option chosen from the lineage trait in `unitPresentationSources`. */
   readonly speciesLineageId?: BattleSpeciesLineageId;
   readonly retainedCompanionSelection?: RetainedCompanionBattleSelection;
+  /** What the creatures show that the character's summoning spells can bring in. */
+  readonly summonableCreatures?: readonly SummonableCreaturePresentations[];
   /** Authored Wild Shape presentation joined only at the presentation boundary. */
   readonly druidWildShapeFormPresentations?: ReadonlyMap<
     BattleStatBlockExecutionScopeRef,
@@ -293,8 +302,33 @@ export function battleRuntimeSessionWithState(
 }
 
 /**
+ * What each summoned creature in the battle shows, when the context doesn't
+ * have it yet: the reducer brings the creature in, and its summoner's context
+ * has what it shows. A later casting can give the same id to another creature.
+ */
+function newSummonedCreaturePresentations(
+  context: BattleRuntimeContext,
+  state: import("./battle-state-execution.ts").BattleState,
+): readonly (readonly [CombatantId, BattleStatBlockPresentationSource])[] {
+  return [...state.combatants.values()].flatMap(
+    ({ combatantId, summoning }) => {
+      if (summoning === undefined) return [];
+      const presentation = context.characters
+        .get(summoning.summonerId)
+        ?.summonableCreatures?.find(
+          ({ procedureRef }) => procedureRef === summoning.sourceProcedureRef,
+        )?.creatures[summoning.formOrdinal - 1];
+      return presentation === undefined ||
+        context.statBlocks.get(combatantId) === presentation
+        ? []
+        : [[combatantId, presentation] as const];
+    },
+  );
+}
+
+/**
  * Keep authored presentation context aligned with the source-free combatant
- * roster. Reducer transitions may remove a combatant (for example when a
+ * roster, which summoned creatures join. Reducer transitions may remove a combatant (for example when a
  * familiar dies); retaining its presentation would leave a stale authored
  * lookup reachable from a later session.
  */
@@ -318,19 +352,21 @@ function battleRuntimeContextForState(
         state.combatants.has(combatantId) ||
         retainedTemporarilyDismissedStatBlockIds.has(combatantId),
     );
-  if (rosterStillOwnsContext) return context;
+  const summoned = newSummonedCreaturePresentations(context, state);
+  if (rosterStillOwnsContext && summoned.length === 0) return context;
   const characters = new Map(
     [...context.characters].filter(([combatantId]) =>
       state.combatants.has(combatantId),
     ),
   );
-  const statBlocks = new Map(
-    [...context.statBlocks].filter(
+  const statBlocks = new Map([
+    ...[...context.statBlocks].filter(
       ([combatantId]) =>
         state.combatants.has(combatantId) ||
         retainedTemporarilyDismissedStatBlockIds.has(combatantId),
     ),
-  );
+    ...summoned,
+  ]);
   return new RuntimeContext(characters, statBlocks);
 }
 

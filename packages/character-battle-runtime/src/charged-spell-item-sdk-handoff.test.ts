@@ -31,7 +31,10 @@ import {
   transactionHoleForTest,
   transactionNextAnswerForTest,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
-import { executeCompelledFleeMovementFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import {
+  executeCompelledFleeMovementFill,
+  notTakenFill,
+} from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
 import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../../battle-runtime/src/battle-reducer/battle-runtime-protocol.ts";
 import { characterRetainedSpellProcedureExecution } from "../../battle-runtime/src/character-execution-queries.ts";
@@ -840,7 +843,9 @@ describe("a wand's last charge", () => {
     const cornered = resolveBattleRuntimeSubject({
       session: enemyTurn,
       subject: flight.subject,
-      fills: [],
+      fills: [
+        notTakenFill(requireHoleFromList(flight.initialHoles, "movement")),
+      ],
     });
     expect(cornered.tag).toBe("resolved");
     expect(canEndTurn(cornered.session)).toBe(false);

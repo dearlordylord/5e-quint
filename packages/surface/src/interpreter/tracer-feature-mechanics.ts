@@ -286,6 +286,22 @@ export function traceClassFeatureMechanics(
         });
         return [areaId];
       },
+      magic_action_heal_or_save_damage: (m) => {
+        const sparkId = ids("heal-or-save-damage");
+        nodes.push({
+          id: sparkId,
+          category: "procedure",
+          atomKind: "magic_action_heal_or_save_damage",
+          label:
+            `magic_action_heal_or_save_damage\n${m.activationCost.kind}:${m.activationCost.action}\n` +
+            `spend ${m.spends.amount} ${m.spends.resourceUnitId}\n` +
+            `${m.targetSelection.kind} ${m.targetSelection.rangeFeet} ft\n` +
+            `${describeDiceAmount(m.amount)}\n` +
+            `${m.healing.kind} or ${m.save.ability} save ${m.save.dc.kind}\n` +
+            `${m.damage.damageTypeChoice.join(" | ")} ${m.damage.onSuccess}`,
+        });
+        return [sparkId];
+      },
       enemy_zero_hit_point_temporary_hit_points: (m) => {
         const tempHpId = ids("enemy-zero-temp-hp");
         nodes.push({
@@ -396,6 +412,20 @@ export function traceClassFeatureMechanics(
         });
         return [indomitableId];
       },
+      failed_saving_throw_reaction_reroll: (m) => {
+        const rerollId = ids("failed-saving-throw-reaction-reroll");
+        nodes.push({
+          id: rerollId,
+          category: "procedure",
+          atomKind: "failed_saving_throw_reaction_reroll",
+          label:
+            `failed_saving_throw_reaction_reroll\n${m.activationCost.kind}\n` +
+            `${m.trigger.kind} ${m.trigger.creatures} ${m.trigger.rangeFeet} ft\n` +
+            `against ${m.trigger.againstEffectApplyingAnyOf.join(" | ")}\n` +
+            `reroll ${m.reroll.rollMode}, must use new roll ${m.reroll.mustUseNewRoll}`,
+        });
+        return [rerollId];
+      },
       weapon_mastery_property_replacement: (m) => {
         const tacticalId = ids("tactical-master");
         nodes.push({
@@ -484,6 +514,20 @@ export function traceClassFeatureMechanics(
             `${m.duration.amount} ${m.duration.unit}`,
         });
         return [sacredWeaponId];
+      },
+      divine_sense: (m) => {
+        const divineSenseId = ids("divine-sense");
+        nodes.push({
+          id: divineSenseId,
+          category: "procedure",
+          atomKind: "divine_sense",
+          label:
+            `divine_sense\n${m.activationCost.kind}\n` +
+            `spend ${m.spends.amount} ${m.spends.resourceUnitId}\n` +
+            `${m.sense.creatureTypes.join(",")} within ${m.sense.radiusFeet} ft\n` +
+            `${m.duration.amount} ${m.duration.unit}`,
+        });
+        return [divineSenseId];
       },
       hunters_prey: (m) => {
         const preyId = ids("hunters-prey");

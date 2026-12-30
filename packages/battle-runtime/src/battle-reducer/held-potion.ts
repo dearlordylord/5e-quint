@@ -1,6 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION BATTLE.ITEM.OWNED_CONSUMABLE_POISON
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.owned-consumable-healing magic-item.owned-consumable-effects magic-item.owned-consumable-restoration magic-item.owned-consumable-poison
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   canSpendBonusAction,
   spendActivationResource,
@@ -55,7 +54,7 @@ import {
 } from "./held-potion-outcome.ts";
 import { resolvePotionPoison } from "./held-potion-poison.ts";
 import { resolvePotionTimedEffects } from "./held-potion-timed-effects.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictedByMagicSuppressionEmanation,
@@ -64,6 +63,7 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { combatantShapeShiftingSuppressed } from "./shape-shifting.ts";
 import { battleAfterConditionRemoval } from "./spell-condition-effects-helpers.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 
 type HealingOutcome = Extract<HeldConsumableOutcome, { kind: "healing" }>;
 type RestorationOutcome = Extract<
@@ -133,7 +133,7 @@ function heldPotionRecipientHole(
     label:
       "Drink the potion or administer it to another creature that swallows it",
     actorId: available.actor.combatantId,
-    choices: combatantsOnBattlefield(state)
+    choices: combatantsReachableBy(state, available.actor.combatantId)
       .filter(
         (combatant) =>
           !zeroHpLifecycleIsTerminal(combatant) &&

@@ -28,6 +28,8 @@
 //   - rules-glossary.md, "Tremorsense": pinpoints creatures touching the same
 //     surface within range; it "can't detect creatures or objects in the air,
 //     and it doesn't count as a form of sight".
+//   - character-origins.md, "Stonecunning": "You must be on a stone surface or
+//     touching a stone surface to use this Tremorsense."
 //   - rules-glossary.md, "Unconscious": "You're unaware of your surroundings".
 //   - playing-the-game.md, "Vision and Light": a Heavily Obscured area "is
 //     opaque".
@@ -48,9 +50,11 @@ module observerSight {
     illumination: str,
     obscuredBy: str,
     sharedSurfaceContact: bool,
+    observerTouchingStone: bool,
   }
 
-  // A range of 0 means the observer lacks that sense.
+  // A range of 0 means the observer lacks that sense. stoneTremorsenseRange is
+  // that of a Tremorsense that works only on stone (Stonecunning).
   type ObserverSightFacts = {
     observerBlinded: bool,
     observerUnconscious: bool,
@@ -64,6 +68,7 @@ module observerSight {
     darkvisionUnimpededByMagicalDarkness: bool,
     normalSightInTheDarkRange: int,
     tremorsenseRange: int,
+    stoneTremorsenseRange: int,
     hasSpatialFacts: bool,
     spatial: SightSpatialFacts,
   }
@@ -193,11 +198,18 @@ module observerSight {
     ) WithinLineOfSight
     else OutOfLineOfSight
 
+  pure def hasTremorsense(facts: ObserverSightFacts): bool =
+    facts.tremorsenseRange > 0 or facts.stoneTremorsenseRange > 0
+
+  pure def tremorsenseInRange(facts: ObserverSightFacts): bool =
+    within(facts.tremorsenseRange, facts.spatial.distanceFeet) or
+      (facts.spatial.observerTouchingStone and
+        within(facts.stoneTremorsenseRange, facts.spatial.distanceFeet))
+
   pure def tremorsenseVerdict(facts: ObserverSightFacts): MeansVerdict =
-    if (facts.observerUnconscious or facts.targetEthereal or facts.tremorsenseRange <= 0) Fails
+    if (facts.observerUnconscious or facts.targetEthereal or not(hasTremorsense(facts))) Fails
     else if (not(facts.hasSpatialFacts)) Undecided
-    else verdict(facts.spatial.sharedSurfaceContact and
-      within(facts.tremorsenseRange, facts.spatial.distanceFeet))
+    else verdict(facts.spatial.sharedSurfaceContact and tremorsenseInRange(facts))
 
   pure def observerLocation(facts: ObserverSightFacts): LocationDecision =
     match observerSight(facts) {

@@ -15,6 +15,10 @@
 //   "If an effect increases or decreases your Speed for a time, any special
 //   speed you have increases or decreases by an equal amount for the same
 //   duration."
+// - .references/srd-5.2.1/spells.md, "Dispel Magic": "Any ongoing spell of
+//   level 3 or lower on the target ends. For each ongoing spell of level 4 or
+//   higher on the target, make an ability check using your spellcasting ability
+//   (DC 10 plus that spell's level). On a successful check, the spell ends."
 //
 // Scope: how fast a misty creature moves, what it can do, and what ends the
 // form on which of a casting's targets (ASSUMPTIONS.md A174). How the Speed
@@ -75,6 +79,8 @@ module spellMistCloudForm {
     | EndsOwnForm(str)
     // An effect that returns a shape-shifter to its true form (Moonbeam).
     | ReturnsToTrueForm(str)
+    // Dispel Magic, with this creature as its target.
+    | Dispelled(str)
     | SpellEnds
 
   // The form ends on one creature alone, and the spell with its last one.
@@ -88,6 +94,7 @@ module spellMistCloudForm {
       | DropsToZeroHitPoints(creature) => endedOn(casting, creature)
       | EndsOwnForm(creature) => endedOn(casting, creature)
       | ReturnsToTrueForm(creature) => endedOn(casting, creature)
+      | Dispelled(creature) => endedOn(casting, creature)
       | SpellEnds => { misty: Set(), concentrating: false }
     }
 

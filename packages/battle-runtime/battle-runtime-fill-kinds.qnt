@@ -26,6 +26,7 @@ module battleRuntimeFillKinds {
     | DirectedMoveDirectionChoiceFillKind
     | DirectionalPersistentAreaDirectionChoiceFillKind
     | HitPointHealingDistributionFillKind
+    | HealingPoolTouchFillKind
     | InterruptDecisionFillKind
     | ControlledVerticalSuspensionAltitudeChangeFillKind
     | ControlledVerticalSuspensionInitialRiseFillKind
@@ -50,6 +51,7 @@ module battleRuntimeFillKinds {
     | TargetChoiceFillKind
     | TemporaryHitPointChoiceFillKind
     | TriggeredUseDecisionFillKind
+    | SimultaneousDamageOrderFillKind
     | SimultaneousEffectOrderFillKind
     | CunningStrikeOptionFillKind
     | TurnStartHeroicInspirationChoiceFillKind

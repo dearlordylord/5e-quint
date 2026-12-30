@@ -11,11 +11,8 @@ import { NonNegativeInteger } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
-import {
-  attackTargetDistanceMessageForSelection,
-  battleToolNames,
-  decodeBattleToolCall,
-} from "./battle-tool-input.ts";
+import { attackTargetDistanceMessageForSelection } from "./attack-target-distance-message.ts";
+import { battleToolNames, decodeBattleToolCall } from "./battle-tool-input.ts";
 
 const actorId = combatantId("falling-mitigation-reactor");
 const fallingCreatureId = combatantId("falling-creature");

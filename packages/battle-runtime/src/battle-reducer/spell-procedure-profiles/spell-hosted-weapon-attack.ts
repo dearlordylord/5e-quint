@@ -77,7 +77,7 @@ import { attackTargetHole } from "../hole-helpers.ts";
 import { needsHolesResult } from "../needs-holes-result.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../battle-runtime-protocol.ts";
 import { invalidResult } from "../result-helpers.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
@@ -207,7 +207,7 @@ type SpellHostedWeaponAttackMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly bonusDamage: SupportedSpellHostedWeaponAttackBonusDamage;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for SpellHostedWeaponAttackFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for SpellHostedWeaponAttackFailedFact.
 const SPELL_HOSTED_WEAPON_ATTACK_FAILED_FACTS = [
   "level",
   "school",
@@ -1072,7 +1072,8 @@ function resolveSpellHostedWeaponAttack(
     },
     attack,
     (state, actorId, acceptedAttack, timing) =>
-      spendSpellCastResources({
+      spendConfiguredSpellCastResources({
+        resolution: input,
         state:
           timing.kind === "acceptedAttack"
             ? spendAmmunitionForAcceptedAttack({
@@ -1081,9 +1082,6 @@ function resolveSpellHostedWeaponAttack(
                 attack: acceptedAttack,
               })
             : state,
-        actorId,
-        invocation: input.invocation,
-        errorState: input.input.state,
         startConcentration: false,
       }),
   );

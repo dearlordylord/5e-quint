@@ -1,0 +1,36 @@
+grant 0 srd-weapon-shortsword/dex
+grant 0 another-weapon
+grant 0 srd-weapon-dagger/dex
+grant 0 extra-attack
+grant 0 srd-mastery-nick
+grant 1 srd-weapon-light-crossbow
+grant 1 extra-attack
+grant 1 srd-true-strike.int
+grant 2 srd-ogre
+grant 3 srd-frost-giant
+light-attack.nick 2
+attack 2 #0
+d20 15
+dice 1
+light-attack.nick 2 #0
+light-attack.nick 2 #1
+d20 15
+dice 1
+light-attack 2 #1
+attack-again 2 #0
+d20 2
+end
+end
+end
+attack 2
+d20 15
+dice 1
+attack-again 2
+end
+srd-javelin-of-lightning
+end
+end
+end
+srd-true-strike.int/radiant 2
+d20 15
+dice 1

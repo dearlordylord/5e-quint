@@ -1,0 +1,744 @@
+{
+  "title": "Restrained concentration replacement: reached consequences and blocked Counterspell branches",
+  "implementationCommit": "d48f805c24f9e85c12fc47ed7497a7d6ba157db5",
+  "executionFormalBase": "1cdc97eb66d9a5e8235582a3d92da24e3f4a809a",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "runtimeStatus": "BLOCKED",
+  "runtimeExit": 1,
+  "implementationReview": "Independently passed; runtime diagnostic remains BLOCKED, not a repaired-production claim.",
+  "node": "v24.22.3",
+  "inputHashesBefore": {
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/fuzz/concentration-restrained.test.mjs": "d896ae6cce5bf2ded76a4484ab0030b8007fb946c9e87ccbfdfc6538d51599bf",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/fuzz/test-support/concentration-restrained-engine.mjs": "4a7cbc9160ff801abcf118ab25e9d7abc1a002550c50b3eb29876cc7530ee268",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/fuzz/test-support/concentration-restrained-cases.mjs": "264caefef6c8ba60f1336ed85599dc11e4cc0fb12709be626f2ccde4d7767198",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/adapters/ts.mjs": "8323c198cd8bab2d2f333770e7edfd4bb8bd3b7f9ba16d6094b4b3605078cc37",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/fuzz/duel.mjs": "1d6e271567a8ff12b75d84d5899efd5f43784112fcb476c82fb14faf77adf490",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/compare.mjs": "0cd8a21caa0f8ed2914ea96a26b5b890f04d9d03ae2aa496af6af02c6e60357b",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+    "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "/tmp/lean1229/concentration-worktree/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts": "483ae0456ee32b11a37d908aa479a19fa1ee7998b1897ead56cda2df588c2ac8"
+  },
+  "inputHashesAfter": {
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/fuzz/concentration-restrained.test.mjs": "d896ae6cce5bf2ded76a4484ab0030b8007fb946c9e87ccbfdfc6538d51599bf",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/fuzz/test-support/concentration-restrained-engine.mjs": "4a7cbc9160ff801abcf118ab25e9d7abc1a002550c50b3eb29876cc7530ee268",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/fuzz/test-support/concentration-restrained-cases.mjs": "264caefef6c8ba60f1336ed85599dc11e4cc0fb12709be626f2ccde4d7767198",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/adapters/ts.mjs": "8323c198cd8bab2d2f333770e7edfd4bb8bd3b7f9ba16d6094b4b3605078cc37",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/fuzz/duel.mjs": "1d6e271567a8ff12b75d84d5899efd5f43784112fcb476c82fb14faf77adf490",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/compare.mjs": "0cd8a21caa0f8ed2914ea96a26b5b890f04d9d03ae2aa496af6af02c6e60357b",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672",
+    "/tmp/lean1229/concentration-restrained-worktree/formal/lean-battle-core/oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+    "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "/tmp/lean1229/concentration-worktree/packages/battle-runtime/src/battle-reducer/interrupt-execution.ts": "483ae0456ee32b11a37d908aa479a19fa1ee7998b1897ead56cda2df588c2ac8"
+  },
+  "receiptCounts": {
+    "actualPreparedSetups": 6,
+    "matchedOpeningProfiles": 6,
+    "sdkFirstReplacementSaves": 2,
+    "sdkCompletedCastConsequences": 3,
+    "sdkExpectedFirstSaveViolations": 1,
+    "sdkFinalEffectChecksPassed": 3,
+    "blockedIntendedCounterspellHistories": 3,
+    "nativeCompletedHistories": 3,
+    "nativeActualCounterspellOffers": 3,
+    "wholeHistoryAgreements": 2,
+    "newReachedFaultControls": 0,
+    "finishedBattles": 0,
+    "mcpCalls": 0
+  },
+  "derivedCounts": {
+    "legalMatchedOpenings": 6,
+    "actualReplacementSaveRequests": 5,
+    "checkedFirstReplacementSaveRequests": 2,
+    "blockedReplacementSaveRequestsInsteadOfReaction": 3,
+    "completedHistoryConsequences": 3,
+    "completedFaerieFireConsequences": 2,
+    "completedDodgePreservationControls": 1,
+    "preservationWholeHistoryAgreements": 2,
+    "knownWrongSaveModeHistories": 1,
+    "qualifiedCounterspellBranches": 0,
+    "nativeSetupCounterspellOfferProbes": 3,
+    "finishedBattles": 0
+  },
+  "countMeaning": "receipt sdkCompletedCastConsequences=3 includes non-concentration Dodge. Only two are completed Faerie Fire casts. sdkFirstReplacementSaves=2 excludes three unexpected SDK saves at blocked intended Counterspell windows.",
+  "scenarios": [
+    {
+      "name": "same-caster-no-reaction",
+      "status": "rule-violation",
+      "setupReached": true,
+      "replacementReached": true,
+      "windowReached": false,
+      "firstSaveReached": true,
+      "completionReached": true,
+      "checks": [
+        {
+          "name": "final effects and source concentration",
+          "status": "PASS"
+        },
+        {
+          "name": "actual prepared slots and Counterspell payment",
+          "status": "PASS"
+        }
+      ],
+      "violations": [
+        {
+          "name": "first replacement save uses surviving conditions",
+          "message": "SRD Concentration455, Restrained1222: the old same-caster condition cannot modify this save\n+ actual - expected\n\n+ 'disadvantage'\n- 'normal'\n",
+          "actual": "disadvantage",
+          "expected": "normal"
+        }
+      ],
+      "knownIssue": "https://github.com/dearlordylord/5e-quint/issues/1454",
+      "steps": [
+        {
+          "stage": "entangle-declaration",
+          "input": "entangle target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "str",
+            "mode": "normal",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "stage": "entangle-save",
+          "input": "d20 1",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "replacement-declaration",
+          "input": "faerie-fire target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "dex",
+            "mode": "disadvantage",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "stage": "replacement-save",
+          "input": "d20 1 1",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        }
+      ],
+      "firstSaveQuestion": {
+        "kind": "save",
+        "by": "target",
+        "ability": "dex",
+        "mode": "disadvantage",
+        "extra": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "same-caster-declined-counterspell",
+      "status": "blocked-known-counterspell-window",
+      "setupReached": true,
+      "replacementReached": true,
+      "windowReached": false,
+      "firstSaveReached": false,
+      "completionReached": false,
+      "checks": [],
+      "violations": [],
+      "knownIssue": "https://github.com/dearlordylord/5e-quint/issues/1240",
+      "steps": [
+        {
+          "stage": "entangle-declaration",
+          "input": "entangle target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "str",
+            "mode": "normal",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "stage": "entangle-save",
+          "input": "d20 1",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "replacement-declaration",
+          "input": "faerie-fire target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "dex",
+            "mode": "disadvantage",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "firstSaveQuestion": null
+    },
+    {
+      "name": "same-caster-survived-counterspell",
+      "status": "blocked-known-counterspell-window",
+      "setupReached": true,
+      "replacementReached": true,
+      "windowReached": false,
+      "firstSaveReached": false,
+      "completionReached": false,
+      "checks": [],
+      "violations": [],
+      "knownIssue": "https://github.com/dearlordylord/5e-quint/issues/1240",
+      "steps": [
+        {
+          "stage": "entangle-declaration",
+          "input": "entangle target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "str",
+            "mode": "normal",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "stage": "entangle-save",
+          "input": "d20 1",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "replacement-declaration",
+          "input": "faerie-fire target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "dex",
+            "mode": "disadvantage",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "firstSaveQuestion": null
+    },
+    {
+      "name": "same-caster-countered",
+      "status": "blocked-known-counterspell-window",
+      "setupReached": true,
+      "replacementReached": true,
+      "windowReached": false,
+      "firstSaveReached": false,
+      "completionReached": false,
+      "checks": [],
+      "violations": [],
+      "knownIssue": "https://github.com/dearlordylord/5e-quint/issues/1240",
+      "steps": [
+        {
+          "stage": "entangle-declaration",
+          "input": "entangle target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "str",
+            "mode": "normal",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "stage": "entangle-save",
+          "input": "d20 1",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "replacement-declaration",
+          "input": "faerie-fire target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "dex",
+            "mode": "disadvantage",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "firstSaveQuestion": null
+    },
+    {
+      "name": "other-caster-preserved",
+      "status": "pass",
+      "setupReached": true,
+      "replacementReached": true,
+      "windowReached": false,
+      "firstSaveReached": true,
+      "completionReached": true,
+      "checks": [
+        {
+          "name": "first replacement save uses surviving conditions",
+          "status": "PASS"
+        },
+        {
+          "name": "final effects and source concentration",
+          "status": "PASS"
+        },
+        {
+          "name": "actual prepared slots and Counterspell payment",
+          "status": "PASS"
+        }
+      ],
+      "violations": [],
+      "knownIssue": null,
+      "steps": [
+        {
+          "stage": "setup-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "setup-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "entangle-declaration",
+          "input": "entangle target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "str",
+            "mode": "normal",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "stage": "entangle-save",
+          "input": "d20 1",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "replacement-declaration",
+          "input": "faerie-fire target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "dex",
+            "mode": "disadvantage",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "stage": "replacement-save",
+          "input": "d20 1 1",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        }
+      ],
+      "firstSaveQuestion": {
+        "kind": "save",
+        "by": "target",
+        "ability": "dex",
+        "mode": "disadvantage",
+        "extra": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "non-concentration-dodge",
+      "status": "pass",
+      "setupReached": true,
+      "replacementReached": true,
+      "windowReached": false,
+      "firstSaveReached": false,
+      "completionReached": true,
+      "checks": [
+        {
+          "name": "final effects and source concentration",
+          "status": "PASS"
+        },
+        {
+          "name": "actual prepared slots and Counterspell payment",
+          "status": "PASS"
+        }
+      ],
+      "violations": [],
+      "knownIssue": null,
+      "steps": [
+        {
+          "stage": "entangle-declaration",
+          "input": "entangle target",
+          "result": "accepted",
+          "ask": {
+            "kind": "save",
+            "by": "target",
+            "ability": "str",
+            "mode": "normal",
+            "extra": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "stage": "entangle-save",
+          "input": "d20 1",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "advance-turn",
+          "input": "end",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        },
+        {
+          "stage": "replacement-declaration",
+          "input": "dodge",
+          "result": "accepted",
+          "ask": {
+            "kind": "command"
+          }
+        }
+      ],
+      "firstSaveQuestion": null
+    }
+  ],
+  "nativeReports": [
+    {
+      "name": "same-caster-no-reaction",
+      "identicalInputs": false,
+      "comparisonStatus": "different-actual-save-arity",
+      "comparisonText": null
+    },
+    {
+      "name": "other-caster-preserved",
+      "identicalInputs": true,
+      "comparisonStatus": "ok",
+      "comparisonText": null
+    },
+    {
+      "name": "non-concentration-dodge",
+      "identicalInputs": true,
+      "comparisonStatus": "ok",
+      "comparisonText": null
+    }
+  ],
+  "nativeBlockedWindowProbes": [
+    {
+      "name": "same-caster-declined-counterspell",
+      "lastAsk": {
+        "by": "reactor",
+        "kind": "reaction",
+        "options": [
+          "counterspell"
+        ]
+      }
+    },
+    {
+      "name": "same-caster-survived-counterspell",
+      "lastAsk": {
+        "by": "reactor",
+        "kind": "reaction",
+        "options": [
+          "counterspell"
+        ]
+      }
+    },
+    {
+      "name": "same-caster-countered",
+      "lastAsk": {
+        "by": "reactor",
+        "kind": "reaction",
+        "options": [
+          "counterspell"
+        ]
+      }
+    }
+  ],
+  "negativeControlQualified": false,
+  "negativeControlBlocker": "The existing retained-Concentration fault requires the missing actual Counterspell window (#1240). No fault reach or new fault qualification is claimed.",
+  "command": "#!/usr/bin/env bash\n# Final exact command; expected exit1/BLOCKED records known #1240 and F78.\ncd /tmp/lean1229/concentration-restrained-worktree\n. scripts/resource-lock-owner.sh\nwith_resource_lock_owner scripts/with-broad-workspace-lock.sh env DND_REPO=/tmp/lean1229/concentration-worktree ORACLE_ENGINE=/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs ORACLE_LEAN=/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean CONCENTRATION_RESTRAINED_EVIDENCE=/tmp/lean1229/concentration-restrained/final-run-12 node formal/lean-battle-core/oracle/fuzz/concentration-restrained.test.mjs > /tmp/lean1229/concentration-restrained/final-run-12.log 2>&1\n",
+  "artifactManifest": [
+    {
+      "path": "/tmp/lean1229/concentration-restrained/report.md",
+      "sha256": "d1fe9fbf7349695bbd08d7c078670fbb8e41b0eec4464d8449107e940b0d8504",
+      "bytes": 8198
+    },
+    {
+      "path": "/tmp/lean1229/concentration-restrained/manifest.json",
+      "sha256": "c5bed9e873e96205e3df3b4adb509e7b62711179685143a31747f574a70ea8e2",
+      "bytes": 1675
+    },
+    {
+      "path": "/tmp/lean1229/concentration-restrained/commands.sh",
+      "sha256": "1d0bb00da571d1395df5e33a37dd2d6688630f5a4d21811f9a4e82a73f28e374",
+      "bytes": 721
+    },
+    {
+      "path": "/tmp/lean1229/concentration-restrained/final-run-12.log",
+      "sha256": "418a5445e5c798ecf6eff5b182bf7a546c950f0da132c42759fcd0fbc9ae03c1",
+      "bytes": 1219
+    },
+    {
+      "path": "/tmp/lean1229/concentration-restrained/final-run-12/baseline.json",
+      "sha256": "c983e5146cb64a222f1b032c80ab7e65f969ab413d8a99a70603f834827f71fd",
+      "bytes": 36794743
+    },
+    {
+      "path": "/tmp/lean1229/concentration-restrained/final-run-12/baseline.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/lean1229/concentration-restrained/final-run-12/baseline.stdout",
+      "sha256": "edeb14b974d12f9d6dd2090136bfa19f6374281fda96060bda592378b4a37f7f",
+      "bytes": 1193
+    },
+    {
+      "path": "/tmp/lean1229/concentration-restrained/final-run-12/receipt.json",
+      "sha256": "c2f212ebd2c47afdb166ce989974654e8724b3257a687e3d2e7d5a9b7e61903f",
+      "bytes": 38626975
+    },
+    {
+      "path": "/tmp/lean1229/concentration-restrained/final-run-12/sheets.json",
+      "sha256": "5a2eedf039d2d8f4b7e65b3bc2ab0b1c7af62bb5ce054f92a8f2a6b1489e90b0",
+      "bytes": 154482
+    }
+  ],
+  "srdWitnesses": [
+    {
+      "file": ".references/srd-5.2.1/rules-glossary.md",
+      "line": 455,
+      "rule": "Old Concentration ends the moment another concentration spell starts casting."
+    },
+    {
+      "file": ".references/srd-5.2.1/rules-glossary.md",
+      "line": 1222,
+      "rule": "Restrained imposes Disadvantage on Dexterity saves."
+    },
+    {
+      "file": ".references/srd-5.2.1/spells.md",
+      "line": 2136,
+      "rule": "Entangle failed STR save causes Restrained until spell ends."
+    },
+    {
+      "file": ".references/srd-5.2.1/spells.md",
+      "line": 2222,
+      "rule": "Faerie Fire uses a Dexterity save."
+    },
+    {
+      "file": ".references/srd-5.2.1/spells.md",
+      "line": 1492,
+      "rule": "Counterspell visible casting trigger within 60 feet."
+    }
+  ],
+  "limits": [
+    "No production fix, suppression change or new issue.",
+    "No new reached fault, finished battle, MCP or Quint MBT qualification.",
+    "Three intended Counterspell branches remain blocked by existing #1240.",
+    "Wrong first-save mode remains visible as F78/#1454.",
+    "Earlier setup attempts are not final-run battles.",
+    "No new engine runs during report publication."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/mounted-combat-played.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "find_steed",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/created-fall-landing-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "fly",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

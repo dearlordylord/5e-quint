@@ -1,0 +1,36 @@
+{
+ "about": "Mage Armor on a wolf.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "mage-armor"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "wolf",
+   "sheet": "srd-wolf",
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "mage-armor wolf"
+ ],
+ "known": {
+  "finding": "F108",
+  "says": "at input 1 \"mage-armor wolf\": TS [wolf.ac: 12 -> 13] Lean [wolf.ac: 12 -> 15]"
+ }
+}

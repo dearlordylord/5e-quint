@@ -1,0 +1,9 @@
+{
+  "about": "1d10 + Dexterity + level off a hit with a Reaction. Not against Fire.",
+  "roster": [
+    {"id": "monk", "sheet": "rogue5", "init": 5, "with": {"content": true, "level": 5, "maxHp": 38, "features": ["deflect-attacks"], "uses": {}, "class": "monk"}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 25},
+    {"id": "wizard", "sheet": "caster-wizard", "init": 1, "with": {"spells": ["shield"], "cantrips": []}, "team": "foes"}
+  ],
+  "inputs": ["greatclub monk", "d20 19", "deflect-attacks", "dice 1", "dice 8 8"]
+}

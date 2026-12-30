@@ -1,6 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
-import { combatantConditions } from "./combatant-conditions.ts";
+import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
 import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
 // The mutual import cycle with statblock.ts is tolerated
 // because all imported bindings are function values used only at call time.
@@ -16,7 +16,6 @@ import {
   optionalProperty,
 } from "../optional-property.ts";
 import { attackBonus, movementFeet, type AttackBonus } from "@dnd/shared/types";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import {
   d20TestRollsEqual,
@@ -54,6 +53,7 @@ import {
   type SupportedStatBlockAttackRollMechanics,
 } from "../battle-action-options.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { statBlockProcedureBinding } from "../stat-block-execution-state.ts";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
 import {
   type AttackDamageRider,
@@ -75,7 +75,10 @@ import {
   type WeaponDamageDiceRollChoiceFill,
 } from "../battle-state-execution.ts";
 import { type AttackDamageDieFloorChoiceFill } from "./attack-damage-die-floor-choice.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
+import {
+  combatantCanTakeActions,
+  currentActorId,
+} from "./creature-state-leaves.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
 import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
@@ -95,6 +98,7 @@ import {
   FRENZY_DAMAGE_TYPE_HOLE_ID,
   FRENZY_DAMAGE_TYPE_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
+import { giantAncestryDamageRiders } from "./giant-ancestry-after-hit.ts";
 
 const byTag = Match.discriminator("tag");
 
@@ -286,17 +290,21 @@ function attackRollAbility(
 
 /**
  * What an attack is made with: the weapon, and whether the attacker can use its
- * mastery property, or an Unarmed Strike. A stat block's own attack is the
- * Beast form's attack when its attacker is in Wild Shape (a character makes a
- * stat block attack only from its Wild Shape form), and otherwise another
- * stat block attack (a monster's Bite). Neither has weapon facts, so neither
- * matches a weapon category, usage or properties facet.
+ * mastery property, or an Unarmed Strike, which a character in Wild Shape makes
+ * with the Beast form's body, with its own numbers or the form's. A stat
+ * block's other attack is the Beast form's attack when its attacker is in Wild
+ * Shape (a character makes a stat block attack only from its Wild Shape form),
+ * and otherwise another stat block attack (a monster's Bite). Only a weapon has
+ * weapon facts, so nothing else matches a weapon category, usage or properties
+ * facet.
  */
 function attackMadeWith(
   state: BattleState,
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
 ): AttackMadeWith {
+  const wildShape = () =>
+    combatantActiveDruidWildShape(state, state.combatants.get(attackerId));
   return Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, ({ weapon }) => ({
       attackSource: "weapon" as const,
@@ -305,17 +313,22 @@ function attackMadeWith(
         "masteryProperty" in weapon ? ("usable" as const) : ("none" as const),
     })),
     Match.when({ kind: "unarmedStrike" }, () => ({
-      attackSource: "unarmedStrike" as const,
-    })),
-    Match.when({ kind: "statBlockAttack" }, () => ({
       attackSource:
-        combatantActiveDruidWildShape(
-          state,
-          state.combatants.get(attackerId),
-        ) === null
-          ? ("statBlockAttack" as const)
-          : ("wildShapeFormAttack" as const),
+        wildShape() === null
+          ? ("unarmedStrike" as const)
+          : ("wildShapeFormUnarmedStrike" as const),
     })),
+    Match.when({ kind: "statBlockAttack" }, ({ procedureRef }) => {
+      const form = wildShape();
+      if (form === null) return { attackSource: "statBlockAttack" as const };
+      return {
+        attackSource:
+          statBlockProcedureBinding(form.admission.execution, procedureRef)
+            ?.procedure.kind === "unarmedStrike"
+            ? ("wildShapeFormUnarmedStrike" as const)
+            : ("wildShapeFormAttack" as const),
+      };
+    }),
     Match.exhaustive,
   );
 }
@@ -458,6 +471,44 @@ function unarmedStrikeWithDamageType(
       damage: { ...attack.effect.damage, damageType },
     },
   };
+}
+
+/**
+ * The same choice for the Unarmed Strike of a Wild Shape form, which keeps the
+ * character's class features. Both options name their damage type.
+ */
+export function statBlockUnarmedStrikeDamageTypeOptions(
+  attack: StatBlockAttackActionOption,
+  alternateDamageType: CharacterUnarmedStrikeActionOption["alternateDamageType"],
+): readonly StatBlockAttackActionOption[] {
+  const damage = attack.attack.onHit.damage;
+  const [{ damageType }] = damage.baseComponents;
+  if (alternateDamageType === undefined || damageType === alternateDamageType) {
+    return [attack];
+  }
+  return [
+    { ...attack, damageTypeIsChosen: true },
+    {
+      ...attack,
+      damageTypeIsChosen: true,
+      attack: {
+        ...attack.attack,
+        onHit: {
+          ...attack.attack.onHit,
+          damage: {
+            ...damage,
+            baseComponents: mapReadonlyNonEmptyArray(
+              damage.baseComponents,
+              (component) => ({
+                ...component,
+                damageType: alternateDamageType,
+              }),
+            ),
+          },
+        },
+      },
+    },
+  ];
 }
 
 /**
@@ -722,26 +773,77 @@ function isFirstTargetHitAttackDamageRider(
   AttackDamageRiderProfile,
   { readonly hitLimit: "firstTargetHitThisTurn" }
 > {
-  return Match.value(profile).pipe(
-    Match.when({ optional: false }, () => true),
-    Match.when({ optional: true }, () => false),
-    Match.exhaustive,
-  );
+  return !profile.optional && profile.hitLimit === "firstTargetHitThisTurn";
+}
+
+/** Whether the rider deals its damage with every matching hit (Radiant Strikes). */
+function isEveryHitAttackDamageRider(
+  profile: AttackDamageRiderProfile,
+): profile is Extract<
+  AttackDamageRiderProfile,
+  { readonly hitLimit: "everyHit" }
+> {
+  return !profile.optional && profile.hitLimit === "everyHit";
 }
 
 /**
  * Whether no attack damage rider the character has asks more than the
- * ordinary object attack route resolves: only first-target riders (Frenzy)
- * apply to an object, since the others name a creature.
+ * ordinary object attack route resolves: Frenzy and Radiant Strikes say
+ * "target", so they apply to an object; the others name a creature.
  */
-export function attackDamageRidersApplyOnlyToFirstTarget(
+export function attackDamageRidersAllApplyToObjects(
   origin: Pick<CharacterBattleCreatureState["origin"], "execution">,
 ): boolean {
   return origin.execution.procedureBindings.every(
     (binding) =>
       binding.procedure.kind !== "unitFeature" ||
       binding.procedure.execution.kind !== "attackDamageRider" ||
-      isFirstTargetHitAttackDamageRider(binding.procedure.execution),
+      !binding.procedure.execution.optional,
+  );
+}
+
+/**
+ * The extra damage each rider that deals it with every matching hit adds to
+ * this hit (Radiant Strikes' 1d8 Radiant).
+ */
+export function everyHitAttackDamageRiders(input: {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly attack: SupportedAttackActionOption;
+  readonly target: AttackTargetKind;
+  readonly grantedBy: AttackGrant;
+}): readonly AttackDamageRider[] {
+  const attacker = input.state.combatants.get(input.attackerId);
+  if (!isCharacterBattleCreatureState(attacker)) return [];
+  const facts = attackOutcomeFactsForAttack(
+    input.state,
+    input.attackerId,
+    input.attack,
+    input.target,
+    input.grantedBy,
+  );
+  return attacker.origin.execution.procedureBindings.flatMap(
+    ({ procedure, procedureRef }) => {
+      if (
+        procedure.kind !== "unitFeature" ||
+        procedure.execution.kind !== "attackDamageRider" ||
+        !isEveryHitAttackDamageRider(procedure.execution) ||
+        !attackOutcomeTriggerFires(
+          procedure.execution.trigger,
+          "attackHit",
+          facts,
+        )
+      )
+        return [];
+      const rider = attackDamageRiderForProfile(
+        procedure.execution,
+        procedureRef,
+        input.attackerId,
+        procedure.execution.damageType.damageType,
+        0,
+      );
+      return rider === null ? [] : [rider];
+    },
   );
 }
 
@@ -944,12 +1046,58 @@ export function targetHasAdjacentNonIncapacitatedAlly(
     }
     const ally = state.combatants.get(fact.allyId);
     return (
-      ally !== undefined &&
       fact.allyId !== attackerId &&
       fact.allyId !== targetId &&
-      !isIncapacitated(combatantConditions(state, ally))
+      combatantCanTakeActions(state, ally)
     );
   });
+}
+
+/**
+ * Whether an ally beside the target could change what this attack does: Pack
+ * Tactics on its roll, or an unspent Sneak Attack at its hit.
+ */
+export function attackTurnsOnAllyBesideTarget(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: SupportedAttackActionOption,
+): boolean {
+  if (attack.kind === "statBlockAttack") {
+    return (
+      attack.traitAttackRollModes?.some(
+        ({ predicate }) =>
+          predicate === "nonIncapacitatedAllyWithin5FeetOfTarget",
+      ) ?? false
+    );
+  }
+  const attacker = state.combatants.get(attackerId);
+  if (!isCharacterBattleCreatureState(attacker)) return false;
+  // No such rider's trigger asks which act granted the attack.
+  const facts = attackOutcomeFactsForAttack(
+    state,
+    attackerId,
+    attack,
+    CREATURE_ATTACK_TARGET,
+    ATTACK_ACTION_GRANT,
+  );
+  return attacker.origin.execution.procedureBindings.some(
+    ({ procedure, procedureRef }) =>
+      procedure.kind === "unitFeature" &&
+      procedure.execution.kind === "attackDamageRider" &&
+      procedure.execution.optional &&
+      procedure.execution.eligibility ===
+        "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage" &&
+      attackOutcomeTriggerFires(
+        procedure.execution.trigger,
+        "attackHit",
+        facts,
+      ) &&
+      !state.currentTurnResources.attackDamageRidersUsedThisTurn.some(
+        (usage) =>
+          usage.attackerId === attackerId &&
+          usage.procedureRef === procedureRef,
+      ),
+  );
 }
 
 export function eligibleAttackDamageRiders(
@@ -979,6 +1127,7 @@ export function eligibleAttackDamageRiders(
       }
       const profile = binding.procedure.execution;
       if (
+        isEveryHitAttackDamageRider(profile) ||
         state.currentTurnResources.attackDamageRidersUsedThisTurn.some(
           (usage) =>
             usage.attackerId === attackerId &&
@@ -1022,6 +1171,13 @@ export function eligibleAttackDamageRiders(
   );
   return [
     ...profileRiders,
+    ...everyHitAttackDamageRiders({
+      state,
+      attackerId,
+      attack,
+      target: CREATURE_ATTACK_TARGET,
+      grantedBy,
+    }),
     ...huntersPreyColossusSlayerRiders({
       state,
       attacker,
@@ -1030,6 +1186,7 @@ export function eligibleAttackDamageRiders(
       attack,
       grantedBy,
     }),
+    ...giantAncestryDamageRiders(state, attackerId),
   ];
 }
 
@@ -1157,9 +1314,9 @@ function frenzyAttackDamageRidersForBinding(input: {
   return rider === null ? [] : [rider];
 }
 
-type OptionalAttackDamageRiderProfile = Exclude<
+type OptionalAttackDamageRiderProfile = Extract<
   AttackDamageRiderProfile,
-  { readonly hitLimit: "firstTargetHitThisTurn" }
+  { readonly optional: true }
 >;
 
 /**

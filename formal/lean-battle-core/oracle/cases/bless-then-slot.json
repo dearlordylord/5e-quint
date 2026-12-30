@@ -1,0 +1,9 @@
+{
+  "about": "One spell slot per turn.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16, "hp": 5},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["bless cleric fighter", "healing-word fighter", "end"]
+}

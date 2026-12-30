@@ -8,11 +8,10 @@
 --    it."
 --   "Casting a spell that includes a Verbal component is impossible there."
 --
--- Runtime boundary: promoted battle runtime does not infer audio geometry or
--- area membership automatically. This Surface atom records the authored
--- silence-area rule as one coupled fact; runtime support remains closed unless
--- a table-supplied area/membership owner admits the sound, Thunder-immunity,
--- Deafened, and Verbal-component facts together.
+-- Runtime boundary: battle runtime does not infer audio geometry or area
+-- membership. The table says which creatures are entirely inside the area
+-- (ASSUMPTIONS.md A210), and battle applies the Thunder-immunity, Deafened, and
+-- Verbal-component facts to them. Blocked sound stays with the table.
 
 let silence =
       { kind = "spell"

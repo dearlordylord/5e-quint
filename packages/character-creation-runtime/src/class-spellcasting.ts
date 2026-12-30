@@ -4,8 +4,8 @@ import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import type { ClassCreationFacts } from "@dnd/surface/surface/character-creation-readers";
 import { Option } from "effect";
 import type { UnitCatalog } from "./types.ts";
+import { classFeaturePreparedSpellIds } from "@dnd/surface/surface/types";
 import type {
-  ClassLevelPreparedSpellAccessGrant,
   PassiveMechanics,
   UnitRecord,
   ClassSpellcastingCreation,
@@ -230,20 +230,5 @@ export function preparedSpellIdsForClassFeatureGrant(
   grant: PassiveMechanics["grants"][number],
   classLevel: number,
 ): readonly UnitRecord["id"][] {
-  if (grant.kind === "grant_spell_access" && grant.mode === "prepared") {
-    return [authoredUnitId(grant.spellId)];
-  }
-  if (grant.kind === "grant_class_level_prepared_spell_access") {
-    return classLevelPreparedSpellAccessSpellIds(grant, classLevel);
-  }
-  return [];
-}
-
-function classLevelPreparedSpellAccessSpellIds(
-  grant: ClassLevelPreparedSpellAccessGrant,
-  classLevel: number,
-): readonly UnitRecord["id"][] {
-  return grant.tiers
-    .filter((tier) => tier.minimumClassLevel <= classLevel)
-    .flatMap((tier) => tier.spellIds.map(authoredUnitId));
+  return classFeaturePreparedSpellIds(grant, classLevel).map(authoredUnitId);
 }

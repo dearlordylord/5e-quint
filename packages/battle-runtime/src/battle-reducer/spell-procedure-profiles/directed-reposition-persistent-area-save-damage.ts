@@ -298,6 +298,7 @@ function movablePersistentAreaOperationRole(
       "on_attached_spends_action",
       "on_affected_creature_spends_action",
       "on_creature_studies",
+      "on_physical_interaction",
       () => null,
     ),
     Match.exhaustive,
@@ -972,12 +973,7 @@ function movablePersistentAreaMechanicsAdmission(
 function resolveNarrowedMovablePersistentArea(
   input: MovablePersistentAreaResolveInput,
 ): BattleResolutionResult {
-  return resolveMovablePersistentAreaSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveMovablePersistentAreaSpellAct(input);
 }
 
 export function resolveMovablePersistentArea(

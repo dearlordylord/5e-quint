@@ -1,0 +1,10 @@
+{
+ "about": "The stirge hangs on: no second attack, and blood at the start of its turns.",
+ "roster": [
+  {"id": "stirge", "sheet": "srd-stirge", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"},
+  {"id": "rogue", "sheet": "rogue5", "init": 10, "team": "party"}
+ ],
+ "inputs": [["proboscis fighter", "d20 15", "dice 3"], "end", "end", ["end", "dice 2 3"], "end", "end", ["end", "dice 1 1"], "proboscis fighter"],
+ "known": {"finding": "F50", "says": "at input 8 \"proboscis fighter\": TS [rejected: not-available] Lean [rejected: bad-target]"}
+}

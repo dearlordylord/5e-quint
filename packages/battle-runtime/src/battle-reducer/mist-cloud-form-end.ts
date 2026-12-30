@@ -3,7 +3,8 @@
 //
 // The ways a misty form ends on one creature while the spell may go on for its
 // other targets: its own Magic action or Bonus Action, a drop to 0 Hit Points,
-// and an effect that returns a shape-shifter to its true form (ASSUMPTIONS A174).
+// Dispel Magic, and an effect that returns a shape-shifter to its true form
+// (ASSUMPTIONS A174).
 // RAW: .references/srd-5.2.1/spells.md, "Gaseous Form" ("The spell ends on the
 // target if it drops to 0 Hit Points or if it takes a Magic action to end the
 // spell on itself.").
@@ -14,8 +15,7 @@ import type { BattleState } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { activeEffectSourceMatches } from "../active-effect/source.ts";
 import {
-  type battleStateWithFlySpeedGrantEndFallCleanupFrames,
-  battleStateWithGrantedFlightEndFallCleanupBelowOpenFrames,
+  battleStateWithFlySpeedGrantEndFallCleanupFrames,
   grantedFlightEndFallCleanupFramesForExpiredEffects,
 } from "./granted-flight-end-fall-cleanup.ts";
 import { combatantsAfterConcentrationSpellEffectsEndedIfNoEffects } from "./spell-condition-effects-helpers.ts";
@@ -34,12 +34,7 @@ export function battleWithoutMistCloudForms(
   return form === undefined
     ? state
     : battleWithoutMistCloudForms(
-        battleWithoutMistCloudForm(
-          state,
-          creatureId,
-          form,
-          battleStateWithGrantedFlightEndFallCleanupBelowOpenFrames,
-        ),
+        battleWithoutMistCloudForm(state, creatureId, form),
         creatureId,
       );
 }
@@ -52,7 +47,6 @@ export function battleWithoutMistCloudForm(
   state: BattleState,
   creatureId: CombatantId,
   form: MistCloudFormEffect,
-  withFallCleanupFrames: typeof battleStateWithFlySpeedGrantEndFallCleanupFrames,
 ): BattleState {
   const creature = state.combatants.get(creatureId);
   if (creature === undefined) return state;
@@ -63,7 +57,7 @@ export function battleWithoutMistCloudForm(
   const remaining = creature.activeEffects.filter(
     (effect) => !ending.includes(effect),
   );
-  return withFallCleanupFrames(
+  return battleStateWithFlySpeedGrantEndFallCleanupFrames(
     {
       ...state,
       combatants: combatantsAfterConcentrationSpellEffectsEndedIfNoEffects(

@@ -967,6 +967,8 @@ describe("battle runtime: spell riders, invocations, and codecs", () => {
       actorId: fighterId,
       movementBudgetFeet: 15,
       speedKinds: [{ kind: "walk", movementBudgetFeet: 15 }],
+      opportunityAttackReactors: [],
+      factRequests: [],
       brutalStrikeForcefulBlow: {
         kind: "brutalStrikeForcefulBlowStraightTowardTarget",
         targetId: goblinId,

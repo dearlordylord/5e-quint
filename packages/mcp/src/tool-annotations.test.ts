@@ -75,7 +75,7 @@ const expectedTitles = {
   fill_battle_hole: "Fill Battle Hole",
   resolve_battle_act: "Resolve Battle Act",
   end_turn: "End Turn",
-  cancel_battle_action: "Cancel unanswered Battle action",
+  cancel_battle_action: "Cancel Battle action",
   end_battle: "End Battle",
   roll_dice: "Roll Dice",
 } as const;

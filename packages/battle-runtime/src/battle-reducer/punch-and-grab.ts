@@ -6,11 +6,18 @@ import type {
   BattleGrappleLink,
   BattleState,
   BattleTargetSpatialFact,
+  BattleUnarmedStrikeDistanceRequest,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
-import type { SupportedAttackActionOption } from "../battle-action-options.ts";
+import {
+  attackExecutionSelectionForOption,
+  type BoundCharacterUnarmedStrikeActionOption,
+  type BoundSupportedAttackActionOption,
+  type SupportedAttackActionOption,
+} from "../battle-action-options.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { applyGrappleSavingThrowOutcome } from "./attack-resolution.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { d20TestOutcomeThatStands } from "./d20-test-rolls-that-stand.ts";
 import { grapplerProcedureRef } from "./grappler-support-profile.ts";
@@ -42,6 +49,7 @@ const PUNCH_AND_GRAB_REACH_STEP = "reach";
 type PunchAndGrabHit = {
   readonly useRef: BattleProcedureExecutionRef;
   readonly attackerId: CombatantId;
+  readonly attack: BoundCharacterUnarmedStrikeActionOption;
   readonly link: BattleGrappleLink;
 };
 
@@ -54,12 +62,10 @@ type PunchAndGrabHit = {
  *
  * The grapple's reach is the one the attack's facts gave, unless a use ordered
  * before it at the point moved or pushed the attacker or the target: then the
- * use first names its target again for fresh table facts, read as the hit's
- * facts are (a `grappleTargetWithinReach` fact, or a distance within the
- * Unarmed Strike's reach). Out of reach, the grapple can't happen, but the
- * once-per-turn benefit is spent (ASSUMPTIONS.md A89). The grapple's hold (hand, escape
- * DC, reach) doesn't depend on where the creatures stand, so the hit's link
- * stands.
+ * use first asks how far the target is now. Out of reach, the grapple can't
+ * happen, but the once-per-turn benefit is spent (ASSUMPTIONS.md A89). The
+ * grapple's hold (hand, escape DC, reach) doesn't depend on where the creatures
+ * stand, so the hit's link stands.
  */
 export function punchAndGrabHitUseEntry(
   input: PunchAndGrabHitInput,
@@ -96,7 +102,7 @@ type PunchAndGrabHitInput = {
   readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
-  readonly attack: SupportedAttackActionOption;
+  readonly attack: BoundSupportedAttackActionOption;
   readonly attackAction: boolean;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly fills: TriggeredUseFills;
@@ -119,6 +125,7 @@ function punchAndGrabUse(
     followUps,
     run: (state) => resolvePunchAndGrab(state, input.fills, hit, steps.grapple),
   });
+  const request = targetDistanceRequest(hit);
   const facts = tableFactsAtUse({
     fills: input.fills,
     earlier,
@@ -126,8 +133,8 @@ function punchAndGrabUse(
     useRef: hit.useRef,
     attackerId: input.attackerId,
     targetId: input.targetId,
-    label:
-      "Punch and Grab: confirm the target is within reach or give its distance after the move.",
+    label: "Punch and Grab, how far is the target after the move?",
+    request,
   });
   return Match.value(facts).pipe(
     Match.discriminator("tag")("atHit", () => grappleUse([steps.grapple])),
@@ -148,7 +155,7 @@ function punchAndGrabUse(
     Match.discriminator("tag")(
       "fresh",
       ({ facts: freshFacts }): ChosenTriggeredUse => {
-        const reach = freshGrappleReach(input, hit.link, freshFacts);
+        const reach = freshGrappleReach(hit.link, request, freshFacts);
         if (reach === "withinReach")
           return grappleUse([steps.reach, steps.grapple]);
         return {
@@ -164,7 +171,7 @@ function punchAndGrabUse(
               : {
                   tag: "invalid",
                   message:
-                    "Punch and Grab requires consistent fresh reach facts for the attacker and target.",
+                    "Punch and Grab takes one attackTargetDistance fact for its attacker and the creature hit.",
                 },
         };
       },
@@ -173,41 +180,32 @@ function punchAndGrabUse(
   );
 }
 
+/** The attack's own distance fact, asked again once a creature has moved. */
+function targetDistanceRequest({
+  attackerId,
+  attack,
+}: PunchAndGrabHit): BattleUnarmedStrikeDistanceRequest {
+  return {
+    kind: "attackTargetDistance",
+    actorId: attackerId,
+    ...attackExecutionSelectionForOption(attack),
+  };
+}
+
 function freshGrappleReach(
-  input: PunchAndGrabHitInput,
   link: BattleGrappleLink,
+  request: BattleUnarmedStrikeDistanceRequest,
   facts: readonly BattleTargetSpatialFact[],
 ): "withinReach" | "outOfReach" | "invalid" {
-  const distances = facts.filter(
-    (fact) => fact.kind === "attackTargetDistance",
-  );
-  const reachFacts = facts.filter((fact) =>
-    hasGrappleReachFact([fact], input.attackerId, input.targetId),
-  );
-  if (distances.length + reachFacts.length !== facts.length) return "invalid";
-  if (distances.length === 0)
-    return reachFacts.length > 0 ? "withinReach" : "invalid";
+  const [fact, ...others] = facts;
   if (
-    distances.some(
-      (fact) =>
-        attackTargetDistanceFeet(
-          [fact],
-          input.attackerId,
-          input.targetId,
-          input.attack,
-        ) === null,
-    )
+    fact === undefined ||
+    others.length > 0 ||
+    !factAnswersRequest(fact, request) ||
+    fact.targetId !== link.targetId
   )
     return "invalid";
-  const distance = attackTargetDistanceFeet(
-    distances,
-    input.attackerId,
-    input.targetId,
-    input.attack,
-  );
-  if (distance === null) return "invalid";
-  if (distance <= link.reachFeet) return "withinReach";
-  return reachFacts.length === 0 ? "outOfReach" : "invalid";
+  return fact.distanceFeet <= link.reachFeet ? "withinReach" : "outOfReach";
 }
 
 function resolvePunchAndGrab(
@@ -285,7 +283,12 @@ function punchAndGrabHit(input: PunchAndGrabHitInput): PunchAndGrabHit | null {
     grappleFactsForUnarmedStrikeHit(input),
   );
   return link.tag === "ok"
-    ? { useRef, attackerId: input.attackerId, link: link.link }
+    ? {
+        useRef,
+        attackerId: input.attackerId,
+        attack: input.attack,
+        link: link.link,
+      }
     : null;
 }
 

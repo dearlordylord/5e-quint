@@ -43,24 +43,24 @@ import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { statBlockAttackActionOptions } from "./stat-block-execution.ts";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {
   battleReducerStartRouteEvent,
   battleId,
@@ -179,11 +179,9 @@ const driverSchema = {
   doBeginNextOwnerTurn: {},
   doChangeDismissedFamiliarForm: {},
   doRecallRatFamiliar: {},
-  dismissedRecastStep: {},
   doShareSenses: {},
   doDeliverTouchSpell: {},
   doPactFamiliarAttack: {},
-  step: {},
 } as const;
 
 const spawnedCompanionLifecycleCompanionRouteDriverSchema = {
@@ -195,7 +193,6 @@ const spawnedCompanionLifecycleCompanionRouteDriverSchema = {
   doRouteTouchDelivery: {},
   doRouteTouchDeliveryNoRoll: {},
   doRoutePactFamiliarAttack: {},
-  step: {},
 } as const;
 
 function createSpawnedCompanionLifecycleDriver() {
@@ -292,7 +289,6 @@ function createSpawnedCompanionLifecycleDriver() {
           event: { tag: "recalledRat" },
         };
       },
-      dismissedRecastStep: () => {},
       doShareSenses: () => {
         state = shareSenses(state);
       },
@@ -302,7 +298,6 @@ function createSpawnedCompanionLifecycleDriver() {
       doPactFamiliarAttack: () => {
         state = resolvePactFamiliarAttack(state);
       },
-      step: () => {},
       getState: () => spawnedCompanionLifecycleCompanionProjection(state),
     };
   });
@@ -344,7 +339,6 @@ function createSpawnedCompanionRouteDriver() {
         doRoutePactFamiliarAttack: () => {
           route = observePactFamiliarAttackRoute();
         },
-        step: () => {},
         getState: (): SpawnedCompanionRouteState => ({ route }),
       };
     },
@@ -447,7 +441,7 @@ describe("Find Familiar companion lifecycle MBT parity", () => {
   it(
     "matches the focused companion lifecycle against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-find-familiar-companion-lifecycle.mbt.qnt",
@@ -455,9 +449,7 @@ describe("Find Familiar companion lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSpawnedCompanionLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 4,
         stateCheck: spawnedCompanionLifecycleCompanionStateCheck,
       });
     },
@@ -467,8 +459,8 @@ describe("Find Familiar companion lifecycle MBT parity", () => {
   it(
     "replays dismissal, change of form in the pocket, and later recall",
     async () => {
-      const events: SpawnedCompanionLifecycleEventTag[] = [];
-      await run({
+      const traces: SpawnedCompanionLifecycleEventTag[][] = [];
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-find-familiar-companion-lifecycle.mbt.qnt",
@@ -476,25 +468,28 @@ describe("Find Familiar companion lifecycle MBT parity", () => {
         init: "init",
         step: "dismissedRecastStep",
         driver: createSpawnedCompanionLifecycleDriver(),
-        backend: "typescript",
-        nTraces: 1,
         maxSteps: 5,
+        needsAllSteps: true,
         stateCheck: stateCheck(
           normalizeSpawnedCompanionQuintState,
           (spec, impl: SpawnedCompanionProjection) => {
             compareSpawnedCompanionStates(spec, impl);
-            if (impl.event.tag !== "init") events.push(impl.event.tag);
+            if (impl.event.tag === "init") traces.push([]);
+            else traces.at(-1)?.push(impl.event.tag);
             return true;
           },
         ),
       });
-      expect(events).toEqual([
-        "createdCat",
-        "dismissedCat",
-        "ownerTurnReady",
-        "changedDismissedForm",
-        "recalledRat",
-      ]);
+      expect(traces).not.toEqual([]);
+      for (const events of traces) {
+        expect(events).toEqual([
+          "createdCat",
+          "dismissedCat",
+          "ownerTurnReady",
+          "changedDismissedForm",
+          "recalledRat",
+        ]);
+      }
     },
     MBT_TEST_TIMEOUT_MS,
   );
@@ -502,7 +497,7 @@ describe("Find Familiar companion lifecycle MBT parity", () => {
   it(
     "routes companion lifecycle and familiar actions through battle owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-find-familiar-companion-lifecycle.route.mbt.qnt",
@@ -510,9 +505,7 @@ describe("Find Familiar companion lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSpawnedCompanionRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: spawnedCompanionLifecycleCompanionRouteStateCheck,
       });
     },

@@ -12,11 +12,8 @@
 --    amount of food when harvested. They can benefit from only one Plant Growth
 --    per year."
 --
--- Overgrowth's affected-area membership and excluded areas are table/spatial
--- facts. Enrichment's 365-day agriculture benefit and yearly limit are
--- table/economy facts. This Spell Definition records those SRD source facts
--- without adding a promoted battle-runtime owner for pathfinding, plant-world
--- state, harvest timing, or settlement economy.
+-- Where the normal plants are, and which areas the caster excludes, are table
+-- facts. Enrichment's 365-day benefit and yearly limit are table facts too.
 
 let CastingTime : Type =
       { kind : Text, amount : Optional Natural, ritual : Optional Bool }

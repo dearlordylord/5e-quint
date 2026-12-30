@@ -21,7 +21,7 @@ import {
 import { ATTACK_RESOLVERS } from "./battle-reducer/attack-main.ts";
 import {
   maybeOpenInterruptWindow,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
   interruptCheckpointFrame,
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
   spendReaction,
@@ -36,7 +36,7 @@ import {
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
 import type {
-  BattleFallDamageLandingMitigationFrame,
+  BattleFallDamageLandingFrame,
   BattleFlySpeedGrantEndFallCleanupFrame,
   BattleState,
 } from "./battle-state-execution.ts";
@@ -491,7 +491,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     expect(objectOutcomes.result.tag).toBe("resolved");
   });
 
-  test("reports stale subjects for pending Fly cleanup and landing mitigation continuations", () => {
+  test("reports stale subjects for pending Fly cleanup and fall landing continuations", () => {
     const state = fighterTurnWithReadiedRay("afterDamage");
     const subject = fighterAttackSubject(state);
     const flySession = spellBattle({
@@ -542,10 +542,10 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       command: "endTurn",
     } satisfies BattleSubject;
     const fallFrame = {
-      kind: "fallDamageLandingMitigation",
+      kind: "fallDamageLanding",
       targetId: fighterId,
       reductionAmount: damageAmount(1),
-    } satisfies BattleFallDamageLandingMitigationFrame;
+    } satisfies BattleFallDamageLandingFrame;
     const blocked = { ...afterFlyEnded, interruptStack: [flyFrame, fallFrame] };
     expect(
       resolveFlySpeedGrantEndFallCleanup({
@@ -620,9 +620,10 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       actorId: goblinId,
       command: "endTurn" as const,
     };
-    const opened = maybeOpenSightReactionWindow(
-      state,
-      {
+    const opened = maybeOpenAttackHitReactionWindow({
+      stateBeforeRoll: state,
+      stateAfterRoll: state,
+      frame: {
         trigger: "attackHit",
         attackRollHoleId: holeId("synthetic-non-replay-attack"),
         attackRollDependentFillHoleIds: [],
@@ -637,9 +638,9 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         damageTypes: ["slashing"],
         continuation: { kind: "resolved", subject: interruptedSubject },
       },
-      undefined,
-      undefined,
-    );
+      handledInterruptTrigger: undefined,
+      battleObserverSenses: undefined,
+    });
     if (opened === null) {
       throw new Error("Expected an attack-hit Reaction window.");
     }
@@ -689,9 +690,10 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         value: { succeeded: true, withoutRoll: true as const },
       },
     ] as const;
-    const opened = maybeOpenSightReactionWindow(
-      state,
-      {
+    const opened = maybeOpenAttackHitReactionWindow({
+      stateBeforeRoll: state,
+      stateAfterRoll: state,
+      frame: {
         trigger: "attackHit",
         attackRollHoleId: attackRoll.holeId,
         attackRollDependentFillHoleIds: [
@@ -709,9 +711,9 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         damageTypes: ["slashing"],
         continuation: { kind: "replay", subject, fills: replayFills },
       },
-      undefined,
-      undefined,
-    );
+      handledInterruptTrigger: undefined,
+      battleObserverSenses: undefined,
+    });
     if (opened === null) {
       throw new Error("Expected an attack-hit Reaction window.");
     }

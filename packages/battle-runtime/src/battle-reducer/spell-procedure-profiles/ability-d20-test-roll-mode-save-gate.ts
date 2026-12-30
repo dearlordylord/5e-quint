@@ -132,12 +132,7 @@ function discoverAbilityD20TestRollModeSaveGateCastAct(
 function resolveAbilityD20TestRollModeSaveGate(
   input: AbilityD20TestRollModeSaveGateResolveInput,
 ): BattleResolutionResult {
-  return resolveAbilityD20TestRollModeSaveGateSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveAbilityD20TestRollModeSaveGateSpellAct(input);
 }
 
 const AbilityD20TestRollModeSaveGateInvocationSchema =

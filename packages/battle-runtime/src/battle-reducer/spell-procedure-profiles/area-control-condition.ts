@@ -936,6 +936,7 @@ function resolveSaveGatedAreaControl(
     metamagicApplications,
     savingThrowOutcomes: input.fillSet.savingThrowOutcomes,
     storedGlyphRelease: input.storedGlyphRelease !== undefined,
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   if (areaSave.tag !== "ready") {
     return areaSave;

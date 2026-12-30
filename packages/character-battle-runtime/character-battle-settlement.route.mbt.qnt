@@ -129,25 +129,22 @@ module characterBattleSettlementRouteMbt {
         )
       )
 
-  pure def rejectAmbiguousCreatedSpellSlotSourceRoute(
+  pure def settleOrdinarySpellSlotBeforeCreatedRoute(
     route: List[CharacterBattleRouteEvent],
   ): List[CharacterBattleRouteEvent] =
     route
       .append(
-        routeRejectCharacterBattleHandoff(
+        routeSettleBattleToCharacterSheet(
           HandoffResourceProjectionRouteSubject,
-          HandoffSettlementRejectionFill,
-          Set(
-            HandoffSpellResourceProjectionHoleFamily,
-            HandoffSettlementConflictHoleFamily,
-          ),
+          HandoffResourceDeltaFill,
+          Set(),
           CharacterBattleResourceProjectionOwner,
         )
       )
       .append(
         routeRecordCharacterBattleHandoffFacts(
           HandoffResourceProjectionRouteSubject,
-          Set(HandoffSettlementConflictFact),
+          Set(HandoffSourceExactSpellSlotDeltaFact),
           CharacterBattleResourceProjectionOwner,
         )
       )
@@ -251,9 +248,9 @@ module characterBattleSettlementRouteMbt {
     recordRoute(settleMixedSpellAndPactSlotExpenditureRoute(qRoute), 3),
   }
 
-  action doRejectAmbiguousCreatedSpellSlotSource = all {
+  action doSettleOrdinarySpellSlotBeforeCreated = all {
     qState.replayIndex == 4,
-    recordRoute(rejectAmbiguousCreatedSpellSlotSourceRoute(qRoute), 5),
+    recordRoute(settleOrdinarySpellSlotBeforeCreatedRoute(qRoute), 5),
   }
 
   action doRejectMismatchedCharacterIdentity = all {
@@ -291,7 +288,7 @@ module characterBattleSettlementRouteMbt {
     doSettlePurePactMagicSlotExpenditure,
     doSettleMixedSpellAndPactSlotExpenditure,
     doSettleFeatureResourceExpenditure,
-    doRejectAmbiguousCreatedSpellSlotSource,
+    doSettleOrdinarySpellSlotBeforeCreated,
     doRejectMismatchedCharacterIdentity,
     doRejectMaximumHpDrift,
     doRejectActiveWildShapeHandoff,

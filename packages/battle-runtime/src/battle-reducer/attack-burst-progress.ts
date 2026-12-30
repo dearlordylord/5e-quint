@@ -55,12 +55,18 @@ function attackBurstSourceIssue(
   return null;
 }
 
+/** The hit can take its target out of the battle: a familiar at 0 Hit Points. */
+const attackBurstTargetIsAccounted = (
+  { combatants }: Pick<BattleState, "combatants">,
+  { targetId, attackOutcome }: AttackBurstProgress,
+): boolean => combatants.has(targetId) || attackOutcome?.kind === "hit";
+
 function attackBurstAnswerIssue(
   state: Pick<BattleState, "combatants" | "currentTurnResources">,
   progress: AttackBurstProgress,
 ): string | null {
   if (
-    !state.combatants.has(progress.targetId) ||
+    !attackBurstTargetIsAccounted(state, progress) ||
     !Array.isArray(progress.fills) ||
     progress.fills.length === 0
   )

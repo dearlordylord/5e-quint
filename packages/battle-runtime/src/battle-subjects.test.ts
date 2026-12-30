@@ -227,6 +227,22 @@ describe("BattleSubject identity", () => {
         light: "sunlight",
         inLight: true,
       },
+      reportCreatureTypeWardedAreaOccupants: {
+        effectOwnerId: targetId,
+        effectRef,
+        insideIds: [actorId],
+      },
+      creatureTypeWardedAreaCrossingSave: { effectRef },
+      reportSoundlessAreaOccupants: {
+        effectOwnerId: targetId,
+        effectRef,
+        insideIds: [actorId],
+      },
+      reportIllusoryImageDiscerners: {
+        effectOwnerId: targetId,
+        effectRef,
+        discernedByIds: [actorId],
+      },
       releaseReadiedAction: { reactorId: targetId },
       releaseReadiedAttack: {
         reactorId: targetId,
@@ -316,7 +332,11 @@ describe("BattleSubject identity", () => {
       },
       endPersistentAreaTraitForEnvironment: { areaId },
       endBurningForEnvironment: { targetId },
+      dealPhantasmDamage: { targetId },
+      orderSummonedCreatures: {},
+      moveIllusoryImage: { areaId, effectRef },
       linkedDefenseResistanceDamageShareSeparation: { effectRef, targetId },
+      completeSuggestedActivity: { effectRef, targetId },
       fixedCostMovementReplacement: { effectRef },
       grantedAreaSaveDamageAction: { effectRef },
       replaceSelfTransformationMode: {
@@ -340,6 +360,12 @@ describe("BattleSubject identity", () => {
       resolveMeleeHitRetaliatoryDamage: { targetId, retaliatorId: targetId },
       creatureFalls: { fallingCreatureId: targetId },
       detachFromCreature: { effectRef, targetId },
+      mountCreature: { mountId: targetId },
+      dismount: {},
+      moveMount: {},
+      directMount: { mountAction: "dash" },
+      standMountFromProne: {},
+      saveToStayMounted: {},
       endAttachment: { effectRef, targetId },
     } as const satisfies Record<
       BattleRuntimeCommand,
@@ -415,6 +441,9 @@ describe("BattleSubject identity", () => {
       detachCreature: { targetId, effectRef },
       extinguishFire: {},
       endMistCloudForm: {},
+      rollEnclosingBarrier: {},
+      studyPhantasm: { effectRef },
+      studyIllusoryImage: { effectOwnerId: targetId, effectRef },
     } as const satisfies Record<
       BattleSubjectAction,
       Readonly<Record<string, unknown>>

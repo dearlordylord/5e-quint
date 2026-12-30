@@ -1101,12 +1101,7 @@ function discoverStagedSaveConditionCastAct(
 function resolveStagedSaveCondition(
   input: StagedSaveConditionResolveInput,
 ): BattleResolutionResult {
-  return resolveStagedSaveConditionSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveStagedSaveConditionSpellAct(input);
 }
 
 const StagedSaveConditionInvocationSchema = spellProcedureExecutionSchema(

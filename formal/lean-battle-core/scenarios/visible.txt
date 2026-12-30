@@ -1,0 +1,24 @@
+grant 0 srd-shining-smite
+grant 0 srd-shield-of-faith
+grant 0 srd-fighter-improved-critical
+grant 3 srd-ogre
+grant 2 srd-ogre
+grant 2 srd-adamantine-armor
+srd-shield-of-faith 0
+end
+end
+end
+end
+attack 3
+d20 19
+srd-shining-smite
+dice 2 4
+end
+end
+end
+attack 3
+d20 2 3
+end
+attack 2
+d20 20
+dice 1

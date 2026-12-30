@@ -1,0 +1,8 @@
+grant 0 bless
+attack 0
+leave-reach 0
+leave-reach 2
+opportunity-attack
+d20 2
+bless 0 1
+end

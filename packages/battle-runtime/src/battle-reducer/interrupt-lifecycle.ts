@@ -5,7 +5,11 @@ import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import { battleStateAwaitingFallLanding } from "./environmental-fall-procedures.ts";
+import {
+  damageAmount as toDamageAmount,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import {
   type BattleSubject,
   readiedAttackWeaponChangesEqual,
@@ -22,7 +26,6 @@ import type {
   BattleActiveInterruptProcedure,
   BattleInterruptCheckpoint,
   BattleInterruptDecision,
-  BattleInterruptFrame,
   BattleInterruptProcedureChoice,
   BattleInterruptProcedureModifierChoice,
   BattleInterruptProcedureSelection,
@@ -50,8 +53,9 @@ import {
 } from "./creature-state-execution.ts";
 import {
   interruptCheckpointFrame,
+  stateWithRevisedActiveInterrupt,
   interruptChoices,
-  interruptedProcedureSupportsAttackDamageChanges,
+  interruptedProcedureReplaysItsAct,
   spendOpportunityAttackReaction,
   spendReaction,
 } from "./interrupt-execution.ts";
@@ -71,6 +75,7 @@ import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.t
 import { readiedReleaseWeaponChangeEnd } from "./readied-attack-weapon-change.ts";
 import { handledInterruptRouteProjection } from "./replay-continuation.ts";
 import { battleContinuationFillEquals } from "./battle-fill-equality.ts";
+import { withoutCurrentFrame } from "./without-current-frame.ts";
 
 const admittedActiveInterruptProcedure = Symbol(
   "AdmittedActiveInterruptProcedure",
@@ -686,31 +691,19 @@ function stateRecordingWeaponDropFills(
   state: BattleState,
   submitted: readonly BattleFill[],
 ): BattleState {
-  const frame = currentInterruptCheckpoint(state);
-  const activeInterrupt = frame?.activeInterrupt;
+  const activeInterrupt = currentInterruptCheckpoint(state)?.activeInterrupt;
   /* v8 ignore next -- @preserve -- The caller resolves only an active interrupt. */
-  if (frame === null || activeInterrupt === undefined) return state;
+  if (activeInterrupt === undefined) return state;
   const answered = submitted.filter(
     (fill) =>
       fill.kind === "weaponDropPosition" &&
       !activeInterrupt.fills.some((kept) => kept.holeId === fill.holeId),
   );
   if (answered.length === 0) return state;
-  const recordedFrame: BattleInterruptCheckpoint = {
-    ...frame,
-    activeInterrupt: {
-      ...activeInterrupt,
-      fills: [...activeInterrupt.fills, ...answered],
-    },
-  };
-  copyInterruptCheckpointIdentity(frame, recordedFrame);
-  return {
-    ...state,
-    interruptStack: [
-      ...state.interruptStack.slice(0, -1),
-      interruptCheckpointFrame(recordedFrame),
-    ],
-  };
+  return stateWithRevisedActiveInterrupt(state, (active) => ({
+    ...active,
+    fills: [...active.fills, ...answered],
+  }));
 }
 
 function resolveReactionRollOrDamageReduction(input: {
@@ -724,14 +717,11 @@ function resolveReactionRollOrDamageReduction(input: {
   readonly execution: InterruptLifecycleExecution;
 }): BattleResolutionResult {
   const reactor = input.state.combatants.get(input.choice.responderId);
-  const sourceProcedure =
-    reactor?.origin.kind === "character"
-      ? reactor.origin.execution.procedureBindings.find(
-          (binding) =>
-            binding.procedureRef === input.choice.modifier.procedureRef,
-        )?.procedure
-      : undefined;
-  if (sourceProcedure?.kind !== "unitFeature") {
+  const sourceProcedure = reactionModifierSourceProcedure(
+    reactor,
+    input.choice,
+  );
+  if (sourceProcedure === undefined) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -778,6 +768,23 @@ function resolveReactionRollOrDamageReduction(input: {
     responderId: input.choice.responderId,
     execution: input.execution,
   });
+}
+
+/** The responder's bound feature or support profile that offered the modifier. */
+function reactionModifierSourceProcedure(
+  reactor: BattleCreatureState | undefined,
+  choice: BattleInterruptProcedureModifierChoice,
+) {
+  const procedure =
+    reactor?.origin.kind === "character"
+      ? reactor.origin.execution.procedureBindings.find(
+          (binding) => binding.procedureRef === choice.modifier.procedureRef,
+        )?.procedure
+      : undefined;
+  return procedure?.kind === "unitFeature" ||
+    procedure?.kind === "unitSupportProfile"
+    ? procedure
+    : undefined;
 }
 
 /**
@@ -916,9 +923,10 @@ function completeResolvedActiveInterruptIfPending(
 }
 
 /**
- * A Reaction attack's work after its damage, resumed from its own frame, ends
- * the attack: once it is resolved, the Reaction it was completes, so the
- * procedure it interrupted goes on.
+ * The end of a Reaction attack can come from any frame that suspended it, such
+ * as a Concentration save at its damage or its work after the damage: once it
+ * is resolved, the Reaction it was completes, so the procedure it interrupted
+ * goes on.
  */
 export function completeResolvedActiveInterruptForSubject(
   result: BattleResolutionResult,
@@ -946,14 +954,10 @@ function closeInterruptCheckpoint(input: {
   readonly frame: BattleInterruptCheckpoint;
   readonly execution: InterruptLifecycleExecution;
 }): BattleResolutionResult {
-  const stackWithoutCurrent = input.state.interruptStack.slice(0, -1);
-  const closedState: BattleState = {
-    ...input.state,
-    interruptStack: interruptStackAfterInterruptCheckpointClosure(
-      stackWithoutCurrent,
-      input.frame,
-    ),
-  };
+  const closedState = stateAfterInterruptCheckpointClosure(
+    input.state,
+    input.frame,
+  );
   const continuedState = stateForContinuingInterruptCheckpoint(
     recordHandledInterruptOccurrenceForActiveInterrupt(
       closedState,
@@ -1184,27 +1188,27 @@ function interruptCheckpointAfterReactionModifierCompletion(
   }
   const completedFrame: BattleInterruptCheckpoint = {
     ...frame,
-    landingMitigations: [
-      ...frame.landingMitigations,
-      {
-        kind: "fallDamageLandingMitigation",
-        targetId: frame.fallingCreatureId,
-        reductionAmount: choice.reduction.amount,
-      },
-    ],
+    fallDamageReductionAmount: toDamageAmount(
+      Number(frame.fallDamageReductionAmount) + Number(choice.reduction.amount),
+    ),
   };
   copyInterruptCheckpointIdentity(frame, completedFrame);
   return completedFrame;
 }
 
-function interruptStackAfterInterruptCheckpointClosure(
-  stackWithoutCurrent: readonly BattleInterruptFrame[],
+/** The battle without the closed checkpoint; a fall goes on to its landing. */
+function stateAfterInterruptCheckpointClosure(
+  state: BattleState,
   frame: BattleInterruptCheckpoint,
-): readonly BattleInterruptFrame[] {
-  return frame.trigger !== "creatureFalls" ||
-    frame.landingMitigations.length === 0
-    ? stackWithoutCurrent
-    : [...stackWithoutCurrent, ...frame.landingMitigations];
+): BattleState {
+  const closed = withoutCurrentFrame(state);
+  return frame.trigger === "creatureFalls"
+    ? battleStateAwaitingFallLanding(
+        closed,
+        frame.fallingCreatureId,
+        frame.fallDamageReductionAmount,
+      )
+    : closed;
 }
 
 type ReactionModifierFrameChange<
@@ -1302,7 +1306,7 @@ const frameAfterAttackDamageReduction: ReactionModifierFrameChange<
   "attackDamageReduction"
 > = ({ frame, reactorId, choice, reduction }) =>
   frame.trigger !== "attackHit" ||
-  !interruptedProcedureSupportsAttackDamageChanges(frame.continuation)
+  !interruptedProcedureReplaysItsAct(frame.continuation)
     ? frame
     : {
         ...frame,
@@ -1402,6 +1406,11 @@ function reactionLoweredContinuation(
   );
 }
 
+type BattleInterruptResolveDecision = Extract<
+  BattleInterruptDecision,
+  { readonly kind: "resolve" }
+>;
+
 type AdmittedInterruptChoice =
   | {
       readonly tag: "modifier";
@@ -1423,19 +1432,22 @@ type AdmittedInterruptChoice =
       >;
     };
 
+/** The offered choice that the decision takes. */
+export const interruptChoiceTaken = (
+  choices: readonly BattleInterruptProcedureChoice[],
+  { responderId, choice }: BattleInterruptResolveDecision,
+): BattleInterruptProcedureChoice | undefined =>
+  choices.find(
+    (candidate) =>
+      interruptChoiceResponderId(candidate) === responderId &&
+      sameInterruptProcedureChoice(candidate, responderId, choice),
+  );
+
 function admittedInterruptChoice(
   frame: BattleInterruptCheckpoint,
-  decision: Extract<BattleInterruptDecision, { readonly kind: "resolve" }>,
+  decision: BattleInterruptResolveDecision,
 ): AdmittedInterruptChoice | null {
-  const choice = frame.choices.find(
-    (candidate) =>
-      interruptChoiceResponderId(candidate) === decision.responderId &&
-      sameInterruptProcedureChoice(
-        candidate,
-        decision.responderId,
-        decision.choice,
-      ),
-  );
+  const choice = interruptChoiceTaken(frame.choices, decision);
   if (choice === undefined) {
     return null;
   }
@@ -1626,23 +1638,8 @@ function recordHandledInterruptOccurrenceForActiveInterrupt(
   state: BattleState,
   handledInterruptOccurrence: BattleHandledInterruptOccurrence,
 ): BattleState {
-  const frame = currentInterruptCheckpoint(state);
-  if (frame?.activeInterrupt === undefined) {
-    return state;
-  }
-  const handledFrame: BattleInterruptCheckpoint = {
-    ...frame,
-    activeInterrupt: {
-      ...frame.activeInterrupt,
-      handledInterruptOccurrence,
-    },
-  };
-  copyInterruptCheckpointIdentity(frame, handledFrame);
-  return {
-    ...state,
-    interruptStack: [
-      ...state.interruptStack.slice(0, -1),
-      interruptCheckpointFrame(handledFrame),
-    ],
-  };
+  return stateWithRevisedActiveInterrupt(state, (active) => ({
+    ...active,
+    handledInterruptOccurrence,
+  }));
 }

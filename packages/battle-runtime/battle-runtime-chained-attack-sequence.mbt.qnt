@@ -9,10 +9,12 @@ module battleRuntimeChainedAttackSequenceMbt {
     | AttackRoll0
     | DamageRoll0
     | TargetChoice1
+    | NobodyNear1
     | AttackRoll1
     | DamageRoll1
     | TargetChoice2
-  type ChainedAttackSequenceScenarioOutcome = | Init | AwaitingDamageType | AwaitingInitialTarget | AwaitingStep0Attack | AwaitingStep0Damage | Step0NoLeapComplete | AwaitingFirstLeapTarget | AwaitingStep1Attack | AwaitingStep1Damage | Slot1LeapLimitComplete | AwaitingSecondLeapTarget
+    | NobodyNear2
+  type ChainedAttackSequenceScenarioOutcome = | Init | AwaitingDamageType | AwaitingInitialTarget | AwaitingStep0Attack | AwaitingStep0Damage | Step0NoLeapComplete | AwaitingFirstLeapTarget | AwaitingStep1Attack | AwaitingStep1Damage | Slot1LeapLimitComplete | AwaitingSecondLeapTarget | FirstLeapNobodyNear
 
 
 
@@ -79,10 +81,10 @@ module battleRuntimeChainedAttackSequenceMbt {
   pure val targetChoice0Holes: Set[WitnessHole] = Set(TargetChoice0)
   pure val attackRoll0Holes: Set[WitnessHole] = Set(AttackRoll0)
   pure val damageRoll0Holes: Set[WitnessHole] = Set(DamageRoll0)
-  pure val targetChoice1Holes: Set[WitnessHole] = Set(TargetChoice1)
+  pure val targetChoice1Holes: Set[WitnessHole] = Set(TargetChoice1, NobodyNear1)
   pure val attackRoll1Holes: Set[WitnessHole] = Set(AttackRoll1)
   pure val damageRoll1Holes: Set[WitnessHole] = Set(DamageRoll1)
-  pure val targetChoice2Holes: Set[WitnessHole] = Set(TargetChoice2)
+  pure val targetChoice2Holes: Set[WitnessHole] = Set(TargetChoice2, NobodyNear2)
   pure val targetFullHp: int = 12
 
 
@@ -341,6 +343,32 @@ module battleRuntimeChainedAttackSequenceMbt {
   ),
   }
 
+  // The table finds nobody to leap to: the spell ends with the first damage.
+  action doFirstLeapFindsNobody = all {
+    protocolHoles == targetChoice1Holes,
+    recordChainedAttackState(
+      qDamageType,
+      qSlotLevel,
+      qTargeted,
+      qPreviousTarget,
+      0,
+      0,
+      qFirstTargetHp,
+      targetFullHp,
+      targetFullHp,
+      qStep0AttackTotal,
+      qStep0NaturalD20,
+      qStep0DamageTotal,
+      qStep0DamageHasDuplicate,
+      0,
+      0,
+      0,
+      false,
+      FirstLeapNobodyNear,
+    witnessResolved(DamageTypeChoice),
+  ),
+  }
+
   action doResolveStep1AttackHit = all {
     protocolHoles == attackRoll1Holes,
     recordChainedAttackState(
@@ -426,6 +454,7 @@ module battleRuntimeChainedAttackSequenceMbt {
     doResolveStep0DamageNoDuplicate,
     doResolveStep0DamageDuplicate,
     doChooseFirstLeapTarget,
+    doFirstLeapFindsNobody,
     doResolveStep1AttackHit,
     doResolveStep1DuplicateDamageSlot1Limit,
     doResolveStep1DuplicateDamageSlot2AllowsLeap,

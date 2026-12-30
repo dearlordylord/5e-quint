@@ -20,6 +20,8 @@ module battleRuntimeGustOfWind {
         areaId: int,
         directionId: int,
         heightenedTarget: AreaSpellEffectHeightenedTarget,
+        // The creatures the cast affected that a caster feature protects.
+        featureProtectedTargets: Set[Actor],
         castRound: int,
         durationTicks: int,
       })
@@ -110,6 +112,17 @@ module battleRuntimeGustOfWind {
       | NoGustOfWindLine => false
     }
 
+  /// Sculpt Spells: a creature it protected from the cast succeeds on its later
+  /// Line saves without rolling (ASSUMPTIONS A164).
+  pure def gustOfWindLineSaveSucceedsAutomatically(
+    effect: GustOfWindLineEffect,
+    target: Actor,
+  ): bool =
+    match effect {
+      | ActiveGustOfWindLine(active) => active.featureProtectedTargets.contains(target)
+      | NoGustOfWindLine => false
+    }
+
   pure def resolveGustOfWindLineCast(
     state: GustOfWindLineRuntimeState,
     actor: Actor,
@@ -117,6 +130,8 @@ module battleRuntimeGustOfWind {
     areaId: int,
     directionId: int,
     heightenedTarget: AreaSpellEffectHeightenedTarget,
+    affectedTargets: Set[Actor],
+    chosenProtectedTargets: Set[Actor],
     initialSaveFactsValid: bool,
   ): GustOfWindLineRuntimeState =
     if (
@@ -142,6 +157,7 @@ module battleRuntimeGustOfWind {
           areaId: areaId,
           directionId: directionId,
           heightenedTarget: heightenedTarget,
+          featureProtectedTargets: chosenProtectedTargets.intersect(affectedTargets),
           castRound: state.battle.initiative.round,
           durationTicks: gustOfWindLineDurationTicks,
         }),

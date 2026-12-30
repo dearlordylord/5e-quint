@@ -1,0 +1,44 @@
+grant 0 srd-lich
+grant 0 srd-command.wis
+grant 0 srd-confusion.wis
+grant 0 srd-dissonant-whispers.cha
+grant 1 srd-gibbering-mouther
+grant 2 srd-flesh-golem
+grant 3 srd-clay-golem
+srd-command.wis/grovel 3
+d20 1 1
+end
+attack 0
+end
+decline
+end
+decline
+end
+decline
+srd-confusion.wis 3
+d20 1 1
+end @3:in-gibbering-mouther-babble
+d20 20
+dice 7
+attack 0
+lash-out 0
+d20 2 2
+end
+d20 1 1
+decline
+end
+decline
+end
+decline
+srd-dissonant-whispers.cha 2
+d20 1 1
+dice 5
+end
+dice 9
+attack 0
+d20 1 1
+end
+d20 20 1
+decline
+end
+decline

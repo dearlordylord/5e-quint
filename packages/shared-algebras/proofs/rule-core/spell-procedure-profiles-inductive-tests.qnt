@@ -84,6 +84,8 @@ module spellProcedureProfilesInductiveTests {
     val later = releaseReadiedSpellReactionAt(offerReadiedSpellReaction(ended.readiedSpell), near)
     all {
       assert(ended == releaseReadiedSpellReactionAt(offered, covered)),
+      assert(ended == releaseReadiedSpellReactionAt(offered, ReadiedSpellEffectsAllocated({ targetCount: 0 }))),
+      assert(not(readiedSpellTargetIsOutOfReach(ReadiedSpellEffectsAllocated({ targetCount: 1 })))),
       assert(ended.released == NoReadiedSpellRelease),
       assert(ended.readiedSpell.reaction.reactor.turn.reactionAvailable),
       assert(isHeldReadiedSpellEffect(ended.readiedSpell.heldEffect)),

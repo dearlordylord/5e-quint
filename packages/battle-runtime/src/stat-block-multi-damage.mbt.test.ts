@@ -26,15 +26,16 @@ import type {
   AuthoredExecutableProcedure,
   StatBlockRecord,
 } from "@dnd/surface/surface/types";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintStateRecord,
@@ -42,7 +43,6 @@ import {
   reducerRouteDiscoverBattleActs,
   reducerRouteResolveBattleSubject,
   reducerRouteStartBattle,
-  run,
   stateCheck,
   type MbtWitnessLastInvalidReason,
   type MbtWitnessLastResult,
@@ -106,7 +106,6 @@ const driverSchema = {
   doFillTargetChoice: {},
   doFillHitAttackRoll: {},
   doResolveRolledDamage: {},
-  step: {},
 } as const;
 
 function createStatBlockMultiDamageDriver() {
@@ -276,7 +275,6 @@ function createStatBlockMultiDamageDriverWithProjection<State>(
           routeOwner: "battleHitPoint",
         });
       },
-      step: () => {},
       getState: () => {
         const projection = projectStatBlockMultiDamageState({
           state,
@@ -305,7 +303,7 @@ describe("Stat Block multi-component damage focused MBT", () => {
   it(
     "replays rolled multi-component Stat Block damage by damage type",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-multi-damage.mbt.qnt",
@@ -313,10 +311,7 @@ describe("Stat Block multi-component damage focused MBT", () => {
         init: "initRolled",
         step: "step",
         driver: createStatBlockMultiDamageDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(statBlockMultiDamageDefaultMbtSteps),
+        maxSteps: statBlockMultiDamageDefaultMbtSteps,
         stateCheck: statBlockMultiDamageStateCheck,
       });
     },
@@ -326,7 +321,7 @@ describe("Stat Block multi-component damage focused MBT", () => {
   it(
     "replays static multi-component Stat Block damage by damage type",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-multi-damage.mbt.qnt",
@@ -334,10 +329,7 @@ describe("Stat Block multi-component damage focused MBT", () => {
         init: "initStatic",
         step: "step",
         driver: createStatBlockMultiDamageDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(statBlockMultiDamageDefaultMbtSteps),
+        maxSteps: statBlockMultiDamageDefaultMbtSteps,
         stateCheck: statBlockMultiDamageStateCheck,
       });
     },
@@ -347,7 +339,7 @@ describe("Stat Block multi-component damage focused MBT", () => {
   it(
     "routes rolled multi-component Stat Block damage through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-multi-damage.route.mbt.qnt",
@@ -355,10 +347,7 @@ describe("Stat Block multi-component damage focused MBT", () => {
         init: "initRolled",
         step: "step",
         driver: createStatBlockMultiDamageRouteDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(statBlockMultiDamageDefaultMbtSteps),
+        maxSteps: statBlockMultiDamageDefaultMbtSteps,
         stateCheck: statBlockMultiDamageRouteStateCheck,
       });
     },
@@ -368,7 +357,7 @@ describe("Stat Block multi-component damage focused MBT", () => {
   it(
     "routes static multi-component Stat Block damage through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-multi-damage.route.mbt.qnt",
@@ -376,10 +365,7 @@ describe("Stat Block multi-component damage focused MBT", () => {
         init: "initStatic",
         step: "step",
         driver: createStatBlockMultiDamageRouteDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(statBlockMultiDamageDefaultMbtSteps),
+        maxSteps: statBlockMultiDamageDefaultMbtSteps,
         stateCheck: statBlockMultiDamageRouteStateCheck,
       });
     },

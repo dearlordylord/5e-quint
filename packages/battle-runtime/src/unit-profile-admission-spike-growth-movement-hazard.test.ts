@@ -1,3 +1,4 @@
+import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 import { withUnhinderedMovement } from "./freedom-of-movement.test-support.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -30,7 +31,10 @@ import {
   requireHole,
   requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  withRetainedSpellCastingForTest,
+  spellBattle,
+} from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   executeCompelledApproachMovementFill,
   executeCompelledFleeMovementFill,
@@ -486,6 +490,7 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       }),
     };
     const hazard = requireSpikeGrowthHazard(movementState);
+    expectActsDecode(movementState);
     const moveSubject = {
       tag: "runtimeCommand" as const,
       actorId: spellTargetId,
@@ -497,6 +502,20 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       fills: [],
     });
     const movement = requireResultHole(moveAct, "movement");
+    expect(movement.factRequests).toEqual([
+      {
+        kind: "areaDifficultTerrain",
+        sources: [
+          {
+            kind: "areaMovementDistanceDamage",
+            effectRef: hazard.effectRef,
+            sourceCombatantId: spellCasterId,
+            sourceProcedureRef: hazard.sourceProcedureRef,
+            areaId: spikeGrowthAreaId,
+          },
+        ],
+      },
+    ]);
     const pendingDamage = resolveBattleSubject({
       state: movementState,
       subject: moveSubject,
@@ -1575,15 +1594,23 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
         positiveHpUnconscious: null,
       }),
     };
+    const retained = withRetainedSpellCastingForTest(
+      movementStateWithoutWeb,
+      spellTargetId,
+      spellRecord(webUnitId),
+      2,
+    );
     const movementState = battleStateWithAllocatedEffectForTest({
-      state: movementStateWithoutWeb,
+      state: retained.state,
       ownerId: spellTargetId,
       effect: {
         kind: "persistentAreaSaveConditionEscape",
+        castOn: {
+          actorId: spellTargetId,
+          round: movementStateWithoutWeb.initiative.round,
+        },
         sourceCombatantId: spellTargetId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          String(webUnitId),
-        ),
+        sourceProcedureRef: retained.sourceProcedureRef,
         areaId: webAreaId,
         savedThisTurn: [],
         expiresAt: {
@@ -1878,6 +1905,7 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       }),
     };
     const hazard = requireSpikeGrowthHazard(jumpState);
+    expectActsDecode(jumpState);
     const jumpAct = fixedCostMovementReplacementAct(jumpState);
     const movement = requireHole(jumpAct.initialHoles, "movement");
 

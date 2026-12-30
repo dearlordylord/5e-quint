@@ -1,5 +1,16 @@
+import { expectActsDecode } from "./movement-question-facts.test-support.ts";
+import { Schema } from "effect";
+import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
+import {
+  battleRuntimeSessionWithState,
+  type BattleRuntimeSession,
+} from "./battle-runtime-context.ts";
+import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
+import { parseBattleMovement } from "./battle-reducer/movement-procedures.ts";
+import { applyBattleMovement } from "./battle-reducer/battle-movement.ts";
 import {
   applyCondition,
+  requireResolved,
   testBattleCreatureStateWithConditions,
   testMovementPath,
 } from "./battle-runtime.test-support.ts";
@@ -29,6 +40,7 @@ import type {
 } from "./index.ts";
 import {
   levitateUnitId,
+  commandUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -36,6 +48,7 @@ import {
   movementFill,
   requireCombatant,
   requireHole,
+  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -43,6 +56,7 @@ import {
   savingThrowOutcomeFill,
   spellAct,
   spellTargetFill,
+  spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   decodeSpellRecordForTest,
@@ -51,6 +65,7 @@ import {
 } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   battleSpellExecutionSourceFromAdmission,
+  type BattleControlledVerticalSuspensionMovementFact,
   type BattleSpellAdmissionSource,
 } from "./battle-state-execution.ts";
 import type { SpellMechanicsAdmissionSource } from "./battle-reducer/spell-procedure-profiles/spell-mechanics-admission.ts";
@@ -71,6 +86,7 @@ import {
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 import { spellProcedureBoundToActiveEffect } from "./battle-reducer/spell-active-effect-binding.ts";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 
 type ActivationSpellMechanics = Extract<
   SpellMechanics,
@@ -668,7 +684,360 @@ describe("L12G deterministic Levitate creature admission", () => {
     );
   });
 
-  test("levitated target movement requires a fixed-object or surface witness and can change self altitude", () => {
+  test("a levitated creature in a Resilient Sphere can't change its altitude by rolling it", () => {
+    const { state } = requireResolved(
+      endTurn({ state: castWillingLevitate().state, actorId: spellCasterId }),
+    );
+    const enclosed = withEnclosingBarrier(state, spellTargetId);
+    const rolled = (
+      altitude: Pick<
+        BattleControlledVerticalSuspensionMovementFact,
+        "altitudeChange"
+      >,
+    ) => {
+      const resolve = (fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state: enclosed,
+          subject: {
+            tag: "action",
+            actorId: spellTargetId,
+            action: "rollEnclosingBarrier",
+          },
+          fills,
+        });
+      const hole = requireResultHole(resolve([]), "movement");
+      const asked = hole.factRequests.find(
+        ({ kind }) => kind === "controlledVerticalSuspensionMovement",
+      );
+      if (asked?.kind !== "controlledVerticalSuspensionMovement")
+        throw new Error("Expected the question about the levitated creature.");
+      const { required: _r, maxAltitudeChangeFeet: _m, ...request } = asked;
+      return resolve([
+        movementFill(hole, {
+          path: testMovementPath({ distanceFeet: 5, activity: "climbing" }),
+          provokedOpportunityAttacks: [],
+          controlledVerticalSuspensionMovement: {
+            ...request,
+            fixedObjectOrSurfaceWithinReach: true,
+            ...altitude,
+          },
+        }),
+      ]);
+    };
+    expect(rolled({}).tag).toBe("resolved");
+    expect(
+      rolled({
+        altitudeChange: { direction: "down", distanceFeet: movementFeet(5) },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: expect.stringContaining("changes no altitude"),
+    });
+  });
+
+  test("self Levitate rises in open air as ordinary movement", () => {
+    const cast = castWillingLevitate({ targetId: spellCasterId });
+    const move = selfAltitudeMove(cast.state, "up", 20);
+    expect(
+      move,
+      move.tag === "invalid" ? move.message : move.tag,
+    ).toMatchObject({ tag: "resolved" });
+    if (move.tag !== "resolved") throw new Error(JSON.stringify(move));
+    expect(requireLevitatedEffect(move.state, spellCasterId).altitudeFeet).toBe(
+      40,
+    );
+    expect(requireCombatant(move.state, spellCasterId).movementSpentFeet).toBe(
+      20,
+    );
+    expect(move.state.currentTurnResources.selfAltitudeMovementSpentFeet).toBe(
+      20,
+    );
+  });
+
+  test("self Levitate sums both directions, refuses 15+10 atomically and permits 15+5", () => {
+    const cast = castWillingLevitate({ targetId: spellCasterId });
+    const first = selfAltitudeMove(cast.state, "up", 15);
+    expect(first).toMatchObject({ tag: "resolved" });
+    if (first.tag !== "resolved") throw new Error(JSON.stringify(first));
+    const refused = selfAltitudeMove(first.state, "down", 10);
+    expect(refused).toMatchObject({ tag: "invalid" });
+    expect(refused.snapshot).toEqual(snapshotBattle(first.state));
+    expect(first.state.currentTurnResources.selfAltitudeMovementSpentFeet).toBe(
+      15,
+    );
+    const last = selfAltitudeMove(first.state, "down", 5);
+    expect(last).toMatchObject({ tag: "resolved" });
+    if (last.tag !== "resolved") throw new Error(JSON.stringify(last));
+    expect(requireLevitatedEffect(last.state, spellCasterId).altitudeFeet).toBe(
+      30,
+    );
+    expect(requireCombatant(last.state, spellCasterId).movementSpentFeet).toBe(
+      20,
+    );
+    expect(last.state.currentTurnResources.selfAltitudeMovementSpentFeet).toBe(
+      20,
+    );
+  });
+
+  test("self altitude questions and answers survive codecs, and a new turn renews the allowance", () => {
+    const cast = castWillingLevitate({ targetId: spellCasterId });
+    const attempt = selfAltitudeAttempt(cast.state, "down", 20);
+    const hole = attempt.hole;
+    expect(hole.factRequests).toMatchObject([
+      { selfAltitude: { remainingFeet: 20, altitudeFeet: 20 } },
+    ]);
+    expectActsDecode(cast.state);
+    expect(
+      Schema.decodeUnknownSync(BattleFillSchema)(
+        Schema.encodeSync(BattleFillSchema)(attempt.fills[0]),
+      ),
+    ).toEqual(attempt.fills[0]);
+    const down = resolveBattleSubject(attempt);
+    if (down.tag !== "resolved") throw new Error(JSON.stringify(down));
+    expect(requireLevitatedEffect(down.state, spellCasterId).altitudeFeet).toBe(
+      0,
+    );
+    assertBattleSnapshotCodecRoundTripForTest(snapshotBattle(down.state));
+    const next = nextCasterTurn(down.state);
+    expect(
+      next.currentTurnResources.selfAltitudeMovementSpentFeet,
+    ).toBeUndefined();
+    expect(selfAltitudeMove(next, "up", 20)).toMatchObject({ tag: "resolved" });
+  });
+
+  test("replacement self Levitate retains spent allowance and refuses the old occurrence", () => {
+    const cast = castWillingLevitate({ targetId: spellCasterId });
+    const next = nextCasterTurn(cast.state);
+    const moved = selfAltitudeMove(next, "up", 15);
+    if (moved.tag !== "resolved") throw new Error(JSON.stringify(moved));
+    const old = selfAltitudeAttempt(moved.state, "down", 5).fills[0];
+    const recast = castWillingLevitate({
+      targetId: spellCasterId,
+      state: moved.state,
+    });
+    expect(
+      recast.state.currentTurnResources.selfAltitudeMovementSpentFeet,
+    ).toBe(15);
+    expect(
+      requireLevitatedEffect(recast.state, spellCasterId).effectRef,
+    ).not.toBe(requireLevitatedEffect(moved.state, spellCasterId).effectRef);
+    const fresh = selfAltitudeAttempt(recast.state, "down", 5);
+    expect(resolveBattleSubject({ ...fresh, fills: [old] })).toMatchObject({
+      tag: "invalid",
+    });
+    expect(selfAltitudeMove(recast.state, "down", 10)).toMatchObject({
+      tag: "invalid",
+    });
+    expect(selfAltitudeMove(recast.state, "down", 5)).toMatchObject({
+      tag: "resolved",
+    });
+  });
+
+  test.each([21, 0])(
+    "self Levitate refuses illegal distance %s without changing state",
+    (distance) => {
+      const cast = castWillingLevitate({ targetId: spellCasterId });
+      const result = selfAltitudeMove(cast.state, "up", distance);
+      expect(result).toMatchObject({ tag: "invalid" });
+      expect(result.snapshot).toEqual(snapshotBattle(cast.state));
+    },
+  );
+
+  test("self altitude codecs reject fractional, missing and mixed-route answers", () => {
+    const cast = castWillingLevitate({ targetId: spellCasterId });
+    const fill = selfAltitudeAttempt(cast.state, "up", 5).fills[0];
+    const encoded = Schema.encodeSync(BattleFillSchema)(fill);
+    if (encoded.kind !== "movement")
+      throw new Error("Expected encoded movement.");
+    for (const witness of [
+      {
+        ...fill.value.controlledVerticalSuspensionMovement,
+        altitudeChange: { direction: "up", distanceFeet: 1.5 },
+      },
+      {
+        ...fill.value.controlledVerticalSuspensionMovement,
+        altitudeChange: undefined,
+      },
+      {
+        ...fill.value.controlledVerticalSuspensionMovement,
+        fixedObjectOrSurfaceWithinReach: true,
+      },
+    ]) {
+      expect(() =>
+        Schema.decodeUnknownSync(BattleFillSchema)({
+          ...encoded,
+          value: {
+            ...encoded.value,
+            controlledVerticalSuspensionMovement: witness,
+          },
+        }),
+      ).toThrow();
+    }
+  });
+
+  test("self Levitate respects Speed, path distance, surface mode and altitude floor", () => {
+    const cast = castWillingLevitate({
+      targetId: spellCasterId,
+      initialRiseFeet: 5,
+    });
+    expect(selfAltitudeMove(cast.state, "down", 10)).toMatchObject({
+      tag: "invalid",
+    });
+    const attempt = selfAltitudeAttempt(cast.state, "up", 20);
+    const fill = attempt.fills[0];
+    for (const path of [
+      testMovementPath({ distanceFeet: 15 }),
+      testMovementPath({ distanceFeet: 20, activity: "climbing" }),
+      testMovementPath({ distanceFeet: 20, difficultTerrain: "tableTerrain" }),
+    ]) {
+      const refused = resolveBattleSubject({
+        ...attempt,
+        fills: [{ ...fill, value: { ...fill.value, path } }],
+      });
+      expect(refused).toMatchObject({ tag: "invalid" });
+      expect(refused.snapshot).toEqual(snapshotBattle(cast.state));
+    }
+    const ordinary = movementFill(attempt.hole, {
+      distanceFeet: 5,
+      provokedOpportunityAttacks: [],
+    });
+    expect(
+      resolveBattleSubject({ ...attempt, fills: [ordinary] }),
+    ).toMatchObject({ tag: "invalid" });
+  });
+
+  test("a self-altitude discriminator cannot authorize another caster's target or a Reaction move", () => {
+    const cast = castWillingLevitate();
+    const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
+    if (targetTurn.tag !== "resolved")
+      throw new Error(JSON.stringify(targetTurn));
+    const attempt = selfAltitudeAttempt(
+      targetTurn.state,
+      "up",
+      5,
+      spellTargetId,
+    );
+    expect(resolveBattleSubject(attempt)).toMatchObject({ tag: "invalid" });
+    const self = castWillingLevitate({ targetId: spellCasterId });
+    const fill = selfAltitudeAttempt(self.state, "up", 5).fills[0];
+    expect(
+      parseBattleMovement(self.state, spellCasterId, fill, {
+        kind: "budgetedMovement",
+        movementBudgetFeet: movementFeet(30),
+        spendsTurnMovement: false,
+      }),
+    ).toMatchObject({ tag: "invalid" });
+    expect(
+      parseBattleMovement(self.state, spellCasterId, fill, {
+        kind: "budgetedMovement",
+        movementBudgetFeet: movementFeet(30),
+        spendsTurnMovement: true,
+      }),
+    ).toMatchObject({ tag: "ok" });
+  });
+
+  test("Command Approach preserves its surface route without offering the caster's ordinary self-altitude option", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(levitateUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+      targetPreparedSpells: [spellRecord(commandUnitId)],
+    });
+    const cast = castWillingLevitate({ targetId: spellCasterId, session });
+    const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
+    if (targetTurn.tag !== "resolved")
+      throw new Error(JSON.stringify(targetTurn));
+    const act = spellAct({
+      session: battleRuntimeSessionWithState(session, targetTurn.state),
+      spellId: commandUnitId,
+      slotLevel: 1,
+    });
+    const target = spellTargetListFill(
+      requireHole(act.initialHoles, "spellTargetList"),
+      spellTargetId,
+      commandUnitId,
+      [spellCasterId],
+    );
+    const choice: BattleFill = {
+      kind: "compelledBehaviorOptionChoice",
+      holeId: requireHole(act.initialHoles, "compelledBehaviorOptionChoice")
+        .holeId,
+      value: "approach",
+    };
+    const asked = resolveBattleSubject({
+      state: targetTurn.state,
+      subject: act.subject,
+      fills: [target, choice],
+    });
+    if (asked.tag !== "needsHoles") throw new Error(JSON.stringify(asked));
+    const save = savingThrowOutcomeFill(
+      requireHole(battleResolutionHolesForTest(asked), "savingThrowOutcome"),
+      [{ targetId: spellCasterId, succeeded: false, withoutRoll: true }],
+    );
+    const commanded = resolveBattleSubject({
+      state: targetTurn.state,
+      subject: act.subject,
+      fills: [target, choice, save],
+    });
+    if (commanded.tag !== "resolved")
+      throw new Error(JSON.stringify(commanded));
+    const casterTurn = endTurn({
+      state: commanded.state,
+      actorId: spellTargetId,
+    });
+    if (casterTurn.tag !== "resolved")
+      throw new Error(JSON.stringify(casterTurn));
+    const approach = discoverBattleActCandidates(casterTurn.state).find(
+      (candidate) =>
+        candidate.subject.tag === "runtimeCommand" &&
+        candidate.subject.command === "executeCompelledApproach",
+    );
+    if (approach === undefined) throw new Error("Expected Command Approach.");
+    const question = requireHole(approach.initialHoles, "movement");
+    expect(question.factRequests).toMatchObject([
+      { kind: "controlledVerticalSuspensionMovement", required: true },
+    ]);
+    expect(
+      question.factRequests.some(
+        (request) =>
+          request.kind === "controlledVerticalSuspensionMovement" &&
+          request.selfAltitude !== undefined,
+      ),
+    ).toBe(false);
+    expectActsDecode(casterTurn.state);
+  });
+
+  test("a lost suspension or movement budget before adoption leaves altitude and both budgets untouched", () => {
+    const cast = castWillingLevitate({ targetId: spellCasterId });
+    const fill = selfAltitudeAttempt(cast.state, "up", 20).fills[0];
+    const parsed = parseBattleMovement(cast.state, spellCasterId, fill);
+    if (parsed.tag !== "ok") throw new Error(parsed.message);
+    const ended = breakBattleConcentration(cast.state, spellCasterId);
+    expect(applyBattleMovement(ended, parsed.movement)).toBe(ended);
+    const mover = requireCombatant(cast.state, spellCasterId);
+    const slowedBudget = {
+      ...cast.state,
+      combatants: new Map(cast.state.combatants).set(spellCasterId, {
+        ...mover,
+        movementSpentFeet: movementFeet(15),
+      }),
+    };
+    expect(applyBattleMovement(slowedBudget, parsed.movement)).toBe(
+      slowedBudget,
+    );
+    const prone = {
+      ...cast.state,
+      combatants: new Map(cast.state.combatants).set(
+        spellCasterId,
+        testBattleCreatureStateWithConditions(
+          mover,
+          applyCondition(mover.standaloneConditions, "prone"),
+        ),
+      ),
+    };
+    expect(applyBattleMovement(prone, parsed.movement)).toBe(prone);
+  });
+
+  test("levitated target movement requires a fixed-object or surface witness and can climb down", () => {
     const cast = castWillingLevitate();
     const targetTurn = endTurn({
       state: cast.state,
@@ -688,6 +1057,18 @@ describe("L12G deterministic Levitate creature admission", () => {
     }
     const movementHole = requireHole(moveAct.initialHoles, "movement");
 
+    const levitated = requireLevitatedEffect(targetTurn.state);
+    expectActsDecode(targetTurn.state);
+    expect(movementHole.factRequests).toEqual([
+      {
+        kind: "controlledVerticalSuspensionMovement",
+        required: true,
+        effectRef: levitated.effectRef,
+        sourceCombatantId: spellCasterId,
+        sourceProcedureRef: levitated.sourceProcedureRef,
+        maxAltitudeChangeFeet: 20,
+      },
+    ]);
     const missingWitness = resolveBattleSubject({
       state: targetTurn.state,
       subject: moveAct.subject,
@@ -1155,17 +1536,85 @@ describe("L12G deterministic Levitate creature admission", () => {
   });
 });
 
+function selfAltitudeAttempt(
+  state: BattleState,
+  direction: "up" | "down",
+  distanceFeet: number,
+  moverId: CombatantId = spellCasterId,
+) {
+  const act = discoverBattleActCandidates(state).find(
+    (candidate) =>
+      candidate.subject.tag === "runtimeCommand" &&
+      candidate.subject.command === "move" &&
+      candidate.subject.actorId === moverId,
+  );
+  if (act === undefined) throw new Error("Expected move.");
+  const hole = requireHole(act.initialHoles, "movement");
+  const request = hole.factRequests.find(
+    (candidate) => candidate.kind === "controlledVerticalSuspensionMovement",
+  );
+  if (request === undefined) {
+    throw new Error("Expected the movement question's suspension request.");
+  }
+  return {
+    hole,
+    state,
+    subject: act.subject,
+    fills: [
+      movementFill(hole, {
+        distanceFeet,
+        provokedOpportunityAttacks: [],
+        controlledVerticalSuspensionMovement: {
+          kind: request.kind,
+          movementMode: "selfAltitude",
+          effectRef: request.effectRef,
+          sourceCombatantId: request.sourceCombatantId,
+          sourceProcedureRef: request.sourceProcedureRef,
+          altitudeChange: {
+            direction,
+            distanceFeet: movementFeet(distanceFeet),
+          },
+        },
+      }),
+    ] as const,
+  };
+}
+
+function selfAltitudeMove(
+  state: BattleState,
+  direction: "up" | "down",
+  distanceFeet: number,
+) {
+  return resolveBattleSubject(
+    selfAltitudeAttempt(state, direction, distanceFeet),
+  );
+}
+
+function nextCasterTurn(state: BattleState): BattleState {
+  const target = endTurn({ state, actorId: spellCasterId });
+  if (target.tag !== "resolved") throw new Error(JSON.stringify(target));
+  const caster = endTurn({ state: target.state, actorId: spellTargetId });
+  if (caster.tag !== "resolved") throw new Error(JSON.stringify(caster));
+  return caster.state;
+}
+
 function castWillingLevitate(
   input: {
     readonly initialRiseFeet?: number;
     readonly targetId?: CombatantId;
+    readonly state?: BattleState;
+    readonly session?: BattleRuntimeSession;
   } = {},
 ): Extract<
   ReturnType<typeof resolveBattleSubject>,
   { readonly tag: "resolved" }
 > {
   const spell = spellRecord(levitateUnitId);
-  const session = levitateSpellBattle(spell);
+  const originalSession = input.session ?? levitateSpellBattle(spell);
+  const session =
+    input.state === undefined
+      ? originalSession
+      : battleRuntimeSessionWithState(originalSession, input.state);
   const state = session.state;
   const act = spellAct({
     session,
