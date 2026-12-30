@@ -710,7 +710,7 @@ let maulTurn: Turn<unknown> = admit(
 );
 for (const [index, value] of toppleFirstAnswers.entries()) {
   assert.equal(maulTurn.kind, "waiting");
-  const restored = revisit(
+  const restored: Turn<unknown> = revisit(
     throughSave(maulTurn.battle),
     maulTurn.admission,
     admittedMaul(),

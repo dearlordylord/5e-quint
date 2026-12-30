@@ -260,7 +260,13 @@ function sameAnswerTwice() {
   for (const value of [true, true, [7, 5]]) {
     assert.equal(turn.kind, "waiting");
     const { question } = turn;
-    const accepted = answer(turn.battle, question, value, procedure(), rebuke);
+    const accepted: Turn<DamageResult> = answer(
+      turn.battle,
+      question,
+      value,
+      procedure(),
+      rebuke,
+    );
     for (const battle of [accepted.battle, throughSave(accepted.battle)]) {
       const second = answer(battle, question, value, procedure(), rebuke);
       assert.equal(second.kind, "refused", `second ${question.prompt}`);
