@@ -1,0 +1,8 @@
+  actual: 'far damage Hellish Rebuke?',
+per-registration-facts: rejected
+  actual: 'unplaced damage Hellish Rebuke?',
+missing-facts-read-as-seen: rejected
+  actual: 'walled damage Hellish Rebuke?',
+no-total-cover-check: rejected
+  actual: 'blinded self damage Hellish Rebuke?',
+no-sight-check: rejected

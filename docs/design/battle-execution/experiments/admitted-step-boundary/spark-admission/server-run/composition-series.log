@@ -102,19 +102,19 @@
     },
     "fixture primitives": {
       "runs": 66,
-      "passing": 65,
-      "knownFailures": 1,
+      "passing": 66,
+      "knownFailures": 0,
       "unexpectedFailures": 0,
       "interactions": 6,
-      "configuredSetsWithAnyPassingRun": 5,
-      "configuredSetsWithFailures": 1,
-      "verifiedInteractionSets": 5,
+      "configuredSetsWithAnyPassingRun": 6,
+      "configuredSetsWithFailures": 0,
+      "verifiedInteractionSets": 6,
       "nestedRuns": 0,
       "inputVariants": 42,
       "registrationOrders": 6,
       "questions": 5,
       "dialogues": 6,
-      "configuredSetsWithAllRunsPassing": 5,
+      "configuredSetsWithAllRunsPassing": 6,
       "configuredKeys": [
         "admission",
         "heal",
@@ -123,10 +123,9 @@
         "replacement",
         "spikeDamage"
       ],
-      "failingKeys": [
-        "admission"
-      ],
+      "failingKeys": [],
       "verifiedKeys": [
+        "admission",
         "heal",
         "heal+spikeDamage",
         "observer+spikeDamage",
@@ -136,4 +135,3 @@
     }
   }
 }
-{"case":"admission","known":"author rename repeats damage after reload","registration":[],"first":{"label":"author rename repeats damage after reload","actual":14,"expected":18},"replay":[],"answered":0}

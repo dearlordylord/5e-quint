@@ -1,0 +1,1 @@
+{"questions":["self damage Hellish Rebuke?","self damage Hellish Rebuke save succeeds","self damage Hellish Rebuke damage"],"world":{"creatures":{"holder":{"hp":21,"maxHp":30,"ac":15,"reaction":false,"slot":false,"dead":false}},"turn":1,"losses":{"self damage":4,"self damage Hellish Rebuke":5}}}

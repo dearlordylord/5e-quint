@@ -34,4 +34,4 @@ wrongGrant shot attack (advantage) → shot Shield? → shot Sneak Attack? → s
 aura fiend attack (disadvantage) → fiend damage first? → fiend damage weapon → fiend Concentration DC 10 at Advantage fails? → fiend Holy Aura Constitution DC 17 fails?
 echoDoubles Orb damage type → orb attack → orb damage Orb → orb damage Echo Die
 orbDoubles Orb damage type → orb attack → orb damage Orb → orb damage Echo Die → Orb leap to ally? → orb leap attack → orb leap damage Orb
-Healing used current HP. A new admission with an old label dealt its own damage. Exact cleanup preserved the replacement.
+Healing used current HP. A revisited admission repeated neither its hit nor its retaliation. A new admission with an old label dealt its own damage. Exact cleanup preserved the replacement.
