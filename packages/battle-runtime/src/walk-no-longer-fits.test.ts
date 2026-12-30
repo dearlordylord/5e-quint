@@ -40,6 +40,7 @@ import {
   type HuntTable,
 } from "./hunt-reactions-table.test-support.ts";
 import type { BattleFill, CombatantId } from "./index.ts";
+import { LANDS_ON_ROUGH_GROUND } from "./movement-question-facts.test-support.ts";
 import { optionalProperty } from "./optional-property.ts";
 import {
   jumpSpellTargetListFill,
@@ -271,6 +272,11 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     const offered = jump();
     if (offered === undefined) throw new Error("Expected the jump.");
     t.begin(offered.subject);
+    const landing = t
+      .hole("movement")
+      .factRequests.find(({ kind }) => kind === "fixedCostMovementReplacement");
+    if (landing?.kind !== "fixedCostMovementReplacement")
+      throw new Error("Expected the question how the jump lands.");
     const { value, ...fill } = route(t, { distanceFeet: 30 }, [B]);
     t.answer({
       ...fill,
@@ -279,11 +285,8 @@ describe.each(PLAYS)("%s", (_play, saved) => {
         path: value.path,
         provokedOpportunityAttacks: value.provokedOpportunityAttacks,
         fixedCostMovementReplacement: {
-          kind: "fixedCostMovementReplacement",
-          landing: {
-            kind: "legalLanding",
-            difficultTerrainAcrobatics: "notRequired",
-          },
+          kind: landing.kind,
+          landing: LANDS_ON_ROUGH_GROUND,
         },
       },
     });
@@ -341,19 +344,20 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       t.answer(spikeGrowthAreaFill(t.hole("spellAreaChoice")));
       t.endTurn(D);
       t.begin(moveOf(A));
-      const [spikes] = t
+      const asked = t
         .hole("movement")
-        .factRequests.flatMap((asked) =>
-          asked.kind === "areaDifficultTerrain" ? asked.sources : [],
-        );
-      if (spikes?.kind !== "areaMovementDistanceDamage")
+        .factRequests.find(({ kind }) => kind === "areaDifficultTerrain");
+      if (asked?.kind !== "areaDifficultTerrain")
         throw new Error("Expected the question about the spikes.");
+      const [spikes] = asked.sources;
+      if (spikes.kind !== "areaMovementDistanceDamage")
+        throw new Error("Expected Spike Growth's area.");
       goes(
         t,
         { distanceFeet: feet, difficultTerrain: "areaDifficultTerrain" },
         [B],
         {
-          kind: "areaDifficultTerrain",
+          ...asked,
           sources: [
             {
               ...spikes,
