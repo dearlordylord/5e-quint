@@ -137,6 +137,8 @@ const summaries = async (table: Table) =>
   (await table.acts()).map(({ summary }) => summary);
 const isWeaponAttack = ({ summary }: { readonly summary: string }) =>
   /^Take the Attack action with (?!Unarmed)[A-Za-z]+\.$/.test(summary);
+const isSacredWeapon = ({ label }: { readonly label: string }) =>
+  label.startsWith("Sacred Weapon");
 const greatclub = casts("with Greatclub (roll damage)");
 
 describe.each(SURFACES)("public play on the %s surface", (surface) => {
@@ -310,6 +312,42 @@ describe.each(SURFACES)("public play on the %s surface", (surface) => {
             .map(({ label, summary }) => `${label} ${summary}`)
             .filter((act) => /stabili[sz]/i.test(act)),
         ).not.toEqual([]);
+      });
+    },
+    TIMEOUT,
+  );
+
+  // classes.md:6049 (Sacred Weapon): "You can end this effect early (no action
+  // required)." The tools offer that, and refuse it with "Unit feature is no
+  // longer available for the current actor."
+  it(
+    "an Incapacitated Paladin can end its Sacred Weapon, as offered",
+    async () => {
+      await Table.open(surface, async (table) => {
+        await starts(table, [
+          PALADIN_FIVE,
+          {
+            ...WIZARD_ONE,
+            options: ["background_sage", "species_human", "sleep"],
+          },
+        ]);
+        await table.act(isSacredWeapon, []);
+        await table.endTurn();
+        const asleep = await table.act(casts("Use Sleep."), [
+          failsSave(PALADIN_FIVE.name, {
+            originAnchorId: WIZARD,
+            affectedTargetIds: [PALADIN_FIVE.name],
+          }),
+        ]);
+        expect(
+          asleep.operation.result.envelope.checkpoint.combatants.find(
+            ({ combatantId }) => combatantId === PALADIN_FIVE.name,
+          )?.conditions,
+        ).toEqual(["incapacitated"]);
+        await table.endTurn();
+        const ended = await table.act(isSacredWeapon, []);
+        expect(ended.operation.result.result?.tag).toBe("resolved");
+        expect((await table.acts()).filter(isSacredWeapon)).toEqual([]);
       });
     },
     TIMEOUT,

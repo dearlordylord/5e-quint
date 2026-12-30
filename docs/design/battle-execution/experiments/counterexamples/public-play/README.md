@@ -2,7 +2,7 @@
 
 Seven whole battles went from character creation to the sheets after End
 Battle, on both tool surfaces. None got stuck, lost a question or charged a cost
-twice. Five offers or omissions contradict the SRD. Each has a red test in
+twice. Six offers or omissions contradict the SRD. Each has a red test in
 [hunt-play-findings.test.ts](../../../../../../packages/mcp/src/hunt-play-findings.test.ts).
 
 The next question is whether the untriggered release belongs to the same
@@ -79,29 +79,50 @@ only one spell cast with the attacker's one Bonus Action."
 No cost is charged twice. The server asks four questions with one lawful answer
 each and lists an answer that it then refuses.
 
+### 6. An Incapacitated Paladin can't end its Sacred Weapon
+
+> You can end this effect early (no action required). ([classes.md:6049][classes])
+
+**Replay.** A Paladin 5 uses Sacred Weapon. A Wizard's Sleep makes the Paladin
+Incapacitated. On its turn the tools offer to end the effect and refuse the offer
+with "Unit feature is no longer available for the current actor." Repeating it
+gives the same offer and the same refusal.
+
+While the effect lasts, the act that ends it reads "Use Sacred Weapon." It stands
+beside "Start the Attack action with Sacred Weapon." A player who picks the first
+one to attack loses the effect.
+
 ## Which battles were played
 
 Characters were made with the creation tools and monsters came from the catalog.
 No state was prepared. In every battle a new server opens the SQLite game at a
 pending Reaction with an equal state, one wrong answer is refused before the right
-one, and at least one creature that could react declines.
+one, and at least one creature that could react declines. Calls count every tool
+call from creation to the last sheet.
 [The battles](../../../../../../packages/mcp/src/hunt-play-battles.test.ts) state
 the questions in order before each act and the Hit Points, Reactions, slots,
 movement and conditions after it.
 
-| Battle                                               | Rounds | Reopened at            | Wrong answer first       | End                                                            |
-| ---------------------------------------------------- | ------ | ---------------------- | ------------------------ | -------------------------------------------------------------- |
-| Barbarian 1, Cleric 1 against an Ogre                | 4      | Opportunity Attack     | 21 on a d20              | Barbarian fell twice, was stabilized and healed to 11          |
-| Wizard 3, Warlock 3 against an Ogre and a Bugbear    | 2      | Shield                 | Two darts of three       | Shield and Rebuke used in round 1, both declined in round 2    |
-| Rogue 5, Fighter 1 against a Bear and a Wolf         | 2      | Uncanny Dodge          | Target out of reach      | Rogue at 17 after declining everything in round 2              |
-| Fighter 5 against an Ogre and a Bandit               | 2      | Opportunity Attack     | Shove without its effect | Bandit grappled, prone, dragged, released                      |
-| Wizard 2, Fighter 2 against a Hobgoblin and a Goblin | 3      | Reported Ready trigger | Target out of range      | A readied attack let a readied cantrip go; a held spell lapsed |
-| Cleric 3, Fighter 3 against two Goblins              | 2      | Opportunity Attack     | Target out of reach      | One Goblin dead, Bless lost to damage                          |
-| Druid 5, Fighter 2 against two Wolves                | 4      | Opportunity Attack     | Too few dice             | Entangle, Spike Growth and Moonbeam in turn                    |
+| Battle                                               | Rounds | Calls | Reopened at            | Wrong answer first       | End                                                            |
+| ---------------------------------------------------- | ------ | ----- | ---------------------- | ------------------------ | -------------------------------------------------------------- |
+| Barbarian 1, Cleric 1 against an Ogre                | 4      | 94    | Opportunity Attack     | 21 on a d20              | Barbarian fell twice, was stabilized and healed to 11          |
+| Wizard 3, Warlock 3 against an Ogre and a Bugbear    | 2      | 77    | Shield                 | Two darts of three       | Shield and Rebuke used in round 1, both declined in round 2    |
+| Rogue 5, Fighter 1 against a Bear and a Wolf         | 2      | 101   | Uncanny Dodge          | Target out of reach      | Rogue at 17 after declining everything in round 2              |
+| Fighter 5 against an Ogre and a Bandit               | 2      | 76    | Opportunity Attack     | Shove without its effect | Bandit grappled, prone, dragged, released                      |
+| Wizard 2, Fighter 2 against a Hobgoblin and a Goblin | 3      | 90    | Reported Ready trigger | Target out of range      | A readied attack let a readied cantrip go; a held spell lapsed |
+| Cleric 3, Fighter 3 against two Goblins              | 2      | 82    | Opportunity Attack     | Target out of reach      | One Goblin dead, Bless lost to damage                          |
+| Druid 5, Fighter 2 against two Wolves                | 4      | 90    | Opportunity Attack     | Too few dice             | Entangle, Spike Growth and Moonbeam in turn                    |
 
-A loose player then took offered acts at random with the same table facts and its
-own books of Reactions, slots, Hit Points and turn order. Its games are searches,
-not proof. PLACEHOLDER_BOT
+A second search let a program take offered acts at random. It answered from the
+same table facts and kept its own books of Reactions, slots, Hit Points and turn
+order. It played 80 games over 12,635 calls with twelve classes, and 35 reached
+their seventh round. It found the
+sixth case and met the fourth on its own. No creature paid twice, moved past its
+Speed or acted out of turn. Three notes of a Reaction spent unasked were two spells
+released as in the fourth case and one Dissonant Whispers, which spends it by rule.
+About half the games stopped early, at a question the program had no answer for or
+at the server's limit of 120 calls a minute. Those questions remain untested here.
+The program is a search tool and isn't part of the change.
 
 ## Which refusals would confuse a player
 
@@ -117,6 +138,8 @@ None of these blocks play. The question stays open and the right answer goes on.
 - On the regular surface, a Reaction to an Opportunity Attack's hit comes without
   a `replaySubject`. Answering with the Move that caused it is refused. The refusal
   names the right subject.
+- The save against Hellish Rebuke doesn't name who saves. Naming the wrong creature
+  gives "outcome must match the selected target" without saying which one it is.
 - When a creature dies on its own turn, the next one has the single act "Start
   Turn". Every other turn starts by itself.
 - "Moonbeam Saving Throw" doesn't say that it ends the turn.
@@ -129,5 +152,6 @@ obscurement were always absent. The red tests show today's behavior, and no fix
 has been tried.
 
 [glossary]: ../../../../../../.references/srd-5.2.1/rules-glossary.md
+[classes]: ../../../../../../.references/srd-5.2.1/classes.md
 [playing]: ../../../../../../.references/srd-5.2.1/playing-the-game.md
 [spells]: ../../../../../../.references/srd-5.2.1/spells.md
