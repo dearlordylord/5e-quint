@@ -17,6 +17,7 @@ import {
   withCoreControl,
   matchesCoreWaitOuter,
   type BoundCorePause,
+  type CoreWaitBinding,
 } from "./battle-core-wait.ts";
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
@@ -3685,7 +3686,7 @@ function selectedCoreChildCanBegin(
 function selectedCheckpointHasParent(
   state: BattleRuntimeSession["state"],
   child: import("./battle-reducer/interrupt-checkpoint-identity.ts").InterruptCheckpointIdentity,
-  parent: import("./battle-core-wait.ts").CoreWaitBinding,
+  parent: CoreWaitBinding,
 ): boolean {
   let belowChild = false;
   for (let index = state.interruptStack.length - 1; index >= 0; index--) {
