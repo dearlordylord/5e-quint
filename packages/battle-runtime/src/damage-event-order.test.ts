@@ -245,21 +245,23 @@ describe.each(MODES)(
       },
     );
 
-    test("three that are linked are ordered together", () => {
-      // B and C concentrate on Bless for somebody outside the area.
-      const session = holding(opened(), { a: [B, C], b: [W], c: [W] });
-      const strike = (...first: Ids) =>
-        savesOf(
-          burn(session, [A, B, C], {
-            simultaneousDamageOrder: inOrder(...first),
-            concentrationSavingThrow: lost(A),
-          }),
-        );
+    test.each([
+      ["A, B, C", [A, B, C], ["a 10", "b 10", "c 10"]],
+      ["B, A, C", [B, A, C], ["b 10 +1d4", "a 10", "c 10"]],
+      ["C, B, A", [C, B, A], ["c 10 +1d4", "b 10 +1d4", "a 10"]],
+    ] as const)(
+      "three that are linked are ordered together: %s",
+      (_name, first, saves) => {
+        // B and C concentrate on Bless for somebody outside the area.
+        const session = holding(opened(), { a: [B, C], b: [W], c: [W] });
+        const played = burn(session, [A, B, C], {
+          simultaneousDamageOrder: inOrder(...first),
+          concentrationSavingThrow: lost(A),
+        });
 
-      expect(strike(A, B, C)).toEqual(["a 10", "b 10", "c 10"]);
-      expect(strike(B, A, C)).toEqual(["b 10 +1d4", "a 10", "c 10"]);
-      expect(strike(C, B, A)).toEqual(["c 10 +1d4", "b 10 +1d4", "a 10"]);
-    });
+        expect(savesOf(played)).toEqual(saves);
+      },
+    );
 
     describe("nobody is asked for an order that changes nothing", () => {
       test.each([
@@ -587,25 +589,22 @@ describe.each(MODES)(
 
 // Live only: a saved battle refuses the made-up Stat Block at its first question.
 test("a monster's area is ordered by the monster, whom the GM plays", () => {
-  const opening = Result.getOrThrow(
-    startBattle({
-      battleId: battleId("order"),
-      combatants: [
-        who(A, 30, "cleric", ["bless"]),
-        who(B, 25, "cleric", ["bless"]),
-        who(C, 22, "cleric", ["bless"]),
-        {
-          unitCatalog: unitLibrary,
-          ...statBlockCreature({
-            combatantId: W,
-            statBlock: statBlockConcentrationCasterRecord(
-              unitId("burning_hands"),
-            ),
-            initiative: 20,
-          }),
-        },
-      ],
+  const monster = {
+    unitCatalog: unitLibrary,
+    ...statBlockCreature({
+      combatantId: W,
+      statBlock: statBlockConcentrationCasterRecord(unitId("burning_hands")),
+      initiative: 20,
     }),
+  };
+  const combatants = [
+    who(A, 30, "cleric", ["bless"]),
+    who(B, 25, "cleric", ["bless"]),
+    who(C, 22, "cleric", ["bless"]),
+    monster,
+  ];
+  const opening = Result.getOrThrow(
+    startBattle({ battleId: battleId("order"), combatants }),
   );
   const session = holding(opening, { a: [B], b: [C] });
   const act = discoverBattleActs(session).find(
