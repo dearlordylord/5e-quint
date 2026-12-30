@@ -1,6 +1,7 @@
 // Reactions that interrupt an attack. The rules and the expected play are in
 // docs/design/battle-execution/experiments/counterexamples/reactions/README.md.
-// The scenes marked RED fail on purpose: each shows a rule the runtime breaks.
+// The scenes marked RED show a rule the runtime still breaks. `test.fails` turns
+// red itself once the rule holds: then drop it and the mark.
 import { classLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
@@ -114,7 +115,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     expect([t.asks(), t.hp(A), t.hp(B)]).toEqual(["nothing", 30, 34]);
   });
 
-  test("K2 RED: Deflect Attacks redirects an Opportunity Attack", () => {
+  test.fails("K2 RED: Deflect Attacks redirects an Opportunity Attack", () => {
     const t = battleOf(
       saved,
       person(A, 40, 30, monk),
@@ -128,7 +129,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     expect(t.feetSpent(A)).toBe(10);
   });
 
-  test("K3 RED: Deflect Attacks redirects a readied attack", () => {
+  test.fails("K3 RED: Deflect Attacks redirects a readied attack", () => {
     const t = battleOf(
       saved,
       person(B, 40, 40, longsword),
