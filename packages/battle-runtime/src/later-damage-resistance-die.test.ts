@@ -219,8 +219,8 @@ function questionWith(
 
 /**
  * One later damage of an enfeebled caster's spell to a warded creature: the
- * 1d8 is asked after the damage roll and refuses a wrong die, then the
- * Resistance die is asked, and both come off the damage.
+ * 1d8 is asked after the damage roll and refuses a wrong die or a second
+ * answer, then the Resistance die is asked, and both come off the damage.
  */
 function expectEnfeebledDamage(input: {
   readonly state: BattleState;
@@ -253,6 +253,10 @@ function expectEnfeebledDamage(input: {
     ).toMatchObject({ tag: "invalid", message });
   }
   const lowered = damageRollFillWithGroups(penalty, [[1]]);
+  expect(input.resolve(state, [roll, lowered, lowered])).toMatchObject({
+    tag: "invalid",
+    message: "Source damage roll penalty roll was filled twice.",
+  });
   const die = questionWith(
     input.resolve(state, [roll, lowered]),
     "spellDamageReduction",
