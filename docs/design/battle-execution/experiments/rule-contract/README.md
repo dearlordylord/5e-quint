@@ -1,0 +1,42 @@
+# What does a rule author write for the shared Core?
+
+Two prototypes each solved half of the problem. The [attack contract](../attack-lifecycle/README.md) lets rules answer with values, and the [change contract](../change-lifecycle/README.md) lets a rule live on a creature until it is over. Fable, Gemini Neon and Astra answered [one question](question.md) separately: what is the single contract? This page records the decision and the test that can overturn it. **Nothing here has run yet.**
+
+**Decision.** A rule is data that something has for a time. It is made of five kinds of statement.
+
+| Statement | Meaning                                    | Example                                      |
+| --------- | ------------------------------------------ | -------------------------------------------- |
+| `give`    | A fact that is true meanwhile              | Shield: +5 AC. Hold Person: Paralyzed        |
+| `before`  | The event is proposed and may still change | Shield, once the attack would hit            |
+| `change`  | How a later amount or roll is altered      | Uncanny Dodge: halve this attack's damage    |
+| `after`   | The event is a fact, and something follows | Graze on a miss. Hold Person's repeated save |
+| `end`     | When the rule stops                        | Warding Bond: more than 60 feet apart        |
+
+"You can" names the creature that decides and the price. The rule never asks, pays, writes the world or states its place among other rules. Core does all of that.
+
+## Where the three agree
+
+- A rule is published data. Neither closures nor generators can be saved or written in Surface.
+- Core collects every answer before it asks the first question, so the order in which rules were installed cannot matter.
+- Work that a real event has caused is still owed after its source ends. Warding Bond pays its share even if that damage ends the bond.
+- A saved question is identified by the event that caused it, the rule instance, the clause and who decides. Its position in a list is never used. A restart replays Core from the last settled world.
+- The eight attack steps and the feat-specific flags go away.
+- The first test is one fight with Shield, Uncanny Dodge, Hold Person, Warding Bond and Graze, loaded only from JSON.
+
+## Where they differ
+
+| Question                              | Fable                           | Neon                       | Astra                                  | Chosen, and why                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------- | ------------------------------- | -------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What moments does an author see?      | Two phases for every event      | About twelve named moments | Five kinds of statement                | **Five statements over plain events.** Uncanny Dodge decides it. The SRD says "When an attacker that you can see **hits you with an attack roll**, you can take a Reaction to halve the attack's damage". The choice comes at the hit, before the damage dice. Altering proposed damage, as Fable and Neon wrote it, would show the player the damage first. The rule must bind a later `change` to this one attack. |
+| Does owed work need a mark?           | No                              | Yes, `persist`             | No                                     | **No mark.** Owed is the default. A save that would only end the spell is dropped when the spell is gone.                                                                                                                                                                                                                                                                                                            |
+| Concentration save before a Reaction? | Core rule, recorded as a ruling | Core rule                  | Ask wherever the text leaves both open | **Open.** The prototype keeps it in one place in Core and runs both readings.                                                                                                                                                                                                                                                                                                                                        |
+
+Astra received the question without the source files, because the coordinator's command failed to attach them. Her answer judges the prototypes only from the question's summary.
+
+## What would overturn this
+
+The interpreter reads rules only from JSON. The contract fails if any scene needs a function in a rule, a rule's name inside Core, or a sixth kind of statement; if reversing the installed rules changes a question or a result; if restarting at any question changes it or accepts an answer meant for another; or if a frozen expectation must change.
+
+The mechanics most likely to break it are Counterspell, one area effect on several concentrating targets, Fire Shield, Feather Fall, Nick, and Great Weapon Fighting with Savage Attacker.
+
+Not now: production migration, a Surface compiler, a general scheduler, or a Quint model of the whole Core.
