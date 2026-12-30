@@ -50,6 +50,7 @@ import {
   bonded,
   cast,
   concentrates,
+  conditionsOf,
   dice,
   endTurn,
   failsAlone,
@@ -254,6 +255,8 @@ describe.each(MODES)("a Breath Weapon that drops an Orc, %s", (_, restore) => {
 
     expect(log).toEqual(["savingThrowOutcome", "rolledDice"]);
     expect(lifeOf(session, A)).toBe("dead");
+    // playing-the-game.md:1229: only those who "don't die instantly" are.
+    expect(conditionsOf(session, A)).not.toContain("unconscious");
   });
 });
 

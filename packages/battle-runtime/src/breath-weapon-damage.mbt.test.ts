@@ -252,8 +252,11 @@ function untilDragonbornsTurn(
 ): BattlePlay {
   let current = play;
   do {
-    const act = commandAct(current, "endTurn");
-    if (act === undefined) throw new Error("Expected End Turn.");
+    // An Orc that dies as its turn starts leaves the next turn still to start.
+    const act =
+      commandAct(current, "endTurn") ?? commandAct(current, "startTurn");
+    if (act === undefined)
+      throw new Error("Expected a turn to end or to start.");
     current = begun(current, act);
     if (current.pending !== null) {
       if (deathSaveD20 === undefined) throw unexpected(current.pending.holes);
@@ -282,26 +285,13 @@ type Projection =
   | { readonly question: "concentrationSavingThrow"; readonly dc: number }
   | {
       readonly question: null;
-      readonly orc: ReturnType<typeof withoutConditionOfTheDead>;
+      readonly orc: HitPointState;
       readonly orcTemporaryHitPoints: number;
       readonly orcUses: number;
       readonly casterHitPoints: number;
       readonly casterConcentrates: boolean;
       readonly breathOffered: boolean;
     };
-
-/**
- * The battle keeps a creature that damage kills outright Unconscious, and the
- * model doesn't: playing-the-game.md:1229 gives the condition to those who
- * "don't die instantly". As in rule-core-hit-point-damage.mbt.test.ts, only the
- * living are compared.
- */
-function withoutConditionOfTheDead(
-  state: HitPointState,
-): HitPointState | Pick<HitPointState, "hitPoints" | "deathSaves"> {
-  const { hitPoints, deathSaves } = state;
-  return deathSaves === "dead" ? { hitPoints, deathSaves } : state;
-}
 
 /** Until every creature has answered, the battle shows only its question. */
 function projection(play: BattlePlay): Projection {
@@ -323,7 +313,7 @@ function projection(play: BattlePlay): Projection {
   const caster = requireCombatant(session.state, casterId);
   return {
     question: null,
-    orc: withoutConditionOfTheDead(hitPointState(orc)),
+    orc: hitPointState(orc),
     orcTemporaryHitPoints: Number(orc.tempHp),
     orcUses: usesLeft(orc),
     casterHitPoints: Number(caster.hp),
@@ -361,7 +351,7 @@ function quintProjection(raw: unknown): Projection {
     numberFromQuintInt(record[field], field);
   return {
     question: null,
-    orc: withoutConditionOfTheDead(quintHitPointState(orc)),
+    orc: quintHitPointState(orc),
     orcTemporaryHitPoints: int(
       quintRecordField(orc, "vitals"),
       "temporaryHitPoints",
