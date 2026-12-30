@@ -459,4 +459,33 @@ module characterCreationRuntimeSliceTests {
       | Rejected(_) => assert(false)
     }
   }
+
+  run test_class_coin_and_background_bundle_asks_weapon_loadout_and_finalizes = {
+    val afterChoices = requireAccepted(fillCreationHoles(afterInitialManifest, 1, reverseMixedPositiveCurrencyManifestChoiceFills))
+    val afterPurchase = requireAccepted(fillCreationHoles(afterChoices, 2, manifestPurchaseFills))
+    val complete = requireAccepted(fillCreationHoles(afterPurchase, 3, manifestLoadoutFills))
+    all {
+      assert(openCreationHoles(afterChoices) == Set(HEquipmentPurchase, HLoadoutWeapon)),
+      assert(finalizeDraft(complete) == Ready),
+    }
+  }
+
+  run test_two_handed_weapon_beside_shield_is_refused_in_either_order = {
+    val purchased = requireAccepted(fillCreationHoles(afterManifestChoices, 2, manifestPurchaseFills))
+    val shield = FChoice({ hole: HLoadoutShield, options: [OLoadoutWielded] })
+    val twoHanded = FChoice({ hole: HLoadoutWeapon, options: [OLoadoutWieldedTwoHanded] })
+    val shieldFirst = requireAccepted(fillCreationHoles(purchased, 3, [shield]))
+    val weaponFirst = requireAccepted(fillCreationHoles(purchased, 3, [twoHanded]))
+    all {
+      assert(match fillCreationHoles(shieldFirst, 4, [twoHanded]) {
+        | Accepted(_) => false
+        | Rejected(v) => v.issues.fills == Set({ fillIndex: 0, hole: HLoadoutWeapon, code: InvalidChoice })
+      }),
+      assert(match fillCreationHoles(weaponFirst, 4, [shield]) {
+        | Accepted(_) => false
+        | Rejected(v) => v.issues.fills == Set({ fillIndex: 0, hole: HLoadoutShield, code: InvalidChoice })
+      }),
+    }
+  }
+
 }

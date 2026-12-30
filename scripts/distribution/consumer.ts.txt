@@ -65,9 +65,9 @@ const fighterChoices = {
     "weapon_longsword",
     "equipment_shield",
   ],
-  armor: ["worn"],
-  shield: ["wielded"],
-  weapon: ["wielded_one_handed"],
+  armor: ["armor_chain_mail"],
+  shield: ["equipment_shield"],
+  weapon: ["weapon_longsword:one_handed"],
 };
 let fighterDraft = creation.createCharacterDraft({ unitLibrary: unitCatalog });
 for (let pass = 0; pass < 12; pass += 1) {

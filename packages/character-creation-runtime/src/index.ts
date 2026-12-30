@@ -171,6 +171,7 @@ export {
   type UnitRef,
   type UnitRefSelectedOption,
 } from "./types.ts";
+export { LOADOUT_EMPTY_OPTION_ID } from "./loadout-options.ts";
 export {
   CharacterBuildFactSchema,
   CharacterCreationBatchFactSchema,

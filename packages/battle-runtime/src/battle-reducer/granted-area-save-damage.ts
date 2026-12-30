@@ -33,10 +33,13 @@ import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
+  applySourceDamageRollPenaltyFromRolls,
   damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
   damageByTypeWithCurseDamage,
+  isSourceDamageRollPenaltyRollFill,
   isSpellDamageReductionRollFill,
+  LOWERING_DIE_MISMATCH,
   spellDamageReductionRollForTarget,
   damageTakenByTarget,
 } from "./damage-helpers.ts";
@@ -350,11 +353,16 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
       fill.kind === "rolledDice" && isSpellDamageReductionRollFill(fill),
   );
   const damageEntriesByTarget: GrantedAreaSaveDamageActionDamageEntry[] = [];
-  const { rolledDamage, curseDamage } = laterSpellRolledDamage(
-    input.state,
-    damageRoll,
+  const rolled = laterSpellRolledDamage(input.state, damageRoll, damageFill);
+  const penalized = exhaleRollAfterPenalty({
+    input,
+    effect,
     damageFill,
-  );
+    rolledDamage: rolled.rolledDamage,
+  });
+  if (penalized.tag === "resolution") return penalized;
+  const { rolledDamage, penaltyHoles } = penalized;
+  const { curseDamage } = rolled;
   for (const outcome of outcomes) {
     // Saving-throw fill validation proves every affected outcome target belongs
     // to this battle before damage entries are projected.
@@ -416,15 +424,17 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
         spellReduction.target,
         spellReduction.damageByType,
       ),
-      spellDamageReductionHoles:
-        spellDamageReductionRoll === undefined
+      spellDamageReductionHoles: [
+        ...penaltyHoles,
+        ...(spellDamageReductionRoll === undefined
           ? []
           : [
               {
                 kind: "rolledDice" as const,
                 holeId: spellDamageReductionRoll.holeId,
               },
-            ],
+            ]),
+      ],
     });
   }
   return resolveGrantedAreaDamageRepeatSaveEntries(
@@ -432,6 +442,60 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
     damageHole,
     damageEntriesByTarget,
   );
+}
+
+/**
+ * The exhale's roll less the 1d8 that a caster under Ray of Enfeeblement
+ * subtracts from its damage rolls (spells.md:4499). The roll is the casting's,
+ * as for its curses and modifiers (ASSUMPTIONS.md A227, A95, A130), so the
+ * exhaling creature's Ray does not lower it.
+ */
+function exhaleRollAfterPenalty(stage: {
+  readonly input: GrantedAreaSaveDamageStrike;
+  readonly effect: GrantedAreaSaveDamageActionEffect;
+  readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
+  readonly rolledDamage: number;
+}):
+  | {
+      readonly tag: "ok";
+      readonly rolledDamage: number;
+      readonly penaltyHoles: readonly ExpectedGrantedAreaSaveDamageFill[];
+    }
+  | { readonly tag: "resolution"; readonly result: BattleResolutionResult } {
+  const { input, effect, damageFill } = stage;
+  const { roll, result } = applySourceDamageRollPenaltyFromRolls(
+    input.state.combatants.get(effect.sourceCombatantId),
+    damageAmountByTypeEntriesToMap([
+      { damageType: effect.damageType, amount: stage.rolledDamage },
+    ]),
+    damageFill.holeId,
+    input.fills.filter(
+      (fill): fill is Extract<BattleFill, { readonly kind: "rolledDice" }> =>
+        fill.kind === "rolledDice" && isSourceDamageRollPenaltyRollFill(fill),
+    ),
+  );
+  if (result.tag === "needsHoles")
+    return {
+      tag: "resolution",
+      result: needsHolesResult(input.holdState, input.subject, [
+        ...result.holes,
+      ]),
+    };
+  if (result.tag === "invalid")
+    return {
+      tag: "resolution",
+      result: invalidResult(
+        input.holdState,
+        "invalidFill",
+        damageRollAdjustmentRefusal(result, LOWERING_DIE_MISMATCH),
+      ),
+    };
+  return {
+    tag: "ok",
+    rolledDamage: result.damageByType.get(effect.damageType) ?? 0,
+    penaltyHoles:
+      roll === undefined ? [] : [{ kind: "rolledDice", holeId: roll.holeId }],
+  };
 }
 
 function resolveGrantedAreaDamageRepeatSaveEntries(

@@ -72,6 +72,7 @@ import {
   resolveSaveGatedConditionDamageRepeatSave,
   type SaveGatedConditionDamageRepeatSaveContext,
 } from "./damage-apply.ts";
+import { isLoweringDieRollFill } from "./damage-helpers.ts";
 import {
   rolledDiceFillForHole,
   savingThrowOutcomeFillForHole,
@@ -148,7 +149,6 @@ import {
   type MovablePersistentAreaEffect,
   type PersistentAreaSaveConditionEscapeEffect,
 } from "./persistent-spatial-spell-discovery.ts";
-import { isSpellDamageReductionRollFill } from "./damage-helpers.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
   laterSpellDamage,
@@ -1847,9 +1847,10 @@ function spatialAreaAdjustedDamage(
 }
 
 /**
- * Why a moved area's damage dice are wrong, or the die of the creature's
- * Resistance spell to ask before the damage (spells.md:4632). When the die is
- * answered, its question is given back. When no End Turn takes the other
+ * Why a moved area's damage dice are wrong, or the die to ask before the
+ * damage: an enfeebled caster's 1d8 (spells.md:4499), then the creature's
+ * Resistance spell (spells.md:4632). When a die is answered, its question is
+ * given back. When no End Turn takes the other
  * answers, a die that no question asked for is refused.
  */
 function checkSpatialAreaDamage(
@@ -2528,8 +2529,9 @@ function prepareRamMovablePersistentAreaDamage(input: {
 }
 
 /**
- * The die of the creature's Resistance spell against a ram (spells.md:4632). A
- * die sent when none is asked is refused.
+ * The 1d8 of an enfeebled caster (spells.md:4499), then the die of the
+ * creature's Resistance spell against a ram (spells.md:4632). A die sent when
+ * none is asked is refused.
  */
 function ramMovablePersistentAreaReduction(
   damage: SpatialAreaDamage & { readonly fills: readonly BattleFill[] },
@@ -2541,9 +2543,13 @@ function ramMovablePersistentAreaReduction(
     fills: damage.fills,
   });
   if (step.tag === "invalid") return { tag: "invalid", message: step.issue };
-  const asked = step.tag === "answered" ? step.holes[0].holeId : undefined;
+  const asked = new Set(
+    step.tag === "answered" ? step.holes.map((hole) => hole.holeId) : [],
+  );
   return step.tag !== "needsHole" &&
-    spellDamageReductionRolls(damage.fills).some((die) => die.holeId !== asked)
+    spellDamageReductionRolls(damage.fills).some(
+      (die) => !asked.has(die.holeId),
+    )
     ? {
         tag: "invalid",
         message: "Movable zone ram received a fill for an unrelated hole.",
@@ -2863,7 +2869,7 @@ function resolveRamMovablePersistentAreaRamCommand(
   );
   const damageFills = input.fills.filter(
     (fill): fill is Extract<BattleFill, { readonly kind: "rolledDice" }> =>
-      fill.kind === "rolledDice" && !isSpellDamageReductionRollFill(fill),
+      fill.kind === "rolledDice" && !isLoweringDieRollFill(fill),
   );
   const concentrationFills = input.fills.filter(
     (

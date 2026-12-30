@@ -39,7 +39,6 @@ import {
   supportedBackgroundUnitIds,
   supportedClassUnitIds,
   supportedEquipmentPurchaseChoiceCount,
-  supportedLoadoutChoices,
   supportedHoleOptionIds,
   supportedProgressionsThrough,
   supportedPurchasableEquipmentUnitIds,
@@ -215,9 +214,6 @@ describe("character creation support-profile boundaries", () => {
     expect(
       supportedEquipmentPurchaseChoiceCount(CHARACTER_CREATION_SUPPORT_PROFILE),
     ).toBe(3);
-    expect(supportedLoadoutChoices(CHARACTER_CREATION_SUPPORT_PROFILE)).toEqual(
-      CHARACTER_CREATION_SUPPORT_PROFILE.loadoutChoices,
-    );
 
     expect(supportedSpeciesUnitIds()).toEqual(
       speciesUnitIdsWithSupportedTraitChoices(),
@@ -348,28 +344,26 @@ describe("character creation support-profile boundaries", () => {
       ),
     ).toEqual(["option_a", "option_b"]);
 
-    const unsupportedLoadoutHole = choiceHole({
-      source: loadoutSource(
-        authoredUnitId("synthetic_unsupported_equipment"),
-        "weapon",
-      ),
+    const weaponLoadoutHole = choiceHole({
+      source: loadoutSource("weapon"),
       cardinality: exactChoiceCardinality(1),
       options: [
         {
-          optionId: creationChoiceOptionId("synthetic_unsupported_equipment"),
-          label: "Synthetic unsupported equipment",
+          optionId: creationChoiceOptionId("synthetic_weapon:one_handed"),
+          label: "Synthetic weapon",
         },
+        { optionId: creationChoiceOptionId("none"), label: "Empty hands" },
       ],
     });
-    if (unsupportedLoadoutHole?.kind !== "choice") {
-      throw new Error("The unsupported loadout fixture must be a choice hole.");
+    if (weaponLoadoutHole?.kind !== "choice") {
+      throw new Error("The loadout fixture must be a choice hole.");
     }
     expect(
       supportedHoleOptionIds(
-        unsupportedLoadoutHole,
+        weaponLoadoutHole,
         CHARACTER_CREATION_SUPPORT_PROFILE,
       ),
-    ).toBeUndefined();
+    ).toEqual(["synthetic_weapon:one_handed", "none"]);
 
     expect(
       supportedUnitOptionIds(CLASS_FEATURE_FEAT_CHOICE_KEY, {

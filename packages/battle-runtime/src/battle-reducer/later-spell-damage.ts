@@ -15,6 +15,7 @@ import type {
   BattleCreatureState,
   BattleFill,
   BattleRolledDiceFill,
+  BattleSourceDamageRollPenaltyRollHole,
   BattleSpellDamageReductionRollHole,
   BattleState,
   SpellDamageReductionRoll,
@@ -23,14 +24,16 @@ import type { CombatantId } from "../identity.ts";
 import {
   damageRollAdjustmentRefusal,
   addDamageAmountForType,
+  applySourceDamageRollPenaltyFromRolls,
   applySpellDamageReductionFromRolls,
   availableSpellDamageReduction,
   damageByTypeWithCurseDamage,
   damageTakenByTarget,
   type DamageTaken,
-  isSpellDamageReductionRollFill,
+  isLoweringDieRollFill,
   LOWERING_DIE_MISMATCH,
   type SpellDamageReductionConsumption,
+  sourceDamageRollPenaltyRollHoleForDamageRoll,
   spellDamageReductionRollHole,
 } from "./damage-helpers.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
@@ -294,6 +297,46 @@ type LaterSpellDamageInput = {
   readonly afterSave?: (rolledDamage: number) => number;
 };
 
+/**
+ * The 1d8 that a caster under Ray of Enfeeblement subtracts from its spell's
+ * damage roll (spells.md:4499): its question, and the roll less the die when
+ * the die is among the rolls.
+ */
+function sourceDamageRollPenalty(
+  input: LaterSpellDamageInput,
+  rolls: readonly BattleRolledDiceFill[],
+) {
+  const { state, damageRoll, fill } = input;
+  const source =
+    damageRoll.source === null
+      ? undefined
+      : state.combatants.get(damageRoll.source.sourceCombatantId);
+  const { damageType } = damageRoll.damage;
+  const own = addDamageAmountForType(
+    new Map(),
+    damageType,
+    laterSpellRolledDamage(state, damageRoll, fill).rolledDamage,
+  );
+  const { roll, result } = applySourceDamageRollPenaltyFromRolls(
+    source,
+    own,
+    fill.holeId,
+    rolls,
+  );
+  return {
+    hole: sourceDamageRollPenaltyRollHoleForDamageRoll(
+      source,
+      own,
+      fill.holeId,
+    ),
+    roll,
+    result,
+    rolledDamage: (result.tag === "ok" ? result.damageByType : own).get(
+      damageType,
+    ),
+  };
+}
+
 /** Damage the creature takes, and the Resistance spell it used on it. */
 export type LoweredDamageTaken = DamageTaken & {
   readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
@@ -304,13 +347,13 @@ export type LoweredDamageTaken = DamageTaken & {
  * the creature's own defences. Its save changes the spell's own damage and
  * leaves the curses' alone.
  */
-function laterSpellDamageByType(input: LaterSpellDamageInput) {
+function laterSpellDamageByType(
+  input: LaterSpellDamageInput,
+  rolls: readonly BattleRolledDiceFill[],
+) {
   const { state, damageRoll, afterSave } = input;
-  const { rolledDamage, curseDamage } = laterSpellRolledDamage(
-    state,
-    damageRoll,
-    input.fill,
-  );
+  const { curseDamage } = laterSpellRolledDamage(state, damageRoll, input.fill);
+  const rolledDamage = sourceDamageRollPenalty(input, rolls).rolledDamage ?? 0;
   return damageByTypeWithCurseDamage(
     state,
     addDamageAmountForType(
@@ -331,10 +374,11 @@ type IncomingDamage = {
 
 const incomingLaterSpellDamage = (
   input: LaterSpellDamageInput,
+  rolls: readonly BattleRolledDiceFill[],
 ): IncomingDamage => ({
   state: input.state,
   target: input.target,
-  damageByType: laterSpellDamageByType(input),
+  damageByType: laterSpellDamageByType(input, rolls),
 });
 
 /**
@@ -366,14 +410,15 @@ function spellDamageReductionHoleFor(
     : turnSpellDamageReductionRollHole(input.state)(reduction);
 }
 
-/** The Resistance dice among a turn's or a move's answers. */
+/**
+ * The dice that lower a later damage among a turn's or a move's answers: the
+ * Ray of Enfeeblement 1d8 of the damage's source and the Resistance die of the
+ * creature it damages.
+ */
 export function spellDamageReductionRolls(
   fills: readonly BattleFill[],
 ): readonly BattleRolledDiceFill[] {
-  return fills.filter(
-    (fill): fill is BattleRolledDiceFill =>
-      fill.kind === "rolledDice" && isSpellDamageReductionRollFill(fill),
-  );
+  return fills.filter(isLoweringDieRollFill);
 }
 
 /** The die for this damage among the rolls, applied, else asked for. */
@@ -413,24 +458,27 @@ function loweredDamageTaken(
 }
 
 /**
- * Where a later damage stands with the creature's Resistance spell: nothing to
- * ask, its die still to ask, a wrong die, or the die answered.
+ * Where a later damage stands with the dice that lower it, an enfeebled
+ * source's 1d8 and then the creature's Resistance spell: nothing to ask, a die
+ * still to ask, a wrong die, or the dice answered.
  */
 export type LaterSpellDamageReductionStep =
   | { readonly tag: "none"; readonly holes: readonly [] }
-  | {
-      readonly tag: "needsHole";
-      readonly hole: BattleSpellDamageReductionRollHole;
-    }
+  | { readonly tag: "needsHole"; readonly hole: LoweringDieHole }
   | {
       readonly tag: "invalid";
-      readonly hole: BattleSpellDamageReductionRollHole;
+      readonly hole: LoweringDieHole;
       readonly issue: string;
     }
   | {
       readonly tag: "answered";
-      readonly holes: readonly [BattleSpellDamageReductionRollHole];
+      readonly holes: readonly [LoweringDieHole, ...LoweringDieHole[]];
     };
+
+/** A die that lowers a later damage: the source's 1d8 or the creature's d4. */
+export type LoweringDieHole =
+  | BattleSourceDamageRollPenaltyRollHole
+  | BattleSpellDamageReductionRollHole;
 
 /**
  * The die that the creature's Resistance spell rolls against this damage, if
@@ -461,10 +509,83 @@ function spellDamageReductionStep(
       };
 }
 
+/**
+ * The dice that lower a later damage roll, in turn: the source's Ray of
+ * Enfeeblement 1d8 on the roll, then the creature's Resistance die on what is
+ * left of it.
+ */
 export function laterSpellDamageReductionStep(
   input: LaterSpellDamageInput & { readonly fills: readonly BattleFill[] },
 ): LaterSpellDamageReductionStep {
-  return spellDamageReductionStep(incomingLaterSpellDamage(input), input.fills);
+  const rolls = spellDamageReductionRolls(input.fills);
+  const penalty = sourceDamageRollPenaltyStep(input, rolls);
+  if (penalty.tag === "needsHole" || penalty.tag === "invalid") return penalty;
+  const reduction = spellDamageReductionStep(
+    incomingLaterSpellDamage(input, rolls),
+    input.fills,
+  );
+  if (penalty.tag === "none" || reduction.tag !== "answered")
+    return reduction.tag === "none" ? penalty : reduction;
+  return { tag: "answered", holes: [penalty.holes[0], reduction.holes[0]] };
+}
+
+/**
+ * The source's 1d8 alone, for a damage whose creature's Resistance die another
+ * damage of the same turn takes.
+ */
+export function laterSpellDamagePenaltyStep(
+  input: LaterSpellDamageInput & { readonly fills: readonly BattleFill[] },
+): LaterSpellDamageReductionStep {
+  return sourceDamageRollPenaltyStep(
+    input,
+    spellDamageReductionRolls(input.fills),
+  );
+}
+
+/** The question for the creature's Resistance die in this step, if any. */
+export function spellDamageReductionHoleOf(
+  step: LaterSpellDamageReductionStep,
+): BattleSpellDamageReductionRollHole | undefined {
+  const holes: readonly LoweringDieHole[] =
+    step.tag === "answered" || step.tag === "none" ? step.holes : [step.hole];
+  return holes.find(
+    (hole): hole is BattleSpellDamageReductionRollHole =>
+      "spellDamageReduction" in hole,
+  );
+}
+
+/** The first roll for each answered die of this step. */
+export function answeredLoweringDice(
+  step: LaterSpellDamageReductionStep,
+  rolls: readonly BattleRolledDiceFill[],
+): readonly BattleRolledDiceFill[] {
+  if (step.tag !== "answered") return [];
+  return step.holes.flatMap((hole) => {
+    const roll = rolls.find((candidate) => candidate.holeId === hole.holeId);
+    return roll === undefined ? [] : [roll];
+  });
+}
+
+function sourceDamageRollPenaltyStep(
+  input: LaterSpellDamageInput,
+  rolls: readonly BattleRolledDiceFill[],
+): LaterSpellDamageReductionStep {
+  const { hole, roll, result } = sourceDamageRollPenalty(input, rolls);
+  if (hole === null) return { tag: "none", holes: [] };
+  if (roll === undefined) return { tag: "needsHole", hole };
+  if (rolls.filter((die) => die.holeId === hole.holeId).length > 1)
+    return {
+      tag: "invalid",
+      hole,
+      issue: "Source damage roll penalty roll was filled twice.",
+    };
+  return result.tag === "ok"
+    ? { tag: "answered", holes: [hole] }
+    : {
+        tag: "invalid",
+        hole,
+        issue: damageRollAdjustmentRefusal(result, LOWERING_DIE_MISMATCH),
+      };
 }
 
 /**
@@ -478,7 +599,7 @@ export function laterSpellDamage(
   },
 ): LoweredDamageTaken {
   return loweredDamageTaken(
-    incomingLaterSpellDamage(input),
+    incomingLaterSpellDamage(input, input.reductionRolls),
     input.reductionRolls,
   );
 }

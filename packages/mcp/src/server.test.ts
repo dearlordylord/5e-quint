@@ -12511,12 +12511,9 @@ function manifestPurchaseFills(
 
 function manifestLoadoutFills(): readonly CreationFill[] {
   return [
-    choiceFill(loadoutHoleId("armor_chain_mail", "armor"), "worn"),
-    choiceFill(loadoutHoleId("equipment_shield", "shield"), "wielded"),
-    choiceFill(
-      loadoutHoleId("weapon_longsword", "weapon"),
-      "wielded_one_handed",
-    ),
+    choiceFill(loadoutHoleId("armor"), "armor_chain_mail"),
+    choiceFill(loadoutHoleId("shield"), "equipment_shield"),
+    choiceFill(loadoutHoleId("weapon"), "weapon_longsword:one_handed"),
   ];
 }
 
@@ -12646,9 +12643,9 @@ function createAndFinalizePaladinCriminalThroughTools(
   expect(
     discoveredLoadout.holes.map((hole: CreationHole) => hole.holeId),
   ).toEqual([
-    loadoutHoleId("armor_chain_mail", "armor"),
-    loadoutHoleId("equipment_shield", "shield"),
-    loadoutHoleId("weapon_longsword", "weapon"),
+    loadoutHoleId("armor"),
+    loadoutHoleId("shield"),
+    loadoutHoleId("weapon"),
   ]);
   fillThroughTool(root, draftId, 3, manifestLoadoutFills());
   return readPayload(handleToolCall(root, "finalize_character", { draftId }));

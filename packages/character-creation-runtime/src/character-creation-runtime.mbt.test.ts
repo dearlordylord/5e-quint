@@ -26,7 +26,6 @@ import {
   draftRevision,
   fillCreationHoles,
   finalizeCharacterDraft,
-  loadoutEquipmentUnitId,
   loadoutSourceHoleIdText,
   startingClassUnitId,
   type CharacterDraft,
@@ -53,14 +52,6 @@ const unitLibrary = unitCatalogResult.catalog;
 const fighter = authoredUnitId("class_fighter");
 const wizard = authoredUnitId("class_wizard");
 
-function loadoutEquipmentUnitIdRight(value: string) {
-  const result = loadoutEquipmentUnitId(authoredUnitId(value));
-  if (Result.isFailure(result)) {
-    throw new Error(`Invalid MBT loadout equipment Unit id: ${value}`);
-  }
-  return result.success;
-}
-
 type DraftProjection = {
   readonly revision: number;
   readonly progression: ProgressionSelectionProjection;
@@ -82,6 +73,7 @@ type DraftProjection = {
   readonly loadoutArmor: boolean;
   readonly loadoutShield: boolean;
   readonly loadoutWeapon: boolean;
+  readonly loadoutWeaponTwoHanded: boolean;
 };
 type ProgressionSelectionProjection =
   | "NoProgression"
@@ -170,6 +162,7 @@ const quintDraftSchema = z.object({
   loadoutArmor: z.boolean(),
   loadoutShield: z.boolean(),
   loadoutWeapon: z.boolean(),
+  loadoutWeaponTwoHanded: z.boolean(),
 });
 
 const quintStateSchema = z.object({
@@ -412,9 +405,9 @@ const holeIds = {
   HBackgroundEquipment:
     "cc:unit-source:u:18:background_soldier:c:background_equipment_choice",
   HEquipmentPurchase: "cc:unit-source:u:13:class_fighter:c:equipment_purchase",
-  HLoadoutArmor: "cc:loadout-source:e:16:armor_chain_mail:s:armor",
-  HLoadoutShield: "cc:loadout-source:e:16:equipment_shield:s:shield",
-  HLoadoutWeapon: "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+  HLoadoutArmor: "cc:loadout-source:s:armor",
+  HLoadoutShield: "cc:loadout-source:s:shield",
+  HLoadoutWeapon: "cc:loadout-source:s:weapon",
 } as const;
 
 assertUniqueHoleIds(holeIds);
@@ -608,9 +601,9 @@ function manifestLoadoutFills(
   holes: readonly CreationHole[],
 ): readonly CreationFill[] {
   return [
-    choiceFill(holes, "HLoadoutArmor", ["worn"]),
-    choiceFill(holes, "HLoadoutShield", ["wielded"]),
-    choiceFill(holes, "HLoadoutWeapon", ["wielded_one_handed"]),
+    choiceFill(holes, "HLoadoutArmor", ["armor_chain_mail"]),
+    choiceFill(holes, "HLoadoutShield", ["equipment_shield"]),
+    choiceFill(holes, "HLoadoutWeapon", ["weapon_longsword:one_handed"]),
   ];
 }
 
@@ -618,8 +611,18 @@ function mixedPositiveCurrencyManifestLoadoutFills(
   holes: readonly CreationHole[],
 ): readonly CreationFill[] {
   return [
-    choiceFill(holes, "HLoadoutArmor", ["worn"]),
-    choiceFillForLoadout(holes, "weapon_quarterstaff", ["wielded_one_handed"]),
+    choiceFill(holes, "HLoadoutArmor", ["armor_chain_mail"]),
+    choiceFill(holes, "HLoadoutWeapon", ["weapon_quarterstaff:one_handed"]),
+  ];
+}
+
+function twoHandedWeaponBesideShieldFills(
+  holes: readonly CreationHole[],
+): readonly CreationFill[] {
+  return [
+    choiceFill(holes, "HLoadoutArmor", ["armor_chain_mail"]),
+    choiceFill(holes, "HLoadoutShield", ["equipment_shield"]),
+    choiceFill(holes, "HLoadoutWeapon", ["weapon_longsword:two_handed"]),
   ];
 }
 
@@ -636,6 +639,7 @@ const driverSchema = {
   doFillMixedPositiveCurrencyManifestPurchase: {},
   doFillManifestLoadout: {},
   doFillMixedPositiveCurrencyManifestLoadout: {},
+  doRejectTwoHandedWeaponBesideShield: {},
   doRejectStaleInitialManifest: {},
   doRejectDuplicateLanguage: {},
   doRejectDuplicateFill: {},
@@ -715,6 +719,8 @@ function createCharacterCreationDriver() {
           draft.revision,
           mixedPositiveCurrencyManifestLoadoutFills(holes),
         ),
+      doRejectTwoHandedWeaponBesideShield: () =>
+        submit(draft.revision, twoHandedWeaponBesideShieldFills(holes)),
       doRejectStaleInitialManifest: () =>
         submit(draftRevision(999), initialManifestFills(holes)),
       doRejectDuplicateLanguage: () =>
@@ -733,7 +739,7 @@ function createCharacterCreationDriver() {
         submit(draft.revision, closedInitialProgressionHoleFills()),
       doRejectUnknownLoadoutArmor: () =>
         submit(draft.revision, [
-          choiceFillForKnownProtocolHole("HLoadoutArmor", ["worn"]),
+          choiceFillForKnownProtocolHole("HLoadoutArmor", ["armor_chain_mail"]),
         ]),
       getState: () => ({
         draft: projectDraft(draft),
@@ -779,37 +785,8 @@ function choiceFillForKnownProtocolHole(
     // This rejection case intentionally targets a valid protocol hole before
     // it is open, so it cannot derive the id from current hole discovery.
     holeId: creationHoleId(
-      loadoutSourceHoleIdText({
-        tag: "loadout",
-        equipmentUnitId: loadoutEquipmentUnitIdRight("armor_chain_mail"),
-        slot: "armor",
-      }),
+      loadoutSourceHoleIdText({ tag: "loadout", slot: "armor" }),
     ),
-    optionIds: optionIds.map(creationChoiceOptionId),
-  };
-}
-
-function choiceFillForLoadout(
-  holes: readonly CreationHole[],
-  equipmentUnitId: string,
-  optionIds: readonly string[],
-): CreationFill {
-  const hole = holes.find(
-    (candidate) =>
-      candidate.kind === "choice" &&
-      candidate.source.tag === "loadout" &&
-      String(candidate.source.equipmentUnitId) === equipmentUnitId &&
-      candidate.source.slot === "weapon",
-  );
-  if (hole == null) {
-    throw new Error(
-      `Expected open weapon loadout hole for ${equipmentUnitId}.`,
-    );
-  }
-
-  return {
-    kind: "choice",
-    holeId: hole.holeId,
     optionIds: optionIds.map(creationChoiceOptionId),
   };
 }
@@ -882,6 +859,12 @@ function projectDraft(draft: CharacterDraft): DraftProjection {
     loadoutArmor: hasChoice(selections.choices, "loadout_armor"),
     loadoutShield: hasChoice(selections.choices, "loadout_shield"),
     loadoutWeapon: hasChoice(selections.choices, "loadout_weapon"),
+    loadoutWeaponTwoHanded: selections.choices.some(
+      (choice) =>
+        choice.kind === "loadout" &&
+        choice.source.slot === "weapon" &&
+        String(choice.options[0].optionId).endsWith(":two_handed"),
+    ),
   };
 }
 
@@ -1017,6 +1000,7 @@ type AcceptedFillBatchStep = {
 type RejectedFillBatchStep = {
   readonly name: keyof Pick<
     typeof driverSchema,
+    | "doRejectTwoHandedWeaponBesideShield"
     | "doRejectStaleInitialManifest"
     | "doRejectDuplicateLanguage"
     | "doRejectDuplicateFill"
@@ -1041,14 +1025,6 @@ type RejectedFillBatchStep = {
 function holeVariantForId(holeId: string): HoleVariant {
   const entry = Object.entries(holeIds).find(([, id]) => id === holeId);
   if (entry == null) {
-    // Loadout holes retain the selected equipment Unit in their authored
-    // source, so all supported weapon selections share this model variant.
-    if (
-      holeId.startsWith("cc:loadout-source:") &&
-      holeId.endsWith(":s:weapon")
-    ) {
-      return "HLoadoutWeapon";
-    }
     throw new Error(`Unmapped creation hole id in MBT: ${holeId}`);
   }
 
@@ -1062,15 +1038,7 @@ function openHoleVariants(
   if (new Set(holeIdTexts).size !== holeIdTexts.length) {
     throw new Error("The runtime offered the same creation hole twice.");
   }
-  // The runtime offers one hole per owned weapon, and one choice closes the
-  // slot. The model has one hole for the whole weapon slot.
-  const variants = holeIdTexts.map(holeVariantForId);
-  return variants
-    .filter(
-      (variant, index) =>
-        variant !== "HLoadoutWeapon" || variants.indexOf(variant) === index,
-    )
-    .sort();
+  return holeIdTexts.map(holeVariantForId).sort();
 }
 
 const standaloneAcceptedFillBatchSteps = [
@@ -1100,6 +1068,17 @@ const mixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps = [
     fills: mixedPositiveCurrencyManifestLoadoutFills,
   },
 ] as const satisfies ReadonlyArray<AcceptedFillBatchStep>;
+
+const reverseMixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps =
+  [
+    { name: "doFillInitialManifest", fills: initialManifestFills },
+    {
+      name: "doFillReverseMixedPositiveCurrencyManifestChoices",
+      fills: reverseMixedPositiveCurrencyManifestChoiceFills,
+    },
+    { name: "doFillManifestPurchase", fills: manifestPurchaseFills },
+    { name: "doFillManifestLoadout", fills: manifestLoadoutFills },
+  ] as const satisfies ReadonlyArray<AcceptedFillBatchStep>;
 
 const mixedPositiveCurrencyManifestOverBudgetFillBatchSteps = [
   { name: "doFillInitialManifest", fills: initialManifestFills },
@@ -1136,7 +1115,36 @@ function initialChoicesAcceptedState(): {
   return { draft: result.draft, holes: result.holes };
 }
 
+function manifestPurchasedState(): {
+  readonly draft: CharacterDraft;
+  readonly holes: readonly CreationHole[];
+} {
+  return manifestToFinalizationAcceptedFillBatchSteps
+    .slice(0, -1)
+    .reduce((state, step) => {
+      const result = fillCreationHoles({
+        draft: state.draft,
+        fills: step.fills(state.holes),
+        expectedRevision: state.draft.revision,
+        unitLibrary,
+      });
+      if (result.tag !== "accepted") {
+        throw new Error(`${step.name} fixture must be accepted.`);
+      }
+      return { draft: result.draft, holes: result.holes };
+    }, initialDraftState());
+}
+
 const rejectedFillBatchSteps: ReadonlyArray<RejectedFillBatchStep> = [
+  {
+    name: "doRejectTwoHandedWeaponBesideShield",
+    fills: twoHandedWeaponBesideShieldFills,
+    expectedBatchIssueCodes: [],
+    expectedFillIssues: [
+      { fillIndex: 2, hole: "HLoadoutWeapon", code: "invalidChoice" },
+    ],
+    prepare: manifestPurchasedState,
+  },
   {
     name: "doRejectStaleInitialManifest",
     expectedRevision: () => draftRevision(999),
@@ -1197,7 +1205,9 @@ const rejectedFillBatchSteps: ReadonlyArray<RejectedFillBatchStep> = [
   },
   {
     name: "doRejectUnknownLoadoutArmor",
-    fills: () => [choiceFillForKnownProtocolHole("HLoadoutArmor", ["worn"])],
+    fills: () => [
+      choiceFillForKnownProtocolHole("HLoadoutArmor", ["armor_chain_mail"]),
+    ],
     expectedBatchIssueCodes: [],
     expectedFillIssues: [
       { fillIndex: 0, hole: "HLoadoutArmor", code: "unknownHole" },
@@ -1280,6 +1290,7 @@ describe("Character creation runtime MBT", () => {
 
     for (const steps of [
       mixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps,
+      reverseMixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps,
       mixedPositiveCurrencyManifestOverBudgetFillBatchSteps,
     ]) {
       const mixedDraft = newDraft();
@@ -1297,10 +1308,9 @@ describe("Character creation runtime MBT", () => {
           unitLibrary,
         }).tag,
       ).toBe(
-        steps ===
-          mixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps
-          ? "ready"
-          : "invalid",
+        steps === mixedPositiveCurrencyManifestOverBudgetFillBatchSteps
+          ? "invalid"
+          : "ready",
       );
     }
   });

@@ -59,14 +59,20 @@ const COVERAGE_REPORTERS = [
 
 // CI runs the coverage gate as parallel jobs, one per shard. Each production
 // package names its shard in PACKAGE_POLICIES; the groups balance measured
-// wall time (2026-12-25: MCP 33 to 55 minutes, Opaque Oracle about 5, the
-// others less than MCP). Local `pnpm coverage` still runs every shard.
+// wall time (2026-12-30: MCP 63 to 75 minutes as one job, Opaque Oracle about 5,
+// the others less than MCP). Local `pnpm coverage` still runs every shard.
 const COVERAGE_SHARDS = Object.freeze([
   "surface",
   "mcp",
   "opaque-oracle",
   "runtimes-and-libraries",
 ]);
+
+// Shards whose suite CI runs in this many parts, each on its own runner. The
+// coverage floors then apply to the merged parts, never to one part. The
+// workflow reads the numbers from here.
+const COVERAGE_SHARD_PARTS = Object.freeze({ mcp: 3 });
+const COVERAGE_PARTS_DIRECTORY = "coverage-parts";
 
 // Every production package must appear here. Library coverage floors are
 // temporary non-regression ratchets remeasured with Vitest 4.1.11 and
@@ -852,6 +858,42 @@ function coverageArguments(coverage, workers = coverageWorkers(process.env)) {
   ];
 }
 
+function coveragePartFile({ index, count }) {
+  return `blob-${index}-${count}.json`;
+}
+
+/** The whole run's arguments without its floors, for one part of the files. */
+function coveragePartArguments(
+  coverage,
+  part,
+  workers = coverageWorkers(process.env),
+) {
+  return [
+    ...coverageArguments(coverage, workers).filter(
+      (argument) => !argument.startsWith("--coverage.thresholds."),
+    ),
+    `--shard=${part.index}/${part.count}`,
+    "--reporter=default",
+    // Naming a reporter turns off Vitest's own choice of this one in CI.
+    ...(process.env.GITHUB_ACTIONS === "true"
+      ? ["--reporter=github-actions"]
+      : []),
+    "--reporter=blob",
+    `--outputFile.blob=${COVERAGE_PARTS_DIRECTORY}/${coveragePartFile(part)}`,
+  ];
+}
+
+/** The whole run's arguments, floors included, over the parts' results. */
+function coverageMergeArguments(
+  coverage,
+  workers = coverageWorkers(process.env),
+) {
+  return [
+    ...coverageArguments(coverage, workers),
+    `--merge-reports=${COVERAGE_PARTS_DIRECTORY}`,
+  ];
+}
+
 function coverageEnvironment(environment = process.env) {
   return {
     ...environment,
@@ -1007,19 +1049,60 @@ function coverageFailureDiagnostics(
   return `${output.join("\n")}\n`;
 }
 
-function parseCoverageShard(args) {
-  if (args.length === 0) return undefined;
+const COVERAGE_USAGE =
+  "Usage: workspace-quality-harness.mjs coverage [--shard <coverage-shard> [--part <index>/<count>]]";
+
+function requireCoverageShard(shard) {
+  if (!COVERAGE_SHARDS.includes(shard)) {
+    throw new Error(
+      `Unknown coverage shard ${JSON.stringify(shard)}. Choose one of: ${COVERAGE_SHARDS.join(", ")}.`,
+    );
+  }
+  return shard;
+}
+
+/** The shards CI runs in one job each. */
+function wholeCoverageShards() {
+  return COVERAGE_SHARDS.filter((shard) => !(shard in COVERAGE_SHARD_PARTS));
+}
+
+function coveragePartNames(shard) {
+  const count = COVERAGE_SHARD_PARTS[shard];
+  if (count === undefined) {
+    throw new Error(`Coverage shard ${shard} does not run in parts.`);
+  }
+  return Array.from({ length: count }, (_, index) => `${index + 1}/${count}`);
+}
+
+function parseCoverageArguments(args) {
+  if (args.length === 0) return {};
+  if (![2, 4].includes(args.length) || args[0] !== "--shard") {
+    throw new Error(COVERAGE_USAGE);
+  }
+  const shard = requireCoverageShard(args[1]);
+  if (args.length === 2) return { shard };
+  if (args[2] !== "--part") throw new Error(COVERAGE_USAGE);
+  const names = coveragePartNames(shard);
+  if (!names.includes(args[3])) {
+    throw new Error(
+      `Unknown part ${JSON.stringify(args[3])} of coverage shard ${shard}. Choose one of: ${names.join(", ")}.`,
+    );
+  }
+  return {
+    shard,
+    part: { index: names.indexOf(args[3]) + 1, count: names.length },
+  };
+}
+
+function parsePartedCoverageShard(command, args) {
   if (args.length !== 2 || args[0] !== "--shard") {
     throw new Error(
-      "Usage: workspace-quality-harness.mjs coverage [--shard <coverage-shard>]",
+      `Usage: workspace-quality-harness.mjs ${command} --shard <coverage-shard>`,
     );
   }
-  if (!COVERAGE_SHARDS.includes(args[1])) {
-    throw new Error(
-      `Unknown coverage shard ${JSON.stringify(args[1])}. Choose one of: ${COVERAGE_SHARDS.join(", ")}.`,
-    );
-  }
-  return args[1];
+  const shard = requireCoverageShard(args[1]);
+  coveragePartNames(shard);
+  return shard;
 }
 
 function coverageShardPackages(shard, policies = PACKAGE_POLICIES) {
@@ -1041,29 +1124,105 @@ function coverageShardIssues(policies = PACKAGE_POLICIES) {
     ...COVERAGE_SHARDS.filter(
       (shard) => coverageShardPackages(shard, policies).length === 0,
     ).map((shard) => `coverage shard ${shard} has no packages`),
+    // A part would be held to floors that its own Vitest config sets.
+    ...Object.entries(policies)
+      .filter(
+        ([, policy]) =>
+          policy.coverageShard in COVERAGE_SHARD_PARTS &&
+          policy.coverage === "packageConfig",
+      )
+      .map(
+        ([packageName, policy]) =>
+          `${packageName}: coverage shard ${policy.coverageShard} runs in parts, so its floors must be in PACKAGE_POLICIES`,
+      ),
   ];
+}
+
+/** Runs the gate's Vitest command; its floors, if it has any, decide too. */
+function requireCoverageRun(packageName, packageDirectory, coverage, args) {
+  const result = run("pnpm", args, {
+    cwd: packageDirectory,
+    env: coverageEnvironment(),
+  });
+  if (result.status !== 0) {
+    process.stderr.write(
+      coverageFailureDiagnostics(packageName, packageDirectory, coverage),
+    );
+    throw new Error(`${packageName} coverage gate failed.`);
+  }
+}
+
+function runCoveragePart(packageName, packageDirectory, coverage, part) {
+  // A run that dies must not leave an earlier result to merge.
+  rmSync(
+    join(packageDirectory, COVERAGE_PARTS_DIRECTORY, coveragePartFile(part)),
+    { force: true },
+  );
+  const result = run("pnpm", coveragePartArguments(coverage, part), {
+    cwd: packageDirectory,
+    env: coverageEnvironment(),
+  });
+  if (result.status !== 0) {
+    throw new Error(
+      `${packageName} coverage part ${part.index}/${part.count} failed.`,
+    );
+  }
+}
+
+/** Vitest merges whatever files it finds, so a lost part must fail here. */
+function requireCoverageParts(packageName, packageDirectory, count) {
+  const directory = join(packageDirectory, COVERAGE_PARTS_DIRECTORY);
+  const expected = Array.from({ length: count }, (_, index) =>
+    coveragePartFile({ index: index + 1, count }),
+  );
+  const found = existsSync(directory) ? readdirSync(directory) : [];
+  const { missing, stale } = inventoryIssues(expected, found);
+  if (missing.length > 0 || stale.length > 0) {
+    throw new Error(
+      `${packageName} coverage parts in ${directory} are incomplete. Missing: ${missing.join(", ") || "none"}; unexpected: ${stale.join(", ") || "none"}.`,
+    );
+  }
+}
+
+function mergeCoverageParts(packageName, packageDirectory, coverage, count) {
+  requireCoverageParts(packageName, packageDirectory, count);
+  requireCoverageRun(
+    packageName,
+    packageDirectory,
+    coverage,
+    coverageMergeArguments(coverage),
+  );
 }
 
 function checkCoverage(args = []) {
   checkInventory();
-  const shard = parseCoverageShard(args);
+  const { shard, part } = parseCoverageArguments(args);
   for (const packageName of coverageShardPackages(shard)) {
-    const policy = PACKAGE_POLICIES[packageName];
+    const { coverage } = PACKAGE_POLICIES[packageName];
     const packageDirectory = join(PACKAGE_ROOT, packageName);
-    const result = run("pnpm", coverageArguments(policy.coverage), {
-      cwd: packageDirectory,
-      env: coverageEnvironment(),
-    });
-    if (result.status !== 0) {
-      process.stderr.write(
-        coverageFailureDiagnostics(
-          packageName,
-          packageDirectory,
-          policy.coverage,
-        ),
+    if (part === undefined) {
+      requireCoverageRun(
+        packageName,
+        packageDirectory,
+        coverage,
+        coverageArguments(coverage),
       );
-      throw new Error(`${packageName} coverage gate failed.`);
+    } else {
+      runCoveragePart(packageName, packageDirectory, coverage, part);
     }
+  }
+}
+
+function checkMergedCoverage(args) {
+  checkInventory();
+  const shard = parsePartedCoverageShard("coverage:merge", args);
+  for (const packageName of coverageShardPackages(shard)) {
+    mergeCoverageParts(
+      packageName,
+      join(PACKAGE_ROOT, packageName),
+      PACKAGE_POLICIES[packageName].coverage,
+      COVERAGE_SHARD_PARTS[shard],
+    );
   }
 }
 
@@ -1173,19 +1332,42 @@ function deadlineSelfTest() {
   );
 }
 
-// The workflow job that runs each check CI defers out of the milestone job, and
-// the step that runs it. The self-test reads the deferred ids from the workflow
-// and requires each one's job to build first and to feed the quality gate.
+// The workflow jobs that run each check CI defers out of the milestone job, and
+// the step that runs it in each. The self-test reads the deferred ids from the
+// workflow and requires each job to feed the quality gate, and to build first
+// unless it only merges results.
 const DEFERRED_CHECK_JOBS = Object.freeze({
-  coverage: Object.freeze({
-    job: "coverage",
-    run: /^\s*run: pnpm coverage --shard \$\{\{ matrix\.shard \}\}\s*$/m,
-  }),
-  typecheck: Object.freeze({
-    job: "typecheck",
-    run: /^\s*run: pnpm typecheck\s*$/m,
-  }),
+  coverage: Object.freeze([
+    Object.freeze({
+      job: "coverage",
+      run: /^\s*run: pnpm coverage --shard \$\{\{ matrix\.shard \}\}\s*$/m,
+      builds: true,
+    }),
+    Object.freeze({
+      job: "coverage-parts",
+      run: /^\s*run: pnpm coverage --shard mcp --part \$\{\{ matrix\.part \}\}\s*$/m,
+      builds: true,
+    }),
+    Object.freeze({
+      job: "coverage-merge",
+      run: /^\s*run: pnpm coverage:merge --shard mcp\s*$/m,
+      builds: false,
+    }),
+  ]),
+  typecheck: Object.freeze([
+    Object.freeze({
+      job: "typecheck",
+      run: /^\s*run: pnpm typecheck\s*$/m,
+      builds: true,
+    }),
+  ]),
 });
+
+function deferredCheckJobs(deferred) {
+  return deferred.flatMap((id) =>
+    DEFERRED_CHECK_JOBS[id].map((check) => ({ id, ...check })),
+  );
+}
 
 // Splits a workflow's `jobs:` section into each job's text, keyed by job id.
 function workflowJobs(workflow) {
@@ -1215,7 +1397,7 @@ function assertDeferredChecksGated(workflow, deferred) {
   assert(gateNeeds, "The quality gate must list the jobs it needs.");
   for (const needed of [
     "quality",
-    ...deferred.map((id) => DEFERRED_CHECK_JOBS[id].job),
+    ...deferredCheckJobs(deferred).map(({ job }) => job),
   ]) {
     assert(
       gateNeeds.includes(needed),
@@ -1226,16 +1408,20 @@ function assertDeferredChecksGated(workflow, deferred) {
       `The quality gate must fail when the ${needed} job does not succeed.`,
     );
   }
-  for (const id of deferred) {
-    const { job, run } = DEFERRED_CHECK_JOBS[id];
+  for (const { id, job, run, builds } of deferredCheckJobs(deferred)) {
     const text = jobs.get(job);
     assert(
       text,
       `The quality workflow must run deferred ${id} in its ${job} job.`,
     );
+    assert.doesNotMatch(
+      text,
+      /^ {4}continue-on-error:/m,
+      `The ${job} job must not tolerate failure.`,
+    );
     const steps = text.split(/^ {6}- /m).slice(1);
     const requiredSteps = [
-      ["build", /^\s*run: pnpm build\s*$/m],
+      ...(builds ? [["build", /^\s*run: pnpm build\s*$/m]] : []),
       [id, run],
     ];
     for (const [label, command] of requiredSteps) {
@@ -1249,6 +1435,7 @@ function assertDeferredChecksGated(workflow, deferred) {
     }
     const checkStep = text.search(run);
     assert(checkStep >= 0, `The ${job} job must run the deferred ${id} check.`);
+    if (!builds) continue;
     const build = text.search(/^\s*run: pnpm build\s*$/m);
     assert(
       build >= 0 && build < checkStep,
@@ -1257,7 +1444,197 @@ function assertDeferredChecksGated(workflow, deferred) {
   }
 }
 
-function selfTest() {
+/** The merge job carries the shard's check name and refuses a failed part. */
+function assertCoveragePartsWorkflow(workflow) {
+  assert.deepEqual(
+    Object.keys(COVERAGE_SHARD_PARTS),
+    ["mcp"],
+    "The quality workflow has parts and merge jobs for the MCP shard only.",
+  );
+  assert.match(
+    workflow,
+    /node scripts\/workspace-quality-harness\.mjs coverage:parts --shard mcp\)/,
+    "The parts matrix must come from the harness's part list.",
+  );
+  const jobs = workflowJobs(workflow);
+  const parts = jobs.get("coverage-parts");
+  const merge = jobs.get("coverage-merge");
+  assert.match(
+    parts,
+    /^ {8}part: \$\{\{ fromJSON\(needs\.coverage-shards\.outputs\.mcp-parts\) \}\}$/m,
+  );
+  assert.match(merge, /^ {4}name: Coverage \(mcp\)$/m);
+  assert.match(
+    merge,
+    /^ {4}if: always\(\)$/m,
+    "The merge must fail, not be skipped, when a part fails.",
+  );
+  assert.match(merge, /^ {4}needs: coverage-parts$/m);
+  assert.match(
+    merge,
+    /^ {8}if: needs\.coverage-parts\.result != 'success'\n {8}run: \|\n(?: {10}.*\n)* {10}exit 1$/m,
+    "The merge job must fail when a part did not succeed.",
+  );
+  const directory = `packages/mcp/${COVERAGE_PARTS_DIRECTORY}`;
+  assert(
+    parts.includes(`path: ${directory}/\n`) &&
+      parts.includes("if-no-files-found: error"),
+    "Each part must upload its result.",
+  );
+  assert(
+    merge.includes(`path: ${directory}\n`) &&
+      merge.includes("merge-multiple: true"),
+    "The merge must download every part into one directory.",
+  );
+}
+
+/** Files as Vitest itself divides them for the arguments CI passes. */
+async function vitestTestFiles(packageDirectory, args) {
+  const { createVitest, parseCLI } = await import("vitest/node");
+  // `pnpm run test` puts these arguments after the package's `vitest run`.
+  assert.deepEqual(args.slice(0, 2), ["run", "test"]);
+  const { options } = parseCLI(["vitest", "run", ...args.slice(2)]);
+  const vitest = await createVitest("test", {
+    ...options,
+    root: packageDirectory,
+    watch: false,
+  });
+  try {
+    const all = await vitest.globTestSpecifications();
+    const { shard, sequence } = vitest.config;
+    const selected =
+      shard === undefined
+        ? all
+        : await new sequence.sequencer(vitest).shard(all);
+    return selected.map(({ moduleId }) => moduleId);
+  } finally {
+    await vitest.close();
+  }
+}
+
+async function coveragePartsPartitionSelfTest() {
+  for (const [shard, count] of Object.entries(COVERAGE_SHARD_PARTS)) {
+    for (const packageName of coverageShardPackages(shard)) {
+      const { coverage } = PACKAGE_POLICIES[packageName];
+      const directory = join(PACKAGE_ROOT, packageName);
+      const whole = await vitestTestFiles(
+        directory,
+        coverageArguments(coverage),
+      );
+      const parts = [];
+      for (let index = 1; index <= count; index += 1) {
+        const part = await vitestTestFiles(
+          directory,
+          coveragePartArguments(coverage, { index, count }),
+        );
+        assert(part.length > 0 && part.length < whole.length);
+        parts.push(...part);
+      }
+      assert.deepEqual(
+        parts.sort(),
+        whole.sort(),
+        `Every ${packageName} test file must be in exactly one coverage part.`,
+      );
+    }
+  }
+}
+
+function coveragePartsMergeSelfTest(fixtureRoot) {
+  const name = "coverage-parts-fixture";
+  const directory = join(fixtureRoot, name);
+  const source = join(directory, "src");
+  mkdirSync(source, { recursive: true });
+  writeFileSync(
+    join(directory, "package.json"),
+    JSON.stringify({ private: true, scripts: { test: "vitest run" } }),
+  );
+  writeFileSync(
+    join(source, "sign.ts"),
+    [
+      "export function sign(value: number): string {",
+      '  if (value > 0) return "positive";',
+      '  if (value < 0) return "negative";',
+      '  return "zero";',
+      "}",
+      "",
+    ].join("\n"),
+  );
+  writeFileSync(
+    join(source, "unimported.ts"),
+    "export const unimported = () => 1;\n",
+  );
+  // Each file covers another statement, so no part reaches the merged coverage.
+  const cases = [
+    [1, "positive"],
+    [-1, "negative"],
+    [0, "zero"],
+  ];
+  for (const [value, expected] of cases) {
+    writeFileSync(
+      join(source, `${expected}.test.ts`),
+      [
+        'import { expect, test } from "vitest";',
+        'import { sign } from "./sign.ts";',
+        `test("${expected}", () => expect(sign(${value})).toBe("${expected}"));`,
+        "",
+      ].join("\n"),
+    );
+  }
+  const totals = () =>
+    readCoverageReport(directory, COVERAGE_SUMMARY_REPORT).total;
+  const noFloor = { lines: 0, statements: 0, functions: 0, branches: 0 };
+  requireCoverageRun(name, directory, noFloor, coverageArguments(noFloor));
+  const whole = totals();
+  assert(whole.statements.pct > 0 && whole.statements.pct < 100);
+  const floors = Object.fromEntries(
+    Object.keys(noFloor).map((metric) => [metric, whole[metric].pct]),
+  );
+  const count = cases.length;
+  const runPart = (index) =>
+    runCoveragePart(name, directory, floors, { index, count });
+  const merge = (coverage) =>
+    mergeCoverageParts(name, directory, coverage, count);
+  for (let index = 1; index < count; index += 1) {
+    runPart(index);
+    assert(
+      totals().statements.covered < whole.statements.covered,
+      "A part below the floors must still pass.",
+    );
+  }
+  assert.throws(() => merge(floors), /Missing: blob-3-3\.json/);
+  runPart(count);
+  merge(floors);
+  assert.deepEqual(totals(), whole, "Merged parts must equal the whole run.");
+  for (const metric of Object.keys(floors)) {
+    assert.throws(
+      () => merge({ ...floors, [metric]: floors[metric] + 0.01 }),
+      /coverage gate failed/,
+      `The merge must apply the ${metric} floor.`,
+    );
+  }
+  const extra = join(directory, COVERAGE_PARTS_DIRECTORY, "blob-1-2.json");
+  writeFileSync(extra, "");
+  assert.throws(() => merge(floors), /unexpected: blob-1-2\.json/);
+  rmSync(extra);
+  // A failed test turns its part red; its result must not merge to green.
+  writeFileSync(
+    join(source, "zero.test.ts"),
+    'import { test } from "vitest";\ntest("fails", () => { throw new Error("fixture failure"); });\n',
+  );
+  let failedParts = 0;
+  for (let index = 1; index <= count; index += 1) {
+    try {
+      runPart(index);
+    } catch (error) {
+      assert.match(error.message, /coverage part \d\/3 failed/);
+      failedParts += 1;
+    }
+  }
+  assert.equal(failedParts, 1);
+  assert.throws(() => merge(noFloor), /coverage gate failed/);
+}
+
+async function selfTest() {
   const workflowControls = run(process.execPath, [
     "--test",
     "scripts/verification-workflow.test.mjs",
@@ -1348,9 +1725,20 @@ function selfTest() {
     "Every check the workflow defers must have its own job, and only those.",
   );
   assertDeferredChecksGated(qualityWorkflow, ciDeferred);
+  assertCoveragePartsWorkflow(qualityWorkflow);
+  for (const { job } of deferredCheckJobs(ciDeferred)) {
+    const condition = `needs.${job}.result != 'success'`;
+    const ungated = qualityWorkflow.replace(/^ {2}quality-gate:[^]*/m, (gate) =>
+      gate.replace(condition, "false"),
+    );
+    assert.throws(
+      () => assertDeferredChecksGated(ungated, ciDeferred),
+      new RegExp(`must fail when the ${job} job does not succeed`),
+    );
+  }
   const requiredCommands = [
     /^\s*run: pnpm build\s*$/m,
-    ...ciDeferred.map((id) => DEFERRED_CHECK_JOBS[id].run),
+    ...deferredCheckJobs(ciDeferred).map((check) => check.run),
   ];
   for (const command of requiredCommands) {
     for (const setting of [
@@ -1504,12 +1892,45 @@ function selfTest() {
   ]) {
     assert.throws(() => parseQualityMilestoneArguments(malformed));
   }
-  assert.equal(parseCoverageShard([]), undefined);
-  assert.equal(parseCoverageShard(["--shard", "surface"]), "surface");
-  assert.throws(() => parseCoverageShard(["--shard"]));
+  assert.deepEqual(parseCoverageArguments([]), {});
+  assert.deepEqual(parseCoverageArguments(["--shard", "surface"]), {
+    shard: "surface",
+  });
+  assert.deepEqual(
+    parseCoverageArguments(["--shard", "mcp", "--part", "2/3"]),
+    { shard: "mcp", part: { index: 2, count: 3 } },
+  );
+  for (const [malformed, message] of [
+    [["--shard"], /Usage:/u],
+    [["--shard", "mcp", "--part"], /Usage:/u],
+    [["--shard", "everything"], /Unknown coverage shard "everything"/u],
+    [["--shard", "mcp", "--part", "4/3"], /Unknown part "4\/3"/u],
+    [["--shard", "mcp", "--part", "1/2"], /Unknown part "1\/2"/u],
+    [["--shard", "surface", "--part", "1/3"], /does not run in parts/u],
+  ]) {
+    assert.throws(() => parseCoverageArguments(malformed), message);
+  }
+  assert.equal(
+    parsePartedCoverageShard("coverage:merge", ["--shard", "mcp"]),
+    "mcp",
+  );
   assert.throws(
-    () => parseCoverageShard(["--shard", "everything"]),
-    /Unknown coverage shard "everything"/u,
+    () => parsePartedCoverageShard("coverage:merge", ["--shard", "surface"]),
+    /does not run in parts/u,
+  );
+  assert.deepEqual(
+    [...wholeCoverageShards(), ...Object.keys(COVERAGE_SHARD_PARTS)].sort(),
+    [...COVERAGE_SHARDS].sort(),
+    "CI must run every coverage shard, whole or in parts.",
+  );
+  assert.deepEqual(
+    coverageShardIssues({
+      ...PACKAGE_POLICIES,
+      mcp: { ...PACKAGE_POLICIES.mcp, coverage: "packageConfig" },
+    }),
+    [
+      "mcp: coverage shard mcp runs in parts, so its floors must be in PACKAGE_POLICIES",
+    ],
   );
   assert.deepEqual(coverageShardIssues(), []);
   const shardedPackages = COVERAGE_SHARDS.flatMap((shard) =>
@@ -1977,9 +2398,11 @@ function selfTest() {
     assert.match(diagnostics, /COVERAGE DIAGNOSTICS coverage-fixture/);
     assert.match(diagnostics, /Uncovered lines:/);
     assert.match(diagnostics, /src\/unimported\.ts: 1/);
+    coveragePartsMergeSelfTest(fixtureRoot);
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
   }
+  await coveragePartsPartitionSelfTest();
   for (const policy of Object.values(PACKAGE_POLICIES)) {
     if (policy.coverage !== "packageConfig") {
       const args = coverageArguments(policy.coverage);
@@ -2015,7 +2438,7 @@ if (
 ) {
   try {
     const command = process.argv[2];
-    if (command === "--self-test") selfTest();
+    if (command === "--self-test") await selfTest();
     else if (command === "--deadline-self-test") deadlineSelfTest();
     else if (command === "inventory") checkInventory();
     else if (command === "circular") checkCircularDependencies();
@@ -2025,7 +2448,13 @@ if (
     else if (command === "duplication") checkDuplication();
     else if (command === "coverage") checkCoverage(process.argv.slice(3));
     else if (command === "coverage:shards")
-      process.stdout.write(`${JSON.stringify(COVERAGE_SHARDS)}\n`);
+      process.stdout.write(`${JSON.stringify(wholeCoverageShards())}\n`);
+    else if (command === "coverage:parts")
+      process.stdout.write(
+        `${JSON.stringify(coveragePartNames(parsePartedCoverageShard(command, process.argv.slice(3))))}\n`,
+      );
+    else if (command === "coverage:merge")
+      checkMergedCoverage(process.argv.slice(3));
     else if (command === "coverage:diagnose")
       runCoverageDiagnostic(process.argv.slice(3));
     else if (command === "milestone") runQualityMilestone();
@@ -2034,7 +2463,7 @@ if (
       inspectQualityReceipt(process.argv.slice(3));
     else {
       throw new Error(
-        "Usage: workspace-quality-harness.mjs --self-test|--deadline-self-test|inventory|circular|complexity|complexity:prune|duplication|coverage [--shard <coverage-shard>]|coverage:shards|coverage:diagnose --package <production-package>|milestone [--collect-all] [--defer <ids>]|repair --checks <ids>|receipt --receipt <file> --checks <ids>",
+        "Usage: workspace-quality-harness.mjs --self-test|--deadline-self-test|inventory|circular|complexity|complexity:prune|duplication|coverage [--shard <coverage-shard> [--part <index>/<count>]]|coverage:shards|coverage:parts --shard <coverage-shard>|coverage:merge --shard <coverage-shard>|coverage:diagnose --package <production-package>|milestone [--collect-all] [--defer <ids>]|repair --checks <ids>|receipt --receipt <file> --checks <ids>",
       );
     }
   } catch (error) {

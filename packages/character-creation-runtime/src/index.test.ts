@@ -125,6 +125,7 @@ import {
   type CharacterBuildProficiencies,
   type ChoiceCardinality,
   type CreationChoiceOptionId,
+  type CreationChoiceOption,
   type CreationHole,
   type CreationHoleIdText,
   type CharacterEquipmentItemSlot,
@@ -152,7 +153,6 @@ import {
   fixedProgressionForClassPath,
   supportedHoleOptionIds,
   type CharacterCreationSupportProfile,
-  type SupportedLoadoutChoice,
 } from "./support-gates.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
@@ -790,14 +790,6 @@ function unitChoiceSourceUnitIdRight(value: string) {
   return result.success;
 }
 
-function loadoutEquipmentUnitIdRight(value: string) {
-  const result = loadoutEquipmentUnitId(value);
-  if (Result.isFailure(result)) {
-    throw new Error(`Invalid test loadout equipment Unit id: ${value}`);
-  }
-  return result.success;
-}
-
 function characterEquipmentItemUnitIdRight(value: string) {
   const result = characterEquipmentItemUnitId(value);
   if (Result.isFailure(result)) {
@@ -817,15 +809,8 @@ function testCharacterEquipmentItemId<
   });
 }
 
-function testLoadoutHoleId(
-  equipmentUnitId: string,
-  slot: LoadoutSlot,
-): CreationHoleIdText {
-  return loadoutSourceHoleIdText({
-    tag: "loadout",
-    equipmentUnitId: loadoutEquipmentUnitIdRight(equipmentUnitId),
-    slot,
-  });
+function testLoadoutHoleId(slot: LoadoutSlot): CreationHoleIdText {
+  return loadoutSourceHoleIdText({ tag: "loadout", slot });
 }
 
 function testUnitHoleId(unitId: string, choiceKey: string): CreationHoleIdText {
@@ -950,34 +935,27 @@ describe("UnitChoiceSourceKey", () => {
 });
 
 describe("LoadoutSourceKey", () => {
-  const equipmentUnitIdText = fc
-    .string({ minLength: 1, maxLength: 40 })
-    .filter((value) => value.trim() === value);
-  const loadoutSlot = fc.constantFrom(...LOADOUT_SLOTS);
+  test.each(LOADOUT_SLOTS)("round-trips the %s slot key", (slot) => {
+    const source = { tag: "loadout" as const, slot };
+    const key = loadoutSourceKey(source);
+    const parsed = expectRight(parseLoadoutSourceKey(key));
 
-  test("satisfies source/key isomorphism laws", () => {
-    fc.assert(
-      fc.property(equipmentUnitIdText, loadoutSlot, (equipmentUnitId, slot) => {
-        const source = {
-          tag: "loadout" as const,
-          equipmentUnitId: loadoutEquipmentUnitIdRight(equipmentUnitId),
-          slot,
-        };
-        const key = loadoutSourceKey(source);
-        const parsed = expectRight(parseLoadoutSourceKey(key));
-
-        expect(parsed).toEqual(source);
-        expect(loadoutSourceKey(parsed)).toBe(key);
-      }),
-    );
+    expect(key).toBe(`s:${slot}`);
+    expect(parsed).toEqual(source);
   });
 
   test("rejects unsupported loadout slots with typed issues", () => {
-    expect(parseLoadoutSourceKey("e:16:armor_chain_mail:s:carried")).toEqual(
+    expect(parseLoadoutSourceKey("s:carried")).toEqual(
       Result.fail({
         tag: "loadoutSourceKeyUnsupportedSlot",
-        value: "e:16:armor_chain_mail:s:carried",
+        value: "s:carried",
         slot: "carried",
+      }),
+    );
+    expect(parseLoadoutSourceKey("e:16:armor_chain_mail:s:armor")).toEqual(
+      Result.fail({
+        tag: "loadoutSourceKeyMissingSlotPrefix",
+        value: "e:16:armor_chain_mail:s:armor",
       }),
     );
   });
@@ -2320,9 +2298,7 @@ describe("character creation hole discovery", () => {
         { optionId: "weapon_javelin" },
       ],
     });
-    expect(
-      holeById(holes, testLoadoutHoleId("armor_chain_mail", "armor")),
-    ).toBeUndefined();
+    expect(holeById(holes, testLoadoutHoleId("armor"))).toBeUndefined();
   });
 
   test("does not open purchase from malformed equipment-path choice metadata", () => {
@@ -2473,7 +2449,7 @@ describe("character creation hole discovery", () => {
             "background_equipment_choice",
             "option_b",
           ),
-          selectedLoadoutChoice("armor_chain_mail", "armor", "worn"),
+          selectedLoadoutChoice("armor", "armor_chain_mail"),
         ],
         equipment: {
           selectedUnitIds: [
@@ -2489,26 +2465,33 @@ describe("character creation hole discovery", () => {
     expect(
       holeById(holes, testUnitHoleId("class_fighter", "equipment_purchase")),
     ).toBeUndefined();
-    expect(
-      holeById(holes, testLoadoutHoleId("armor_chain_mail", "armor")),
-    ).toBeUndefined();
-    expect(
-      holeById(holes, testLoadoutHoleId("equipment_shield", "shield")),
-    ).toMatchObject({
+    expect(holeById(holes, testLoadoutHoleId("armor"))).toBeUndefined();
+    expect(holeById(holes, testLoadoutHoleId("shield"))).toMatchObject({
       kind: "choice",
       cardinality: { tag: "exactly", count: 1 },
-      options: [{ optionId: "wielded" }],
+      options: [
+        { optionId: "equipment_shield", label: "Shield" },
+        { optionId: "none", label: "No Shield" },
+      ],
     });
-    expect(
-      holeById(holes, testLoadoutHoleId("weapon_longsword", "weapon")),
-    ).toMatchObject({
+    expect(holeById(holes, testLoadoutHoleId("weapon"))).toMatchObject({
       kind: "choice",
       cardinality: { tag: "exactly", count: 1 },
-      options: [{ optionId: "wielded_one_handed" }],
+      options: [
+        {
+          optionId: "weapon_longsword:one_handed",
+          label: "Longsword, one-handed",
+        },
+        {
+          optionId: "weapon_longsword:two_handed",
+          label: "Longsword, two-handed",
+        },
+        { optionId: "none", label: "Empty hands" },
+      ],
     });
   });
 
-  test("offers each owned weapon once for the weapon slot and closes the slot after one choice", () => {
+  test("asks one weapon question with every owned weapon and closes it after one answer", () => {
     const draft = draftWithSelections({
       progression: testProgression(
         unitLibrary,
@@ -2535,15 +2518,18 @@ describe("character creation hole discovery", () => {
         .map((hole) => hole.holeId)
         .sort();
 
+    const holes = discoverCreationHoles({ draft, unitLibrary });
+    expect(weaponHoleIds(holes)).toEqual([testLoadoutHoleId("weapon")]);
     expect(
-      weaponHoleIds(discoverCreationHoles({ draft, unitLibrary })),
-    ).toEqual(
-      [
-        testLoadoutHoleId("weapon_flail", "weapon"),
-        testLoadoutHoleId("weapon_javelin", "weapon"),
-        testLoadoutHoleId("weapon_quarterstaff", "weapon"),
-      ].sort(),
-    );
+      loadoutOptions(holes, "weapon")?.map(({ optionId }) => optionId),
+    ).toEqual([
+      "weapon_quarterstaff:one_handed",
+      "weapon_quarterstaff:two_handed",
+      "weapon_greatsword:two_handed",
+      "weapon_flail:one_handed",
+      "weapon_javelin:one_handed",
+      "none",
+    ]);
 
     expect(
       fillCreationHoles({
@@ -2551,20 +2537,12 @@ describe("character creation hole discovery", () => {
         unitLibrary,
         expectedRevision: draft.revision,
         fills: ["weapon_flail", "weapon_javelin"].map((weapon) =>
-          choiceFill(testLoadoutHoleId(weapon, "weapon"), "wielded_one_handed"),
+          choiceFill(testLoadoutHoleId("weapon"), `${weapon}:one_handed`),
         ),
       }),
     ).toMatchObject({
       tag: "rejected",
-      issues: [
-        {
-          code: "duplicateFill",
-          fillIndex: 1,
-          message: expect.stringContaining(
-            "The weapon slot already has a loadout answer.",
-          ),
-        },
-      ],
+      issues: [{ code: "duplicateFill", fillIndex: 1 }],
     });
 
     const equipped = requireAcceptedBatch(
@@ -2574,8 +2552,8 @@ describe("character creation hole discovery", () => {
         expectedRevision: draft.revision,
         fills: [
           choiceFill(
-            testLoadoutHoleId("weapon_quarterstaff", "weapon"),
-            "wielded_one_handed",
+            testLoadoutHoleId("weapon"),
+            "weapon_quarterstaff:one_handed",
           ),
         ],
       }),
@@ -2613,16 +2591,17 @@ describe("character creation hole discovery", () => {
       unitLibrary,
     });
 
-    expect(
-      holeById(holes, testLoadoutHoleId("weapon_flail", "weapon")),
-    ).toMatchObject({
+    expect(holeById(holes, testLoadoutHoleId("weapon"))).toMatchObject({
       kind: "choice",
       cardinality: { tag: "exactly", count: 1 },
-      options: [{ optionId: "wielded_one_handed" }],
+      options: [
+        { optionId: "weapon_flail:one_handed", label: "Flail" },
+        { optionId: "none", label: "Empty hands" },
+      ],
     });
   });
 
-  test("one selected weapon loadout suppresses every other owned weapon hole", () => {
+  test("an answered weapon question stays closed with other weapons owned", () => {
     const holes = discoverCreationHoles({
       draft: draftWithSelections({
         progression: testProgression(
@@ -2638,11 +2617,7 @@ describe("character creation hole discovery", () => {
             "background_equipment_choice",
             "option_b",
           ),
-          selectedLoadoutChoice(
-            "weapon_longsword",
-            "weapon",
-            "wielded_one_handed",
-          ),
+          selectedLoadoutChoice("weapon", "weapon_longsword:one_handed"),
         ],
         equipment: {
           selectedUnitIds: [
@@ -2655,12 +2630,7 @@ describe("character creation hole discovery", () => {
       unitLibrary,
     });
 
-    expect(
-      holeById(holes, testLoadoutHoleId("weapon_longsword", "weapon")),
-    ).toBeUndefined();
-    expect(
-      holeById(holes, testLoadoutHoleId("weapon_flail", "weapon")),
-    ).toBeUndefined();
+    expect(holeById(holes, testLoadoutHoleId("weapon"))).toBeUndefined();
   });
 
   test("opens Quarterstaff loadout when a coin-equipment Druid purchases a Shillelagh weapon", () => {
@@ -2687,12 +2657,14 @@ describe("character creation hole discovery", () => {
       unitLibrary,
     });
 
-    expect(
-      holeById(holes, testLoadoutHoleId("weapon_quarterstaff", "weapon")),
-    ).toMatchObject({
+    expect(holeById(holes, testLoadoutHoleId("weapon"))).toMatchObject({
       kind: "choice",
       cardinality: { tag: "exactly", count: 1 },
-      options: [{ optionId: "wielded_one_handed" }],
+      options: [
+        { optionId: "weapon_quarterstaff:one_handed" },
+        { optionId: "weapon_quarterstaff:two_handed" },
+        { optionId: "none" },
+      ],
     });
   });
 
@@ -2731,15 +2703,9 @@ describe("character creation hole discovery", () => {
       kind: "choice",
       cardinality: { tag: "between", min: 1, max: 3 },
     });
-    expect(
-      holeById(holes, testLoadoutHoleId("armor_chain_mail", "armor")),
-    ).toBeUndefined();
-    expect(
-      holeById(holes, testLoadoutHoleId("equipment_shield", "shield")),
-    ).toBeUndefined();
-    expect(
-      holeById(holes, testLoadoutHoleId("weapon_longsword", "weapon")),
-    ).toBeUndefined();
+    expect(holeById(holes, testLoadoutHoleId("armor"))).toBeUndefined();
+    expect(holeById(holes, testLoadoutHoleId("shield"))).toBeUndefined();
+    expect(holeById(holes, testLoadoutHoleId("weapon"))).toBeUndefined();
   });
 
   test("suppresses already-filled class and background unit-choice holes", () => {
@@ -4694,14 +4660,11 @@ describe("character creation finalization", () => {
         unitLibrary,
         expectedRevision: afterPurchase.revision,
         fills: [
-          choiceFill(testLoadoutHoleId("armor_chain_mail", "armor"), "worn"),
+          choiceFill(testLoadoutHoleId("armor"), "armor_chain_mail"),
+          choiceFill(testLoadoutHoleId("shield"), "equipment_shield"),
           choiceFill(
-            testLoadoutHoleId("equipment_shield", "shield"),
-            "wielded",
-          ),
-          choiceFill(
-            testLoadoutHoleId("weapon_longsword", "weapon"),
-            "wielded_one_handed",
+            testLoadoutHoleId("weapon"),
+            "weapon_longsword:one_handed",
           ),
         ],
       }),
@@ -11501,11 +11464,7 @@ describe("character creation finalization", () => {
       },
       choices: completeSelections.choices.map((choice) =>
         choice.kind === "loadout" && choice.source.slot === "weapon"
-          ? selectedLoadoutChoice(
-              "weapon_quarterstaff",
-              "weapon",
-              "wielded_one_handed",
-            )
+          ? selectedLoadoutChoice("weapon", "weapon_quarterstaff:one_handed")
           : choice,
       ),
     };
@@ -11587,14 +11546,8 @@ describe("character creation finalization", () => {
           ],
         },
         choices: complete.selections.choices.map((choice) =>
-          choice.kind === "loadout" &&
-          choice.source.equipmentUnitId === "weapon_longsword" &&
-          choice.source.slot === "weapon"
-            ? selectedLoadoutChoice(
-                "weapon_longsword",
-                "weapon",
-                "wielded_one_handed",
-              )
+          choice.kind === "loadout" && choice.source.slot === "weapon"
+            ? selectedLoadoutChoice("weapon", "weapon_longsword:one_handed")
             : choice,
         ),
       },
@@ -11609,30 +11562,13 @@ describe("character creation finalization", () => {
     });
   });
 
-  test("finalizes public builds from support-profile-selected loadout Unit refs", () => {
+  test("finalizes public builds from the owned items picked for each loadout slot", () => {
     const complete = completeManifestDraft();
-    const spearWeaponLoadout: SupportedLoadoutChoice = {
-      slot: "weapon",
-      unitId: authoredUnitId("weapon_spear"),
-      optionId: creationChoiceOptionId("wielded_one_handed"),
-      label: "Wielded one-handed",
-      buildSlot: "weapon",
-      grip: "one_handed",
-    };
-
     const supportProfile = supportProfileWith({
       purchasableEquipmentUnitIds: [
         authoredUnitId("armor_chain_mail"),
         authoredUnitId("weapon_spear"),
         authoredUnitId("equipment_shield"),
-      ],
-      loadoutChoices: [
-        ...CHARACTER_CREATION_SUPPORT_PROFILE.loadoutChoices.filter(
-          (choice) =>
-            choice.unitId === "armor_chain_mail" ||
-            choice.unitId === "equipment_shield",
-        ),
-        spearWeaponLoadout,
       ],
     });
 
@@ -11648,14 +11584,8 @@ describe("character creation finalization", () => {
           ],
         },
         choices: complete.selections.choices.map((choice) =>
-          choice.kind === "loadout" &&
-          choice.source.equipmentUnitId === "weapon_longsword" &&
-          choice.source.slot === "weapon"
-            ? selectedLoadoutChoice(
-                "weapon_spear",
-                "weapon",
-                "wielded_one_handed",
-              )
+          choice.kind === "loadout" && choice.source.slot === "weapon"
+            ? selectedLoadoutChoice("weapon", "weapon_spear:one_handed")
             : choice,
         ),
       },
@@ -12128,14 +12058,11 @@ describe("character creation finalization", () => {
         unitLibrary: widenedUnitLibrary,
         expectedRevision: afterPurchase.revision,
         fills: [
-          choiceFill(testLoadoutHoleId("armor_chain_mail", "armor"), "worn"),
+          choiceFill(testLoadoutHoleId("armor"), "armor_chain_mail"),
+          choiceFill(testLoadoutHoleId("shield"), "equipment_shield"),
           choiceFill(
-            testLoadoutHoleId("equipment_shield", "shield"),
-            "wielded",
-          ),
-          choiceFill(
-            testLoadoutHoleId("weapon_longsword", "weapon"),
-            "wielded_one_handed",
+            testLoadoutHoleId("weapon"),
+            "weapon_longsword:one_handed",
           ),
         ],
       }),
@@ -12524,14 +12451,11 @@ describe("character creation finalization", () => {
         unitLibrary: skilledOriginUnitLibrary,
         expectedRevision: afterPurchase.revision,
         fills: [
-          choiceFill(testLoadoutHoleId("armor_chain_mail", "armor"), "worn"),
+          choiceFill(testLoadoutHoleId("armor"), "armor_chain_mail"),
+          choiceFill(testLoadoutHoleId("shield"), "equipment_shield"),
           choiceFill(
-            testLoadoutHoleId("equipment_shield", "shield"),
-            "wielded",
-          ),
-          choiceFill(
-            testLoadoutHoleId("weapon_longsword", "weapon"),
-            "wielded_one_handed",
+            testLoadoutHoleId("weapon"),
+            "weapon_longsword:one_handed",
           ),
         ],
       }),
@@ -12792,14 +12716,11 @@ describe("character creation finalization", () => {
         unitLibrary: skilledOriginUnitLibrary,
         expectedRevision: afterPurchase.revision,
         fills: [
-          choiceFill(testLoadoutHoleId("armor_chain_mail", "armor"), "worn"),
+          choiceFill(testLoadoutHoleId("armor"), "armor_chain_mail"),
+          choiceFill(testLoadoutHoleId("shield"), "equipment_shield"),
           choiceFill(
-            testLoadoutHoleId("equipment_shield", "shield"),
-            "wielded",
-          ),
-          choiceFill(
-            testLoadoutHoleId("weapon_longsword", "weapon"),
-            "wielded_one_handed",
+            testLoadoutHoleId("weapon"),
+            "weapon_longsword:one_handed",
           ),
         ],
       }),
@@ -13822,12 +13743,9 @@ function completeManifestDraftAfterProgression(
       unitLibrary,
       expectedRevision: afterPurchase.revision,
       fills: [
-        choiceFill(testLoadoutHoleId("armor_chain_mail", "armor"), "worn"),
-        choiceFill(testLoadoutHoleId("equipment_shield", "shield"), "wielded"),
-        choiceFill(
-          testLoadoutHoleId("weapon_longsword", "weapon"),
-          "wielded_one_handed",
-        ),
+        choiceFill(testLoadoutHoleId("armor"), "armor_chain_mail"),
+        choiceFill(testLoadoutHoleId("shield"), "equipment_shield"),
+        choiceFill(testLoadoutHoleId("weapon"), "weapon_longsword:one_handed"),
       ],
     }),
   );
@@ -13978,12 +13896,9 @@ function completeFighterDraftForBackground(input: {
       unitLibrary,
       expectedRevision: afterPurchase.revision,
       fills: [
-        choiceFill(testLoadoutHoleId("armor_chain_mail", "armor"), "worn"),
-        choiceFill(testLoadoutHoleId("equipment_shield", "shield"), "wielded"),
-        choiceFill(
-          testLoadoutHoleId("weapon_longsword", "weapon"),
-          "wielded_one_handed",
-        ),
+        choiceFill(testLoadoutHoleId("armor"), "armor_chain_mail"),
+        choiceFill(testLoadoutHoleId("shield"), "equipment_shield"),
+        choiceFill(testLoadoutHoleId("weapon"), "weapon_longsword:one_handed"),
       ],
     }),
   );
@@ -14094,14 +14009,26 @@ function completeWizardDraft(
       }),
     );
     expect(
-      holeById(
+      loadoutOptions(
         discoverCreationHoles({ draft: afterPurchase, unitLibrary }),
-        testLoadoutHoleId("weapon_quarterstaff", "weapon"),
+        "weapon",
       ),
-    ).toMatchObject({
-      kind: "choice",
-      options: [{ optionId: "wielded_one_handed" }],
-    });
+    ).toEqual(
+      expect.arrayContaining(
+        [
+          { optionId: "weapon_dagger:one_handed", label: "Dagger" },
+          {
+            optionId: "weapon_quarterstaff:one_handed",
+            label: "Quarterstaff, one-handed",
+          },
+          {
+            optionId: "weapon_quarterstaff:two_handed",
+            label: "Quarterstaff, two-handed",
+          },
+          { optionId: "none", label: "Empty hands" },
+        ].map((option) => expect.objectContaining(option)),
+      ),
+    );
     return requireAcceptedBatch(
       fillCreationHoles({
         draft: afterPurchase,
@@ -14109,8 +14036,8 @@ function completeWizardDraft(
         expectedRevision: afterPurchase.revision,
         fills: [
           choiceFill(
-            testLoadoutHoleId("weapon_quarterstaff", "weapon"),
-            "wielded_one_handed",
+            testLoadoutHoleId("weapon"),
+            "weapon_quarterstaff:one_handed",
           ),
         ],
       }),
@@ -14142,16 +14069,11 @@ function completeWizardDraft(
   const weaponId = purchasedIds.find((unitId) => unitId.startsWith("weapon_"));
   const loadoutFills = [
     ...(purchasedIds.includes("equipment_shield")
-      ? [choiceFill(testLoadoutHoleId("equipment_shield", "shield"), "wielded")]
+      ? [choiceFill(testLoadoutHoleId("shield"), "equipment_shield")]
       : []),
     ...(weaponId === undefined
       ? []
-      : [
-          choiceFill(
-            testLoadoutHoleId(weaponId, "weapon"),
-            "wielded_one_handed",
-          ),
-        ]),
+      : [choiceFill(testLoadoutHoleId("weapon"), `${weaponId}:one_handed`)]),
   ];
   if (loadoutFills.length === 0) return afterPurchase;
   return requireAcceptedBatch(
@@ -14252,11 +14174,8 @@ function completeMonkDraft(): CharacterDraft {
       unitLibrary,
       expectedRevision: afterPurchase.revision,
       fills: [
-        choiceFill(testLoadoutHoleId("equipment_shield", "shield"), "wielded"),
-        choiceFill(
-          testLoadoutHoleId("weapon_longsword", "weapon"),
-          "wielded_one_handed",
-        ),
+        choiceFill(testLoadoutHoleId("shield"), "equipment_shield"),
+        choiceFill(testLoadoutHoleId("weapon"), "weapon_longsword:one_handed"),
       ],
     }),
   );
@@ -14381,11 +14300,8 @@ function completeWizardThenFighterDraft(): CharacterDraft {
       unitLibrary,
       expectedRevision: afterPurchase.revision,
       fills: [
-        choiceFill(testLoadoutHoleId("equipment_shield", "shield"), "wielded"),
-        choiceFill(
-          testLoadoutHoleId("weapon_longsword", "weapon"),
-          "wielded_one_handed",
-        ),
+        choiceFill(testLoadoutHoleId("shield"), "equipment_shield"),
+        choiceFill(testLoadoutHoleId("weapon"), "weapon_longsword:one_handed"),
       ],
     }),
   );
@@ -14421,6 +14337,14 @@ function holeById(
   holeId: string,
 ): CreationHole | undefined {
   return holes.find((hole) => hole.holeId === holeId);
+}
+
+function loadoutOptions(
+  holes: readonly CreationHole[],
+  slot: LoadoutSlot,
+): readonly CreationChoiceOption[] | undefined {
+  const hole = holeById(holes, testLoadoutHoleId(slot));
+  return hole?.kind === "choice" ? hole.options : undefined;
 }
 
 function selectedChoiceBySource(
@@ -14528,17 +14452,12 @@ function selectedUnitChoice(
 }
 
 function selectedLoadoutChoice(
-  unitId: string,
   slot: LoadoutSlot,
   optionId: string,
 ): CharacterChoiceSelection {
   return {
     kind: "loadout",
-    source: {
-      tag: "loadout",
-      equipmentUnitId: loadoutEquipmentUnitIdRight(unitId),
-      slot,
-    },
+    source: { tag: "loadout", slot },
     options: [
       {
         optionId: creationChoiceOptionId(optionId),

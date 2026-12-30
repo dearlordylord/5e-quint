@@ -11,7 +11,6 @@ import {
   type CreationHole,
   EQUIPMENT_PURCHASE_CHOICE_KEY,
   LOADOUT_WEAPON_SLOT,
-  loadoutEquipmentUnitId,
   unitChoiceKey,
   unitChoiceSourceUnitId
 } from "@dnd/character-creation-runtime"
@@ -62,7 +61,7 @@ function addLevels(count: number) {
 }
 
 describe("CharacterCreationStepContent", () => {
-  it("names each owned weapon and fills the selected weapon's hole", () => {
+  it("asks one question per slot that names each owned item, and fills the picked weapon", () => {
     let draft = createCharacterDraft({})
     const progression = assessCharacterDraft(draft).holes.find((hole) => hole.kind === "progression")
     if (!progression) throw new Error("Expected progression")
@@ -94,10 +93,8 @@ describe("CharacterCreationStepContent", () => {
       "weapon_quarterstaff"
     )
     const assessment = assessCharacterDraft(draft)
-    const quarterstaff = assessment.holes.find(
-      (hole) => hole.source.tag === "loadout" && hole.source.equipmentUnitId === "weapon_quarterstaff"
-    )
-    if (!quarterstaff) throw new Error("Expected quarterstaff loadout")
+    const weapon = assessment.holes.find((hole) => hole.source.tag === "loadout" && hole.source.slot === "weapon")
+    if (!weapon) throw new Error("Expected the weapon question")
     const onFill = vi.fn()
     render(
       <CharacterCreationStepContent
@@ -108,15 +105,30 @@ describe("CharacterCreationStepContent", () => {
         onFill={onFill}
       />
     )
-    expect(screen.getByRole("combobox", { name: "Javelin" })).toBeTruthy()
-    expect(screen.getByRole("combobox", { name: "Chain Mail" })).toBeTruthy()
-    fireEvent.change(screen.getByRole("combobox", { name: "Quarterstaff" }), {
-      target: { value: "wielded_one_handed" }
-    })
+    const weaponQuestion = screen.getByRole("combobox", { name: "Weapon" })
+    expect(
+      within(weaponQuestion)
+        .getAllByRole("option")
+        .map((option) => option.textContent)
+    ).toEqual([
+      "Select an option",
+      "Quarterstaff, one-handed",
+      "Quarterstaff, two-handed",
+      "Greatsword",
+      "Flail",
+      "Javelin",
+      "Empty hands"
+    ])
+    expect(
+      within(screen.getByRole("combobox", { name: "Armor" }))
+        .getAllByRole("option")
+        .map((option) => option.textContent)
+    ).toEqual(["Select an option", "Chain Mail", "No armor"])
+    fireEvent.change(weaponQuestion, { target: { value: "weapon_quarterstaff:two_handed" } })
     expect(onFill).toHaveBeenCalledWith({
       kind: "choice",
-      holeId: quarterstaff.holeId,
-      optionIds: ["wielded_one_handed"]
+      holeId: weapon.holeId,
+      optionIds: ["weapon_quarterstaff:two_handed"]
     })
     expect(
       assessCharacterDraft(acceptFill(draft, onFill.mock.calls[0][0])).holes.some(
@@ -365,15 +377,9 @@ describe("CharacterCreationStepContent", () => {
     const existingHole = assessment.holes[0]
     const secondExistingHole = assessment.holes[1]
     const cardinality = boundedChoiceCardinality({ min: 1, max: 2 })
-    const equipmentUnitId = loadoutEquipmentUnitId("synthetic_weapon")
     const sourceUnitId = unitChoiceSourceUnitId("synthetic_class_feature")
     const choiceKey = unitChoiceKey(CLASS_SKILL_PROFICIENCY_CHOICE_KEY)
-    if (
-      cardinality === undefined ||
-      Result.isFailure(equipmentUnitId) ||
-      Result.isFailure(sourceUnitId) ||
-      Result.isFailure(choiceKey)
-    ) {
+    if (cardinality === undefined || Result.isFailure(sourceUnitId) || Result.isFailure(choiceKey)) {
       throw new Error("Expected synthetic loadout test facts.")
     }
     const loadoutHole = {
@@ -381,7 +387,6 @@ describe("CharacterCreationStepContent", () => {
       holeId: existingHole.holeId,
       source: {
         tag: "loadout",
-        equipmentUnitId: equipmentUnitId.success,
         slot: LOADOUT_WEAPON_SLOT
       },
       cardinality,

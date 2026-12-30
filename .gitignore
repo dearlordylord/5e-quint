@@ -23,6 +23,7 @@ node_modules
 .ralphrc
 .ralph_backup_*
 coverage/
+coverage-parts/
 coverage_tmp*/
 dist/
 __pycache__/

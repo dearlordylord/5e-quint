@@ -61,7 +61,6 @@ export const UnitChoiceSourceSchema = Schema.Struct({
 });
 export const LoadoutSourceSchema = Schema.Struct({
   tag: Schema.Literal("loadout"),
-  equipmentUnitId: UnitIdSchema.pipe(Schema.brand("LoadoutEquipmentUnitId")),
   slot: Schema.Literals(LOADOUT_SLOTS),
 });
 const nonBlankText = Schema.NonEmptyString.pipe(

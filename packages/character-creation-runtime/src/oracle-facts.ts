@@ -938,13 +938,10 @@ function choiceHoleSourceFact(
         };
       },
     ),
-    Match.when(
-      { tag: "loadout" },
-      ({ tag, equipmentUnitId, slot, ...unprojected }) => {
-        noUnprojectedFields(unprojected);
-        return { tag, equipmentUnitId, slot };
-      },
-    ),
+    Match.when({ tag: "loadout" }, ({ tag, slot, ...unprojected }) => {
+      noUnprojectedFields(unprojected);
+      return { tag, slot };
+    }),
     Match.exhaustive,
   );
 }

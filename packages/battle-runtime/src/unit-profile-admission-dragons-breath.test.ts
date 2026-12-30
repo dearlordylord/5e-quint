@@ -870,6 +870,114 @@ describe("Dragon's Breath initial cast admission", () => {
     );
   });
 
+  // spells.md:4499, Ray of Enfeeblement: the target "subtracts 1d8 from all
+  // its damage rolls". The exhale's roll is the caster's, not the exhaling
+  // creature's (ASSUMPTIONS.md A227).
+  /** The exhale after a Ray of Enfeeblement on `enfeebledId`. */
+  function exhaleWithRayOn(enfeebledId: CombatantId) {
+    const session = spellBattle({
+      preparedSpells: [grantedAreaSaveDamageActionSpell()],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    });
+    const endedCasterTurn = endTurn({
+      state: castDragonsBreath(session, "fire"),
+      actorId: spellCasterId,
+    });
+    if (endedCasterTurn.tag !== "resolved") {
+      throw new Error("Expected caster End Turn to resolve.");
+    }
+    const otherId =
+      enfeebledId === spellCasterId ? spellTargetId : spellCasterId;
+    const targetTurn = battleStateWithAllocatedEffectForTest({
+      state: endedCasterTurn.state,
+      ownerId: enfeebledId,
+      effect: {
+        kind: "sourceDamageRollPenalty",
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "ray-of-enfeeblement",
+        ),
+        sourceCombatantId: otherId,
+        amount: { dice: 1, dieSize: 8 },
+        expiresAt: { kind: "concentration", combatantId: otherId },
+      },
+    });
+    const exhaleAct = grantedAreaSaveDamageActionAct(targetTurn);
+    const save = grantedAreaSaveDamageActionSavingThrowOutcomeFill(
+      requireHole(exhaleAct.initialHoles, "savingThrowOutcome"),
+      {
+        originAnchorId: spellTargetId,
+        affectedTargetIds: [spellCasterId],
+        outcomes: [
+          { targetId: spellCasterId, succeeded: false, withoutRoll: true },
+        ],
+      },
+    );
+    const exhale = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: targetTurn,
+        subject: exhaleAct.subject,
+        fills: [save, ...fills],
+      });
+    const damage = damageRollFillWithGroups(
+      requireResultHole(exhale([]), "rolledDice"),
+      [[2, 2, 2]],
+    );
+    const concentrated = (fills: readonly BattleFill[]) => {
+      const concentrationHole = requireResultHole(
+        exhale(fills),
+        "concentrationSavingThrow",
+      );
+      const resolved = exhale([
+        ...fills,
+        {
+          kind: "concentrationSavingThrow",
+          holeId: concentrationHole.holeId,
+          value: { succeeded: true, withoutRoll: true as const },
+        },
+      ]);
+      if (resolved.tag !== "resolved") {
+        throw new Error(`Expected the exhale to resolve: ${resolved.tag}`);
+      }
+      return (
+        Number(requireCombatant(targetTurn, spellCasterId).hp) -
+        Number(requireCombatant(resolved.state, spellCasterId).hp)
+      );
+    };
+    return { exhale, damage, concentrated };
+  }
+
+  test("the exhaled damage roll loses an enfeebled caster's 1d8, not an enfeebled exhaling creature's", () => {
+    const { exhale, damage, concentrated } = exhaleWithRayOn(spellCasterId);
+    const penaltyHole = requireResultHole(exhale([damage]), "rolledDice");
+    expect(penaltyHole).toMatchObject({
+      sourceDamageRollPenalty: { affectedCombatantId: spellCasterId },
+    });
+    for (const { wrong, message } of [
+      { wrong: [9], message: "filled die roll 9 is outside d8" },
+      {
+        wrong: [1, 1],
+        message: "filled dice count does not match current phase",
+      },
+    ]) {
+      expect(
+        exhale([damage, damageRollFillWithGroups(penaltyHole, [wrong])]),
+      ).toMatchObject({ tag: "invalid", message });
+    }
+    // 6 fire, less the 1d8's 4.
+    expect(
+      concentrated([damage, damageRollFillWithGroups(penaltyHole, [[4]])]),
+    ).toBe(2);
+
+    const breather = exhaleWithRayOn(spellTargetId);
+    const askedNext = breather.exhale([breather.damage]);
+    expect(
+      askedNext.tag === "needsHoles" && askedNext.frontier.kind === "holes"
+        ? askedNext.frontier.holes.map((hole) => hole.kind)
+        : askedNext.tag,
+    ).toEqual(["concentrationSavingThrow"]);
+    expect(breather.concentrated([breather.damage])).toBe(6);
+  });
+
   test("halves an odd damage roll after a successful Dexterity save", () => {
     const session = spellBattle({
       preparedSpells: [grantedAreaSaveDamageActionSpell()],

@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: character creation asks one loadout question for each slot, `armor`,
+  `shield` and `weapon`, for every owned item that fits it. The hole id
+  `cc:loadout-source:e:<n>:<unit>:s:<slot>` is now `cc:loadout-source:s:<slot>`,
+  and the loadout source has no `equipmentUnitId`. The option ids `worn`,
+  `wielded` and `wielded_one_handed` are gone: an armor or Shield option is its
+  Unit id, a weapon option is `<unit>:one_handed` or `<unit>:two_handed`, and
+  `none` (`LOADOUT_EMPTY_OPTION_ID` in the SDK) leaves the slot empty.
+  `CharacterCreationSupportProfile` has no `loadoutChoices`. In the SDK,
+  `LoadoutSourceKeyText` is `s:<slot>`, and `LoadoutSourceKeyIssue` has no
+  `loadoutSourceKeyPrefixMismatch`, `loadoutSourceKeyMissingLength` or
+  `loadoutSourceKeyInvalidLength` tag. A weapon held two-handed beside a Shield
+  is refused.
 - Potion of Gaseous Form runs in battle. A character that owns it can drink it or
   administer it with a Bonus Action. The creature has the effect of the Gaseous
   Form spell for an hour without Concentration, and ends it with a Bonus Action:

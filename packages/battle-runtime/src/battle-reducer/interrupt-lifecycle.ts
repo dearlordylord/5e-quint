@@ -73,6 +73,7 @@ import { invalidResult } from "./result-helpers.ts";
 import { releasePendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import { readiedReleaseWeaponChangeEnd } from "./readied-attack-weapon-change.ts";
+import { withoutReadiedResponse } from "./readied-release.ts";
 import { handledInterruptRouteProjection } from "./replay-continuation.ts";
 import { battleContinuationFillEquals } from "./battle-fill-equality.ts";
 import { withoutCurrentFrame } from "./without-current-frame.ts";
@@ -1183,7 +1184,10 @@ function completeActiveInterruptProcedure(
       "No active interrupt procedure is pending completion.",
     );
   }
-  const ended = readiedReleaseWeaponChangeEnd(state, activeInterrupt);
+  const ended = readiedReleaseWeaponChangeEnd(
+    withoutReleasedReadiedAttack(state, activeInterrupt.subject),
+    activeInterrupt,
+  );
   return advanceInterruptCheckpointAfterResponder({
     state: ended.state,
     frame,
@@ -1210,6 +1214,20 @@ function completeActiveInterruptProcedure(
           },
     ),
   });
+}
+
+/**
+ * A released readied attack spends the readied response, also when the attack
+ * ends after a Reaction window it opened.
+ */
+function withoutReleasedReadiedAttack(
+  state: BattleState,
+  subject: BattleActiveInterruptProcedure["subject"],
+): BattleState {
+  return subject.command === "releaseReadiedAttack" &&
+    state.readiedResponses.has(subject.reactorId)
+    ? withoutReadiedResponse(state, subject.reactorId)
+    : state;
 }
 
 function stateForContinuingInterruptCheckpoint(

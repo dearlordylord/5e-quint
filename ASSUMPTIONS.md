@@ -46,6 +46,7 @@ _Read when working on:_ D20 rerolls, added dice, saving throws, Magic/Legendary 
 - [A201](docs/assumptions/rolls-hits-and-reactions.md#a201-stones-endurance-is-offered-once-an-attacks-damage-is-rolled-and-reduces-it-before-resistance): Stone's Endurance is offered once an attack's damage is rolled, and reduces it before Resistance
 - [A202](docs/assumptions/rolls-hits-and-reactions.md#a202-cleaves-or-horde-breakers-attack-that-a-ward-makes-its-attacker-lose-is-spent): Cleave's or Horde Breaker's attack that a ward makes its attacker lose is spent
 - [A224](docs/assumptions/rolls-hits-and-reactions.md#a224-storms-thunder-is-offered-once-a-creatures-damage-is-dealt-and-its-1d8-is-damage-from-the-goliath): Storm's Thunder is offered once a creature's damage is dealt, and its 1d8 is damage from the Goliath
+- [A228](docs/assumptions/rolls-hits-and-reactions.md#a228-cleave-can-follow-the-one-melee-attack-of-a-reaction): Cleave can follow the one melee attack of a Reaction
 
 ### Stat Block Attacks and On-Hit Effects
 
@@ -192,6 +193,7 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A207](docs/assumptions/spells-items-weapons-and-classes.md#a207-when-and-how-a-phantasm-deals-its-damage): When and how a phantasm deals its damage
 - [A218](docs/assumptions/spells-items-weapons-and-classes.md#a218-the-table-shows-major-image-and-says-whom-physical-interaction-reveals-it-to): The table shows Major Image, and says whom physical interaction reveals it to
 - [A221](docs/assumptions/spells-items-weapons-and-classes.md#a221-what-a-creature-that-polymorph-turns-into-a-beast-keeps-and-what-ends): What a creature that Polymorph turns into a Beast keeps, and what ends
+- [A227](docs/assumptions/spells-items-weapons-and-classes.md#a227-the-damage-roll-of-dragons-breath-is-its-casters-not-the-exhaling-creatures): The damage roll of Dragon's Breath is its caster's, not the exhaling creature's
 
 ### Magic Items, Potions, and Wands
 

@@ -122,6 +122,29 @@ const declined = (
   });
 };
 
+const knowsHellishRebuke = () => ({
+  attack: null,
+  spellcasting: wizardSpellcasting({
+    cantrips: [],
+    preparedSpells: [spellRecord("hellish_rebuke")],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+  }),
+});
+
+/** The attack once the target fails the saving throw it asks for. */
+const failedOnceAsked = (asked: BattleResolutionResult) => {
+  if (asked.tag !== "needsHoles" || asked.frontier.kind !== "holes") {
+    throw new Error("Expected the saving throw.");
+  }
+  return requireResolved(
+    resolveBattleSubject({
+      state: asked.state,
+      subject: asked.frontier.replaySubject,
+      fills: [saves(FAILED)(asked)],
+    }),
+  ).state;
+};
+
 describe("battle runtime: a Stat Block attack's hit calls for a saving throw", () => {
   test.each([
     ["ghast", 10],
@@ -352,12 +375,7 @@ describe("battle runtime: what comes between a hit's damage and its saving throw
           initiative: 10,
           currentHp: 60,
           maxHp: 60,
-          attack: null,
-          spellcasting: wizardSpellcasting({
-            cantrips: [],
-            preparedSpells: [spellRecord("hellish_rebuke")],
-            spellSlots: [{ spellLevel: 2, count: 1 }],
-          }),
+          ...knowsHellishRebuke(),
         }),
       ],
     });
@@ -371,20 +389,6 @@ describe("battle runtime: what comes between a hit's damage and its saving throw
         reactorSeesSource: true,
       }),
     ]).result;
-
-  /** The attack once the target fails the saving throw it asks for. */
-  const failedOnceAsked = (asked: BattleResolutionResult) => {
-    if (asked.tag !== "needsHoles" || asked.frontier.kind !== "holes") {
-      throw new Error("Expected the saving throw.");
-    }
-    return requireResolved(
-      resolveBattleSubject({
-        state: asked.state,
-        subject: asked.frontier.replaySubject,
-        fills: [saves(FAILED)(asked)],
-      }),
-    ).state;
-  };
 
   test("a Reaction to the damage comes first, while the target can still take it", () => {
     const start = rebukeBattle();
@@ -489,7 +493,9 @@ describe("battle runtime: what comes between a hit's damage and its saving throw
 
 describe("battle runtime: a Reaction to a hit's failed saving throw", () => {
   /** The Ghoul's turn, with a Wizard's Ray of Frost readied for a failed save. */
-  const readiedRayBattle = () => {
+  const readiedRayBattle = (
+    target: Partial<Parameters<typeof characterSeed>[0]> = {},
+  ) => {
     const session = startBattleSessionRight({
       battleId: battleId("saving-throw-on-hit-readied-ray"),
       combatants: [
@@ -501,7 +507,7 @@ describe("battle runtime: a Reaction to a hit's failed saving throw", () => {
           spellcasting: wizardSpellcasting(),
         }),
         monster("ghoul", goblinId, 20),
-        characterSeed({ initiative: 10, currentHp: 60, maxHp: 60 }),
+        characterSeed({ initiative: 10, currentHp: 60, maxHp: 60, ...target }),
       ],
     });
     const readied = requireResolved(
@@ -540,6 +546,24 @@ describe("battle runtime: a Reaction to a hit's failed saving throw", () => {
         savingThrow: saves(FAILED),
       }),
     ).state;
+
+    expect(hpLost(state, after)).toBe(4);
+    expect(paralyzed(after)).toBe(true);
+  });
+
+  test("isn't offered at an Opportunity Attack's hit after a Reaction to its damage either", () => {
+    const state = afterTurnOf(readiedRayBattle(knowsHellishRebuke()), goblinId);
+    const damaged = rolledOpportunityAttack({
+      state,
+      attackName: "Claw",
+      facts: (question) =>
+        damageSourceFactsAsAsked(question, {
+          nearSourceId: goblinId,
+          reactorIds: [fighterId],
+          reactorSeesSource: true,
+        }),
+    });
+    const after = failedOnceAsked(declined(damaged, fighterId));
 
     expect(hpLost(state, after)).toBe(4);
     expect(paralyzed(after)).toBe(true);

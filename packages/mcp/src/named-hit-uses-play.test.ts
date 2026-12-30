@@ -10,7 +10,10 @@
 // Soldier Rogue 3, who has Savage Attacker, and a Wizard 5 with Shield.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { unitHoleId } from "../test-support/creation-hole-ids.ts";
+import {
+  loadoutHoleId,
+  unitHoleId,
+} from "../test-support/creation-hole-ids.ts";
 import {
   createAndFinalizeElfWizardFive,
   createAndFinalizeIteratively,
@@ -64,6 +67,8 @@ function createRogue(table: Table, species = "species_orc") {
           ["option_a"],
         ],
         [unitHoleId("class_rogue", "equipment_purchase"), ["weapon_dagger"]],
+        // The Rogue draws a Dagger in the battle.
+        [loadoutHoleId("weapon"), ["none"]],
       ]).get(holeId),
   });
 }

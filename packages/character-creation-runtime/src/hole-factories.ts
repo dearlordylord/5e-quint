@@ -4,7 +4,6 @@ import {
   creationChoiceOptionId,
   creationHoleId,
   choiceCardinalityMax,
-  loadoutEquipmentUnitIdFromUnitId,
   loadoutSourceHoleIdText,
   unitChoiceSourceUnitIdFromUnitId,
   unitChoiceSourceHoleIdText,
@@ -184,15 +183,8 @@ export function unitSource(
   };
 }
 
-export function loadoutSource(
-  equipmentUnitId: UnitRecord["id"],
-  slot: LoadoutSlot,
-): LoadoutSource {
-  return {
-    tag: "loadout",
-    equipmentUnitId: loadoutEquipmentUnitIdFromUnitId(equipmentUnitId),
-    slot,
-  };
+export function loadoutSource(slot: LoadoutSlot): LoadoutSource {
+  return { tag: "loadout", slot };
 }
 
 export function holeIdForSource(source: CreationHoleSource): CreationHoleId {

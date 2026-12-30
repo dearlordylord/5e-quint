@@ -702,12 +702,9 @@ export async function createBaselineCharacterSession(
     draftId,
     expectedRevision: 3,
     fills: [
-      choiceFill(loadoutHoleId("armor_chain_mail", "armor"), "worn"),
-      choiceFill(loadoutHoleId("equipment_shield", "shield"), "wielded"),
-      choiceFill(
-        loadoutHoleId("weapon_longsword", "weapon"),
-        "wielded_one_handed",
-      ),
+      choiceFill(loadoutHoleId("armor"), "armor_chain_mail"),
+      choiceFill(loadoutHoleId("shield"), "equipment_shield"),
+      choiceFill(loadoutHoleId("weapon"), "weapon_longsword:one_handed"),
     ],
   });
 
@@ -3042,9 +3039,9 @@ async function createAndFinalizeFighterTwo(client: Client, draftId: string) {
     draftId,
     expectedRevision: 3,
     fills: [
-      choiceFill(loadoutHoleId("armor_chain_mail", "armor"), "worn"),
-      choiceFill(loadoutHoleId("equipment_shield", "shield"), "wielded"),
-      choiceFill(loadoutHoleId("weapon_flail", "weapon"), "wielded_one_handed"),
+      choiceFill(loadoutHoleId("armor"), "armor_chain_mail"),
+      choiceFill(loadoutHoleId("shield"), "equipment_shield"),
+      choiceFill(loadoutHoleId("weapon"), "weapon_flail:one_handed"),
     ],
   });
   return callTool(client, "finalize_character", { draftId });
@@ -3216,11 +3213,8 @@ async function createAndFinalizeElfWizardTwoWithSpells(
     draftId,
     expectedRevision: 3,
     fills: [
-      choiceFill(loadoutHoleId("equipment_shield", "shield"), "wielded"),
-      choiceFill(
-        loadoutHoleId("weapon_longsword", "weapon"),
-        "wielded_one_handed",
-      ),
+      choiceFill(loadoutHoleId("shield"), "equipment_shield"),
+      choiceFill(loadoutHoleId("weapon"), "weapon_longsword:one_handed"),
     ],
   });
   await callTool(client, "apply_character_creation_choices", {
@@ -3388,11 +3382,8 @@ async function createAndFinalizeElfWizardThree(
     draftId,
     expectedRevision: 4,
     fills: [
-      choiceFill(loadoutHoleId("equipment_shield", "shield"), "wielded"),
-      choiceFill(
-        loadoutHoleId("weapon_longsword", "weapon"),
-        "wielded_one_handed",
-      ),
+      choiceFill(loadoutHoleId("shield"), "equipment_shield"),
+      choiceFill(loadoutHoleId("weapon"), "weapon_longsword:one_handed"),
     ],
   });
   await callTool(client, "apply_character_creation_choices", {
@@ -3670,9 +3661,7 @@ async function createAndFinalizeOrcRogueSixWithExpertise(
     },
   );
   assert.equal(returnedDraftRevision(loadoutChoices), afterFeatureRevision);
-  assert.deepEqual(holeIds(loadoutChoices), [
-    loadoutHoleId("weapon_quarterstaff", "weapon"),
-  ]);
+  assert.deepEqual(holeIds(loadoutChoices), [loadoutHoleId("weapon")]);
 
   const loadoutFill = await callTool(
     client,
@@ -3683,8 +3672,8 @@ async function createAndFinalizeOrcRogueSixWithExpertise(
       fills: [
         choiceFillFromReturnedHole(
           loadoutChoices,
-          loadoutHoleId("weapon_quarterstaff", "weapon"),
-          "wielded_one_handed",
+          loadoutHoleId("weapon"),
+          "weapon_quarterstaff:one_handed",
         ),
       ],
     },
@@ -3803,7 +3792,7 @@ export async function createAndFinalizeOrcPaladin(
           "weapon_longsword",
         ],
         // The package's Javelins are in hand.
-        [loadoutHoleId("weapon_javelin", "weapon")]: ["wielded_one_handed"],
+        [loadoutHoleId("weapon")]: ["weapon_javelin:one_handed"],
         // The first option raises Strength again, past its cap of 20.
         [unitHoleId(
           "paladin_ability_score_improvement_l4",
@@ -4097,8 +4086,8 @@ async function createAndFinalizeElfSoldierWizardWithAsi(
   );
   assert.equal(returnedDraftRevision(loadoutChoices), afterFeatureRevision);
   assert.deepEqual(holeIds(loadoutChoices), [
-    loadoutHoleId("equipment_shield", "shield"),
-    loadoutHoleId("weapon_longsword", "weapon"),
+    loadoutHoleId("shield"),
+    loadoutHoleId("weapon"),
   ]);
   const loadoutFill = await callTool(
     client,
@@ -4109,13 +4098,13 @@ async function createAndFinalizeElfSoldierWizardWithAsi(
       fills: [
         choiceFillFromReturnedHole(
           loadoutChoices,
-          loadoutHoleId("equipment_shield", "shield"),
-          "wielded",
+          loadoutHoleId("shield"),
+          "equipment_shield",
         ),
         choiceFillFromReturnedHole(
           loadoutChoices,
-          loadoutHoleId("weapon_longsword", "weapon"),
-          "wielded_one_handed",
+          loadoutHoleId("weapon"),
+          "weapon_longsword:one_handed",
         ),
       ],
     },
@@ -4174,41 +4163,20 @@ function creationFillsForReturnedHoles(
   payload: JsonObject,
   preferences: CreationPreferences,
 ) {
-  return oneLoadoutAnswerPerSlot(
-    jsonObjectArrayAt(payload, "holes"),
-    preferences,
-  ).map((hole) => creationFillForReturnedHole(payload, hole, preferences));
+  return loadoutLast(jsonObjectArrayAt(payload, "holes")).map((hole) =>
+    creationFillForReturnedHole(payload, hole, preferences),
+  );
 }
 
-/**
- * Creation closes a loadout slot after one answer. The question the
- * preferences name answers its slot; else the first one does.
- */
-function oneLoadoutAnswerPerSlot(
-  holes: readonly JsonObject[],
-  preferences: CreationPreferences,
-): readonly JsonObject[] {
-  const slotOf = (hole: JsonObject): string | undefined => {
-    const { source } = hole;
-    return typeof source === "object" &&
-      source !== null &&
-      "tag" in source &&
-      source.tag === "loadout" &&
-      "slot" in source &&
-      typeof source.slot === "string"
-      ? source.slot
-      : undefined;
-  };
-  const preferred = (hole: JsonObject) =>
-    preferences.optionIdsForReturnedHole(
-      parseString(hole.holeId, "creation holeId"),
-    ) !== undefined;
-  return holes.filter((hole) => {
-    const slot = slotOf(hole);
-    if (slot === undefined) return true;
-    const inSlot = holes.filter((other) => slotOf(other) === slot);
-    return (inSlot.find(preferred) ?? inSlot[0]) === hole;
-  });
+/** Loadout goes last, so its questions offer the purchased items too. */
+function loadoutLast(holes: readonly JsonObject[]): readonly JsonObject[] {
+  const isLoadout = (hole: JsonObject) =>
+    typeof hole.source === "object" &&
+    hole.source !== null &&
+    "tag" in hole.source &&
+    hole.source.tag === "loadout";
+  const others = holes.filter((hole) => !isLoadout(hole));
+  return others.length > 0 ? others : holes;
 }
 
 function creationFillForReturnedHole(
@@ -4400,9 +4368,9 @@ function fighterChampionPreferredOptionIds(
       "weapon_longsword",
       "equipment_shield",
     ],
-    [loadoutHoleId("armor_chain_mail", "armor")]: ["worn"],
-    [loadoutHoleId("equipment_shield", "shield")]: ["wielded"],
-    [loadoutHoleId("weapon_longsword", "weapon")]: ["wielded_one_handed"],
+    [loadoutHoleId("armor")]: ["armor_chain_mail"],
+    [loadoutHoleId("shield")]: ["equipment_shield"],
+    [loadoutHoleId("weapon")]: ["weapon_longsword:one_handed"],
   };
   return choices[holeId];
 }
