@@ -55,7 +55,6 @@ import {
 } from "@dnd/surface/surface/character-creation-readers";
 import {
   d20TestFeatureDieOwnUse,
-  giantAncestryBenefitBattleRun,
   shortRestExhaustionActivation,
 } from "@dnd/surface/surface/mechanics-admission";
 import {
@@ -6979,13 +6978,9 @@ function speciesTraitBuildResource(
   speciesChoiceFacts: CharacterBuild["speciesChoiceFacts"],
 ): CharacterBuildResource | undefined {
   if (mechanics.family === "species_ancestry_benefit_choice") {
-    // The build counts a chosen benefit's uses once a battle can spend them.
+    // The build counts the uses of the benefit the character chose.
     const benefitId = speciesChoiceFacts?.giantAncestry?.benefitId;
-    return mechanics.options.some(
-      (option) =>
-        option.id === benefitId &&
-        giantAncestryBenefitBattleRun(option) !== "notRunYet",
-    )
+    return mechanics.options.some((option) => option.id === benefitId)
       ? { unitId, resource: mechanics.resource }
       : undefined;
   }

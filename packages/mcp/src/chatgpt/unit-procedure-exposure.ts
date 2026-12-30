@@ -49,6 +49,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   giantAncestryAfterHit: boundContinuation(),
   giantAncestryDamageTaken: boundContinuation(),
   giantAncestryRetaliatoryDamage: boundContinuation(),
+  giantAncestryTeleport: tool("teleport_with_feature"),
   grappler: internal(),
   hideActionObscurementPermission: internal(),
   huntersPrey: boundContinuation(),
@@ -203,6 +204,7 @@ export const UNIT_FEATURE_EXPOSURE = {
   ongoingFeature: UNIT_PROCEDURE_EXPOSURE["ongoingFeature"],
   selfBonusActionHealing: UNIT_PROCEDURE_EXPOSURE["selfBonusActionHealing"],
   touchHealingPool: UNIT_PROCEDURE_EXPOSURE["touchHealingPool"],
+  giantAncestryTeleport: UNIT_PROCEDURE_EXPOSURE["giantAncestryTeleport"],
 } as const satisfies ChatGptExposureAccounting["unitFeatureProcedures"];
 
 export const UNIT_SUPPORT_EXPOSURE = {

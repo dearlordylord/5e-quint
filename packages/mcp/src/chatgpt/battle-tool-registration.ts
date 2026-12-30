@@ -143,6 +143,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   share_companion_senses: defineChatGptBattleTool("share_companion_senses"),
   steady_aim: defineChatGptBattleTool("steady_aim"),
   sustain_ongoing_feature: defineChatGptBattleTool("sustain_ongoing_feature"),
+  teleport_with_feature: defineChatGptBattleTool("teleport_with_feature"),
   temporarily_dismiss_companion: defineChatGptBattleTool(
     "temporarily_dismiss_companion",
   ),

@@ -5750,16 +5750,19 @@ type FiendishLegacyMechanicsCodec = Schema.Struct<
 export const FiendishLegacyMechanicsSchema: FiendishLegacyMechanicsCodec =
   Schema.Struct(fiendishLegacyMechanicsFields);
 
-const giantAncestryOptionSchema = <
+const giantAncestryTeleportOptionSchema = <
   const Id extends string,
   const DisplayName extends string,
+  const Teleport extends Schema.Top,
 >(
   id: Id,
   displayName: DisplayName,
+  teleport: Teleport,
 ) =>
   Schema.Struct({
     id: surfaceIdentity(Schema.Literal(id), "id"),
     displayName: surfaceIdentity(Schema.Literal(displayName), "displayName"),
+    teleport,
   });
 
 const giantAncestryAfterHitOptionSchema = <
@@ -5830,9 +5833,7 @@ const giantAncestryAfterHitDamageSchema = <
 /**
  * A species trait whose benefit is chosen when the species is chosen, with
  * Proficiency Bonus uses per Long Rest: Giant Ancestry (SRD 5.2.1
- * character-origins.md, Goliath). The benefits after a hit, Stone's Endurance
- * and Storm's Thunder carry their effect; Cloud's Jaunt carries only its
- * identity.
+ * character-origins.md, Goliath). Each benefit carries its effect.
  */
 const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
   family: Schema.Literal("species_ancestry_benefit_choice"),
@@ -5844,7 +5845,17 @@ const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
   }),
   resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
   options: Schema.Tuple([
-    giantAncestryOptionSchema("clouds_jaunt", "Cloud's Jaunt"),
+    giantAncestryTeleportOptionSchema(
+      "clouds_jaunt",
+      "Cloud's Jaunt",
+      // "As a Bonus Action, you magically teleport up to 30 feet to an
+      // unoccupied space you can see."
+      Schema.Struct({
+        activation: Schema.Literal("bonus_action"),
+        rangeFeet: Schema.Literal(30),
+        destination: Schema.Literal("unoccupied_space_you_can_see"),
+      }),
+    ),
     giantAncestryAfterHitOptionSchema(
       "fires_burn",
       "Fire's Burn",

@@ -4317,12 +4317,9 @@ describe("character creation finalization", () => {
     );
   });
 
-  test.each([
-    ["fires_burn", true],
-    ["clouds_jaunt", false],
-  ] as const)(
-    "counts the Giant Ancestry uses of %s only if a battle runs it: %s",
-    (benefit, counted) => {
+  test.each(["fires_burn", "clouds_jaunt"] as const)(
+    "counts the Giant Ancestry uses of %s",
+    (benefit) => {
       const complete = completeManifestDraftForSpecies("species_goliath");
       const draft = requireAcceptedBatch(
         fillCreationHoles({
@@ -4348,7 +4345,7 @@ describe("character creation finalization", () => {
         characterBuildResources(result.build, unitLibrary).some(
           (resource) => resource.unitId === "species_goliath_giant_ancestry",
         ),
-      ).toBe(counted);
+      ).toBe(true);
     },
   );
 

@@ -83,6 +83,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A194](docs/assumptions/space-sight-movement-and-areas.md#a194-the-movement-question-names-each-creature-that-could-make-an-opportunity-attack-and-the-table-names-the-reaches-the-walk-leaves): The movement question names each creature that could make an Opportunity Attack, and the table names the reaches the walk leaves
 - [A203](docs/assumptions/space-sight-movement-and-areas.md#a203-levitates-self-movement-counts-all-vertical-travel-against-20-feet-per-turn): Levitate's self-movement counts all vertical travel against 20 feet per turn
 - [A204](docs/assumptions/space-sight-movement-and-areas.md#a204-a-push-asks-whether-a-third-creatures-grapple-is-still-in-range-and-open-hand-techniques-push-counts-from-5-feet): A push asks whether a third creature's grapple is still in range, and Open Hand Technique's Push counts from 5 feet
+- [A225](docs/assumptions/space-sight-movement-and-areas.md#a225-clouds-jaunt-is-a-magical-teleport-of-the-goliath-alone-and-a-use-is-spent-where-it-is-taken): Cloud's Jaunt is a magical teleport of the Goliath alone, and a use is spent where it is taken
 
 ### Auras, Emanations, and Persistent Areas
 

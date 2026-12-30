@@ -217,6 +217,7 @@ import {
 import { resolveBonusActionHealingMovement } from "./bonus-action-healing-movement.ts";
 import { resolvePaladinDivineSenseUnitFeature } from "./paladin-divine-sense.ts";
 import { resolveTouchHealingPoolUnitFeature } from "./touch-healing-pool.ts";
+import { resolveGiantAncestryTeleportUnitFeature } from "./clouds-jaunt.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { creatureChoiceSightIssue } from "./visible-creature-choice.ts";
 import type {
@@ -375,6 +376,14 @@ function resolveResourceOwnedUnitFeature(
   }
   if (unitFeature.kind === "ongoingFeature") {
     return resolveOngoingFeatureUnitFeature(
+      input,
+      actor,
+      resource,
+      unitFeature,
+    );
+  }
+  if (unitFeature.kind === "giantAncestryTeleport") {
+    return resolveGiantAncestryTeleportUnitFeature(
       input,
       actor,
       resource,
