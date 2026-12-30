@@ -225,6 +225,8 @@ module battleRuntimeEndTurnDueDamageMbt {
     nondet areas = AREAS.powerset().exclude(Set(Set())).oneOf()
     nondet arrows = Set(0, 1).oneOf()
     nondet lastInRound = Set(true, false).oneOf()
+    // No arrow flies at a familiar: with 1 Hit Point the hit alone would drop it
+    // before its turn, and no damage would be left for the turn's end.
     qScene' =
       if (familiar) inAreas(Familiar, 1, areas, 0, lastInRound)
       else inAreas(Hero, hitPoints, areas, arrows, lastInRound)

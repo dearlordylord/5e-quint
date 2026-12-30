@@ -9,6 +9,7 @@ import {
   mbtSpecPath,
   runMbt,
 } from "@dnd/shared/mbt-runner";
+import { initiativeOrder } from "@dnd/shared-algebras/initiative-algebra";
 import { expect, it } from "vitest";
 import {
   battleActSpellPresentation,
@@ -218,7 +219,7 @@ const AREA_TAGS: readonly AreaTag[] = [
 /** The turn of a creature that these areas hold, before it ends. */
 function playInAreas(scene: AreaScene): BattlePlay {
   const { familiar, hitPoints, lastInRound } = scene;
-  // The arrow itself would drop the Cat before its turn: the model shoots none.
+  // The model shoots none at a Cat: the hit alone would drop it before its turn.
   const arrows = familiar ? 0 : scene.arrows;
   const areas = quintAreas(scene.areas);
   const archer = archers[0]!;
@@ -285,11 +286,12 @@ const casterOf = (
 
 const turnOf = (initial: BattleRuntimeSession, id: CombatantId) => {
   let session = initial;
-  while (currentActorId(session.state) !== id) {
-    if (!session.state.combatants.has(id))
-      throw new Error(`${id} has left the battle and takes no turn.`);
+  for (const _ of initiativeOrder(initial.state.initiative)) {
+    if (currentActorId(session.state) === id) return session;
     session = endTurn(session).session;
   }
+  if (currentActorId(session.state) !== id)
+    throw new Error(`A whole round has passed without a turn of ${id}.`);
   return session;
 };
 

@@ -126,20 +126,96 @@ Initiative order, which a removed familiar has already moved on.
 
 ## The question that is still not asked
 
-An area and the creature's own repeated save have two lawful orders, and the engine
-takes one without asking: the areas first. With the numbers of scene 7:
+Status: a proposal for the next slice. Nothing below is built, and this branch keeps
+the old order without ruling that it is right.
 
-| Order                                       | The Sphere's Dexterity save              |
-| ------------------------------------------- | ---------------------------------------- |
-| The areas, then Hold Person's save          | Fails automatically: A is Paralyzed      |
-| Hold Person's save succeeds, then the areas | A rolls it, and may take half the damage |
+An area and the creature's own repeated save have two lawful orders. The engine takes
+one without asking: the areas first. With the numbers of scene 7 and a Dexterity save
+that would succeed on a roll:
 
-The smallest question that would give the person this choice is the existing
-`endTurnOccurrenceOrder`. It would be asked when the first area is reported and the
-creature also has a repeated save or a due damage, and it would list both kinds. Its
-type can't hold them yet: the first occurrence must be a Monk's `selfRestoration`,
-as [the page on due damage](../concentration/turn-end-damage.md#what-asking-for-the-order-needs)
-says. This repair keeps the old order and doesn't rule that it is right.
+| Order                                       | The Sphere's Dexterity save         | A ends with |
+| ------------------------------------------- | ----------------------------------- | ----------- |
+| The areas, then Hold Person's save          | Fails automatically: A is Paralyzed | 32          |
+| Hold Person's save succeeds, then the areas | A rolls it, and takes half of 8     | 36          |
+
+The second row can't be played today.
+
+### What it looks like without a Monk
+
+`endTurnOccurrenceOrder` exists for a Monk's Self-Restoration. It lists everything
+that is due and takes one full order. Without a Monk one thing is new: the battle
+doesn't know the areas in advance. The table names them one report at a time. So one
+full order at the start isn't possible, but this is:
+
+1. The table reports an area, or takes End Turn. If something else is due too, the
+   battle asks for the order of **this area and all that is still due**.
+2. It settles that order **up to and including the area**. What stands after it stays
+   due.
+3. The next report asks again, with what is left. End Turn asks for the order of the
+   rest, and then the turn is over.
+
+```text
+A is held, beside the Sphere and in Grease
+  report the Sphere    order? [Hold Person, Sphere]
+                       A chooses Hold Person first
+    Wisdom save        succeeds. A is no longer Paralyzed
+    Dexterity save     rolled
+  report Grease        nothing else is due, so no order is asked
+    Dexterity save
+  B's turn
+```
+
+Every order can be reached this way. For Sphere, Hold Person, Grease, the person puts
+the Sphere first, and Hold Person's save is offered again beside Grease. If only one
+thing is due, nothing is asked, as at the start of a turn.
+
+### Who would call it
+
+| Owner                                                                                   | Today                                | What it would need                                                  |
+| --------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------- |
+| End Turn                                                                                | Asks only for a Monk                 | Ask whenever two or more things are due                             |
+| The four areas whose save ends the turn: Grease, Gust of Wind, Flaming Sphere, Moonbeam | Ask their save, then go to End Turn  | Ask the order before their save, and settle what stands before them |
+| The reports of Spirit Guardians, Cloudkill, Wall of Fire and the like                   | Settle at once, and the turn goes on | The same, and start the end of the turn                             |
+| Command and Turn Undead                                                                 | Leave the turn ending                | Nothing. The next report or End Turn asks                           |
+
+The steps exist. `traverseSeededOutgoingOccurrences` in
+`turn-boundary-lifecycle.ts` already settles each occurrence on the battle that the
+one before left. It takes a Monk's choice as a required part, which would become one
+occurrence like the others.
+
+### The smallest change of the type
+
+```ts
+// now
+occurrences: readonly [
+  { kind: "selfRestoration"; occurrenceId },
+  EffectOccurrence,
+  ...EffectOccurrence[],
+];
+// then, the same shape as startTurnOccurrenceOrder
+occurrences: readonly [Occurrence, Occurrence, ...Occurrence[]];
+// Occurrence is EffectOccurrence, "selfRestoration", or
+// { kind: "areaSave"; occurrenceId; areaId; effectRef }
+```
+
+The answer, a list of `occurrenceIds`, doesn't change. Three things go with it:
+
+- The question's identity uses the Monk's `sourceProcedureRef`. It would use the
+  creature, the round and how often the order was asked at this turn's end.
+- `currentTurnResources.endingTurn` remembers only the areas that have acted. It must
+  also remember the saves and damage that are settled. A failed save leaves its spell
+  on the creature, so it would be asked twice.
+- The codec in `battle-codecs.ts`, the MCP save codec and the published oracle schemas
+  repeat the fixed first member.
+
+### Open for that slice
+
+- The Monk's list also holds effects that merely expire at the turn's end. A bonus to
+  saves that lasts "until the end of" the turn could matter for the order. Whether the
+  person orders those too isn't decided.
+- Two due damages without any other effect give the same result in most battles.
+  Asking always is simpler and matches the start of a turn. Asking only where it
+  matters needs a rule for "matters".
 
 ## Not covered
 
