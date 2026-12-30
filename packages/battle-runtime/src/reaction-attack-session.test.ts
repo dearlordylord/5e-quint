@@ -54,10 +54,7 @@ import {
 } from "./battle-runtime-transaction.ts";
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { battleTablePositionId } from "./identity.ts";
-import {
-  ANSWER_AHEAD_OF_REACTION_MESSAGE,
-  STRAY_REACTION_ANSWER_MESSAGE,
-} from "./battle-runtime-stray-reaction-answer.ts";
+import { STRAY_REACTION_ANSWER_MESSAGE } from "./battle-runtime-stray-reaction-answer.ts";
 import {
   BattleHoleIdSchema,
   discoverBattleActCandidates,
@@ -1265,7 +1262,7 @@ describe("answers sent ahead with the choice of an Opportunity Attack", () => {
       transactionHoleForTest(plain.host.answer(asked, attack), "rolledDice"),
     );
     expect(() => host.takeOpportunity(offered, [attack, damage])).toThrow(
-      ANSWER_AHEAD_OF_REACTION_MESSAGE,
+      "Another Reaction comes before the rest of this one. Send the answers up to it now, and the later ones when they are asked.",
     );
     expect(host.isOffered(host.takeOpportunity(offered, [attack]))).toBe(true);
   });
