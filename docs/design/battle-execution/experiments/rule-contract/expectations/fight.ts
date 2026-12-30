@@ -14,6 +14,8 @@ export const cast = {
     ac: 16,
     acWork: "Studded Leather 12 + Dexterity 4. Warding Bond makes it 17",
     holds: "A Shortsword. The other hand is free for Shield's gesture",
+    wears:
+      "One of the two platinum rings of Warding Bond, see `wardingBondRings`",
     rules: ["shield", "uncannyDodge"],
     resources: {
       shieldCastings: 1,
@@ -24,12 +26,13 @@ export const cast = {
   cleric: {
     role: "Casts Warding Bond on the Rogue and concentrates on Hold Person",
     build:
-      "Human Cleric 5 (Life), Acolyte background. Heroic Inspiration is already spent.",
+      "Human Cleric 5 (Life), Acolyte background. Magic Initiate (Cleric) gives Cure Wounds, and Versatile gives Skilled, so nothing gives it a Reaction. Heroic Inspiration is already spent.",
     scores: { str: 14, dex: 10, con: 14, int: 8, wis: 18, cha: 13 },
     maxHp: 38,
     hpWork: "8 + 2, then 4 levels of 5 + 2",
     ac: 16,
     acWork: "Scale Mail 14 + Dexterity 0 + Shield 2",
+    wears: "The other platinum ring of Warding Bond, see `wardingBondRings`",
     spellSaveDc: 15,
     constitutionSave: 2,
     rules: ["wardingBond", "holdPerson"],
@@ -69,14 +72,15 @@ export const cast = {
   },
   wizard: {
     role: "Only in the two Flaming Sphere scenes: an ally of the Cleric who concentrates on it",
-    build: "Wizard 5, Intelligence 18",
+    build:
+      "Elf Wizard 5 (Evoker), Sage background, Intelligence 18. Nothing from these changes a roll: the Evoker's Sculpt Spells comes at level 6",
     spellSaveDc: 15,
     rules: ["flamingSphere"],
   },
   tieflingCleric: {
     role: "Only in the Concentration and Reaction variants: the attacker's target",
     build:
-      "Tiefling Cleric 5, Infernal legacy with Wisdom, otherwise the Cleric above. The legacy casts Hellish Rebuke once without a slot.",
+      "Tiefling Cleric 5 (Life), Acolyte background, Infernal legacy with Wisdom, otherwise the Cleric above. The legacy casts Hellish Rebuke once without a slot.",
     maxHp: 38,
     ac: 16,
     spellSaveDc: 15,

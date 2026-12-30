@@ -2,27 +2,38 @@
 // change it. One frozen scene each. Fireball and its lawful order need two.
 import type { Scene } from "./types";
 
-/** Only what the scenes below reach. Creatures from the fight keep their sheets. */
+/**
+ * Only what the scenes below reach. Creatures from the fight keep their sheets.
+ * Species, background and subclass are chosen so that none of them changes a
+ * roll, an amount or a list of options here. An Elf has Advantage only against
+ * being Charmed, and the Evoker's Sculpt Spells needs level 6. Magic Initiate
+ * gives the Sage Identify and the Acolyte Cure Wounds, which are no Reactions.
+ */
 export const furtherCast = {
   enemyWizard:
-    "Wizard 5, Intelligence 18, save DC 15. Casts Fireball. Its Reaction is spent.",
+    "Elf Wizard 5 (Evoker), Sage background. Intelligence 18, save DC 15. Casts Fireball. Its Reaction is spent.",
   wizard:
-    "Wizard 5 with Intelligence 18, Dexterity 14, Constitution 14: maximum 32 Hit Points, save DC 15, Constitution save +2, Dexterity save +2.",
+    "Elf Wizard 5 (Evoker), Sage background. Intelligence 18, Dexterity 14, Constitution 14: maximum 32 Hit Points, save DC 15, Constitution save +2, Dexterity save +2.",
   rescuer:
-    "Wizard 5 allied with the enemy Wizard, Intelligence 18, save DC 15. 100 feet from the enemy Wizard and 50 feet from the Wizard.",
+    "Elf Wizard 5 (Evoker), Sage background, allied with the enemy Wizard. Intelligence 18, save DC 15. 100 feet from the enemy Wizard and 50 feet from the Wizard.",
   blesser:
-    "The Cleric's sheet: maximum 38 Hit Points, Dexterity save +0, Constitution save +2. Concentrates on Bless, which covers the holder but not itself.",
+    "Human Cleric 5 (Life), Acolyte background, with the Cleric's sheet: maximum 38 Hit Points, Dexterity save +0, Constitution save +2. Versatile gives Skilled. Heroic Inspiration is already spent. Concentrates on Bless, which covers the holder but not itself.",
   holder:
-    "The Wizard's sheet, concentrating on Hold Person on a creature outside the area. No Counterspell prepared.",
+    "Elf Wizard 5 (Evoker), Sage background, with the Wizard's sheet, concentrating on Hold Person on a creature outside the area. No Counterspell prepared.",
+  allyOne:
+    "Elf Fighter 2, Soldier background, Constitution 14: maximum 20 Hit Points, 10 + 2 and then 6 + 2. Nothing it has softens a fall.",
+  allyTwo:
+    "Elf Fighter 2, Soldier background, with the same sheet as the other ally.",
   goblinBoss:
     "Stat block Goblin Boss: 21 Hit Points, Armor Class 17, Dexterity save +2, Scimitar +4 for 1d6 + 2. A monster, so it dies at 0. It never has an ally beside it, so it cannot use Redirect Attack.",
   fighter:
-    "Human Fighter 1, Soldier background, Strength 17. Attack +5, damage +3, Wisdom save +1. Savage Attacker from the background, Great Weapon Fighting from the class. Heroic Inspiration is already spent.",
+    "Human Fighter 1, Soldier background, Strength 17. Attack +5, damage +3, Wisdom save +1. Savage Attacker from the background, Great Weapon Fighting from the class, Skilled from Versatile. Heroic Inspiration is already spent.",
   warlock:
-    "Warlock 2, Charisma 16, Constitution 14: maximum 17 Hit Points, save DC 13, two level 1 slots. Armor Class 13.",
-  orcCleric: "The Cleric's sheet with the Orc species in place of Human.",
+    "Elf Warlock 2, Acolyte background, Charisma 16, Constitution 14, Dexterity 14: maximum 17 Hit Points, save DC 13, two level 1 slots and no other. Armor Class 13 in Leather Armor. Its three invocations give no Reaction and no Armor Class.",
+  orcCleric:
+    "Orc Cleric 5 (Life), Acolyte background, with the Cleric's sheet: maximum 38 Hit Points, Constitution save +2. It wears the other ring of Warding Bond.",
   fireShieldWizard:
-    "In the Fire Shield scene `wizard` is a Wizard 7, maximum 44 Hit Points, Armor Class 12, with a warm shield. Its Reaction is spent.",
+    "Elf Wizard 7 (Evoker), Sage background, who is `wizard` in the Fire Shield scene: maximum 44 Hit Points, Armor Class 12 without Mage Armor, with a warm shield. Its Reaction is spent. Sculpt Spells spares creatures a save, and Fire Shield has none.",
 } as const;
 
 const strike = { from: "Strength 3 + Proficiency 3", amount: 6 } as const;
@@ -457,7 +468,15 @@ export const furtherScenes: readonly Scene[] = [
   {
     id: "feather-fall-chooses-two",
     title: "A bridge breaks. Feather Fall saves two allies and not the goblin",
-    cites: ["featherFallTrigger", "featherFall", "falling", "reactionOnce"],
+    cites: [
+      "featherFallTrigger",
+      "featherFall",
+      "slotOfAnySize",
+      "falling",
+      "reactionOnce",
+    ],
+    setUp:
+      "The Wizard's slots of level 2 and 3 are spent, so a level 1 slot is the only way to cast Feather Fall.",
     start: {
       "wizard.reaction": "ready",
       "wizard.slots1": 4,
@@ -981,6 +1000,7 @@ export const furtherScenes: readonly Scene[] = [
       "rogue.hp": 43,
       "rogue.ac": 17,
       "rogue.reaction": "spent",
+      "rogue.resistsAllDamage": true,
       "orcCleric.hp": 6,
       "orcCleric.conditions": [],
       "orcCleric.enduranceUses": 1,

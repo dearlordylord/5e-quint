@@ -36,6 +36,11 @@ export const quotes = {
     line: [5880, 5880],
     text: "Also, each time it takes damage, you take the same amount of damage.",
   },
+  wardingBondRings: {
+    file: "spells.md",
+    line: [5877, 5877],
+    text: "a pair of platinum rings worth 50+ GP each, which you and the target must wear for the duration",
+  },
   wardingBondEnds: {
     file: "spells.md",
     line: [5882, 5882],
@@ -240,6 +245,11 @@ export const quotes = {
     file: "character-origins.md",
     line: [337, 337],
     text: "You can also cast the spell using any spell slots you have of the appropriate level.",
+  },
+  slotOfAnySize: {
+    file: "spells.md",
+    line: [87, 87],
+    text: "A level 1 spell fits into a slot of any size",
   },
   hellishRebuke: {
     file: "spells.md",
