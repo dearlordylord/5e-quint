@@ -157,6 +157,17 @@ export function attackDamageEventAfterPendingReductions(
   );
 }
 
+export function attackDamageEventForTargetAfterPendingReductions(
+  event: BattleAttackDamageEvent,
+  reductions: readonly BattlePendingAttackDamageReduction[],
+  recipientId: CombatantId,
+): BattleAttackDamageEvent {
+  return attackDamageEventAfterPendingReductions(
+    event,
+    reductions.filter(({ reactorId }) => reactorId === recipientId),
+  );
+}
+
 export function attackDamageEventWithEntries(
   event: BattleAttackDamageEvent,
   entries: readonly DamageAmountByTypeEntry[],

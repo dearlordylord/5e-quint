@@ -1,3 +1,7 @@
+import {
+  attackDamageEventForTargetAfterPendingReductions,
+  attackDamageEventTakenByTarget,
+} from "./attack-damage-events.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
@@ -94,7 +98,7 @@ import {
   isSourceDamageRollPenaltyRollFill,
   sourceDamageRollPenaltyRollForDamageRoll,
   damageByTypeWithCurseDamage,
-  damageTakenByTarget,
+  damageAmountByTypeMapEntries,
   type DamageTaken,
 } from "./damage-helpers.ts";
 import {
@@ -1113,14 +1117,25 @@ export function resolveChainedSpellAttackDamageAct(
         ]),
       );
     }
-    const damageTaken = damageTakenByTarget(
+    const damageEvent = {
+      kind: "rolledDamage" as const,
+      damageRollByType: damageAmountByTypeMapEntries(
+        damageByTypeWithCurseDamage(
+          replayState,
+          sourcePenalty.damageByType,
+          curseDamage,
+        ),
+      ),
+    };
+    const reducedDamageEvent = attackDamageEventForTargetAfterPendingReductions(
+      damageEvent,
+      input.input.pendingAttackDamageReductions ?? [],
+      target.combatantId,
+    );
+    const damageTaken = attackDamageEventTakenByTarget(
       replayState,
       target,
-      damageByTypeWithCurseDamage(
-        replayState,
-        sourcePenalty.damageByType,
-        curseDamage,
-      ),
+      reducedDamageEvent,
     );
     const { damageAmount } = damageTaken;
     const damageOccurrenceKey =

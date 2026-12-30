@@ -165,7 +165,7 @@ import {
 } from "./damage-helpers.ts";
 
 import {
-  attackDamageEventAfterPendingReductions,
+  attackDamageEventForTargetAfterPendingReductions,
   attackDamageEventAmountBeforeTargetAdjustments,
   attackDamageEventAmountForTarget,
   attackDamageEventTakenByTarget,
@@ -2621,9 +2621,10 @@ function resolveSelectedAttackBeforeDamage<
       damageByTypeBeforeTargetAdjustments:
         fixedDamageByTypeBeforeTargetAdjustments,
     } satisfies BattleAttackDamageEvent;
-    const reducedDamageEvent = attackDamageEventAfterPendingReductions(
+    const reducedDamageEvent = attackDamageEventForTargetAfterPendingReductions(
       damageEvent,
       pendingAttackDamageReductions,
+      damageTarget.combatantId,
     );
     const reductionDice = attackAndRedirectSpellDamageReductionRolls({
       target: damageTarget,
@@ -3159,9 +3160,10 @@ function resolveSelectedAttackBeforeDamage<
         sourcePenalty.damageByType,
       ),
     } satisfies BattleAttackDamageEvent;
-    const reducedDamageEvent = attackDamageEventAfterPendingReductions(
+    const reducedDamageEvent = attackDamageEventForTargetAfterPendingReductions(
       damageEvent,
       pendingAttackDamageReductions,
+      damageTarget.combatantId,
     );
     const reductionDice = attackAndRedirectSpellDamageReductionRolls({
       target: damageTarget,
