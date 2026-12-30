@@ -29,6 +29,10 @@ import {
   tryAnswer,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
+import {
+  applyBattleHitPointDamage,
+  applyHpHealing,
+} from "./battle-reducer/damage-apply.ts";
 import { potionBattle } from "./battle-reducer/held-potion.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { representedMovementSpeedKinds } from "./battle-reducer/movement-speed-facts.ts";
@@ -55,7 +59,12 @@ import {
   type AvailableBattleAct,
   type CombatantId,
 } from "./index.ts";
-import { formTargetsFill } from "./gaseous-form.test-support.ts";
+import {
+  formTargetsFill,
+  moonbeamOn,
+  sessionWithState,
+  turnEnded,
+} from "./gaseous-form.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   maybeSpellAct,
@@ -66,6 +75,7 @@ import { spellRecord } from "./unit-profile-admission-spell-record.test-support.
 const FORM_SPELL_ID = "gaseous_form";
 const DISPEL_SPELL_ID = "dispel_magic";
 const FORM_POTION_ID = "magic_item_potion_of_gaseous_form";
+const BEAM_SPELL_ID = "moonbeam";
 const DISPEL_CHECK_DC_BASE = 10;
 const casterId = combatantId("potion-holder");
 const dispellerId = combatantId("potion-recipient");
@@ -80,7 +90,14 @@ const CREATURES = [
 const CASTS = 6;
 
 const driverSchema = {
-  init: {},
+  init: {
+    beamOn: mbtPickSchemas.stringLiteral(
+      "caster",
+      "dispeller",
+      "ally",
+      "nobody",
+    ),
+  },
   doCast: {
     slotLevel: mbtPickSchemas.int,
     targets: mbtPickSchemas.unknown,
@@ -96,11 +113,15 @@ const driverSchema = {
     creature: mbtPickSchemas.stringLiteral("caster", "dispeller", "ally"),
     checkBeatsDc: mbtPickSchemas.bool,
   },
+  doDropToZeroHitPoints: {
+    dropped: mbtPickSchemas.stringLiteral("caster", "dispeller", "ally"),
+  },
   doEndConcentration: {},
   doEndTurn: {},
 } as const;
 
-function openingPlay(): BattlePlay {
+/** The caster's turn, with this creature in the dispeller's Moonbeam. */
+function openingPlay(beamOn?: CombatantId): BattlePlay {
   const { session } = potionBattle(
     FORM_POTION_ID,
     {
@@ -114,13 +135,18 @@ function openingPlay(): BattlePlay {
     },
     {
       spellcasting: wizardSpellcasting({
-        preparedSpells: [spellRecord(DISPEL_SPELL_ID)],
-        spellSlots: [{ spellLevel: 3, count: CASTS }],
+        preparedSpells: [DISPEL_SPELL_ID, BEAM_SPELL_ID].map(spellRecord),
+        spellSlots: [
+          { spellLevel: 2, count: 1 },
+          { spellLevel: 3, count: CASTS },
+        ],
       }),
     },
     [characterSeed({ combatantId: allyId, initiative: 5 })],
   );
-  return openedPlay(session);
+  if (beamOn === undefined) return openedPlay(session);
+  const lit = moonbeamOn(turnEnded(session), dispellerId, beamOn);
+  return openedPlay(turnEnded(turnEnded(lit)));
 }
 
 const creatureNamed = (name: string): CombatantId => {
@@ -167,6 +193,31 @@ function landed(play: BattlePlay): BattlePlay {
       );
 }
 
+/** Damage takes all its Hit Points, and healing gives them back. */
+function droppedAndHealed(
+  { session }: BattlePlay,
+  id: CombatantId,
+): BattlePlay {
+  const target = requireCombatant(session.state, id);
+  const state = applyBattleHitPointDamage({
+    state: session.state,
+    target,
+    damageAmount: Number(target.hp),
+    damageTypes: ["fire"],
+    deathFailuresAtZeroHp: 1,
+    saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+  });
+  const down = requireCombatant(state, id);
+  expect(Number(down.hp)).toBe(0);
+  const healed = applyHpHealing(state, down, Number(target.hp));
+  return openedPlay(
+    sessionWithState(session, {
+      ...state,
+      combatants: new Map(state.combatants).set(id, healed),
+    }),
+  );
+}
+
 const createMistCloudFormDriver = () =>
   defineDriver(driverSchema, () => {
     let play = openingPlay();
@@ -176,7 +227,10 @@ const createMistCloudFormDriver = () =>
       refused = false;
     };
     return {
-      init: () => plays(openingPlay()),
+      init: ({ beamOn }) =>
+        plays(
+          openingPlay(beamOn === "nobody" ? undefined : creatureNamed(beamOn)),
+        ),
       doCast: ({ slotLevel, targets, willing }) => {
         const asked = begun(
           play,
@@ -252,6 +306,8 @@ const createMistCloudFormDriver = () =>
           answered(aimed, abilityCheckFill(check, checkBeatsDc ? dc : dc - 1)),
         );
       },
+      doDropToZeroHitPoints: ({ dropped }) =>
+        plays(droppedAndHealed(play, creatureNamed(dropped))),
       doEndConcentration: () =>
         plays(begun(play, required(commandAct(play, "endConcentration")))),
       doEndTurn: () =>

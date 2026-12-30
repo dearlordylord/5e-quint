@@ -19948,7 +19948,7 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns whom a held potion reaches, drunk or administered, and when a creature can end the form a potion gave it.",
+      "evidence": "Owns whom a held potion reaches, drunk or administered, that a potion giving a form isn't for a creature kept from shape-shifting, and when a creature can end the form a potion gave it.",
       "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
       "role": "semantic-core"
@@ -20332,7 +20332,7 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Random turns of a caster, a dispeller and an ally: castings with each Spell Slot level on willing and unwilling creatures, a Potion of Gaseous Form drunk or administered, each creature's own end of its form with the action that its form asks for, Dispel Magic with and without the check, and the end of Concentration, checked against the mist cloud form model through the acts that the battle offers and each creature's Speed.",
+      "evidence": "Random turns of a caster, a dispeller and an ally: castings with each Spell Slot level on willing and unwilling creatures, a Potion of Gaseous Form drunk or administered, each creature's own end of its form with the action that its form asks for, Dispel Magic with and without the check, a creature that Moonbeam keeps in its true form, drops to 0 Hit Points, and the end of Concentration, checked against the mist cloud form model through the acts that the battle offers and each creature's Speed.",
       "obligationIds": [
         "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
         "BATTLE.SPELL.MIST_CLOUD_FORM"

@@ -14,7 +14,10 @@ module battleRuntimeMistCloudFormMbt {
   // end its Concentration, and the dispeller can cast Dispel Magic.
   // The caster also holds one Potion of Gaseous Form, to drink or administer with
   // a Bonus Action. Its form is nobody's casting: only its creature ends it, with
-  // a Bonus Action, and Dispel Magic leaves it (ASSUMPTIONS A123). The runtime
+  // a Bonus Action, and Dispel Magic leaves it (ASSUMPTIONS A123). Before all
+  // that, the dispeller may have cast Moonbeam on a creature, which can't take
+  // the form while the dispeller concentrates. Any creature can drop to 0 Hit
+  // Points, and is healed at once. The runtime
   // refuses the targets that the model refuses, offers the acts that the model
   // allows, and moves each creature as fast as the model says.
 
@@ -42,6 +45,7 @@ module battleRuntimeMistCloudFormMbt {
     qActed: bool,
     qBonusActionSpent: bool,
     qHoldsPotion: bool,
+    qHeldInTrueForm: Set[str],
     // The creatures that are misty from the potion.
     qPotionMisty: Set[str],
     qCasting: Casting,
@@ -89,11 +93,17 @@ module battleRuntimeMistCloudFormMbt {
     qSpeeds: [speedOf(state, CASTER), speedOf(state, DISPELLER), speedOf(state, ALLY)],
   }
 
-  action init = qState' = observed({
+  action init = {
+    nondet beamOn = CREATURES.union(Set("nobody")).oneOf()
+    qState' = observed(opening(CREATURES.intersect(Set(beamOn))))
+  }
+
+  pure def opening(heldInTrueForm: Set[str]): MistWitnessState = {
     qTurnOf: 0,
     qActed: false,
     qBonusActionSpent: false,
     qHoldsPotion: true,
+    qHeldInTrueForm: heldInTrueForm,
     qPotionMisty: Set(),
     qCasting: castingOn(Set()),
     qSlotLevel: 3,
@@ -104,7 +114,7 @@ module battleRuntimeMistCloudFormMbt {
     qOffersPotion: false,
     qOffersPotionEnd: false,
     qSpeeds: [],
-  })
+  }
 
   // Casting it again ends the caster's Concentration on its earlier casting.
   action doCast = all {
@@ -112,7 +122,7 @@ module battleRuntimeMistCloudFormMbt {
     nondet slotLevel = Set(3, 4, 5).oneOf()
     nondet targets = CREATURES.powerset().exclude(Set(Set())).oneOf()
     nondet willing = Set(CREATURES, Set(CASTER, ALLY)).oneOf()
-    val casts = canCastOn(targets, slotLevel, willing, Set())
+    val casts = canCastOn(targets, slotLevel, willing, qState.qHeldInTrueForm)
     all {
       // A level 3 slot asks for one creature, not for a list.
       slotLevel > 3 or targets.size() == 1,
@@ -141,7 +151,10 @@ module battleRuntimeMistCloudFormMbt {
     nondet recipient = CREATURES.oneOf()
     // Drinking it asks for no distance.
     nondet distanceFeet = (if (recipient == CASTER) Set(0) else Set(5, 10)).oneOf()
-    val works = potionReaches(recipient == CASTER, distanceFeet)
+    val works = and {
+      potionReaches(recipient == CASTER, distanceFeet),
+      potionIsForCreature(true, qState.qHeldInTrueForm.contains(recipient)),
+    }
     qState' = observed({
       ...qState,
       qRefused: not(works),
@@ -175,6 +188,20 @@ module battleRuntimeMistCloudFormMbt {
     }),
   }
 
+  // It drops to 0 Hit Points and gets its Hit Points back. Every form on it ends,
+  // and its Concentration does.
+  action doDropToZeroHitPoints = {
+    nondet dropped = CREATURES.oneOf()
+    val casting = afterFormEnd(qState.qCasting, DropsToZeroHitPoints(dropped))
+    qState' = observed({
+      ...qState,
+      qRefused: false,
+      qCasting: if (dropped == CASTER) afterFormEnd(casting, SpellEnds) else casting,
+      qPotionMisty: qState.qPotionMisty.exclude(Set(dropped)),
+      qHeldInTrueForm: if (dropped == DISPELLER) Set() else qState.qHeldInTrueForm,
+    })
+  }
+
   action doEndConcentration = all {
     actor(qState) == CASTER,
     qState.qCasting.concentrating,
@@ -200,6 +227,7 @@ module battleRuntimeMistCloudFormMbt {
     doUsePotion,
     doEndPotionForm,
     doDispel,
+    doDropToZeroHitPoints,
     doEndConcentration,
     doEndTurn,
   }

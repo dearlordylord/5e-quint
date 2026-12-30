@@ -126,10 +126,10 @@ module ownedPotionEffectsCore {
       else effects.append({ ...timed, roundsLeft: timed.roundsLeft - 1 })),
   }
 
-  // Taking the form is a shape-shift, so the potion isn't for a creature that an
-  // effect keeps from shape-shifting (ASSUMPTIONS A174).
   pure def potionIsFor(potion: LastingPotion, heldInTrueForm: bool): bool =
-    not(heldInTrueForm and potion.effects.select(effect => effect == MistForm).length() > 0)
+    potionIsForCreature(
+      potion.effects.select(effect => effect == MistForm).length() > 0,
+      heldInTrueForm)
 
   type OwnFormEnd =
     | NoOwnFormEnd

@@ -218,8 +218,8 @@ const speedOf = (played: Played, id: string) =>
   creature(played, id)?.movement.speedFeet;
 
 const WRONG_RECIPIENT = "Choose a creature that swallows this potion in range.";
-const MUST_SWALLOW = "Expected true";
 /** The GM says who swallowed it, so an answer that nobody did is no answer. */
+const MUST_SWALLOW = "Expected true";
 /** Too far off, itself, nobody's name, and nobody swallows it. */
 const WRONG_ANSWERS = [
   [swallows(givesTo(OGRE, 6)), WRONG_RECIPIENT],

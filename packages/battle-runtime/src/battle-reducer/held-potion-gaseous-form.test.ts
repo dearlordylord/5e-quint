@@ -22,7 +22,7 @@ import {
   wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
 import type { BattleFill, BattleState } from "../battle-state-execution.ts";
-import type { BattleSubject } from "../battle-subjects.ts";
+import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
 import {
   GASEOUS_FORM_EFFECTS,
   acted,
@@ -103,8 +103,8 @@ const potionAsked = (session: BattleRuntimeSession) => {
 const ends = (session: BattleRuntimeSession, wanted: BattleSubject) =>
   acted(
     session,
-    discoverBattleActs(session).find(
-      ({ subject }) => JSON.stringify(subject) === JSON.stringify(wanted),
+    discoverBattleActs(session).find(({ subject }) =>
+      sameBattleSubject(subject, wanted),
     ),
   );
 
@@ -389,15 +389,17 @@ describe("a creature that can't shape-shift", () => {
         value: { recipient: { kind: "drink" }, swallowed: true },
       }).tag,
     ).toBe("invalid");
-    expect(
-      effectKinds(used(battle, "administer").state, recipientId),
-    ).toContain("mistCloudForm");
+    // The recipient cast the Moonbeam.
+    expect(effectKinds(used(battle, "administer").state, recipientId)).toEqual([
+      "persistentAreaSaveDamage",
+      ...GASEOUS_FORM_EFFECTS,
+    ]);
   });
 
   test("can drink a potion that changes no shape", () => {
     const battle = moonlitHolder("magic_item_potion_of_flying");
-    expect(effectKinds(used(battle).state, battle.actorId)).toContain(
+    expect(effectKinds(used(battle).state, battle.actorId)).toEqual([
       "specialSpeedGrant",
-    );
+    ]);
   });
 });
