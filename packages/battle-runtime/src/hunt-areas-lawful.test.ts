@@ -680,8 +680,7 @@ describe.each(MODES)(
       },
     );
 
-    test("Protection from Energy halves the Fireball that ends it", () => {
-      // Lawful if B goes first; if A does, B would take 8.
+    test("Protection from Energy halves a Fireball until its caster loses it", () => {
       const opened = started(
         who(A, 30, "druid", ["protection_from_energy"]),
         who(W, 20, "wizard", ["fireball"]),
@@ -694,20 +693,25 @@ describe.each(MODES)(
           damageTypeChoice: (hole) => damageTypeChoiceFill(hole, "fire"),
         }).session,
       ).session;
-      const { session } = play(
-        turn,
-        cast(turn, "fireball"),
-        {
-          savingThrowOutcome: allFail(W, A, B),
-          rolledDice: (hole) => dice(hole, ONES),
-          concentrationSavingThrow: loses,
-        },
-        { restore },
-      );
+      for (const [caught, bsHitPoints] of [
+        [[A, B], 32],
+        [[B, A], 36],
+      ] as const) {
+        const { session } = play(
+          turn,
+          cast(turn, "fireball"),
+          {
+            savingThrowOutcome: allFail(W, ...caught),
+            rolledDice: (hole) => dice(hole, ONES),
+            concentrationSavingThrow: loses,
+          },
+          { restore },
+        );
 
-      expect([hp(session, A), hp(session, B)]).toEqual([32, 36]);
-      expect(concentrates(session, A)).toBe(false);
-      expect(effectKinds(session, B)).toEqual([]);
+        expect([hp(session, A), hp(session, B)]).toEqual([32, bsHitPoints]);
+        expect(concentrates(session, A)).toBe(false);
+        expect(effectKinds(session, B)).toEqual([]);
+      }
     });
 
     test("Sanctuary doesn't keep an area off, and ends when its creature casts one", () => {

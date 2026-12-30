@@ -413,11 +413,6 @@ const cases = Object.entries(AREAS).flatMap(([name, area]) =>
   ),
 );
 
-/** The areas that ask about each drop to 0 on the state it happens in. */
-const inTurn = cases.filter(
-  ([name]) => name !== "Fireball" && name !== "Ice Knife",
-);
-
 describe("battle runtime: an area's own and shared damage to one creature", () => {
   test.each(cases)(
     "%s, %s, asks for a Concentration save for each",
@@ -451,7 +446,7 @@ describe("battle runtime: an area's own and shared damage to one creature", () =
     },
   );
 
-  test.each(inTurn)(
+  test.each(cases)(
     "%s, %s, offers Relentless Endurance when only both drop it to 0",
     (_name, _order, { damage, on }, caught) => {
       const area = on(caught, damage + damage / 2 - 1);
@@ -469,7 +464,7 @@ describe("battle runtime: an area's own and shared damage to one creature", () =
     },
   );
 
-  test.each(inTurn)(
+  test.each(cases)(
     "%s, %s, asks once when either would drop it to 0, for it endures once",
     (_name, _order, { damage, on }, caught) => {
       const { asked, after } = played(on(caught, damage / 2), caught, {
