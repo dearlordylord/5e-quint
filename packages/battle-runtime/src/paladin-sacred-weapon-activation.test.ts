@@ -1,5 +1,10 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.paladin-sacred-weapon
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+} from "./battle-runtime-transaction.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { assertBattleSnapshotCodecRoundTripForTest } from "./battle-runtime.test-support.ts";
 import { normalizeEarlyEndedOngoingFeatures } from "./battle-reducer/creature-state.ts";
@@ -396,14 +401,25 @@ describe("Sacred Weapon activation", () => {
       resolveBattleSubject({ state: imbued, subject: used.subject, fills: [] }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
 
-    const acts = discoverBattleActs(
-      battleRuntimeSessionForTest({ ...session, state: imbued }),
-    ).filter(({ label }) => label === "Sacred Weapon");
+    // Saved and loaded, the battle offers the same ending.
+    const { session: loaded } = Result.getOrThrow(
+      restoreBattleRuntimeContinuation(
+        Result.getOrThrow(
+          retainBattleRuntimeContinuation(
+            battleRuntimeSessionForTest({ ...session, state: imbued }),
+            null,
+          ),
+        ),
+      ),
+    );
+    const acts = discoverBattleActs(loaded).filter(
+      ({ label }) => label === "Sacred Weapon",
+    );
     expect(acts.map(({ summary }) => summary)).toEqual(["End Sacred Weapon."]);
     const [end] = acts;
     if (end === undefined) return;
     const ended = resolveBattleSubject({
-      state: imbued,
+      state: loaded.state,
       subject: end.subject,
       fills: [],
     });
