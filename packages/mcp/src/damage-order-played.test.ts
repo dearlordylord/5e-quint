@@ -142,7 +142,11 @@ describe.each(SURFACES)("%s", (surface) => {
           { initiative: 15, hero: cleric(HOLDER) },
           { initiative: 10, hero: wizard },
         ]);
-        await takes(table, "Use Bless.", castsAtOnly(HOLDER));
+        await takes(
+          table,
+          "Use Bless. Level 1 Spell Slot.",
+          castsAtOnly(HOLDER),
+        );
         await table.endTurn();
         await takes(table, "Use Shield of Faith.", castsAtOnly(HOLDER));
         await table.endTurn();
