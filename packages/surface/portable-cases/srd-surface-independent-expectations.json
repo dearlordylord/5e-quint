@@ -1388,7 +1388,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[85].mechanics.creature.monsterId",
+            "path": "$.units[86].mechanics.creature.monsterId",
             "targetKind": "statBlock",
             "targetId": "stat_block_riding_horse",
             "relation": "monster-reference"
