@@ -79,7 +79,13 @@ const createsWizard = (table: Table) =>
 const createsCounterer = (table: Table) =>
   createsCharacter(table, {
     name: COUNTERER,
-    classPath: Array.from({ length: 5 }, () => "class_sorcerer"),
+    classPath: [
+      "class_sorcerer",
+      "class_sorcerer",
+      "class_sorcerer",
+      "class_sorcerer",
+      "class_sorcerer",
+    ],
     abilityScores: { str: 8, dex: 13, con: 14, int: 10, wis: 12, cha: 15 },
     options: [
       "background_soldier",

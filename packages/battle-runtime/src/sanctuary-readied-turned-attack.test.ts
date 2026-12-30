@@ -244,45 +244,41 @@ function releasesReadiedAttack(play: Play) {
   };
   const answer = (hole: BattleHole): BattleFill => {
     questions.push(hole);
-    switch (hole.kind) {
-      case "targetChoice":
-        return answerTarget(hole);
-      case "targetingSaveInterdictionOutcome":
-        return answerWard(hole);
-      case "unitFeatureDecision":
-        return unitFeatureDecisionFill(
-          hole,
-          play.weapon === "slow" ? "slow" : "use",
-        );
-      case "triggeredUseDecision":
-        return triggeredUseDecisionFill(hole, "use");
-      case "attackRoll":
-        return attackRollFill(hole, { total: 25, naturalD20: 15 });
-      case "rolledDice":
-        return damageRollFillWithGroups(hole, [[DAMAGE_DIE]]);
-      case "savingThrowOutcome":
-        return savingThrowOutcomeFill(hole, [
-          { targetId: shielderId, succeeded: false, withoutRoll: true },
-        ]);
-      case "concentrationSavingThrow":
-        return concentrationSavingThrowFill(hole, true);
-      case "targetSpatialFacts":
-        return {
-          kind: "targetSpatialFacts",
-          holeId: hole.holeId,
-          spatialFacts:
-            "spellCastReactionRequests" in hole
-              ? hole.spellCastReactionRequests.map(
-                  ({ requiresVisibleCaster: _asked, ...fact }) => ({
-                    ...fact,
-                    reactorCanSeeCaster: true,
-                  }),
-                )
-              : [],
-        };
-      default:
-        throw new Error(`Unexpected question ${hole.kind}: ${hole.label}`);
-    }
+    if (hole.kind === "targetChoice") return answerTarget(hole);
+    if (hole.kind === "targetingSaveInterdictionOutcome")
+      return answerWard(hole);
+    if (hole.kind === "unitFeatureDecision")
+      return unitFeatureDecisionFill(
+        hole,
+        play.weapon === "slow" ? "slow" : "use",
+      );
+    if (hole.kind === "triggeredUseDecision")
+      return triggeredUseDecisionFill(hole, "use");
+    if (hole.kind === "attackRoll")
+      return attackRollFill(hole, { total: 25, naturalD20: 15 });
+    if (hole.kind === "rolledDice")
+      return damageRollFillWithGroups(hole, [[DAMAGE_DIE]]);
+    if (hole.kind === "savingThrowOutcome")
+      return savingThrowOutcomeFill(hole, [
+        { targetId: shielderId, succeeded: false, withoutRoll: true },
+      ]);
+    if (hole.kind === "concentrationSavingThrow")
+      return concentrationSavingThrowFill(hole, true);
+    if (hole.kind === "targetSpatialFacts")
+      return {
+        kind: "targetSpatialFacts",
+        holeId: hole.holeId,
+        spatialFacts:
+          "spellCastReactionRequests" in hole
+            ? hole.spellCastReactionRequests.map(
+                ({ requiresVisibleCaster: _asked, ...fact }) => ({
+                  ...fact,
+                  reactorCanSeeCaster: true,
+                }),
+              )
+            : [],
+      };
+    throw new Error(`Unexpected question ${hole.kind}: ${hole.label}`);
   };
   const decide = (
     responderId: CombatantId,
