@@ -244,7 +244,8 @@ function answerOf(
   const { message } = result.resolution;
   if (/supply distanceFeet and targetSightFacts/.test(message))
     return "AsksForFacts";
-  if (/Total Cover|past the spell's range/.test(message)) return "OutOfReach";
+  if (/Total Cover|past the spell's supported range/.test(message))
+    return "OutOfReach";
   // A target that is both unseen and out of reach is refused for its sight.
   expect(message).toMatch(/can't see/);
   return picks.totalCover || picks.distanceFeet > 120

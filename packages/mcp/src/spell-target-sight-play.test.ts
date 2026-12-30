@@ -172,7 +172,7 @@ describe.each(SURFACES)("Magic Missile on the %s surface", (surface) => {
             targetSightFacts: LIT,
           }),
         ),
-      ).toMatch(/125 feet, past the spell's range of 120 feet/);
+      ).toMatch(/125 feet, past the spell's supported range of 120 feet/);
       const struck = await table.settle(
         await aims(SKELETON, {
           distanceFeet: movementFeet(30),
