@@ -7,6 +7,7 @@ import {
   A,
   B,
   battleOf,
+  huntTable,
   longsword,
   person,
   slotsSpent,
@@ -15,6 +16,17 @@ import {
 import { resolveCoreReadiedWeaponAttack } from "./candidate-readied-weapon.ts";
 
 const implementationId = "lab1349/readied-weapon-core";
+
+function weaponTable(saved: boolean) {
+  const initial = battleOf(
+    false,
+    person(A, 40, 30, longsword),
+    person(B, 30, 30, spells(["shield"], 1)),
+  );
+  // Each accepted choice consumes its token. Another accepted branch needs
+  // its own restored continuation, not reuse of the first branch's live pair.
+  return huntTable(initial.session(), saved, false);
+}
 afterEach(() => vi.restoreAllMocks());
 
 function selected() {
@@ -64,11 +76,7 @@ test.each([false, true])(
   "shared weapon hit, saved at each question=%s",
   (saved) => {
     const latest = selected();
-    const table = battleOf(
-      saved,
-      person(A, 40, 30, longsword),
-      person(B, 30, 30, spells(["shield"], 1)),
-    );
+    const table = weaponTable(saved);
     table.ready(A, ({ kind }) => kind === "attack");
     table.endTurn(A);
     table.walk(B, 10);
@@ -109,11 +117,7 @@ test.each([false, true])(
   "declining Shield accepts one weapon damage, saved=%s",
   (saved) => {
     selected();
-    const table = battleOf(
-      saved,
-      person(A, 40, 30, longsword),
-      person(B, 30, 30, spells(["shield"], 1)),
-    );
+    const table = weaponTable(saved);
     table.ready(A, ({ kind }) => kind === "attack");
     table.endTurn(A);
     table.walk(B, 10);
