@@ -36,15 +36,14 @@ import {
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import {
-  damageRollAdjustmentRefusal,
-  applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollForDamageRoll,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
   damageByTypeWithCurseDamage,
+  spellDamageAfterLoweringDice,
 } from "./damage-helpers.ts";
-import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
+import { resolveSpellDamageApplication } from "./damage-relationship-decisions.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -178,7 +177,13 @@ export function resolveCastTriggeredReactionSpellCommand(
     ),
   });
   if (spellCastReactionWindow !== null) {
-    return spellCastReactionWindow;
+    return windowUnlessRefused(
+      spellCastReactionWindow,
+      resolveCastTriggeredReactionSpellCommand(
+        { ...input, handledInterruptTrigger: "spellCast" },
+        executionRegistry,
+      ),
+    );
   }
 
   if (invocation.procedure === "saveGatedDamage") {
@@ -222,6 +227,16 @@ export function resolveCastTriggeredReactionSpellCommand(
     executionRegistry,
   );
 }
+
+/**
+ * The window on the casting, or the refusal that its answers would meet past the
+ * window. The window keeps the answers, so a wrong one is refused before it opens.
+ */
+const windowUnlessRefused = (
+  window: BattleResolutionResult,
+  pastWindow: BattleResolutionResult,
+): BattleResolutionResult =>
+  pastWindow.tag === "invalid" ? pastWindow : window;
 
 type TriggeredReactionSpellExecution =
   | Extract<
@@ -422,6 +437,34 @@ function resolveDirectTriggeredReactionSpellCommand(
   );
 }
 
+/** The save's question, or the refusal of a wrong damage roll that came before it. */
+function askedSaveOrRefusedRoll(
+  {
+    state,
+    subject,
+    invocation,
+  }: Pick<
+    Parameters<typeof resolveTriggeredReactionSaveGatedDamage>[0],
+    "state" | "subject" | "invocation"
+  >,
+  savingThrowHole: ReturnType<typeof afterDamageReactionSpellSaveHole>,
+  curseRiders: ReturnType<typeof spellCurseDamageRiders>,
+  damageRoll: Parameters<typeof saveGatedDamageRollResolution>[2] | undefined,
+): BattleResolutionResult {
+  const roll =
+    damageRoll === undefined
+      ? undefined
+      : saveGatedDamageRollResolution(
+          state.combatants.get(subject.reactorId),
+          invocation,
+          damageRoll,
+          curseRiders,
+        );
+  return roll?.tag === "invalid"
+    ? invalidResult(state, "invalidFill", roll.message)
+    : needsHolesResult(state, subject, [savingThrowHole]);
+}
+
 export function resolveTriggeredReactionSaveGatedDamage(
   input: BattleResolutionInputForSubject<
     Extract<
@@ -473,8 +516,18 @@ export function resolveTriggeredReactionSaveGatedDamage(
     input.invocation,
     spellFillSetTargetSelection(fillSet),
   );
+  const curseRiders = spellCurseDamageRiders(
+    input.state,
+    input.subject.reactorId,
+    input.frame.damageSourceId,
+  );
   if (fillSet.savingThrowOutcomes === undefined) {
-    return needsHolesResult(input.state, input.subject, [savingThrowHole]);
+    return askedSaveOrRefusedRoll(
+      input,
+      savingThrowHole,
+      curseRiders,
+      fillSet.damageRoll,
+    );
   }
   const savingThrowValidation = resolveSavingThrowOutcomes({
     metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
@@ -510,11 +563,6 @@ export function resolveTriggeredReactionSaveGatedDamage(
     input.frame.damageSourceId,
     input.invocation,
     savingThrowOutcome.succeeded,
-  );
-  const curseRiders = spellCurseDamageRiders(
-    input.state,
-    input.subject.reactorId,
-    input.frame.damageSourceId,
   );
   if (fillSet.damageRoll === undefined) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -588,41 +636,28 @@ export function resolveTriggeredReactionSaveGatedDamage(
     spellDamageByType,
     fillSet.damageRoll.holeId,
   );
-  const sourcePenalty = applyAvailableSourceDamageRollPenalty(
+  const reduction = spellDamageAfterLoweringDice({
     damageSource,
+    target,
     spellDamageByType,
-    fillSet.damageRoll.holeId,
+    damageRollHoleId: fillSet.damageRoll.holeId,
     sourceDamageRollPenaltyRoll,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (sourcePenalty.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      damageRollAdjustmentRefusal(
-        sourcePenalty,
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+    spellDamageReductionRolls: fillSet.spellDamageReductionRolls,
+    afterPenalty: (damageByType) =>
+      damageByTypeWithCurseDamage(
+        input.state,
+        damageAmountByTypeAfterSaveDamageResult(damageByType, saveDamageResult),
+        damageResolution.curseDamage,
       ),
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (sourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(input.state, input.subject, [
-      ...sourcePenalty.holes,
-    ]);
-  }
+  });
+  if (reduction.tag !== "ok")
+    return reduction.tag === "needsHoles"
+      ? needsHolesResult(input.state, input.subject, [...reduction.holes])
+      : invalidResult(input.state, "invalidFill", reduction.message);
   const damageAmount = damageAmountByTypeAfterTargetAdjustments(
     input.state,
-    target,
-    damageByTypeWithCurseDamage(
-      input.state,
-      damageAmountByTypeAfterSaveDamageResult(
-        sourcePenalty.damageByType,
-        saveDamageResult,
-      ),
-      damageResolution.curseDamage,
-    ),
+    reduction.target,
+    reduction.damageByType,
   );
   const concentrationSave = concentrationSavingThrowHole(
     input.state,
@@ -753,6 +788,9 @@ export function resolveTriggeredReactionSaveGatedDamage(
       saveDamageResult,
       damageDisposition,
       sourceDamageRollPenaltyRoll,
+      // The 1d8 came off the roll before the save halves it (spells.md:4499).
+      sourcePenaltyDamageByType: reduction.sourcePenaltyDamageByType,
+      spellDamageReductionRoll: reduction.roll,
       saveGatedConditionDamageRepeatSave: {
         kind: "repeatSave",
         fills: saveGatedConditionWithRepeatLifecycleFills,
@@ -764,14 +802,11 @@ export function resolveTriggeredReactionSaveGatedDamage(
       spatialFacts: fillSet.targetSpatialFacts,
     },
   );
-  const damage =
-    application === undefined
-      ? { tag: "ok" as const, state: castingState, consumedFills: [] }
-      : resolveDamageRelationshipApplication({
-          application,
-          damageEventHoleId: fillSet.damageRoll.holeId,
-          fills: input.fills,
-        });
+  const damage = resolveSpellDamageApplication(application, {
+    state: castingState,
+    damageEventHoleId: fillSet.damageRoll.holeId,
+    fills: input.fills,
+  });
   if (damage.tag === "needsHoles") {
     return needsHolesResult(input.state, input.subject, damage.holes);
   }

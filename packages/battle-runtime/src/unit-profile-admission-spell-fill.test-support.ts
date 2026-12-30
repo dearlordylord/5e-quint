@@ -532,6 +532,25 @@ export function withResistanceEffect(
   });
 }
 
+/** The state with this creature concentrating on a spell that has no effect here. */
+export function withSyntheticConcentration(
+  state: BattleState,
+  id: CombatantId,
+): BattleState {
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(id, {
+      ...requireCombatant(state, id),
+      concentration: {
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "synthetic-concentration",
+        ),
+        effectKind: "spellEffect",
+      },
+    }),
+  };
+}
+
 // The familiar's question names its fact: copy the request and add the target.
 export function spawnedCompanionTouchSpellTargetFill(input: {
   readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
