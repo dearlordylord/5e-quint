@@ -593,16 +593,28 @@ export function resolveAdmittedBattleSubject(
   procedureRoute?: BattleProcedureRoute,
   moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
-  return withoutConcentrationOfIncapacitated(
-    input.state,
-    resolveBattleSubjectInternal(input, {
-      ...optionalProperty("moveDamageCallee", moveDamageCallee),
-      executionRegistry,
-      attackResolvers,
-      interruptRouteOptions,
-      ...optionalProperty("procedureRoute", procedureRoute),
-    }),
-  );
+  const result = resolveBattleSubjectInternal(input, {
+    ...optionalProperty("moveDamageCallee", moveDamageCallee),
+    executionRegistry,
+    attackResolvers,
+    interruptRouteOptions,
+    ...optionalProperty("procedureRoute", procedureRoute),
+  });
+  return actorStartedConcentration(input, result)
+    ? withoutConcentrationOfIncapacitated(input.state, result)
+    : result;
+}
+
+/** Whether the act's creature concentrates on something since this act. */
+function actorStartedConcentration(
+  { state: before, subject }: AdmittedBattleResolutionInput,
+  result: BattleResolutionResult,
+): boolean {
+  if (result.tag === "invalid") return false;
+  const concentrationIn = (battle: BattleState) =>
+    battle.combatants.get(subject.actorId)?.concentration ?? null;
+  const started = concentrationIn(result.state);
+  return started !== null && started !== concentrationIn(before);
 }
 
 /**
