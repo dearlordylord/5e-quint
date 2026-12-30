@@ -54,9 +54,20 @@ export function stateAfterConcentrationCastingStarts(
   return concentration !== null &&
     invocation.spellRuleFacts.duration.kind === "concentration" &&
     spellInvocationIsSpellcasting(invocation) &&
+    !movesStandingLights(invocation) &&
     Option.isNone(longCastingCompletionResource(state, casterId, invocation))
     ? breakBattleConcentration(state, casterId)
     : state;
+}
+
+/** Dancing Lights' Bonus Action moves the lights of a casting already made. */
+function movesStandingLights(
+  invocation: BattleExecutableSpellInvocation,
+): boolean {
+  return (
+    invocation.procedure === "movableLightManifestation" &&
+    invocation.operation === "reposition"
+  );
 }
 
 type EndConcentrationSubject = Extract<
