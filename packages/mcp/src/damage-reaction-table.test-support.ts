@@ -11,6 +11,7 @@ import {
   OtherSubjectPendingSchema,
   PlayedSchema,
   TakesReactionSchema,
+  isTakenByProcedure,
   type Played,
 } from "./damage-reaction-played.test-support.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
@@ -368,20 +369,18 @@ export class Table {
         kind: "resolve",
         responderId:
           reactorId ?? readiedSpellCasterId ?? readiedMovementActorId,
-        choice:
-          kind === "castTriggeredReactionSpell" ||
-          kind === "releaseReadiedSpell"
-            ? { kind, procedureRef: selection.procedureRef, fills: [] }
-            : kind === "releaseReadiedMovement"
-              ? { kind, fills: [] }
-              : kind === "releaseReadiedAttack"
-                ? {
-                    kind,
-                    targetId,
-                    procedureRef: selection.procedureRef,
-                    fills: [],
-                  }
-                : { kind, selection, fills: [] },
+        choice: isTakenByProcedure(kind)
+          ? { kind, procedureRef: selection.procedureRef, fills: [] }
+          : kind === "releaseReadiedMovement"
+            ? { kind, fills: [] }
+            : kind === "releaseReadiedAttack"
+              ? {
+                  kind,
+                  targetId,
+                  procedureRef: selection.procedureRef,
+                  fills: [],
+                }
+              : { kind, selection, fills: [] },
       },
     };
     const ready = offered.chatGptBattleOperations?.readyCalls?.find((call) =>

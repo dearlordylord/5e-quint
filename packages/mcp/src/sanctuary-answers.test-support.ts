@@ -103,6 +103,10 @@ export const newSpellTarget = (
   });
 };
 
+const TouchWardSchema = Schema.Struct({
+  replacementTargetKind: Schema.Literals(["attackRoll", "nonAttack"]),
+});
+
 /**
  * The save fails, and the familiar delivers the Touch spell to this creature
  * instead, with the facts that `facts` gives for the familiar's fact.
@@ -114,17 +118,27 @@ export const newFamiliarTouchTarget = (
 ): Json =>
   failsWith({
     kind: "newTarget",
-    replacementTargetKind: "attackRoll",
+    replacementTargetKind:
+      Schema.decodeUnknownSync(TouchWardSchema)(hole).replacementTargetKind,
     targetId,
     spatialFacts: facts({ ...familiarTouchRequestOf(hole), targetId }),
   });
 
-/** The save fails, and the familiar touches this creature instead. */
+/**
+ * The save fails, and the familiar touches this creature instead. Reports what
+ * `reports` says.
+ */
 export const turnsTouchTo =
-  (targetId: string): Answer =>
+  (
+    targetId: string,
+    reports: (hole: Json) => readonly Json[] = () => [],
+  ): Answer =>
   (hole) =>
     hole.kind === "targetingSaveInterdictionOutcome"
-      ? newFamiliarTouchTarget(hole, targetId)
+      ? newFamiliarTouchTarget(hole, targetId, (touch) => [
+          touch,
+          ...reports(hole),
+        ])
       : undefined;
 
 export const turnsSpellTo =
