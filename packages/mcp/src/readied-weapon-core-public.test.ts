@@ -34,7 +34,7 @@ const roll: Answer = (hole) =>
     ? {
         value: {
           total: 14,
-          d20TestRoll: { tag: "single", naturalD20: 8 },
+          d20TestRoll: { tag: "single", naturalD20: 7 },
         },
       }
     : undefined;
@@ -55,11 +55,16 @@ async function declineAndDamage(
   await table.reopen();
   const optional = await openQuestion(table);
   expect(optional.kind).toBe("triggeredUseDecision");
-  console.info({ optionalWeaponQuestion: optional.label });
+  expect(optional.label).toBe(
+    "Use Savage Attacker with this hit's damage roll",
+  );
   await expect(
     table.settle(await table.played("read_battle_state", {}), [
       (hole) =>
-        hole.kind === "triggeredUseDecision" ? { value: "decline" } : undefined,
+        hole.kind === "triggeredUseDecision" &&
+        hole.label === "Use Savage Attacker with this hit's damage roll"
+          ? { value: "decline" }
+          : undefined,
     ]),
   ).rejects.toThrow("Nobody answers");
   const question = await openQuestion(table);
@@ -86,6 +91,13 @@ test.each(SURFACES)(
         Table.open(
           surface,
           async (table) => {
+            const fighterBuild = createClassLevelPathBuild(
+              longswordFighterScenario,
+              unitLibrary,
+              8,
+            );
+            // Standard15 + Soldier2 + level4 ASI2 = STR19, modifier4.
+            expect(fighterBuild.abilityScores.str).toBe(19);
             const initial = battleOf({
               battleIdText: "battle:readied-weapon-core",
               characters: [
@@ -93,11 +105,7 @@ test.each(SURFACES)(
                   characterIdText: "character:weapon",
                   combatantId: combatantId(A),
                   initiative: 20,
-                  build: createClassLevelPathBuild(
-                    longswordFighterScenario,
-                    unitLibrary,
-                    8,
-                  ),
+                  build: fighterBuild,
                   unitLibrary,
                 }),
                 characterSheet({
@@ -140,7 +148,9 @@ test.each(SURFACES)(
             const finished = shield
               ? await table.react(restored, "castTriggeredReactionSpell", [])
               : await declineAndDamage(table, restored);
-            expect(hp(finished)).toBe(shield ? originalHp : originalHp - 7);
+            expect(hp(finished)).toBe(
+              shield ? originalHp : originalHp - (4 + 4),
+            );
             expect(
               finished.operation.result.envelope.frontier.holes ?? [],
             ).toEqual([]);
