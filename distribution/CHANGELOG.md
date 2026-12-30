@@ -44,6 +44,14 @@
   rider's Readied movement, and movement that a feature gives it, are shorter by
   half its Speed, which it pays to get off. Other
   mounts can't be ridden yet, and a Lance is still Two-Handed for a rider.
+- Added: Life Bond and the Bonus Actions of the steed of Find Steed (ASSUMPTIONS
+  A214). `takeStatBlockBonusAction` (with `procedureRef`, and with `mountId` when
+  a rider directs its mount) takes Healing Touch, Fey Step or Fell Glare. When the
+  caster regains Hit Points from a level 1+ spell, `shareRegainedHitPoints` is the
+  only act offered, and its `targetSpatialFacts` hole asks how far apart the two
+  are. A `teleportDestination` hole now says in `destinationKind` which `kind` its
+  answer has: Fey Step takes the new `unoccupiedDestination`, a space that the
+  steed needn't see. The teleport of a ridden steed names its rider as `riderId`.
 - Plant Growth's Overgrowth runs in battle, through a new spell procedure,
   `movementCostArea`. Its `spellAreaChoice` hole says `casterMayExcludeAreas`;
   answer it with a `movementCostArea` value that names the area. The area stays

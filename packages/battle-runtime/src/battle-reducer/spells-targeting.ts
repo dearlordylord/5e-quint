@@ -1182,6 +1182,7 @@ export function spellTeleportDestinationHole(
     label: `Spell destination`,
     sourceProcedureRef: invocation.sourceProcedureRef,
     actorId,
+    destinationKind: "unoccupiedVisibleDestination",
     maxDistanceFeet: invocation.maxDistanceFeet,
     requiresTableSpatialFact: true,
   };

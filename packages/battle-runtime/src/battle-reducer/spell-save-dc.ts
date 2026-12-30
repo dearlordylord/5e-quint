@@ -9,7 +9,10 @@ import {
   classSpellcastingSource,
   soleClassSpellcasting,
 } from "../character-battle-resource-execution.ts";
-import type { CharacterSpellCastingSource } from "../procedure-execution/spell-rule-facts.ts";
+import {
+  characterCastingSaveDc,
+  type CharacterSpellCastingSource,
+} from "../procedure-execution/spell-rule-facts.ts";
 import type { BattleProcedureExecutionRef } from "../identity.ts";
 import { difficultyClass, type DifficultyClass } from "@dnd/shared/types";
 import type {
@@ -89,19 +92,18 @@ function characterSpellSaveDc(
   caster: CharacterBattleCreatureState,
   sourceProcedureRef: BattleProcedureExecutionRef | undefined,
 ): DifficultyClass | null {
-  const spellcasting = caster.origin.spellcasting;
   const source = characterCastingSourceForProcedure(caster, sourceProcedureRef);
-  if (source?.tag === "spellAccess" && source.printedSaveDc !== undefined)
-    return source.printedSaveDc;
-  if (spellcasting === undefined || source === undefined) return null;
-  return difficultyClass(
-    8 +
-      Number(source.abilityModifier) +
-      spellcasting.proficiencyBonus +
-      (source.tag === "classSpellcasting"
-        ? activeOngoingFeatureSpellSaveDcBonus(state, caster, source.className)
-        : 0),
+  if (source === undefined) return null;
+  const dc = characterCastingSaveDc(
+    source,
+    caster.origin.spellcasting?.proficiencyBonus,
   );
+  return dc === null || source.tag === "spellAccess"
+    ? dc
+    : difficultyClass(
+        dc +
+          activeOngoingFeatureSpellSaveDcBonus(state, caster, source.className),
+      );
 }
 
 /**

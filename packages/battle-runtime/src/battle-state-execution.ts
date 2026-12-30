@@ -2398,8 +2398,19 @@ export type BattleJumpLandingFact =
       readonly kind: "legalLanding";
       readonly difficultTerrainAcrobatics: "failed";
     };
+/**
+ * Whether the teleporting creature must see where it goes: "The description of
+ * a teleportation effect tells you if you must see the teleportation's
+ * destination" (SRD 5.2.1 rules-glossary.md, "Teleportation").
+ */
+export const BATTLE_ARRIVAL_SPACE_KINDS = [
+  "unoccupiedVisibleDestination",
+  "unoccupiedDestination",
+] as const;
+export type BattleArrivalSpaceKind =
+  (typeof BATTLE_ARRIVAL_SPACE_KINDS)[number];
 export type BattleTeleportDestination = {
-  readonly kind: "unoccupiedVisibleDestination";
+  readonly kind: BattleArrivalSpaceKind;
   readonly destinationId: BattleTablePositionId;
   readonly distanceFeet: MovementFeet;
 };
@@ -3339,6 +3350,8 @@ export type BattleTeleportOutcome = {
   | {
       readonly kind: "selfTeleport";
       readonly actorId: CombatantId;
+      /** The rider it takes along, which stays mounted. */
+      readonly riderId?: CombatantId;
       readonly destination: BattleTeleportDestination;
     }
   | {
@@ -6280,6 +6293,7 @@ export type BattleRiding = {
 export type BattleTurnAsMount = {
   readonly used: boolean;
   readonly actionTaken: boolean;
+  readonly bonusActionTaken: boolean;
   readonly dashMovementBonusFeet: MovementFeet;
   readonly disengaged: boolean;
 };
@@ -6319,6 +6333,11 @@ type BattleCreatureStateCommon = {
   /** The mount the creature is on, if any. */
   readonly riding?: BattleRiding;
   readonly turnAsMount?: BattleTurnAsMount;
+  /**
+   * What spells have restored to the creature that one it summoned may share,
+   * once the act that restored it is over.
+   */
+  readonly spellHitPointsToShare?: Hp;
   /**
    * The lights the table last reported the creature in, of those its traits
    * name (Sunlight Sensitivity). Absent while it is in none.
@@ -7290,6 +7309,7 @@ export type BattleTargetChoiceHole = Extract<
           | "areaControlShakeAwakePhysicalReachability"
           | "heightenedStepOfTheWindCarryEligible"
           | "unitFeatureVisibleTargetWithinRange"
+          | "unitFeatureTargetWithinRange"
           | "spatialMeleeSpellAttackProxyTargetWithinReach"
           | "cleaveSecondTargetWithin5FeetOfFirstTarget"
           | "hordeBreakerSecondTargetEligible"
@@ -7637,7 +7657,10 @@ export type BattleLinkedEffectSeparationFactsHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "targetSpatialFacts";
   readonly label: string;
-  /** The fact adds `distanceFeet`: more than `maxDistanceFeet` ends the bond. */
+  /**
+   * The fact adds `distanceFeet`: more than `maxDistanceFeet` ends a Warding
+   * Bond, and lets a Life Bond share nothing.
+   */
   readonly linkedEffectSeparation: Omit<
     Extract<
       BattleTargetSpatialFact,
@@ -7752,6 +7775,7 @@ export type BattleTeleportDestinationHole = {
   readonly kind: "teleportDestination";
   readonly label: string;
   readonly actorId: CombatantId;
+  readonly destinationKind: BattleArrivalSpaceKind;
   readonly maxDistanceFeet: MovementFeet;
   readonly requiresTableSpatialFact: true;
 };

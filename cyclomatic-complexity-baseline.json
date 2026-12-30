@@ -120,7 +120,7 @@
       "module/binding:applyAvailableSourceDamageRollPenalty": 9
     },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
-      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 57
+      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 56
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
       "module/binding:rollModifierRouteForResolution": 16,

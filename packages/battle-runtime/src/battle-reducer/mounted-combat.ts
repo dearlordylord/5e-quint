@@ -69,7 +69,7 @@ function battleRides(state: BattleState): readonly BattleRide[] {
   });
 }
 
-function rideOnMount(
+export function rideOnMount(
   state: BattleState,
   mountId: CombatantId,
 ): BattleRide | undefined {
@@ -171,6 +171,7 @@ function mountToDirect(mount: BattleCreatureState): BattleCreatureState {
     turnAsMount: {
       used: false,
       actionTaken: false,
+      bonusActionTaken: false,
       dashMovementBonusFeet: movementFeet(0),
       disengaged: false,
     },

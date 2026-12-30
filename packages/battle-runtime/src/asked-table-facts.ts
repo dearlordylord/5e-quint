@@ -263,6 +263,7 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     "skillChoices",
     "summonerId",
     "forms",
+    "destinationKind",
     "bodyChoices",
     "creatureChoices",
     "maxCreatures",

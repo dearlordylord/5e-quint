@@ -57,6 +57,7 @@ import {
   battleWithRidesUpToDate,
   creaturesMovedByPushes,
 } from "./battle-reducer/mounted-combat.ts";
+import { battleWithSharesUpToDate } from "./battle-reducer/shared-spell-healing.ts";
 import { actsPossibleInSoundlessAreas } from "./battle-reducer/soundless-area-cast-discovery.ts";
 import { metamagicPairActCandidates } from "./battle-reducer/metamagic-pair-discovery.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
@@ -558,11 +559,14 @@ function stateAfterForcedMovement({
   teleports = [],
 }: Extract<BattleResolutionResult, { readonly tag: "resolved" }>): BattleState {
   return teleports.reduce(
-    (battle, outcome) =>
-      battleWithRidePartedAt(
-        battle,
-        outcome.kind === "selfTeleport" ? outcome.actorId : outcome.travellerId,
-      ),
+    (battle, outcome) => {
+      if (outcome.kind === "accompaniedTeleportation")
+        return battleWithRidePartedAt(battle, outcome.travellerId);
+      // A mount that takes its rider along (Fey Step) isn't parted from it.
+      return outcome.riderId === undefined
+        ? battleWithRidePartedAt(battle, outcome.actorId)
+        : battle;
+    },
     battleAfterCreaturesWereMoved(state, creaturesMovedByPushes(shovePushes)),
   );
 }
@@ -583,10 +587,12 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
     normalizeBattleHolds(
       subjectIsInProgress(ended)
         ? ended
-        : battleWithRidesUpToDate(
-            battleWithoutLeavingSummonedCreatures(
-              battleStateWithRecordedDeaths(
-                advancePastActorWithoutTurns(ended),
+        : battleWithSharesUpToDate(
+            battleWithRidesUpToDate(
+              battleWithoutLeavingSummonedCreatures(
+                battleStateWithRecordedDeaths(
+                  advancePastActorWithoutTurns(ended),
+                ),
               ),
             ),
           ),

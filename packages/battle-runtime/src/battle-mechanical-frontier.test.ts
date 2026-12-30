@@ -654,6 +654,7 @@ const projectionHoles = [
   projectionHole("teleportDestination", {
     sourceProcedureRef: projectionProcedureRef,
     actorId: "projection-actor",
+    destinationKind: "unoccupiedVisibleDestination",
     maxDistanceFeet: 30,
     requiresTableSpatialFact: true,
   }),

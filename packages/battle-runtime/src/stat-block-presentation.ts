@@ -205,10 +205,7 @@ function statBlockProjectionIssues(
       const admittedProcedure = procedureAtCoordinate(admitted, entry);
       if (
         admittedProcedure !== undefined &&
-        admittedProcedure.kind ===
-          (entry.kind === "bonusActionOption"
-            ? "bonusActionOption"
-            : entry.kind)
+        admittedProcedure.kind === entry.kind
       ) {
         return [];
       }
@@ -290,6 +287,7 @@ function projectionShape(
     Match.when("attack", () => "attack" as const),
     Match.when("multiattack", () => "multiattack" as const),
     Match.when("bonusActionOption", () => "actionOption" as const),
+    Match.when("bonusActionEffect", () => "special" as const),
     Match.when("spellcasting", () => "spellcasting" as const),
     Match.exhaustive,
   );
@@ -396,6 +394,13 @@ function statBlockProcedurePresentationForBinding(
         labels,
       ),
     ),
+    Match.when({ kind: "bonusActionEffect" }, (procedure) =>
+      joinedExecutableStatBlockProcedurePresentation(
+        binding.procedureRef,
+        procedure,
+        labels,
+      ),
+    ),
     Match.when({ kind: "spellcasting" }, (procedure) =>
       joinedExecutableStatBlockProcedurePresentation(
         binding.procedureRef,
@@ -434,6 +439,10 @@ function joinedExecutableStatBlockProcedurePresentation(
       { kind: "bonusActionOption" },
       () => "bonusActionOption" as const,
     ),
+    Match.when(
+      { kind: "bonusActionEffect" },
+      () => "bonusActionEffect" as const,
+    ),
     Match.when({ kind: "spellcasting" }, () => "spellcasting" as const),
     Match.exhaustive,
   );
@@ -466,6 +475,13 @@ function joinedExecutableStatBlockProcedurePresentation(
       Result.succeed({
         procedureRef,
         kind: "bonusActionOption" as const,
+        label: entry.name,
+      }),
+    ),
+    Match.when({ kind: "bonusActionEffect" }, () =>
+      Result.succeed({
+        procedureRef,
+        kind: "bonusActionEffect" as const,
         label: entry.name,
       }),
     ),

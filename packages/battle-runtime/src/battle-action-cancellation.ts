@@ -155,6 +155,8 @@ const CANCELLABLE_COMMANDS = {
   directMount: true,
   standMountFromProne: true,
   saveToStayMounted: false,
+  takeStatBlockBonusAction: true,
+  shareRegainedHitPoints: false,
   endConcentration: true,
   endOngoingFeature: true,
   escapeGrappleWithMovement: true,

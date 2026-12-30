@@ -11,6 +11,7 @@ import {
   AttackBonus,
   DifficultyClass,
   MovementFeet,
+  difficultyClass,
   type ReadonlyNonEmptyArray,
   type SpellSlotLevel,
 } from "@dnd/shared/types";
@@ -66,6 +67,27 @@ export function castingSaveDc(
     castingSource.printedSaveDc !== undefined
     ? { kind: "fixed", dc: castingSource.printedSaveDc }
     : spellDc;
+}
+
+/**
+ * What a character's casting source makes its spell save DC, before a feature
+ * raises it for a while in battle: the DC that a magic item prints, or else the
+ * one of the character's own spellcasting, if it has any.
+ */
+export function characterCastingSaveDc(
+  castingSource: CharacterSpellCastingSource,
+  proficiencyBonus: number | undefined,
+): DifficultyClass | null {
+  if (
+    castingSource.tag === "spellAccess" &&
+    castingSource.printedSaveDc !== undefined
+  )
+    return castingSource.printedSaveDc;
+  return proficiencyBonus === undefined
+    ? null
+    : difficultyClass(
+        8 + Number(castingSource.abilityModifier) + proficiencyBonus,
+      );
 }
 
 /** Spell Definition facts carried across the admission/execution boundary. */
