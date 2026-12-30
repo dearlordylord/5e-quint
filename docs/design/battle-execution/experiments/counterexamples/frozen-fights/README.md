@@ -109,7 +109,7 @@ The same driver ran on `547d5ad5e1`, the head of `claude/1349-candidate` at 03:3
 | 27    | The holder's save gets the die of a Bless that has ended | Right numbers, one save after the other. The caster is still not asked for the order                                           |
 | 28    | Right numbers                                            | Right numbers only if the table names the holder first among the creatures in the area. Named second, the holder loses the die |
 
-So `claude/1349-fix-area-damage-order` makes each save meet the battle that the one before left, and the order of the table's list decides. Nobody is told that it does.
+So `claude/1349-fix-area-damage-order` makes each save meet the battle that the one before left, and the order of the table's list decides. Nobody is told that it does. In the test file exactly the tests of these two scenes turn red (server folder `/srv/logs/1349-claude-native-judge-candidate-1`, 80 pass, 15 expected failures, 3 red).
 
 No repair branch of tonight covers the other causes. `claude/1349-fix-turn-end-areas` at `a613c0b82f`, not yet merged into that head, leaves 16 and 17 as they are: reporting the sphere still puts it first, and End Turn first still loses it (the Tough keeps 32).
 
