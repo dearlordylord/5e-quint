@@ -345,6 +345,8 @@ describe.each(MODES)(
       const ended = failsIn(session, A, SPHERE, restore).session;
 
       expect(outcome(ended)).toMatchObject({ life: "dead", next: B });
+      // The next turn has started, with nothing left of the dead creature's.
+      expect(ended.state.currentTurnStart).toBe("started");
     });
 
     test("scene 22: Spirit Guardians still act after a Sphere", () => {
