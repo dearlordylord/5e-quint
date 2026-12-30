@@ -28,6 +28,8 @@ export type Context = Readonly<{
   /** When what it begins is over before its time. */
   ends: readonly Statement[];
   range?: any;
+  /** The spell's own level, from which its record counts higher slots. */
+  level?: number;
   bondFeet?: number;
   /** The effect answers a hit of the creature that has the rule. */
   ofMyHit?: boolean;
@@ -159,33 +161,80 @@ export const place = <R>(name: string, table: Table<R>): Table<R> => {
   compilers.set(name, table);
   return table;
 };
-/** A hole asks the player. What it asks for is the word. */
-export const unwrapped = (word: any): any =>
-  word?.kind === "hole" && word.value ? unwrapped(word.value) : word;
-
-/** Runs `read` on the word and refuses every field that it left unread. */
+type Track = Readonly<{ raw: any; all: () => void }>;
+const tracks = new WeakMap<object, Track>();
+/** The word itself. Whoever takes it answers for every field in it. */
+export function handedOver(word: any): any {
+  const track = typeof word === "object" && word ? tracks.get(word) : undefined;
+  if (!track) return word;
+  track.all();
+  return track.raw;
+}
+/** Only to look at. It counts as no reading. */
+export const glance = (word: any): any =>
+  (typeof word === "object" && word && tracks.get(word)?.raw) || word;
+/** Runs `read` on the word and refuses every plain value that it left unread. */
 export function strictly<R>(
   key: string,
-  word: any,
+  given: any,
   c: Context,
   read: (word: any) => R,
 ): R {
-  const unread = new Set(Object.keys(word));
-  unread.delete("kind");
-  const result = read(
-    new Proxy(word, {
+  const word = handedOver(given);
+  const unread = new Map<string, () => void>();
+  const isBranch = (one: any) =>
+    typeof one === "object" && one !== null && Object.keys(one).length > 0;
+  const plan = (one: any, path: string): void => {
+    for (const [field, value] of Object.entries(one))
+      if (isBranch(value)) plan(value, `${path}.${field}`);
+      else
+        unread.set(`${path}.${field}`, () => lookInto({ [field]: value }, c));
+  };
+  plan(word, "");
+  // Whoever compiles a word has already read which word it is.
+  unread.delete(".kind");
+  const watched = (one: any, path: string): any => {
+    const proxy = new Proxy(one, {
       get: (target, field) => {
-        unread.delete(field as string);
-        return target[field];
+        const value = target[field];
+        const at = `${path}.${String(field)}`;
+        unread.delete(at);
+        return isBranch(value) ? watched(value, at) : value;
       },
-    }),
-  );
-  for (const field of unread) {
+    });
+    tracks.set(proxy, {
+      raw: one,
+      all: () => {
+        for (const at of [...unread.keys()])
+          if (path === "" || at.startsWith(`${path}.`)) unread.delete(at);
+      },
+    });
+    return proxy;
+  };
+  const result = read(watched(word, ""));
+  // One piece for each field of the word, however much stands in it.
+  for (const field of new Set(
+    [...unread.keys()].map((at) => at.split(".")[1]!),
+  )) {
     need(c, `${key}.${field}`);
     lookInto({ [field]: word[field] }, c);
   }
   return result;
 }
+/**
+ * A hole asks the player. What it asks for is the word. Its id and its label are
+ * names for the question and mean nothing to the rule.
+ */
+export function unwrapped(given: any, c: Context): any {
+  const word = glance(given);
+  if (word?.kind !== "hole" || !word.value) return given;
+  return strictly("hole", given, c, ({ holeId, label, value }) => {
+    void holeId;
+    void label;
+    return unwrapped(handedOver(value), c);
+  });
+}
+
 /** Compiles one word in its place, or says that this place has no such word. */
 export function compile<R>(
   at: string,
@@ -193,7 +242,7 @@ export function compile<R>(
   given: any,
   c: Context,
 ): R | undefined {
-  const word = unwrapped(given);
+  const word = handedOver(unwrapped(given, c));
   const key = `${at}:${typeof word === "string" ? word : word.kind}`;
   const compiler = table[key.slice(at.length + 1)];
   if (!compiler || !knows(c, key)) {
@@ -206,11 +255,12 @@ export function compile<R>(
     : strictly(key, word, c, (read) => compiler(read, c));
 }
 /** What else would be missing if this word had a compiler. */
-export function lookInto(word: any, c: Context): void {
+export function lookInto(given: any, c: Context): void {
+  const word = handedOver(given);
   if (typeof word !== "object" || word === null) return;
   for (const [key, value] of Object.entries(word))
     for (const given of [value].flat()) {
-      const one: any = unwrapped(given);
+      const one: any = handedOver(unwrapped(given, c));
       if (typeof one !== "object" || one === null) continue;
       const at = placeOf(key);
       const isRead = readByFamilies.has(`${at}:${one.kind}`);

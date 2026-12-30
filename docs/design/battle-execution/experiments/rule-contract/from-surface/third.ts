@@ -6,8 +6,8 @@ import * as core from "../prototype/core";
 import { play, rulesIn } from "../prototype/frozen";
 import { judgedScenes, published } from "../third-author/settings";
 import { compileRecord } from "./compile";
-import { idInPlay, withCompiled } from "./publish";
-import { thirtyOne, unitOf } from "./records";
+import { idInPlay, ruleOf, withCompiled } from "./publish";
+import { changedUnit, thirtyOne, unitOf } from "./records";
 
 const compiled = thirtyOne.filter((id) => compileRecord(unitOf(id)).rule);
 const texts = withCompiled(undefined, compiled);
@@ -26,4 +26,14 @@ for (const scene of judgedScenes) {
     `${problem ? "FAIL" : "ok  "} ${scene.id} with ${rules.join(", ") || "no compiled rule"}${problem ? `\n       ${problem}` : ""}`,
   );
   if (problem) process.exitCode = 1;
+  if (!rules.includes("shield_of_faith")) continue;
+  // The control: a bonus of 3 in the record, which Surface would accept.
+  const wrong = changedUnit("shield_of_faith", ({ phases }) => {
+    phases[0].effects[0].delta.dice = 3;
+  });
+  const control = play(core, scene, {
+    published: new Map([...ours, ["shield_of_faith", ruleOf(wrong)]]),
+  }).problem;
+  console.log(`  ${control ? "ctl" : "CTL"}  +3 in the record: ${control}`);
+  if (!control) process.exitCode = 1;
 }

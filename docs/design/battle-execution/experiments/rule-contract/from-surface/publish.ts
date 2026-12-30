@@ -35,3 +35,15 @@ export function withCompiled(
   }
   return published;
 }
+/** Three rules with "that you can see" put back, which their records leave out. */
+export function withSight(
+  published: ReadonlyMap<string, unknown>,
+): ReadonlyMap<string, unknown> {
+  const seeing = new Map<string, any>(published);
+  for (const id of ["hold_person", "bane", "magic_missile"]) {
+    const rule = structuredClone(seeing.get(id));
+    rule.spell.targets.if.push({ kind: "sees", who: "me", whom: "target" });
+    seeing.set(id, rule);
+  }
+  return seeing;
+}

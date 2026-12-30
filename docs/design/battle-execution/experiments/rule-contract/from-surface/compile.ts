@@ -14,6 +14,8 @@ import type {
 import {
   compile,
   drop,
+  glance,
+  handedOver,
   knows,
   lasting,
   lookInto,
@@ -62,7 +64,8 @@ const dice = (
 const amounts = place<Amount>("amount", {
   fixed: ({ expr }, c) => dice(expr, c, "amount:fixed"),
   linear_per_level: ({ axis, base, perLevel, startingAtLevel }, c) => {
-    void startingAtLevel;
+    if (c.level !== undefined && startingAtLevel !== c.level)
+      need(c, "amount:linear_per_level[from another level]");
     if (axis !== "slot") need(c, `amount:linear_per_level[${axis}]`);
     if (c.caster === "source")
       need(c, "amount:linear_per_level inside a begun effect");
@@ -120,7 +123,9 @@ function begun(made: Made, c: Context): Operation[] {
   if (made.last.length === 0) return [...made.do];
   const lasts = made.lasts ?? c.lasts;
   if (!lasts) {
-    need(c, "duration:none for something that lasts");
+    // Mostly the record says it with a word that has been refused by now.
+    if (c.report.needs.size === 0)
+      need(c, "duration:none for something that lasts");
     return [];
   }
   return [
@@ -188,10 +193,10 @@ const cheaper = ({ from, to }: any, c: Context): Statement[] => {
 };
 const give = (effect: any): Made => lasting({ kind: "give", effect });
 const scenery =
-  (what: string) =>
+  (what: string, ...fields: readonly string[]) =>
   (word: any, c: Context): Made => {
-    // Read whole: no fight here asks how far a light shines.
-    for (const field of Object.keys(word)) void word[field];
+    // No fight here asks how far a light shines.
+    for (const field of fields) handedOver(word[field]);
     return drop(c, what, false);
   };
 export const effects = place<Made>("effect", {
@@ -201,10 +206,12 @@ export const effects = place<Made>("effect", {
     // does not tell the two apart, and the contract can't say the second.
     if (c.ofMyHit) {
       need(c, "effect:damage[more of this attack's]");
+      lookInto({ damageType, amount }, c);
       return nothing;
     }
     if (typeof damageType !== "string") {
-      need(c, `damageType:${unwrapped(damageType).kind}`);
+      need(c, `damageType:${unwrapped(damageType, c).kind}`);
+      lookInto({ amount }, c);
       return nothing;
     }
     return now({
@@ -222,10 +229,10 @@ export const effects = place<Made>("effect", {
   modify_roll_numeric: ({ on, delta }, c) => {
     const { sides, bonus } =
       compile("amount", bonuses, delta, c) ?? ({} as Partial<Bonus>);
-    if (sides === undefined) return nothing;
     for (const roll of on)
       if (!["attack_roll", "saving_throw"].includes(roll))
         need(c, `effect:modify_roll_numeric[${roll}]`);
+    if (sides === undefined) return nothing;
     if (sides > 1)
       return give({
         ...{ kind: "roll_with_die", on: [...on], sides },
@@ -238,14 +245,14 @@ export const effects = place<Made>("effect", {
   grant_resistance: ({ damageType }, c) => {
     if (typeof damageType === "string")
       return give({ kind: "resistance", to: damageType });
-    const { kind } = unwrapped(damageType);
+    const { kind } = unwrapped(damageType, c);
     if (kind !== "all_damage_types") need(c, `damageType:${kind}`);
     c.report.used.add("damageType:all_damage_types");
     return give({ kind: "resistance", to: "all" });
   },
   apply_condition: ({ condition }, c) => {
     if (typeof condition === "object") {
-      for (const one of condition.from)
+      for (const one of handedOver(condition).from)
         need(c, `effect:apply_condition[${one}]`);
       return nothing;
     }
@@ -268,6 +275,8 @@ export const effects = place<Made>("effect", {
     if (word.landingOutcome !== "no_fall_damage_and_end_for_target")
       need(c, `effect:feather_fall_mitigation[${word.landingOutcome}]`);
     drop(c, `falls ${word.descentRateCapFeetPerRound} feet per round`, false);
+    // A fall here takes no time, so nothing that is counted in minutes ends first.
+    drop(c, `lasts until ${JSON.stringify(c.lasts)}`, false);
     return {
       ...lasting({
         ...{ kind: "change", amount: "damage_taken" },
@@ -374,8 +383,12 @@ export const effects = place<Made>("effect", {
     return take(action, c);
   },
   grant_alternate_action_cost: (word, c) => lasting(...cheaper(word, c)),
-  emit_bright_and_dim_illumination: scenery("light"),
-  ignite_objects: scenery("burning objects"),
+  emit_bright_and_dim_illumination: scenery(
+    "light",
+    "brightRadiusFeet",
+    "dimAdditionalFeet",
+  ),
+  ignite_objects: scenery("burning objects", "filter"),
 });
 
 // ---- Moments ----
@@ -408,7 +421,8 @@ export const moments = place<readonly Moment[]>("trigger", {
     },
   ],
   creature_casts_spell: ({ components, requiresVisibleCaster }, c) => {
-    if (components.length === 3) drop(c, "a spell with components", false);
+    if (new Set(components).size === 3)
+      drop(c, "a spell with components", false);
     else need(c, "trigger:creature_casts_spell[some components]");
     return [
       {
@@ -468,6 +482,8 @@ export const moments = place<readonly Moment[]>("trigger", {
     // An attack roll never comes from an area.
     if (excludes !== "area_of_effect")
       need(c, `trigger:on_attached_targeted[not ${excludes}]`);
+    if (!targeting.includes("attack_roll"))
+      need(c, "trigger:on_attached_targeted[by no attack roll]");
     for (const by of targeting)
       if (by !== "attack_roll") drop(c, `targeted by a ${by}`, true);
     return [
@@ -485,7 +501,11 @@ export const moments = place<readonly Moment[]>("trigger", {
   attack_outcome: ({ on, filter }, c) => {
     if (on !== "attack_hit" && on !== "attack_missed")
       need(c, `trigger:attack_outcome[${on}]`);
-    const [facets, another] = filter?.anyOf ?? [{}];
+    const [facets, another] = filter
+      ? strictly("trigger:attack_outcome.filter", filter, c, ({ anyOf }) =>
+          handedOver(anyOf),
+        )
+      : [{}];
     if (another) need(c, "trigger:attack_outcome[one of several attacks]");
     strictly("trigger:attack_outcome", facets, c, (word) => {
       // Every attack here is one on a creature with something held.
@@ -594,8 +614,10 @@ const endings = place<readonly Statement[]>("earlyEnd", {
   ],
 });
 const span = (value: any, c: Context, key: string) => {
-  if (!["minute", "hour"].includes(value.unit))
-    need(c, `duration:${key}[${value.unit}]`);
+  if (!["minute", "hour"].includes(value.unit)) {
+    need(c, `duration:${key}[${value.unit ?? value.kind ?? "by slot"}]`);
+    lookInto({ value }, c);
+  }
   return { amount: value.amount, unit: value.unit };
 };
 type Duration = Readonly<{ lasts?: Lasts; ends: readonly Statement[] }>;
@@ -638,6 +660,10 @@ const feetOf = (range: any, c: Context) =>
           need(c, `range:${range.kind} of a chosen target`);
         return range.kind === "touch" ? 5 : feet;
       });
+const onlySelf = (range: any, c: Context) =>
+  strictly(`range:${range.kind}`, range, c, ({ kind }) => {
+    if (kind !== "self") need(c, `range:${kind} of the caster`);
+  });
 const targets = place<Targets>("attachment", {
   self: () => ({ header: {}, who: "me", subject: "me" }),
   target: ({ selection }, c) => {
@@ -645,10 +671,13 @@ const targets = place<Targets>("attachment", {
     let more: number | undefined;
     let upTo: number = count;
     if (typeof count === "object") {
-      if (count.kind !== "linear") need(c, `count:${count.kind}`);
-      else
+      if (count.kind !== "linear") {
+        need(c, `count:${count.kind}`);
+        handedOver(count);
+      } else
         strictly("count:linear", count, c, (word) => {
-          void word.baseLevel;
+          if (c.level !== undefined && word.baseLevel !== c.level)
+            need(c, "count:linear[from another level]");
           upTo = word.base;
           more = word.perSlotAboveBase;
         });
@@ -694,17 +723,25 @@ const targets = place<Targets>("attachment", {
   area: ({ shape, origin }, c) => {
     if (shape.kind !== "sphere") {
       need(c, `shape:${shape.kind}`);
+      handedOver(shape);
+      lookInto({ origin }, c);
       return undefined;
     }
     c.report.used.add("shape:sphere");
-    if (origin.kind !== "point_within_range") need(c, `origin:${origin.kind}`);
+    if (origin.kind !== "point_within_range") {
+      need(c, `origin:${origin.kind}`);
+      handedOver(origin);
+    }
     return strictly(`shape:${shape.kind}`, shape, c, ({ radiusFeet }) => ({
       header: { area: { radius: radiusFeet, within: feetOf(c.range, c) } },
       ...{ who: "anyone", subject: "target" },
     }));
   },
   caster_target_bond: (word, c) => {
-    void word.range;
+    // How far it reaches is told by what the bond does.
+    void word.range.feet;
+    if (word.range.kind !== "within_feet")
+      need(c, `range:${word.range.kind} of a bond`);
     const chosen = compile("attachment", targets, word.target, c);
     if (!chosen) return undefined;
     const { targets: header } = chosen.header;
@@ -716,7 +753,7 @@ const targets = place<Targets>("attachment", {
 
 const phases = place<Made>("phase", {
   direct: (word, c) => {
-    void word.attachment;
+    handedOver(word.attachment);
     const made = together(word.effects ?? [], c);
     const { mode } = word;
     if (!mode) return made;
@@ -750,7 +787,7 @@ const phases = place<Made>("phase", {
     });
   },
   save_gate: (word, c) => {
-    void word.attachment;
+    handedOver(word.attachment);
     return save(word, c);
   },
 });
@@ -761,31 +798,33 @@ type Family = (mechanics: any, c: Context) => Compiled | undefined;
 /** The casting of a spell, and what follows from it. */
 function cast(
   mechanics: any,
-  c: Context,
+  outside: Context,
   attachment: any,
   follows: (c: Context) => Operation[],
 ): Compiled | undefined {
-  const { level, castingTime, range, duration, components } = mechanics;
+  const { level, castingTime, range, duration } = mechanics;
+  const c = { ...outside, level };
+  const components = handedOver(mechanics.components);
   void mechanics.school;
   if (level === 0) need(c, "level:cantrip");
   const material = components?.m;
   if (typeof material === "object")
-    drop(c, `components: ${material.kind ?? "material"}`, true);
+    drop(c, `components: ${JSON.stringify(material)}`, true);
   else drop(c, "components", false);
   const time = compile("castingTime", times, castingTime, c);
   const { lasts, ends } = compile("duration", durations, duration, {
-    ...{ ...c, bondFeet: attachment.range?.feet },
+    ...{ ...c, bondFeet: glance(attachment).range?.feet },
   }) ?? { ends: [] };
   const chosen = compile("attachment", targets, attachment, { ...c, range });
   if (!chosen) {
+    handedOver(range);
     follows({ ...c, lasts, ends, subject: "target" });
     return undefined;
   }
-  if (chosen.who === "me" && range.kind !== "self")
-    need(c, `range:${range.kind} of the caster`);
+  if (chosen.who === "me") onlySelf(range, c);
   const operations = follows({
     ...{ ...c, lasts, ends, subject: chosen.subject, times: chosen.times },
-    bondFeet: attachment.range?.feet,
+    bondFeet: glance(attachment).range?.feet,
   });
   const isSaid = c.report.needs.size === 0;
   if (isSaid && lasts && !JSON.stringify(operations).includes('"begin"'))
@@ -841,6 +880,9 @@ const limitOf = (usageLimit: any, c: Context) => {
 /** Every choice from one table, as a record without that choice. */
 function choices(mechanics: any, c: Context) {
   const tables: any[] = [];
+  // The copies below have their own reader for every operation and phase.
+  handedOver(mechanics.operations);
+  handedOver(mechanics.phases);
   const find = (at: any): void => {
     if (typeof at !== "object" || at === null) return;
     if (at.kind === "choice_table") {
@@ -861,7 +903,7 @@ function choices(mechanics: any, c: Context) {
     }
     Object.values(at).forEach(find);
   };
-  find(mechanics);
+  find(glance(mechanics));
   if (tables.length === 0) return undefined;
   if (tables.length > 1) need(c, "damageType:choice_table[several]");
   const [{ holeId, options }] = tables;
@@ -869,8 +911,18 @@ function choices(mechanics: any, c: Context) {
     if (typeof at !== "object" || at === null) return at;
     if (Array.isArray(at)) return at.map((one) => settle(one, id));
     if (at.options && at.holeId === holeId) {
-      c.report.used.add(`damageType:${at.kind}`);
-      return at.options.find((one: any) => one.id === id).damageType;
+      const key = `damageType:${at.kind}`;
+      c.report.used.add(key);
+      return strictly(key, at, c, ({ holeId, label, options }) => {
+        void holeId;
+        void label;
+        const [one, another] = options.filter(
+          ({ id: name, displayName, damageType }: any) =>
+            name === id && displayName && damageType,
+        );
+        if (!one || another) need(c, `${key}[no such choice]`);
+        return one?.damageType;
+      });
     }
     if (at.holeId === holeId && ["hole", "same_choice_as"].includes(at.kind)) {
       const word = at.kind === "hole" ? "choice" : at.kind;
@@ -881,7 +933,7 @@ function choices(mechanics: any, c: Context) {
     );
   };
   return options.map(({ id, displayName }: any) => ({
-    ...{ name: displayName, mechanics: settle(mechanics, id) },
+    ...{ name: displayName, mechanics: settle(glance(mechanics), id) },
   })) as readonly { name: string; mechanics: any }[];
 }
 /** `do` of the casting, or one `do` for each choice. */
@@ -946,7 +998,7 @@ export const families: Readonly<Record<string, Family>> = {
       for (const one of [resource, resetCadence]) if (one) uses(one, c);
       const at = { ...c, subject: "me" as const };
       const done = m.phases.flatMap((phase: any) => {
-        const whom = unwrapped(phase.attachment);
+        const whom = glance(unwrapped(phase.attachment, c));
         if (whom.kind !== "self") compile("attachment", targets, whom, c);
         return begun(compile("phase", phases, phase, at) ?? nothing, at);
       });
@@ -968,8 +1020,12 @@ export const families: Readonly<Record<string, Family>> = {
       };
     }
     const [first, ...others] = m.phases;
-    const place = JSON.stringify(first.attachment);
-    if (others.some((one: any) => JSON.stringify(one.attachment) !== place))
+    const place = JSON.stringify(glance(first).attachment);
+    if (
+      others.some(
+        (one: any) => JSON.stringify(glance(one).attachment) !== place,
+      )
+    )
       need(c, "family:activation[phases with different targets]");
     return cast(m, c, first.attachment, (at) =>
       chosenOf(m, at, ({ phases: all }, within) =>
@@ -1008,7 +1064,9 @@ export const families: Readonly<Record<string, Family>> = {
   }),
   steady_aim: ({ activationCost, precondition, attackRoll, speed }, c) => {
     const pay = compile("cost", costs, activationCost, c)!;
-    if (precondition) drop(c, `precondition: ${precondition.kind}`, true);
+    if (precondition?.kind === "no_movement_this_turn")
+      drop(c, `precondition: ${precondition.kind}`, true);
+    else if (precondition) need(c, `precondition:${precondition.kind}`);
     if (
       attackRoll.mode !== "advantage" ||
       attackRoll.appliesTo !== "next_attack_roll_current_turn"
@@ -1040,12 +1098,16 @@ export const families: Readonly<Record<string, Family>> = {
       ],
     };
   },
-  triggered_reaction: (m, c) => {
+  triggered_reaction: (m, outside) => {
     const { level, castingTime, range, duration, interruptsTrigger } = m;
+    const c = { ...outside, level };
     void m.school;
-    void m.components;
+    handedOver(m.components);
     drop(c, "components", false);
-    const { trigger } = castingTime;
+    const trigger = strictly("castingTime:reaction", castingTime, c, (word) => {
+      if (word.kind !== "reaction") need(c, `castingTime:${word.kind}`);
+      return handedOver(word.trigger);
+    });
     const { lasts, ends } = compile("duration", durations, duration, c) ?? {
       ends: [],
     };
@@ -1061,7 +1123,8 @@ export const families: Readonly<Record<string, Family>> = {
           const isSelf = whom?.who === "me";
           // No field says that the one target is the creature of the trigger.
           const subject = isSelf ? "me" : moment.subject;
-          if (!isSelf) {
+          if (isSelf) onlySelf(range, c);
+          else {
             const one = near("me", subject, feetOf(range, c));
             reached.set(JSON.stringify(one), one);
           }
@@ -1141,8 +1204,13 @@ const costs = place<Cost>("cost", {
 });
 /** The creature's sheet counts its uses. Nobody rests here. */
 const uses = (word: any, c: Context) => {
+  const known = [
+    ...["use_count", "long_rest", "short_or_long_rest"],
+    "partial_short_full_long",
+  ];
+  if (!known.includes(word.kind)) return need(c, `uses:${word.kind}`);
   c.report.used.add(`uses:${word.kind}`);
-  drop(c, `when the uses come back: ${word.kind}`, false);
+  drop(c, `counted uses: ${JSON.stringify(handedOver(word))}`, false);
 };
 /** Something happens to me or through me, and I answer. */
 function triggered(m: any, c: Context): Compiled {

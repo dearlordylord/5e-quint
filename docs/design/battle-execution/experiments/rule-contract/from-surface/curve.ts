@@ -65,9 +65,8 @@ type Step = Readonly<{
   units: number;
 }>;
 /**
- * The cheapest Unit next, and among equals the one whose pieces more of the open
- * Units need. No order is known to be better at every point, so this is an upper
- * bound for the number of pieces.
+ * Next come the pieces of the Unit that complete the most Units for each piece.
+ * No order is known to be best at every point, so a smaller number may exist.
  */
 function order(lacks: Lacks): readonly Step[] {
   const open = new Map([...lacks].map(([id, pieces]) => [id, new Set(pieces)]));
@@ -84,14 +83,12 @@ function order(lacks: Lacks): readonly Step[] {
   settle();
   steps.push({ added: [], pieces, units });
   while (open.size > 0) {
-    const users = usersOf(open);
-    const worth = (left: ReadonlySet<string>) =>
-      [...left].reduce((sum, piece) => sum + users.get(piece)!.length, 0) /
-      left.size;
-    const [, next] = [...open].toSorted(
-      ([, one], [, other]) =>
-        one.size - other.size || worth(other) - worth(one),
-    )[0]!;
+    const worth = (pieces: ReadonlySet<string>) =>
+      [...open.values()].filter((left) => left.isSubsetOf(pieces)).length /
+      pieces.size;
+    const next = [...open.values()]
+      .map((left) => ({ left, worth: worth(left) }))
+      .reduce((best, one) => (one.worth > best.worth ? one : best)).left;
     const added = [...next];
     for (const left of open.values())
       for (const piece of added) left.delete(piece);
@@ -173,6 +170,15 @@ else {
     `${families.size} families, ${left.length} without a compiler, which hold ${left.reduce((sum, [, count]) => sum + count, 0)} Units`,
   );
 
+  console.log(
+    `  they hold ${left
+      .map(([name, count]) => ({ name, count }))
+      .toSorted((one, other) => other.count - one.count)
+      .slice(0, 4)
+      .map(({ name, count }) => `${name} ${count}`)
+      .join(", ")}, and so on`,
+  );
+
   const all = order(second);
   draw("Units covered after so many further pieces, all pieces", all, 40);
   const kinds = ["law", "host", "value", "sheet", "surface"];
@@ -202,7 +208,9 @@ else {
   console.log("\nThe first twenty steps, all pieces");
   let before = all[0]!.units;
   for (const { added, units } of all.slice(1, 21)) {
-    console.log(`  +${units - before}  ${added.join(" and ")}`);
+    console.log(
+      `  +${units - before} for ${added.length}: ${added.join(", ")}`,
+    );
     before = units;
   }
   console.log("\nThe pieces that most Units lack");

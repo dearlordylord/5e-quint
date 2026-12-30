@@ -10,7 +10,8 @@ import {
 import type { OwnScene } from "../prototype/own-scenes";
 import { begun, held } from "../prototype/table";
 
-const mage = { ...caster, slots: { 1: 1, 2: 1, 3: 1 } };
+/** One slot, because the table is asked which one, if there are several. */
+const mage = (slot: number) => ({ ...caster, slots: { [slot]: 1 } });
 export const unwritten = [
   "inflict_wounds",
   "shatter",
@@ -23,7 +24,7 @@ export const moreScenes: readonly OwnScene[] = [
     because:
       "2d10 Necrotic damage on a failed save (spells.md:3364). The Bond gives Resistance to all damage, and the Cleric takes the same amount (spells.md:5880). 15 becomes 7 for each.",
     creatures: {
-      enemy: mage,
+      enemy: mage(1),
       rogue: { ...caster, at: [5, 0] },
       cleric: { ...caster, at: [30, 0] },
     },
@@ -43,14 +44,14 @@ export const moreScenes: readonly OwnScene[] = [
     because:
       "Resistance to one damage type of your choice (spells.md:4434). Shatter deals 3d8 Thunder in a 10-foot radius (spells.md:4899). 17 becomes 8. The Cleric stands 15 feet from the point and is not touched, so its Concentration stays.",
     creatures: {
-      cleric: mage,
+      cleric: mage(3),
       ann: { ...swordsman, hp: 40, maxHp: 40, at: [5, 0] },
-      enemy: { ...mage, at: [60, 0] },
+      enemy: { ...mage(2), at: [60, 0] },
     },
     rules: [held("cleric", "protection_from_energy"), held("enemy", "shatter")],
     steps: [
       cast("cleric", "protection_from_energy", "ann"),
-      asks("Protection from Energy", "cleric", "thunder", [
+      asks("choose for Protection from Energy", "cleric", "thunder", [
         ...["acid", "cold", "fire", "lightning", "thunder"],
       ]),
       endTurn,
@@ -69,7 +70,7 @@ export const moreScenes: readonly OwnScene[] = [
     id: "expeditious-retreat-two-turns",
     because:
       "You take the Dash action when you cast it, and until it ends you can take that action again as a Bonus Action (spells.md:2177). The Speed is 30.",
-    creatures: { mage, goblin: { ...swordsman, at: [0, 60] } },
+    creatures: { mage: mage(1), goblin: { ...swordsman, at: [0, 60] } },
     rules: [held("mage", "expeditious_retreat")],
     steps: [
       cast("mage", "expeditious_retreat"),

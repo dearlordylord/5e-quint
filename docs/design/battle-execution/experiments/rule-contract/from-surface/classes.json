@@ -78,7 +78,9 @@
       "effect:somatic_spell_failure_chance",
       "effect:half_spell_damage_if_any",
       "effect:curse_occurrence",
-      "family:*"
+      "family:*",
+      "authoredConditionalMechanics:*",
+      "repeatAttack:*"
     ]
   },
   "host": {
@@ -166,7 +168,8 @@
       "family:magic_circle_ward",
       "family:stone_merge",
       "family:hide_action_obscurement_permission",
-      "family:creature_space_movement_permission"
+      "family:creature_space_movement_permission",
+      "eligibility:*"
     ]
   },
   "value": {
@@ -205,7 +208,8 @@
       "effect:apply_conditions",
       "effect:set_speed[not 0]",
       "effect:take_standard_action[*",
-      "family:light_extra_attack_damage_ability_modifier"
+      "family:light_extra_attack_damage_ability_modifier",
+      "radiusFeet:*"
     ]
   },
   "sheet": {
@@ -246,11 +250,8 @@
       "family:species_lineage_choice",
       "family:magic_initiate",
       "family:resource_container",
-      "family:resource_pool",
-      "family:resource_recovery",
-      "family:resource_exchanges",
       "family:feature_choice",
-      "family:species_ancestry_benefit_choice"
+      "uses:*"
     ]
   },
   "surface": {
@@ -260,7 +261,6 @@
       "effect:modify_roll_advantage[whose attack, not said]",
       "effect:none and nothing else",
       "duration:concentration of nothing that lasts",
-      "duration:none for something that lasts",
       "initialPhase:save_gate",
       "initialPhase:attack_roll"
     ]

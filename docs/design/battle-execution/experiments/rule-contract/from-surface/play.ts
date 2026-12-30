@@ -2,31 +2,19 @@
 // prototype's own Core and its unedited judge.
 //   play.ts compare    each compiled rule beside the handwritten one
 //   play.ts scenes     every scene of the prototype
+//   play.ts more       four Units that nobody wrote by hand
 //   play.ts orders     every order of installation
-//   play.ts controls   one changed field must change the play
 import { isDeepStrictEqual } from "node:util";
 
 import * as core from "../prototype/core";
-import type { Instance } from "../prototype/core";
-import { own, ownScenes } from "../prototype/controls";
+import { own } from "../prototype/controls";
 import { instancesIn, play, rulesIn } from "../prototype/frozen";
-import {
-  UNWRITTEN,
-  furtherScenes,
-  playable,
-  scenes,
-} from "../prototype/settings";
-import { documents, placesIn } from "../prototype/table";
+import { playable } from "../prototype/settings";
 import { compileRecord } from "./compile";
-import { idInPlay, ruleOf, withCompiled } from "./publish";
-import {
-  changedUnit,
-  handwritten,
-  neighbours,
-  thirtyOne,
-  unitOf,
-} from "./records";
-import type { Unit } from "./records";
+import { everyScene } from "./every-scene";
+import { moreScenes, unwritten } from "./more-scenes";
+import { idInPlay, ruleOf, withCompiled, withSight } from "./publish";
+import { handwritten, neighbours, thirtyOne, unitOf } from "./records";
 
 const [what = "scenes"] = process.argv.slice(2);
 
@@ -77,44 +65,58 @@ function checkCompare() {
   }
 }
 
-// ---- The scenes of the prototype ----
+// ---- Scenes ----
 
-/** What has begun before a scene stands at a place in the handwritten text. */
-const placed =
-  (published: ReadonlyMap<string, unknown>) =>
-  (one: Instance): Instance => {
-    const at = placesIn(documents.get(one.rule)).indexOf(one.at);
-    return at < 0
-      ? one
-      : { ...one, at: placesIn(published.get(one.rule))[at] ?? one.at };
-  };
-/** The first difference in each scene, or nothing. */
-function everyScene(published: ReadonlyMap<string, unknown>) {
-  return [
-    ...[...scenes, ...furtherScenes].map((scene) => {
-      const { problem } = play(core, scene, { published });
-      const isKnown = problem === `${scene.id} at ${UNWRITTEN[scene.id]}`;
-      return {
-        ...{ id: scene.id, uses: rulesIn(scene) },
-        problem: isKnown ? undefined : problem,
-      };
-    }),
-    ...ownScenes.map((scene) => ({
-      ...{ id: scene.id, uses: scene.rules.map(({ rule }) => rule) },
-      problem: own(core, scene, scene.rules.map(placed(published)), published),
-    })),
-  ];
-}
 function checkScenes() {
-  const published = withCompiled();
   const isOurs = new Set(compiled.map(idInPlay));
   let withOurs = 0;
-  for (const { id, uses, problem } of everyScene(published)) {
+  const put = new Map(
+    everyScene(withSight(withCompiled())).map(({ id, problem }) => [
+      id,
+      problem,
+    ]),
+  );
+  for (const { id, uses, problem } of everyScene(withCompiled())) {
     const ours = [...new Set(uses)].filter((rule) => isOurs.has(rule));
     if (ours.length > 0) withOurs += 1;
     report(problem, `${id} with ${ours.join(", ") || "no compiled rule"}`);
+    if (problem)
+      console.log(
+        `       with "that you can see" put back: ${put.get(id) ?? "ok"}`,
+      );
   }
   console.log(`${withOurs} scenes with at least one compiled rule`);
+}
+/** Four Units that nobody wrote by hand. */
+function checkMore() {
+  const published = new Map([
+    ...withCompiled(),
+    ...unwritten.map((id) => [id, ruleOf(unitOf(id))] as const),
+  ]);
+  for (const scene of moreScenes) {
+    const orders = permutations(scene.rules);
+    const problem = orders
+      .map((rules) => own(core, scene, rules, published))
+      .find((one) => one);
+    report(problem, `${scene.id} in ${orders.length} arrangements`);
+    for (const rule of new Set(scene.rules.map(({ rule }) => rule))) {
+      const without = new Map<string, any>(published);
+      without.set(rule, {
+        ...without.get(rule),
+        statements: [{ kind: "give", effect: { kind: "modify_ac", bonus: 0 } }],
+      });
+      let control: string | undefined;
+      try {
+        control = own(core, scene, scene.rules, without);
+      } catch (error) {
+        control = `${error}`;
+      }
+      report(
+        control ? undefined : `${rule} emptied, and nobody notices`,
+        `  ${rule} emptied: ${control}`,
+      );
+    }
+  }
 }
 
 // ---- Orders ----
@@ -158,6 +160,7 @@ function checkOrders() {
 
 if (what === "compare") checkCompare();
 else if (what === "scenes") checkScenes();
+else if (what === "more") checkMore();
 else if (what === "orders") checkOrders();
 else throw new Error(`Unknown check: ${what}`);
 process.exitCode = failed ? 1 : 0;
