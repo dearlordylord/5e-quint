@@ -3,6 +3,7 @@ import { reactionCommandIssue } from "./reaction-command.ts";
 import {
   isDeferredCoreReturn,
   matchesCoreWaitOuter,
+  coreWaitWindowRules,
   matchesCoreWaitWindow,
   withCoreControl,
   type CoreWaitBinding,
@@ -605,6 +606,10 @@ export function reconcileInterruptCheckpointAfterStateChange(input: {
     input.state,
     input.frame,
     input.execution.battleObserverSenses,
+    coreWaitWindowRules(
+      input.frame,
+      input.execution.procedureRoute?.coreWaitBinding,
+    ),
   ).filter(
     (choice) => !offeredResponders.has(interruptChoiceResponderId(choice)),
   );

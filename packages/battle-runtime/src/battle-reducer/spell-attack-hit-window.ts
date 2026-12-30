@@ -12,6 +12,8 @@ import type { CombatantId } from "../identity.ts";
 import { spellAttackKindForRedirect } from "../procedure-execution/spell-attack-kind.ts";
 import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { maybeOpenAttackHitReactionWindow } from "./interrupt-execution.ts";
+import type { RuleReactions } from "./rule-reactions.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { spellDamageTypes } from "./spells-damage-fills.ts";
 import { spellAttackOutcomeFacts } from "./statblock-attacks.ts";
 
@@ -31,6 +33,7 @@ export function maybeOpenSpellAttackHitReactionWindow(input: {
   readonly continuation: BattleAttackHitContinuation;
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
+  readonly rules?: RuleReactions;
 }) {
   return maybeOpenAttackHitReactionWindow({
     stateBeforeRoll: input.stateBeforeRoll,
@@ -55,5 +58,6 @@ export function maybeOpenSpellAttackHitReactionWindow(input: {
     },
     handledInterruptTrigger: input.handledInterruptTrigger,
     battleObserverSenses: input.battleObserverSenses,
+    ...optionalProperty("rules", input.rules),
   });
 }

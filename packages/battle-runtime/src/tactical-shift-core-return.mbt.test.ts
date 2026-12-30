@@ -73,6 +73,7 @@ import { combatantId, type CombatantId } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
 import * as attackExecution from "./lab1349-paid-owner/candidate-attack-execution.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
+import { shieldRay } from "./lab1349-paid-owner/rule-ray.ts";
 import {
   shieldUnitId,
   spikeGrowthUnitId,
@@ -144,7 +145,7 @@ const D = combatantId("shift-quint-druid");
 const W = combatantId("shift-quint-wizard");
 const V = combatantId("shift-quint-second-wizard");
 const F = combatantId("shift-quint-fighter");
-const implementationId = "lab1349/tactical-shift-core-ray-mbt";
+const coreImplementationId = "lab1349/tactical-shift-core-ray-mbt";
 
 function role(id: CombatantId | undefined) {
   if (id === D) return "Druid";
@@ -304,25 +305,26 @@ function creature(session: BattleRuntimeSession, id: CombatantId) {
   return { ...creature, origin: creature.origin };
 }
 
-const resolveRay: BattleProcedureRoute["resolve"] = ({
-  input,
-  interruptRouteOptions,
-}) => {
-  const { subject } = input;
-  if (
-    subject.tag !== "runtimeCommand" ||
-    subject.command !== "releaseReadiedSpell"
-  ) {
-    throw new Error("Expected the admitted Ready Ray release.");
-  }
-  return resolveCoreReadiedSpell({ ...input, subject }, interruptRouteOptions);
-};
+const rayResolver =
+  (resolve: typeof resolveCoreReadiedSpell): BattleProcedureRoute["resolve"] =>
+  ({ input, interruptRouteOptions }) => {
+    const { subject } = input;
+    if (
+      subject.tag !== "runtimeCommand" ||
+      subject.command !== "releaseReadiedSpell"
+    ) {
+      throw new Error("Expected the admitted Ready Ray release.");
+    }
+    return resolve({ ...input, subject }, interruptRouteOptions);
+  };
+const resolveRay = rayResolver(resolveCoreReadiedSpell);
 
 function tacticalShiftFixture(
   withDamageReaction = false,
   twoWizards = false,
   resolveSelectedRay = resolveRay,
   withShield = false,
+  implementationId = coreImplementationId,
 ) {
   return () => {
     let session: BattleRuntimeSession;
@@ -1655,12 +1657,25 @@ function decodeShieldView(raw: unknown) {
   };
 }
 
-for (const { init, maxSteps } of [
-  { init: "initAcceptShield", maxSteps: 5 },
-  { init: "initDeclineShield", maxSteps: 7 },
-] as const) {
+for (const { init, maxSteps, name, selected } of (
+  [
+    { init: "initAcceptShield", maxSteps: 5 },
+    { init: "initDeclineShield", maxSteps: 7 },
+  ] as const
+).flatMap((run) => [
+  {
+    ...run,
+    name: "Core",
+    selected: { implementationId: coreImplementationId, resolve: resolveRay },
+  },
+  {
+    ...run,
+    name: "Shield from its rule file",
+    selected: { ...shieldRay, resolve: rayResolver(shieldRay.resolve) },
+  },
+])) {
   it(
-    `matches Quint for Shield against the same selected Ready Ray roll (${init})`,
+    `matches Quint for Shield against the same selected Ready Ray roll (${init}, ${name})`,
     async () => {
       await runMbt({
         spec: mbtSpecPath(
@@ -1670,7 +1685,13 @@ for (const { init, maxSteps } of [
         init,
         step: "step",
         driver: defineDriver(shieldActions, () => {
-          const fixture = tacticalShiftFixture(true, false, resolveRay, true)();
+          const fixture = tacticalShiftFixture(
+            true,
+            false,
+            selected.resolve,
+            true,
+            selected.implementationId,
+          )();
           function start() {
             fixture.initOrdinaryHit();
             fixture.doCastSpikeGrowth();

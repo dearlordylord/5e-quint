@@ -1,7 +1,11 @@
 import { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
-import { bindCorePause, isDeferredCoreReturn } from "../battle-core-wait.ts";
+import {
+  bindCorePause,
+  coreWaitWindowRules,
+  isDeferredCoreReturn,
+} from "../battle-core-wait.ts";
 import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
   continueWithObjectOutcomes,
@@ -2128,6 +2132,13 @@ function resolveBattleSubjectAfterD20TestRerolls(
             ...input,
             subject,
             ...handledInterruptRouteOption,
+            ...optionalProperty(
+              "rules",
+              coreWaitWindowRules(
+                currentInterruptCheckpoint(input.state),
+                options.procedureRoute?.coreWaitBinding,
+              ),
+            ),
           },
           options.executionRegistry,
         );

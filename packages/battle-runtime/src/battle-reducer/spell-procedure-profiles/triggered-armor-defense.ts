@@ -1,6 +1,5 @@
 import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
-import { spendStatBlockSpellInvocationResource } from "../spells-resolve-resources.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 import { unitId } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
@@ -34,20 +33,18 @@ import type {
 //     the Reaction.
 //   - UBIQUITOUS_LANGUAGE.md: Reaction, Armor Class (AC), Casting Time.
 
-import { Match, Schema } from "effect";
+import { Schema } from "effect";
 import {
   type AvailableBattleAct,
   type BattleResolutionResult,
   type SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
 import { invalidResult } from "../result-helpers.ts";
-import { snapshotBattle } from "../interrupt-execution.ts";
 import { stateAfterSpellCastDeclared } from "../spell-cast-declaration.ts";
 import { applyTriggeredArmorDefenseSpellActiveEffect } from "../spells-active-effects.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
-import { completeReactionSpellSlotCast } from "../reaction-spell-resolution.ts";
+import { completeReactionSpellCast } from "../reaction-spell-resolution.ts";
 import { triggeredArmorDefenseSpellMatchesTrigger } from "../triggered-armor-defense-reaction.ts";
-import { spendSpellAccessResource } from "../spells-resolve-resources.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
@@ -998,53 +995,12 @@ function resolveTriggeredArmorDefense(
     input.input.subject.reactorId,
     input.invocation,
   );
-  return Match.value(input.invocation.resource).pipe(
-    Match.whenOr(
-      { tag: "spellAccessFreeCast" },
-      { tag: "heldItemCharges" },
-      (resource) => {
-        const resourced = spendSpellAccessResource(
-          effected,
-          input.input.subject.reactorId,
-          resource,
-          input.invocation,
-          input.input.state,
-        );
-        return resourced.tag === "invalid"
-          ? resourced
-          : {
-              tag: "resolved" as const,
-              state: resourced.state,
-              snapshot: snapshotBattle(resourced.state),
-            };
-      },
-    ),
-    Match.when({ tag: "spellSlot" }, (slot) =>
-      completeReactionSpellSlotCast({
-        effectedState: effected,
-        errorState: input.input.state,
-        casterId: input.input.subject.reactorId,
-        slot,
-      }),
-    ),
-    Match.when({ tag: "statBlockAtWill" }, (resource) =>
-      spendStatBlockSpellInvocationResource(
-        effected,
-        input.input.subject.reactorId,
-        resource,
-        input.input.state,
-      ),
-    ),
-    Match.when({ tag: "statBlockLimited" }, (resource) =>
-      spendStatBlockSpellInvocationResource(
-        effected,
-        input.input.subject.reactorId,
-        resource,
-        input.input.state,
-      ),
-    ),
-    Match.exhaustive,
-  );
+  return completeReactionSpellCast({
+    effectedState: effected,
+    errorState: input.input.state,
+    casterId: input.input.subject.reactorId,
+    invocation: input.invocation,
+  });
 }
 
 const TriggeredArmorDefenseInvocationSchema = spellProcedureExecutionSchema(

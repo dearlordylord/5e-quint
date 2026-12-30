@@ -1,4 +1,6 @@
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import type { RuleReactions } from "./battle-reducer/rule-reactions.ts";
+import { optionalProperty } from "./optional-property.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import {
   interruptCheckpointIdentity,
@@ -29,9 +31,12 @@ export type CoreWaitBinding = {
   readonly outerCheckpoint: InterruptCheckpointIdentity;
   readonly nativeCheckpoint: InterruptCheckpointIdentity;
   readonly window: "resolved" | "attackHit";
+  /** The published rules that answer in this window. */
+  readonly rules?: RuleReactions;
 };
 
 type CorePause = {
+  readonly rules?: RuleReactions;
   readonly resume: (
     result: NativeCoreReturn,
     attackHit?: CoreAttackHitReturn,
@@ -124,6 +129,18 @@ export function matchesCoreWaitWindow(
   );
 }
 
+/** The published rules that answer here, if this is the window they opened. */
+export function coreWaitWindowRules(
+  checkpoint: BattleInterruptCheckpoint | null,
+  binding: CoreWaitBinding | undefined,
+): RuleReactions | undefined {
+  return checkpoint !== null &&
+    binding !== undefined &&
+    matchesCoreWaitWindow(checkpoint, binding)
+    ? binding.rules
+    : undefined;
+}
+
 function coreWaitWindowKind(
   checkpoint: BattleInterruptCheckpoint,
   subject: BattleSubject,
@@ -159,6 +176,7 @@ export function bindCorePause(
     outerCheckpoint: route.checkpoint,
     nativeCheckpoint: interruptCheckpointIdentity(native.checkpoint),
     window: native.window,
+    ...optionalProperty("rules", control.pause.rules),
   });
   return coreWaitRemainsOpen(native.state, binding)
     ? withCoreControl(result, {

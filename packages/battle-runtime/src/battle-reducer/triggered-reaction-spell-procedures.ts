@@ -58,7 +58,12 @@ import {
 import { invalidResult } from "./result-helpers.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import { stateAfterSpellCastDeclared } from "./spell-cast-declaration.ts";
-import { expendReactionSpellSlot } from "./reaction-spell-resolution.ts";
+import {
+  completeReactionSpellCast,
+  expendReactionSpellSlot,
+} from "./reaction-spell-resolution.ts";
+import { fillsBelongToSpellCastHoles } from "./fill-hole-protocol.ts";
+import { stateAfterRuleBegins, type RuleReactions } from "./rule-reactions.ts";
 import {
   spendSpellAccessResource,
   type SpellCastResourceSpendResult,
@@ -95,6 +100,7 @@ export function resolveCastTriggeredReactionSpellCommand(
     >
   > & {
     readonly handledInterruptTrigger?: BattleInterruptTrigger;
+    readonly rules?: RuleReactions;
   },
   executionRegistry: SpellProcedureExecutionRegistry,
 ): BattleResolutionResult {
@@ -220,6 +226,36 @@ export function resolveCastTriggeredReactionSpellCommand(
     },
     executionRegistry,
   );
+}
+
+/** A casting that stands begins what its rule says, as values of the battle. */
+function resolvePublishedReactionSpell(input: {
+  readonly state: BattleState;
+  readonly subject: { readonly reactorId: CombatantId };
+  readonly fills: readonly BattleFill[];
+  readonly frame: BattleInterruptCheckpoint;
+  readonly invocation: DirectTriggeredReactionSpellExecution;
+  readonly rules: RuleReactions;
+}): BattleResolutionResult {
+  const { state, frame, invocation } = input;
+  const casterId = input.subject.reactorId;
+  const answer = input.rules.answer(frame, casterId, invocation);
+  if (answer === undefined || !fillsBelongToSpellCastHoles(input.fills))
+    return invalidResult(
+      state,
+      answer === undefined ? "staleSubject" : "invalidFill",
+      "The published rule of this Reaction spell does not take that answer here.",
+    );
+  return completeReactionSpellCast({
+    effectedState: stateAfterRuleBegins(
+      stateAfterSpellCastDeclared({ state, casterId, invocation }),
+      answer,
+      { casterId, sourceProcedureRef: invocation.sourceProcedureRef },
+    ),
+    errorState: state,
+    casterId,
+    invocation,
+  });
 }
 
 type TriggeredReactionSpellExecution =
@@ -362,6 +398,7 @@ function resolveDirectTriggeredReactionSpellCommand(
     readonly handledInterruptTrigger?: BattleInterruptTrigger;
     readonly frame: BattleInterruptCheckpoint;
     readonly invocation: DirectTriggeredReactionSpellExecution;
+    readonly rules?: RuleReactions;
   },
   executionRegistry: SpellProcedureExecutionRegistry,
 ): BattleResolutionResult {
@@ -378,7 +415,9 @@ function resolveDirectTriggeredReactionSpellCommand(
     return invalidResult(input.state, "invalidFill", fillSet.message);
   }
   /* v8 ignore stop -- @preserve */
-  const { invocation, ...resolutionInput } = input;
+  const { invocation, rules, ...resolutionInput } = input;
+  if (rules?.publishes(invocation) === true)
+    return resolvePublishedReactionSpell({ ...input, rules });
   return Match.value(invocation).pipe(
     byDirectTriggeredReactionProcedure(
       "spellCastInterruptionReaction",

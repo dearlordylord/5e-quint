@@ -66,6 +66,8 @@ import {
   releaseTargetIsOutOfReach,
 } from "../battle-reducer/readied-spell-out-of-reach.ts";
 import { invalidResult } from "../battle-reducer/result-helpers.ts";
+import type { RuleReactions } from "../battle-reducer/rule-reactions.ts";
+import { optionalProperty } from "../optional-property.ts";
 import {
   spellAttackDamageRollAbilityModifierOptions,
   spellAttackDamageWithRollOptionsWithoutReroll,
@@ -152,7 +154,20 @@ export function resolveCoreReadiedSpell(
   input: ReleaseInput,
   options: BattleInterruptRouteOptions,
 ): BattleResolutionResult {
-  return admitReadiedAttack(input, options, runCoreAttack);
+  return admitReadiedAttack(input, options, (release) =>
+    runCoreAttack(release),
+  );
+}
+
+/** As the Core, but the published rules answer the hit in the same window. */
+export function resolveRuleReadiedSpell(
+  input: ReleaseInput,
+  options: BattleInterruptRouteOptions,
+  rules: RuleReactions,
+): BattleResolutionResult {
+  return admitReadiedAttack(input, options, (release) =>
+    runCoreAttack(release, rules),
+  );
 }
 
 function admitReadiedAttack(
@@ -408,7 +423,10 @@ function* finishCoreAttack(
   }) as BattleResolutionResult;
 }
 
-function runCoreAttack(entry: TargetedRelease): BattleResolutionResult {
+function runCoreAttack(
+  entry: TargetedRelease,
+  rules?: RuleReactions,
+): BattleResolutionResult {
   let release = entry;
   let defended: AssessedAttack | undefined;
   let settledHit: BattleResolutionResult | undefined;
@@ -430,7 +448,7 @@ function runCoreAttack(entry: TargetedRelease): BattleResolutionResult {
       );
     },
     *defend(roll) {
-      const defense = openCoreAttackDefense(release, roll);
+      const defense = openCoreAttackDefense(release, roll, rules);
       if (defense === null) return;
       const { native, attackHit } = (yield {
         kind: "awaitNativeWindow",
@@ -488,20 +506,25 @@ function runCoreAttack(entry: TargetedRelease): BattleResolutionResult {
       return yield* finishCoreAttack(settledHit);
     },
   });
-  return executeCandidateAttack(program, entry.input.state, (request) => {
-    const prepared = preparedDamage;
-    preparedDamage = undefined;
-    if (prepared === undefined)
-      throw new Error("No damage was prepared for this attack request.");
-    const { casterId, answers, amount } = prepared.release;
-    if (
-      request.sourceId !== casterId ||
-      request.targetId !== answers.targetId ||
-      request.amount !== amount
-    )
-      throw new Error("Damage request does not match the prepared attack.");
-    return resolveDamageRelationshipApplication(prepared.damageInput);
-  });
+  return executeCandidateAttack(
+    program,
+    entry.input.state,
+    (request) => {
+      const prepared = preparedDamage;
+      preparedDamage = undefined;
+      if (prepared === undefined)
+        throw new Error("No damage was prepared for this attack request.");
+      const { casterId, answers, amount } = prepared.release;
+      if (
+        request.sourceId !== casterId ||
+        request.targetId !== answers.targetId ||
+        request.amount !== amount
+      )
+        throw new Error("Damage request does not match the prepared attack.");
+      return resolveDamageRelationshipApplication(prepared.damageInput);
+    },
+    rules,
+  );
 }
 
 function prepareCoreAttack(
@@ -533,7 +556,11 @@ function prepareCoreAttack(
   return roll.tag === "result" ? roll : assessAttack(release, roll.value);
 }
 
-function openCoreAttackDefense(release: TargetedRelease, roll: AssessedAttack) {
+function openCoreAttackDefense(
+  release: TargetedRelease,
+  roll: AssessedAttack,
+  rules: RuleReactions | undefined,
+) {
   if (roll.use === null) return null;
   const { input, casterId, target, spell } = release;
   return maybeOpenSpellAttackHitReactionWindow({
@@ -548,6 +575,7 @@ function openCoreAttackDefense(release: TargetedRelease, roll: AssessedAttack) {
     continuation: spellReplayContinuation(input),
     handledInterruptTrigger: undefined,
     battleObserverSenses: input.battleObserverSenses,
+    ...optionalProperty("rules", rules),
   });
 }
 

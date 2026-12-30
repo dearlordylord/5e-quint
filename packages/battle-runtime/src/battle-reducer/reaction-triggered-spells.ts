@@ -15,6 +15,7 @@ import {
 import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { nonEmptyArrayProperty } from "../optional-property.ts";
+import type { RuleReactions } from "./rule-reactions.ts";
 import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import type { SpellCurseDamageRider } from "../active-effect/types.ts";
 import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
@@ -70,6 +71,7 @@ function damagerCurseRiders(
 export function triggeredReactionSpellChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
+  rules?: RuleReactions,
 ): readonly BattleInterruptProcedureChoice[] {
   if (
     frame.trigger !== "attackHit" &&
@@ -81,7 +83,7 @@ export function triggeredReactionSpellChoices(
   }
   const spellCastInterruptionReactionReactors =
     spellCastInterruptionReactionCapableReactors(state);
-  const reactorIds =
+  const nativeReactorIds =
     frame.trigger === "attackHit"
       ? [frame.targetId]
       : frame.trigger === "afterDamage"
@@ -89,6 +91,9 @@ export function triggeredReactionSpellChoices(
         : frame.trigger === "creatureFalls"
           ? fallingCreatureMitigationTriggerReactors(frame)
           : spellCastTriggerReactors(frame);
+  // A published rule says by itself whom the event concerns.
+  const reactorIds =
+    rules === undefined ? nativeReactorIds : [...state.combatants.keys()];
   return reactorIds.flatMap(
     (reactorId): readonly BattleInterruptProcedureChoice[] => {
       const reactor = state.combatants.get(reactorId);
@@ -110,11 +115,15 @@ export function triggeredReactionSpellChoices(
               reactorId,
               executableInvocation,
             ) ||
-            !triggeredReactionSpellMatchesTrigger(
-              executableInvocation,
-              frame,
-              reactorId,
-            )
+            !(rules?.publishes(executableInvocation) === true
+              ? rules.answer(frame, reactorId, executableInvocation) !==
+                undefined
+              : nativeReactorIds.includes(reactorId) &&
+                triggeredReactionSpellMatchesTrigger(
+                  executableInvocation,
+                  frame,
+                  reactorId,
+                ))
           ) {
             return [];
           }

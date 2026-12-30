@@ -11,6 +11,8 @@ import {
 } from "../battle-core-wait.ts";
 import { appendObjectOutcomeAccumulation } from "../battle-reducer/object-outcome-accumulation.ts";
 import { continueWithObjectOutcomes } from "../battle-reducer/retained-object-outcomes.ts";
+import type { RuleReactions } from "../battle-reducer/rule-reactions.ts";
+import { optionalProperty } from "../optional-property.ts";
 
 export type CandidateAttackDefenseReturn = {
   readonly native: NativeCoreReturn;
@@ -39,6 +41,7 @@ export function executeCandidateAttack(
   applyDamage: (
     request: DamageApplicationRequest,
   ) => DamageRelationshipApplicationResolution,
+  rules?: RuleReactions,
 ): BattleResolutionResult {
   function run(
     currentState: BattleState,
@@ -58,6 +61,7 @@ export function executeCandidateAttack(
           return withCoreControl(result, {
             kind: "corePause",
             pause: {
+              ...optionalProperty("rules", rules),
               resume(native, attackHit) {
                 if (attackHit === undefined)
                   return run(native.state, program.next(native));

@@ -8,6 +8,7 @@ import { Schema } from "effect";
 import { expect, test } from "vitest";
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-host-test-policy.mjs";
 import { resolveCoreReadiedSpell } from "../../battle-runtime/src/lab1349-paid-owner/candidate-ray.ts";
+import { shieldRay } from "../../battle-runtime/src/lab1349-paid-owner/rule-ray.ts";
 import {
   accepted,
   createsCharacter,
@@ -58,6 +59,14 @@ const SHIELD_FREE_CAST = {
   count: 1,
   expended: 0,
 } as const;
+const rays = [
+  {
+    name: "Core",
+    implementationId: CORE_RAY_IMPLEMENTATION,
+    resolve: resolveCoreReadiedSpell,
+  },
+  { name: "rule file", ...shieldRay },
+];
 const SPIKE_DICE = [4, 4] as const;
 const SPIKE_DAMAGE = 8;
 const WIND_HEALING = 6;
@@ -336,7 +345,11 @@ function expectSuspendedTacticalShift(session: BattleRuntimeSession) {
   expect(usesLeft(session, SHIELD_FREE_CAST.sourceUnitId)).toBe(1);
 }
 
-async function playShield(surface: Surface, path: string) {
+async function playShield(
+  surface: Surface,
+  path: string,
+  ray: (typeof rays)[number],
+) {
   let reopened = false;
   let selections = 0;
   let restoredRayCalls = 0;
@@ -352,16 +365,16 @@ async function playShield(surface: Surface, path: string) {
         false,
       );
       selections += 1;
-      return CORE_RAY_IMPLEMENTATION;
+      return ray.implementationId;
     },
     battleProcedureDependencies: new Map([
       [
-        CORE_RAY_IMPLEMENTATION,
+        ray.implementationId,
         rayResolver(
           () => false,
           (input, routeOptions) => {
             if (reopened) restoredRayCalls += 1;
-            return resolveCoreReadiedSpell(input, routeOptions);
+            return ray.resolve(input, routeOptions);
           },
         ),
       ],
@@ -420,7 +433,7 @@ async function playShield(surface: Surface, path: string) {
       const saved = savedRecord();
       expect(saved.continuation.nodes).toContainEqual({
         kind: "scalar",
-        value: CORE_RAY_IMPLEMENTATION,
+        value: ray.implementationId,
       });
       expectSuspendedTacticalShift(storedBattle(saved));
 
@@ -511,10 +524,12 @@ async function playShield(surface: Surface, path: string) {
   );
 }
 
-test.each(SURFACES)(
-  "%s restores free Shield against a Core Ready Ray and finishes Tactical Shift",
+test.each(
+  SURFACES.flatMap((surface) => rays.map((ray) => [surface, ray] as const)),
+)(
+  "%s restores free Shield against a $1.name Ready Ray and finishes Tactical Shift",
   { timeout: SHARED_HOST_TEST_TIMEOUT_MILLISECONDS },
-  async (surface) => {
-    await inSavedPlayDirectory((path) => playShield(surface, path));
+  async (surface, ray) => {
+    await inSavedPlayDirectory((path) => playShield(surface, path, ray));
   },
 );

@@ -59,13 +59,21 @@ import {
 import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
+import { shieldRay } from "./lab1349-paid-owner/rule-ray.ts";
 import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const RAY = combatantId("shield-touch-ray-wizard");
 const TOUCH = combatantId("shield-touch-caster");
 const BANDIT = combatantId("shield-touch-target");
-const implementationId = "lab1349/touch-ready-ray-shield-quint";
+const implementations = [
+  {
+    name: "Core",
+    implementationId: "lab1349/touch-ready-ray-shield-quint",
+    resolve: resolveCoreReadiedSpell,
+  },
+  { name: "Shield from its rule file", ...shieldRay },
+];
 
 const actions = {
   init: {},
@@ -210,7 +218,10 @@ function initialBattle() {
   });
 }
 
-function createDriver() {
+function createDriver({
+  implementationId,
+  resolve,
+}: (typeof implementations)[number]) {
   let session: BattleRuntimeSession;
   let pending: Pending | null = null;
   let touchSubject: BattleSubject | null = null;
@@ -239,10 +250,7 @@ function createDriver() {
       throw Error("The selected Core resolver must receive the offered Ray.");
     }
     enteredRay = true;
-    return resolveCoreReadiedSpell(
-      { ...input, subject },
-      interruptRouteOptions,
-    );
+    return resolve({ ...input, subject }, interruptRouteOptions);
   };
 
   const dependencies = new Map([[implementationId, resolveRay]]);
@@ -702,9 +710,9 @@ function quintView(raw: unknown) {
   };
 }
 
-it(
-  "restores Shield against the selected Ready Ray and finishes the same Vampiric Touch",
-  async () => {
+it.each(implementations)(
+  "restores Shield against the selected Ready Ray and finishes the same Vampiric Touch ($name)",
+  async (implementation) => {
     await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
@@ -712,7 +720,7 @@ it(
       ),
       init: "init",
       step: "step",
-      driver: defineDriver(actions, createDriver),
+      driver: defineDriver(actions, () => createDriver(implementation)),
       maxSteps: 13,
       needsAllSteps: true,
       stateCheck: stateCheck(quintView, (expected, actual) => {

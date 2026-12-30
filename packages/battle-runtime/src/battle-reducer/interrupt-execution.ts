@@ -63,6 +63,7 @@ import {
 } from "./movement-speed.ts";
 import { reactionRollOrDamageReductionChoices } from "./reaction-modifiers.ts";
 import { triggeredReactionSpellChoices } from "./reaction-triggered-spells.ts";
+import type { RuleReactions } from "./rule-reactions.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
@@ -826,6 +827,7 @@ function checkpointWindowProgress(
   frame: BattleInterruptCheckpointInput,
   handledInterruptTrigger: BattleInterruptTrigger | undefined,
   battleObserverSenses: BattleObserverSenses | undefined,
+  rules?: RuleReactions,
 ): BattleInterruptWindowProgress {
   if (frame.trigger === handledInterruptTrigger) {
     return { tag: "interruptionsCleared" };
@@ -842,7 +844,7 @@ function checkpointWindowProgress(
     };
   }
   const choices = nonEmptyInterruptChoices(
-    interruptChoices(checkpointState, frame, battleObserverSenses),
+    interruptChoices(checkpointState, frame, battleObserverSenses, rules),
   );
   return choices === null
     ? { tag: "interruptionsCleared" }
@@ -863,12 +865,14 @@ export function maybeOpenAttackHitReactionWindow(input: {
   readonly frame: BattleAttackHitCheckpointInput;
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
+  readonly rules?: RuleReactions;
 }): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
   const progress = checkpointWindowProgress(
     battleStateBeforeHitStands(input.stateAfterRoll, input.stateBeforeRoll),
     input.frame,
     input.handledInterruptTrigger,
     input.battleObserverSenses,
+    input.rules,
   );
   return progress.tag === "windowOpened" ? progress.result : null;
 }
@@ -1352,9 +1356,15 @@ export function interruptChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
   battleObserverSenses: BattleObserverSenses | undefined,
+  rules?: RuleReactions,
 ): readonly BattleInterruptProcedureChoice[] {
   const interrupted = interruptedProcedureSubject(frame.continuation);
-  return interruptChoicesByTrigger(state, frame, battleObserverSenses).filter(
+  return interruptChoicesByTrigger(
+    state,
+    frame,
+    battleObserverSenses,
+    rules,
+  ).filter(
     (choice) =>
       choice.kind !== "nestedProcedure" ||
       (mistCloudFormSubjectIssue(state, choice.subject) === null &&
@@ -1377,6 +1387,7 @@ function interruptChoicesByTrigger(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
   battleObserverSenses: BattleObserverSenses | undefined,
+  rules: RuleReactions | undefined,
 ): readonly BattleInterruptProcedureChoice[] {
   const readiedChoices = [
     ...readiedSpellReactionChoices(state, frame.trigger),
@@ -1384,7 +1395,11 @@ function interruptChoicesByTrigger(
     ...readiedActionReactionChoices(state, frame),
     ...readiedAttackReactionChoices(state, frame),
   ];
-  const triggeredSpellChoices = triggeredReactionSpellChoices(state, frame);
+  const triggeredSpellChoices = triggeredReactionSpellChoices(
+    state,
+    frame,
+    rules,
+  );
   const modifierChoices = reactionRollOrDamageReductionChoices(
     state,
     frame,
