@@ -3,6 +3,7 @@
 //   run.ts orders [scene]    the same under every order of installation
 //   run.ts restarts [scene]  a new process at every question
 //   run.ts controls          broken Cores and missing rules must be noticed
+//   run.ts identity          what a question is, and what may not decide anything
 //   run.ts judge [scene]     every declared value of a frozen scene is read
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,6 +14,7 @@ import * as realCore from "./core";
 import type { Answer, Question } from "./core";
 import { play, rulesIn, scenes, wrongAnswers } from "./frozen";
 import type { Setup } from "./frozen";
+import { checkIdentity } from "./identity-checks";
 import { mutations } from "./mutations";
 import { ownScenes, playOwn } from "./own-scenes";
 import { documents, inputs, saved } from "./table";
@@ -243,7 +245,8 @@ function brokenCore(name: string, patches: readonly Patch[]): Core {
       throw new Error(`${name}: not exactly one place has ${from}`);
     core = core.replace(from, () => to);
   }
-  writeFileSync(new URL("schema.ts", folder), text("schema.ts"));
+  for (const file of ["schema.ts", "identity.ts"])
+    writeFileSync(new URL(file, folder), text(file));
   writeFileSync(new URL("core.ts", folder), core);
   return createRequire(import.meta.url)(
     fileURLToPath(new URL("core.ts", folder)),
@@ -256,7 +259,7 @@ const broken: readonly (readonly [string, string, readonly Patch[]])[] = [
     "declined-then-sibling-attack",
     [
       ["if (now.question.id !== questionId)", "if (false)"],
-      ["[questionId]: answer", "[now.question.id]: answer"],
+      ["{ to: questionId, answer }", "{ to: now.question.id, answer }"],
     ],
   ],
   [
@@ -279,8 +282,8 @@ const broken: readonly (readonly [string, string, readonly Patch[]])[] = [
     "turn-end-hold-first",
     [
       [
-        "if (free.length === 1) return free[0];",
-        "if (free.length > 0) return due.find((work) => free.includes(work))!;",
+        "if (free.length === 1) return free[0].work;",
+        "if (free.length > 0) return due.find((one) => free.some(({ work }) => work === one))!;",
       ],
     ],
   ],
@@ -329,7 +332,44 @@ const broken: readonly (readonly [string, string, readonly Patch[]])[] = [
   [
     "a question that does not say which event caused it",
     "declined-then-sibling-attack",
-    [["const name = `#${world.settled}`;", 'const name = "#";']],
+    [
+      ["[history, ...path,", "[path,"],
+      ['[["action", world.settled]]', '[["action"]]'],
+    ],
+  ],
+];
+/** Broken in what a question is. The line of identity-checks.ts that notices. */
+const confused: readonly (readonly [string, string, readonly Patch[]])[] = [
+  [
+    "a question without the accepted answers before it",
+    "the two offers are two questions",
+    [["    table.history = digest(table.history, to, answer);\n", ""]],
+  ],
+  [
+    "a question without the world its action began in",
+    "the same roll in another world is another question",
+    [["{ ...world, rules: world.rules.toSorted(byId) },", ""]],
+  ],
+  [
+    "a digest that depends on the order of the instances",
+    "every instance in another place changes nothing",
+    [["{ ...world, rules: world.rules.toSorted(byId) }", "world"]],
+  ],
+  [
+    "names joined into one text",
+    "a / b attacks c is not a attacks b / c",
+    [
+      [
+        '["attack", attacker, target, action.weapon]',
+        "`${attacker} attacks ${target}`",
+      ],
+      ['["of", decider]', "0"],
+    ],
+  ],
+  [
+    "repeated ids accepted",
+    "two instances with one id",
+    [["if (twice !== undefined)", "if (false)"]],
   ],
 ];
 /** Plausible mistakes that decode. Only a play can notice them. */
@@ -429,6 +469,13 @@ function checkControls() {
     const core = brokenCore(control.replaceAll(/\W/g, "-"), patches);
     noticed(control, scene, problemsWith(core));
   }
+  for (const [control, line, patches] of confused) {
+    const core = brokenCore(control.replaceAll(/\W/g, "-"), patches);
+    const problems = checkIdentity(core).flatMap(({ line, problem }) =>
+      problem ? [[line, problem] as const] : [],
+    );
+    noticed(control, line, new Map(problems));
+  }
   for (const [rule, from, to] of miswritten) {
     const text = JSON.stringify(documents.get(rule)).replaceAll(from, to);
     const published = new Map([...documents, [rule, JSON.parse(text)]]);
@@ -460,6 +507,9 @@ if (what === "scenes") {
 else if (what === "restarts") void checkRestarts().then(finish);
 else if (what === "controls") checkControls();
 else if (what === "judge") checkJudge();
+else if (what === "identity")
+  for (const { line, problem } of checkIdentity(realCore))
+    report(problem, line);
 else throw new Error(`Unknown check: ${what}`);
 function finish() {
   process.exitCode = failed ? 1 : 0;

@@ -7,11 +7,9 @@ import type {
   ConcentrationReading,
   Creature,
   Instance,
-  Save,
-  World,
 } from "./core";
-import { begun, creature, held } from "./frozen";
-import { documents, saved, take } from "./table";
+import { begun, held } from "./frozen";
+import { battle, documents, saved, take } from "./table";
 import type { Core } from "./table";
 
 type Asks = Readonly<{
@@ -390,27 +388,13 @@ export function playOwn(
   installed: readonly Instance[] = scene.rules,
   published = documents,
 ) {
-  const order = Object.keys(scene.creatures).filter((id) => id !== "sphere");
-  const world: World = {
-    settled: 0,
-    round: 0,
-    order,
-    turn: order[0],
-    castWithSlot: [],
-    creatures: Object.fromEntries(
-      Object.entries(scene.creatures).map(([id, given]) => [
-        id,
-        creature(given),
-      ]),
-    ),
-    rules: [...installed],
-  };
-  let save: Save = saved({
-    world,
-    rules: [...published.values(), ...(scene.documents ?? [])],
-    concentration: scene.reading ?? "save_first",
-    action: { kind: "move", who: order[0], to: world.creatures[order[0]].at },
-    answers: {},
+  let save = battle({
+    creatures: scene.creatures,
+    order: Object.keys(scene.creatures).filter((id) => id !== "sphere"),
+    rules: installed,
+    published,
+    ...(scene.documents ? { documents: scene.documents } : {}),
+    ...(scene.reading ? { reading: scene.reading } : {}),
   });
   const asked: string[] = [];
   const problem = (what: string, seen: unknown, expected: unknown) =>

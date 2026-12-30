@@ -13,7 +13,7 @@ import type {
   Save,
   World,
 } from "./core";
-import { documents, saved, take } from "./table";
+import { creature, documents, saved, take } from "./table";
 import type { Core, Input } from "./table";
 
 // ---- The part of the frozen shape that is read here ----
@@ -111,8 +111,11 @@ const WEAPONS = ["greatsword", "warhammer"];
 const TYPE: Record<string, string> = { "the same damage": "untyped" };
 const KIND = { attack: "attack", save: "save", dice: "damage" } as const;
 /** What the table does at a frozen event, or what it is told, by exact text. */
-const EVENTS: Record<string, readonly Input[] | Fact> = {
-  "The attacker holds the Warhammer in one hand.": [],
+const EVENTS: Record<
+  string,
+  readonly Input[] | Fact | Readonly<{ weapon: string }>
+> = {
+  "The attacker holds the Warhammer in one hand.": { weapon: "warhammer" },
   "The attacker ends its turn without the second attack. The Rogue's turn starts.":
     [{ action: { kind: "end_turn" } }],
   "The Rogue and the Cleric do nothing on their turns. The Tough's turn ends.":
@@ -135,26 +138,6 @@ const EVENTS: Record<string, readonly Input[] | Fact> = {
   "The attacker failed its save against the Tiefling's Bane earlier.": [],
 };
 
-export const creature = (given: Partial<Creature>): Creature => ({
-  kind: "character",
-  humanoid: true,
-  size: "large_or_smaller",
-  hp: 1,
-  maxHp: 1,
-  temporaryHp: 0,
-  dead: false,
-  knockedOut: false,
-  deathSaveFailures: 0,
-  ac: 10,
-  saves: {},
-  slots: {},
-  freeCastings: {},
-  reaction: true,
-  weapons: {},
-  at: [0, 0],
-  cannotSee: [],
-  ...given,
-});
 const melee = {
   attackBonus: cast.attacker.attackBonus,
   abilityModifier: cast.attacker.damageModifier,
@@ -203,18 +186,23 @@ const SHEETS: Record<string, Partial<Creature>> = {
   wizard: { spellSaveDc: cast.wizard.spellSaveDc },
 };
 
-/** Where a rule begins something. Every rule here begins one kind of thing. */
-export function begunBy(rule: string): string {
-  const find = (at: any, path: string): string | undefined => {
-    if (typeof at !== "object" || at === null) return undefined;
-    if (at.kind === "begin") return path;
-    for (const [key, value] of Object.entries(at)) {
-      const found = find(value, `${path}/${key}`);
-      if (found) return found;
-    }
-    return undefined;
-  };
-  return find(documents.get(rule), "")!;
+/** Where a rule begins something. It must be one place, or it must be named. */
+export function begunBy(
+  rule: string,
+  texts: ReadonlyMap<string, unknown> = documents,
+): string {
+  const find = (at: any, path: string): string[] =>
+    typeof at !== "object" || at === null
+      ? []
+      : at.kind === "begin"
+        ? [path]
+        : Object.entries(at).flatMap(([key, value]) =>
+            find(value, `${path}/${key}`),
+          );
+  const [place, another] = find(texts.get(rule), "");
+  if (!place || another)
+    throw new Error(`${rule} doesn't begin one thing: ${place}, ${another}`);
+  return place;
 }
 export const held = (on: string, rule: string, item?: string): Instance => ({
   id: `${on}'s ${rule}`,
@@ -381,17 +369,20 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
       Object.entries(world.creatures).toReversed(),
     );
   }
-  world.rules = rules;
+  // Another text may have what it begins in another place.
+  const { published = documents } = setup;
+  world.rules = rules.map((one) =>
+    one.at ? { ...one, at: begunBy(one.rule, published) } : one,
+  );
   const names = [...new Set(rules.map(({ rule }) => rule))];
-  const still = { kind: "move", who: world.turn, to: [0, 0] } as const;
   let save: Save = saved({
     world,
-    rules: names.map((name) => (setup.published ?? documents).get(name)),
+    rules: names.map((name) => published.get(name)),
     concentration: scene.variantOf?.label.startsWith("Reaction, then")
       ? "reaction_first"
       : "save_first",
-    action: { ...still, to: world.creatures[world.turn].at },
-    answers: {},
+    action: { kind: "nothing" },
+    answers: [],
   });
   const first = save;
   const waiting: Input[] = [];
@@ -411,6 +402,7 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
   /** Our names of the frozen rolls and damages, for what refers to them. */
   const named = new Map<string, string>();
   let at = "start";
+  let weapon = "greatsword";
   const fail = (what: string): never => {
     throw new Problem(`${scene.id} at ${at}: ${what}`);
   };
@@ -482,13 +474,12 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
   function roll(step: Step) {
     let open = next();
     if (!open && step.kind === "attack") {
-      const weapon = Number(scene.start["attacker.x"]) === 50 ? 1 : 0;
       waiting.push({
         action: {
           kind: "attack",
           attacker: step.by,
           target: step.target,
-          weapon: Object.keys(SHEETS.attacker.weapons!)[weapon],
+          weapon,
         },
       });
       open = next();
@@ -616,7 +607,8 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
     for (const step of scene.steps) {
       if (step.step === "event") {
         const todo = EVENTS[step.text] ?? fail(`unknown event: ${step.text}`);
-        if ("kind" in todo) same("the fact", nextFact(todo.kind), todo);
+        if ("weapon" in todo) ({ weapon } = todo);
+        else if ("kind" in todo) same("the fact", nextFact(todo.kind), todo);
         else waiting.push(...todo);
       } else if (step.step === "recheck") recheck(step);
       else if (step.step === "damage") damage(step);
