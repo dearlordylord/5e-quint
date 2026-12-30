@@ -239,9 +239,16 @@ const REACTIONS: readonly Reaction[] = [
   },
 ];
 
+const STRAY_FACTS: Json = {
+  kind: "targetSpatialFacts",
+  holeId: "stray",
+  spatialFacts: [],
+};
+
 const STRAYS = [
   { stray: "a roll", fill: STRAY_ROLL, refused: NOT_ASKED },
   { stray: "a save", fill: STRAY_SAVE, refused: NO_CONCENTRATION_SAVE },
+  { stray: "an empty report", fill: STRAY_FACTS, refused: NOT_ASKED },
 ];
 
 describe("a stray answer sent with a Reaction's choice", () => {
