@@ -5,14 +5,17 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 here=docs/design/battle-execution/experiments/rule-contract/kernel
-run() { pnpm exec tsx "$here/run.ts" "$1"; }
+run() { pnpm exec tsx "$here/run.ts" "$@"; }
+export -f run
+export here
 case ${1:-} in
 rules)
   "$here/check-types.sh"
   run scenes
   run boundary
   ;;
-orders | restarts | controls) run "$1" ;;
+orders) seq 8 | xargs -P 8 -I{} bash -c 'run orders {}/8' ;;
+restarts | controls) run "$1" ;;
 *)
   sed -n '4p' "$0"
   exit 64

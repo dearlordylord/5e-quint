@@ -1,6 +1,7 @@
 // Plays every scene with a kernel and the fake host.
 //   run.ts scenes            the kernel, and beside it a kernel that says nothing
-//   run.ts orders            the same questions in every order of installation
+//   run.ts orders [2/8]      the same questions in every order of installation,
+//                            here for every eighth scene from the second on
 //   run.ts restarts          a new process at every question
 //   run.ts controls          broken kernels, data and hosts must be noticed
 //   run.ts boundary          what the kernel can see, and that it names no rule
@@ -13,7 +14,7 @@ import { kernelOf } from "./kernel";
 import { checkRestarts } from "./restarts";
 import { silentKernel } from "./silent";
 
-const [what = "scenes"] = process.argv.slice(2);
+const [what = "scenes", part = "1/1"] = process.argv.slice(2);
 let failed = 0;
 const report = (problem: string | undefined, line: string) => {
   if (problem) failed += 1;
@@ -55,7 +56,11 @@ if (what === "scenes") {
         );
   const core = asCore(kernelOf);
   let total = 0;
-  for (const { id, judge } of Object.values(groups).flat()) {
+  const [turn, turns] = part.split("/").map(Number);
+  const mine = Object.values(groups)
+    .flat()
+    .filter((_, at) => at % turns === turn - 1);
+  for (const { id, judge } of mine) {
     const first = judge(core);
     if (isUnwritten(id, first.problem)) continue;
     let count = 0;

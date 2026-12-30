@@ -3,7 +3,7 @@
 // unedited files.
 import { isDeepStrictEqual } from "node:util";
 import { own, wrongAnswerProblems } from "../prototype/controls";
-import { play } from "../prototype/frozen";
+import { play, rulesIn } from "../prototype/frozen";
 import { checkIdentity } from "../prototype/identity-checks";
 import { lawScenes } from "../prototype/law-scenes";
 import { ownScenes } from "../prototype/own-scenes";
@@ -54,9 +54,7 @@ const ofOwn = (scene: OwnScene): Judge => ({
 const ofFrozen = (scene: Scene): Judge => ({
   id: scene.id,
   judge(core, order) {
-    const names = [
-      ...new Set(play(core, scene).first.world.rules.map(({ rule }) => rule)),
-    ];
+    const names = rulesIn(scene);
     const setup = order && {
       installed: order(names.length).map((at) => names[at]),
     };
