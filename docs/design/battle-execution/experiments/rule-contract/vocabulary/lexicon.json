@@ -1,0 +1,52 @@
+{
+  "definition": "A word is something an author can write in one place of a rule and that needs a meaning of its own in Core. The places are on (event), if (condition), pay (price or limit), who (targets), do (operation), give, change, amt (amount) and lasts (lifetime). The same name in two places is two words. Not words: numbers, names, participants, and an argument taken from a closed list that the SRD prints elsewhere, such as an ability, a skill, a damage type, a condition's name, a creature type, a size, a weapon property or a standard action.",
+  "finer": "The same, but every different argument makes another word. give:condition[prone] and give:condition[paralyzed] are two.",
+  "coarser": "Words that Core could serve with one mechanism count once. The mechanism is the word's `coarse` name.",
+  "law": "A sentence of the SRD that the author need not write, because it holds for every rule. It costs Core code and no word.",
+  "beyond": "A sentence that none of the five kinds of statement can hold, even with new words.",
+  "words": {
+    "on:attack_hit": { "coarse": "event_attack", "prototype": true },
+    "on:attack_missed": { "coarse": "event_attack", "prototype": true },
+    "on:damage_taken": { "coarse": "event_damage", "prototype": true },
+    "on:damage_dealt": { "coarse": "event_damage", "prototype": true },
+    "on:turn_ends": { "coarse": "event_turn", "prototype": true },
+    "on:spell_cast": { "coarse": "event_casting", "prototype": true },
+    "if:sees": { "coarse": "sees", "prototype": true },
+    "if:within_feet": { "coarse": "distance", "prototype": true },
+    "if:beyond_feet": { "coarse": "distance", "prototype": true },
+    "if:at_0_hit_points": { "coarse": "creature_state", "prototype": true },
+    "if:creature_type": { "coarse": "creature_is", "prototype": true },
+    "if:size_is": { "coarse": "creature_is", "prototype": true },
+    "if:attack_is": { "coarse": "attack_is", "prototype": true },
+    "pay:nothing": { "coarse": "price", "prototype": true },
+    "pay:reaction": { "coarse": "price", "prototype": true },
+    "pay:casting": { "coarse": "price", "prototype": true },
+    "do:damage": { "coarse": "damage", "prototype": true },
+    "do:save": { "coarse": "roll_against", "prototype": true },
+    "do:begin": { "coarse": "begin", "prototype": true },
+    "do:end_this": { "coarse": "end_rule", "prototype": true },
+    "do:push": { "coarse": "move_creature", "prototype": true },
+    "give:modify_ac": { "coarse": "number_plus", "prototype": true },
+    "give:modify_saving_throws": { "coarse": "number_plus", "prototype": true },
+    "give:roll_with_die": { "coarse": "number_plus", "prototype": true },
+    "give:resistance": { "coarse": "resistance", "prototype": true },
+    "give:condition": { "coarse": "condition", "prototype": true },
+    "change:half_damage": { "coarse": "scale_damage", "prototype": true },
+    "change:no_damage": { "coarse": "scale_damage", "prototype": true },
+    "amt:attack_ability_modifier": {
+      "coarse": "sheet_number",
+      "prototype": true
+    },
+    "amt:same_as_damage_taken": { "coarse": "event_number", "prototype": true },
+    "amt:dice": { "coarse": "dice", "prototype": true },
+    "amt:half_of": { "coarse": "fraction", "prototype": true },
+    "amt:spell_save_dc": { "coarse": "dc", "prototype": true },
+    "lasts:this_attack": { "coarse": "until_moment", "prototype": true },
+    "lasts:until_start_of_next_turn": {
+      "coarse": "until_moment",
+      "prototype": true
+    },
+    "lasts:timed": { "coarse": "span", "prototype": true },
+    "lasts:concentration": { "coarse": "concentration", "prototype": true }
+  }
+}
