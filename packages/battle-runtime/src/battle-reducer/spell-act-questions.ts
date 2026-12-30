@@ -1,4 +1,8 @@
-import type { BattleResolutionResult } from "../battle-state-execution.ts";
+import type {
+  BattleResolutionResult,
+  BattleState,
+} from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { retainAcceptedHeroicInspirationDamageReroll } from "./heroic-inspiration-weapon-damage.ts";
 import * as cast from "./spells-resolve.ts";
@@ -43,8 +47,8 @@ function questionAskedOf(
     result.frontier.kind !== "holes" ||
     result.checkpointBoundary !== undefined ||
     handledInterruptTrigger !== undefined ||
-    battle.combatants.get(subject.actorId)?.concentration === null ||
-    result.state.combatants.get(subject.actorId)?.concentration !== null
+    !isConcentrating(battle, subject.actorId) ||
+    isConcentrating(result.state, subject.actorId)
   )
     return result;
   const state = retainAcceptedHeroicInspirationDamageReroll(
@@ -54,3 +58,8 @@ function questionAskedOf(
   );
   return { ...result, state, snapshot: snapshotBattle(state) };
 }
+
+const isConcentrating = (
+  { combatants }: BattleState,
+  casterId: CombatantId,
+): boolean => combatants.get(casterId)?.concentration != null;

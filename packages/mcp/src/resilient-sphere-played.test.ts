@@ -31,6 +31,7 @@ import {
   hitPointsOf,
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
+import { castsAtOnly } from "./spell-target-answers.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const NOT_IN_RANGE = "target must be a creature within range";
@@ -122,28 +123,6 @@ const labels = async (table: Table) =>
 
 const encloses = (table: Table, targetId: string) =>
   table.act(SPHERE, [castsAt(targetId), failsSave(targetId)]);
-
-const TargetListHoleSchema = Schema.Struct({
-  kind: Schema.Literal("spellTargetList"),
-  spellTargetSpatialFactRequest: Schema.Struct({
-    casterId: Schema.String,
-    sourceProcedureRef: Schema.String,
-  }),
-});
-
-/** Hold Monster's one target, within its 90 feet. */
-const holds =
-  (targetId: string): Answer =>
-  (hole) => {
-    if (!Schema.is(TargetListHoleSchema)(hole)) return undefined;
-    const { casterId, sourceProcedureRef } = hole.spellTargetSpatialFactRequest;
-    return {
-      value: { targetIds: [targetId] },
-      spatialFacts: [
-        { kind: "spellTarget", casterId, targetId, sourceProcedureRef },
-      ],
-    };
-  };
 
 const MovementHoleSchema = Schema.Struct({
   kind: Schema.Literal("movement"),
@@ -406,7 +385,7 @@ describe.each(SURFACES)(
           const asked: Json[] = [];
           await table.act(castsSpell("Hold Monster"), [
             noting(asked),
-            holds(OGRE),
+            castsAtOnly(OGRE),
             failsSave(OGRE),
           ]);
           expect(asked).toMatchObject([
@@ -434,7 +413,7 @@ describe.each(SURFACES)(
           table,
           castsSpell("Hold Monster"),
           "spellTargetList",
-          [[holds("nobody"), NONE_IN_RANGE]],
+          [[castsAtOnly("nobody"), NONE_IN_RANGE]],
         );
         await callsOff(table);
         expect(await labels(table)).toEqual(before);
