@@ -217,9 +217,21 @@ const SCENES: readonly { readonly scene: string; readonly steps: Step[] }[] = [
   },
 ];
 
+/** Every answer is given after a restore in one of the two halves. */
+const PLAYS = [
+  { play: "live", reopensAt: () => false },
+  {
+    play: "restored before every odd answer",
+    reopensAt: (index: number) => index % 2 === 0,
+  },
+  {
+    play: "restored before every even answer",
+    reopensAt: (index: number) => index % 2 === 1,
+  },
+];
 const PAUSES = [
   { pause: "live", reopens: false },
-  { pause: "restored before every answer", reopens: true },
+  { pause: "restored", reopens: true },
 ];
 
 function open(selection: Selection): Table {
@@ -269,16 +281,16 @@ describe("nested releases", () => {
   test.for(
     SCENES.flatMap((scene) =>
       CASTS.flatMap((cast) =>
-        PAUSES.map((pause) => ({ ...scene, ...cast, ...pause })),
+        PLAYS.map((play) => ({ ...scene, ...cast, ...play })),
       ),
     ),
   )(
-    "$scene, by $cast, $pause: each step is made by its own implementation",
-    ({ steps, reopens, ...cast }) => {
+    "$scene, by $cast, $play: each step is made by its own implementation",
+    ({ steps, reopensAt, ...cast }) => {
       const selection = selectionFor(cast);
       const table = open(selection);
-      for (const step of steps) {
-        if (reopens) table.reopen();
+      for (const [index, step] of steps.entries()) {
+        if (reopensAt(index)) table.reopen();
         for (const { asked } of selection.values()) asked.length = 0;
         take(table, step);
         const asked = askedBy(cast, step);
@@ -398,9 +410,9 @@ describe("nested releases", () => {
     expect(ended(table)).toEqual({ outcome: "settled", windows: 0 });
   });
 
-  test.for(PAUSES)(
-    "$pause: a finished release leaves its route to no later one of the same window",
-    ({ reopens }) => {
+  test.for(PLAYS)(
+    "$play: a finished release leaves its route to no later one of the same window",
+    ({ reopensAt }) => {
       const selection = selectionFor({
         cast: "only the second",
         kinds: ["native", "replayed", "native"],
@@ -409,8 +421,8 @@ describe("nested releases", () => {
       const steps =
         SCENES.find(({ scene }) => scene.startsWith("the third"))?.steps ?? [];
       expect(steps.length).toBeGreaterThan(0);
-      for (const step of steps) {
-        if (reopens) table.reopen();
+      for (const [index, step] of steps.entries()) {
+        if (reopensAt(index)) table.reopen();
         take(table, step);
       }
       expect(new Set(selection.get(secondRay)?.asked)).toEqual(
