@@ -4434,10 +4434,14 @@ function unaskedFactIssue(
   const hole =
     sameId.find((candidate) => battleHoleAcceptsFill(candidate, fill)) ??
     sameId[0];
-  if (hole === undefined)
-    return tableFactsSaidBy(fill).length === 0
-      ? "No open question asks for this answer."
-      : unaskedAnswerIssue(fill);
+  if (hole === undefined) {
+    if (tableFactsSaidBy(fill).length > 0) return unaskedAnswerIssue(fill);
+    // An empty report says that the table has nothing to report. It answers no
+    // question, so it needs none.
+    return fill.kind === "targetSpatialFacts"
+      ? null
+      : "No open question asks for this answer.";
+  }
   // A roll asked again keeps what its answer said before.
   const standing =
     operation.kind === "ordinarySubject" &&
