@@ -76,6 +76,7 @@ import {
   damageDispositionFillsValidation,
   damageDispositionForTarget,
   attackBurstDamageDispositionHoleKey,
+  spellAttackDamageDispositionHole,
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
@@ -1162,9 +1163,10 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   );
   const attackDamageDispositionHole =
     attackDamageAmount > 0
-      ? zeroHitPointReplacementDispositionHole({
+      ? spellAttackDamageDispositionHole({
           state: postAttackHitUsesState,
-          damageSourceId: input.actorId,
+          attackKind: input.invocation.attackKind,
+          attackerId: input.actorId,
           target,
           damageAmount: attackDamageAmount,
           holeKey: attackBurstDamageDispositionHoleKey(

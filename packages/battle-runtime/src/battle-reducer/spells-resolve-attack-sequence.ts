@@ -74,7 +74,7 @@ import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
   damageDispositionForTarget,
-  zeroHitPointReplacementDispositionHole,
+  spellAttackDamageDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
   attackRollModeStands,
@@ -1447,9 +1447,10 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       spellReduction.target.combatantId,
     ).holeId,
   );
-  const damageDispositionHole = zeroHitPointReplacementDispositionHole({
+  const damageDispositionHole = spellAttackDamageDispositionHole({
     state: postAttackHitUsesState,
-    damageSourceId: input.actorId,
+    attackKind: input.invocation.attackKind,
+    attackerId: input.actorId,
     target: spellReduction.target,
     damageAmount: spellDamageAmount,
     holeKey: spellAttackSequencePartDamageDispositionHoleKey(

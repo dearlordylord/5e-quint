@@ -149,7 +149,7 @@ import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
   damageDispositionForTarget,
-  zeroHitPointReplacementDispositionHole,
+  spellAttackDamageDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
   attackRollModeMatches,
@@ -4072,9 +4072,10 @@ function resolveSpellActInternal(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const damageDispositionHole = zeroHitPointReplacementDispositionHole({
+  const damageDispositionHole = spellAttackDamageDispositionHole({
     state: spellDamageBaseState,
-    damageSourceId: subject.actorId,
+    attackKind: invocationForResolution.attackKind,
+    attackerId: subject.actorId,
     target: spellReduction.target,
     damageAmount: spellDamageAmount,
   });
