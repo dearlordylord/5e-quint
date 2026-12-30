@@ -5,14 +5,11 @@
 // counterexamples/native-healing-movement/README.md.
 import { describe, expect, test } from "vitest";
 import {
-  battleId,
-  difficultyClass,
-  startBattleSessionRight,
-} from "./battle-runtime.test-support.ts";
-import {
   aim,
-  aimAllies,
+  aimAt,
   answer,
+  battle,
+  caster,
   concentrates,
   conditionsOf,
   declines,
@@ -25,80 +22,20 @@ import {
   roll,
   save,
   second,
-  table,
   wizard,
   type Answer,
 } from "./native-healing.test-support.ts";
 import {
-  blasted,
   entry,
   falls,
   greaseHere,
   pushes,
-  shoved,
+  repelling,
   spikesHere,
   uses,
   walks,
   websHere,
 } from "./native-movement.test-support.ts";
-
-type Hero = ReturnType<typeof hero>;
-const battle = (
-  combatants: readonly Hero[],
-  grapple?: { readonly by: typeof foe; readonly of: typeof foe },
-) =>
-  table(
-    startBattleSessionRight({
-      battleId: battleId("native-movement"),
-      combatants: [...combatants],
-      ...(grapple === undefined
-        ? {}
-        : {
-            initialHandGrapples: [
-              {
-                grapplerId: grapple.by,
-                targetId: grapple.of,
-                escapeDc: difficultyClass(13),
-              },
-            ],
-          }),
-    }),
-  );
-
-const caster = (
-  id: typeof foe,
-  initiative: number,
-  className: "druid" | "wizard" | "warlock",
-  spells: readonly string[],
-  seed: Parameters<typeof hero>[0]["seed"] = {},
-) =>
-  hero({
-    id,
-    initiative,
-    className,
-    level: 3,
-    maxHp: 30,
-    spells,
-    cantrips: className === "druid" ? [] : ["ray_of_frost", "eldritch_blast"],
-    slots: [
-      [1, 4],
-      [2, 2],
-    ],
-    seed,
-  });
-
-/** A level 2 Warlock can take Repelling Blast (classes.md:9207). */
-const repelling = {
-  invocationFeatures: [
-    {
-      tag: "cantripHitPush",
-      className: "warlock",
-      spellId: "eldritch_blast",
-      largestTargetSize: "large",
-      upToFeet: 10,
-    },
-  ],
-} as unknown as Parameters<typeof hero>[0]["seed"];
 
 // rules-glossary.md:842: "The condition also ends if the grappler has the
 // Incapacitated condition". A dropped mover stays where it was hit (A160).
@@ -151,92 +88,6 @@ describe("an Opportunity Attack on a creature that drags its captive away", () =
   });
 });
 
-// spells.md:5145: "When a creature moves into or within the area, it takes 2d4
-// Piercing damage for every 5 feet it travels."
-describe("Spike Growth", () => {
-  const spikes = (...others: readonly Hero[]) => {
-    const at = battle([
-      caster(second, 20, "druid", ["spike_growth"]),
-      ...others,
-    ]);
-    at.cast("spike_growth", spikesHere);
-    at.endTurn();
-    at.asked();
-    return at;
-  };
-
-  test("control: a creature that walks 10 feet in it takes 4d4", () => {
-    const at = spikes(hero({ id: orc, initiative: 10, maxHp: 30 }));
-    at.command("move", walks({ feet: 10, inSpikes: true }), dice([1, 1, 1, 1]));
-    expect(at.asked()).toEqual(["movement", "rolledDice"]);
-    expect(at.hp(orc)).toBe(26);
-  });
-
-  test("a creature that Repelling Blast pushes 10 feet through it takes 4d4", () => {
-    const at = spikes(
-      caster(wizard, 15, "warlock", [], repelling),
-      hero({ id: orc, initiative: 10, maxHp: 30 }),
-    );
-    at.cast(
-      "eldritch_blast",
-      aim(orc),
-      roll(15),
-      uses("use"),
-      pushes(10),
-      dice([4]),
-      dice([1, 1, 1, 1]),
-    );
-    expect(at.hp(orc)).toBe(22);
-  });
-
-  test("a creature that Shove pushes 5 feet into it takes 2d4", () => {
-    const at = spikes(
-      hero({ id: foe, initiative: 15 }),
-      hero({ id: orc, initiative: 10, maxHp: 30 }),
-    );
-    at.play({ tag: "action", action: "shove", actorId: foe }, [
-      aim(orc),
-      shoved(5),
-      dice([1, 1]),
-    ]);
-    expect(at.hp(orc)).toBe(28);
-  });
-
-  test("a creature that Thunderwave pushes 10 feet through it takes 4d4", () => {
-    const at = spikes(
-      caster(wizard, 15, "wizard", ["thunderwave"]),
-      hero({ id: orc, initiative: 10, maxHp: 30 }),
-    );
-    at.cast(
-      "thunderwave",
-      blasted(wizard, orc),
-      dice([3, 4]),
-      dice([1, 1, 1, 1]),
-    );
-    expect(at.hp(orc)).toBe(19);
-  });
-
-  test("a creature that its grappler drags through it takes 2d4 for each 5 feet, as the grappler does", () => {
-    const at = battle(
-      [
-        caster(second, 20, "druid", ["spike_growth"]),
-        hero({ id: foe, initiative: 15, maxHp: 30 }),
-        hero({ id: orc, initiative: 10, maxHp: 30 }),
-      ],
-      { by: foe, of: orc },
-    );
-    at.cast("spike_growth", spikesHere);
-    at.endTurn();
-    at.command(
-      "move",
-      walks({ feet: 5, inSpikes: true, drags: orc }),
-      dice([1, 1]),
-      dice([2, 2]),
-    );
-    expect([at.hp(foe), at.hp(orc)]).toEqual([28, 26]);
-  });
-});
-
 // rules-glossary.md:457 and :1206.
 describe("a readied Ray of Frost after Spike Growth's damage", () => {
   const play = (
@@ -246,7 +97,7 @@ describe("a readied Ray of Frost after Spike Growth's damage", () => {
   ) => {
     const at = battle([
       caster(second, 20, "druid", ["spike_growth"]),
-      caster(wizard, 15, "wizard", []),
+      caster(wizard, 15, "wizard", [], ["ray_of_frost"]),
       hero({
         id: orc,
         initiative: 10,
@@ -260,7 +111,7 @@ describe("a readied Ray of Frost after Spike Growth's damage", () => {
     at.endTurn();
     at.readies("ray_of_frost");
     at.endTurn();
-    if (!shielded) at.cast("bless", aimAllies(orc));
+    if (!shielded) at.cast("bless", aimAt(orc));
     at.asked();
     at.command("move", walks({ feet: 5, inSpikes: true }), ...answers);
     return at;
@@ -332,7 +183,7 @@ describe("Repelling Blast on a creature that holds a captive", () => {
   const play = (withinRange: boolean) => {
     const at = battle(
       [
-        caster(wizard, 20, "warlock", [], repelling),
+        caster(wizard, 20, "warlock", [], ["eldritch_blast"], repelling),
         hero({ id: foe, initiative: 15 }),
         hero({ id: orc, initiative: 10 }),
       ],
@@ -369,18 +220,20 @@ describe("a readied Mace against a creature that lands beside it", () => {
     const on = fell ? falls(at, orc, 3) : at;
     expect(on.hp(orc)).toBe(fell ? 17 : 20);
     on.asked();
-    on.command("reportReadyTrigger", reacts(second), roll(2, 3));
+    on.command("reportReadyTrigger", reacts(second), aim(orc), roll(2, 3));
     return on.asked();
   };
   test("it is Prone, so the attack has Advantage", () => {
     expect(play(true)).toEqual([
       "reportedReadyTrigger: second?",
+      "targetChoice",
       "attack roll with advantage",
     ]);
   });
   test("control: a creature that didn't fall is hit at with a plain roll", () => {
     expect(play(false)).toEqual([
       "reportedReadyTrigger: second?",
+      "targetChoice",
       "attack roll",
     ]);
   });

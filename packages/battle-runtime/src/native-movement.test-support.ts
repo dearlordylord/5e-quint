@@ -1,5 +1,6 @@
 /** Table facts for moves, pushes and areas in the native movement scenes. */
-import { damageAmount, movementFeet } from "@dnd/shared/types";
+import { unitId as parseUnitId } from "@dnd/shared/game-facts";
+import { damageAmount, movementFeet, PositiveInteger } from "@dnd/shared/types";
 import {
   attackExecutionSelectionForSubjectForTest,
   battleTablePositionId,
@@ -12,6 +13,7 @@ import { settleCreatureFallsRuntimeTransaction } from "./battle-runtime-transact
 import { discoverBattleActs, type CombatantId } from "./index.ts";
 import {
   answer,
+  hero,
   table,
   type Answer,
   type Table,
@@ -21,6 +23,19 @@ import {
   webAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { greaseAreaId } from "./unit-profile-admission-catalog.test-support.ts";
+
+/** A level 2 Warlock can take Repelling Blast (classes.md:9207). */
+export const repelling: Parameters<typeof hero>[0]["seed"] = {
+  invocationFeatures: [
+    {
+      tag: "cantripHitPush",
+      className: "warlock",
+      spellId: parseUnitId("eldritch_blast"),
+      largestTargetSize: "large",
+      upToFeet: PositiveInteger(10),
+    },
+  ],
+};
 
 const pushed = (feet: number) => ({
   kind: "pushed" as const,

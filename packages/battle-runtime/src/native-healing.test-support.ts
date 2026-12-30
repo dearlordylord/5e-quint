@@ -5,6 +5,7 @@
  * for and a scene that leaves a question open, and `asked` keeps the order.
  */
 import { abilityModifier as battleAbilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
+import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import { movementFeet, type Condition } from "@dnd/shared/types";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -14,8 +15,8 @@ import { submitToBattle } from "./battle-play.test-support.ts";
 import {
   attackDamageDispositionFill,
   attackRollFill,
-  attackTargetDistanceSpatialFact,
   attackTargetFill,
+  battleId,
   characterAttackSubjectForTest,
   characterSeed,
   chosenTargetFactsForTest,
@@ -23,11 +24,14 @@ import {
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
   deathSavingThrowFill,
+  difficultyClass,
   findAct,
   interruptDecisionFill,
   readyDeclarationFillForTest,
+  startBattleSessionRight,
   statBlockAttackSubjectForTest,
   supportedBattleUnitRef,
+  targetFill,
   testCharacterD20Statistics,
   testLibraryWeaponAttack,
   unitLibrary,
@@ -50,7 +54,9 @@ import type { BattleCreatureState } from "./battle-state-execution.ts";
 import {
   knownWillingSpellTargetFill,
   knownWillingSpellTargetListFill,
+  linkedDefenseResistanceDamageShareSpellTargetFill,
   spellTargetFill,
+  spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { zeroHpLifecycleIsTerminal } from "./zero-hp-lifecycle.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -118,24 +124,51 @@ export const aim = (targetId: CombatantId, distanceFeet = 5): Answer =>
         [...chosenTargetFactsForTest(hole, targetId), ...seen],
         movementFeet(distanceFeet),
       );
+    if (hole.spellTargetSpatialFactRequest === undefined)
+      return targetFill(hole, targetId);
     const fill = spellTargetFill(hole, "", spellCaster(hole), targetId);
     return { ...fill, spatialFacts: [...(fill.spatialFacts ?? []), ...seen] };
   });
 
+/** A friend's own target, willing where the spell asks. */
 export const aimWilling = (targetId: CombatantId): Answer =>
-  answer("targetChoice", (hole) =>
-    knownWillingSpellTargetFill(hole, "", spellCaster(hole), targetId),
-  );
+  answer("targetChoice", (hole) => {
+    const fill = asksWillingness(hole)
+      ? knownWillingSpellTargetFill
+      : spellTargetFill;
+    return fill(hole, "", spellCaster(hole), targetId);
+  });
 
-export const aimAllies = (...targetIds: readonly CombatantId[]): Answer =>
-  answer("spellTargetList", (hole, state) =>
-    knownWillingSpellTargetListFill(
+/** The creatures a spell names, willing where the spell asks. */
+export const aimAt = (...targetIds: readonly CombatantId[]): Answer =>
+  answer("spellTargetList", (hole, state) => {
+    const fill = asksWillingness(hole)
+      ? knownWillingSpellTargetListFill
+      : spellTargetListFill;
+    return fill(
       hole,
       snapshotBattle(state).currentActorId,
-      "",
+      "native-healing",
       targetIds,
+    );
+  });
+
+/** Warding Bond's touch: willing, both wearing the rings. */
+export const bonds = (targetId: CombatantId): Answer =>
+  answer("targetChoice", (hole) =>
+    linkedDefenseResistanceDamageShareSpellTargetFill(
+      hole,
+      "",
+      spellCaster(hole),
+      targetId,
     ),
   );
+
+const asksWillingness = (hole: {
+  readonly spellTargetSpatialFactRequest?: {
+    readonly requiresKnownWillingTarget?: true;
+  };
+}) => hole.spellTargetSpatialFactRequest?.requiresKnownWillingTarget === true;
 
 function spellCaster(hole: HoleOf<"targetChoice">): CombatantId {
   const casterId = hole.spellTargetSpatialFactRequest?.casterId;
@@ -348,21 +381,19 @@ export function conditionsOf(
 ): readonly Condition[] {
   const creature = state.combatants.get(id);
   if (creature === undefined) throw new Error(`No creature ${id}.`);
-  const names: Condition[] = [];
   const conditions = combatantConditions(
     { ...BATTLE_WITHOUT_AURAS, grapples: state.grapples },
     creature,
   );
-  for (const name of [
-    "grappled",
-    "incapacitated",
-    "paralyzed",
-    "prone",
-    "restrained",
-    "unconscious",
-  ] as const)
-    if (conditions[name] === true) names.push(name);
-  return names;
+  return [
+    ...(state.grapples.some(({ targetId }) => targetId === id)
+      ? (["grappled"] as const)
+      : []),
+    ...(isIncapacitated(conditions) ? (["incapacitated"] as const) : []),
+    ...(["paralyzed", "prone", "restrained", "unconscious"] as const).filter(
+      (name) => conditions[name],
+    ),
+  ];
 }
 
 function attackOf(state: BattleState, id: CombatantId, name: string) {
@@ -456,7 +487,7 @@ function operation(
           ? {
               kind: "resolve",
               responderId: given.responderId,
-              choice: reactionSelection(frontier, given, state),
+              choice: reactionSelection(frontier, given),
             }
           : { kind: "decline", responderId: given.responderId },
       ),
@@ -482,7 +513,6 @@ type Selection = Extract<
 function reactionSelection(
   frontier: Reaction,
   given: Extract<Answer, { readonly kind: "reaction" }>,
-  state: BattleState,
 ): Selection {
   const choice = frontier.choices.find(
     (candidate) =>
@@ -510,26 +540,11 @@ function reactionSelection(
       fills,
     };
   if (subject.command === "releaseReadiedAttack") {
-    const held = state.readiedResponses.get(given.responderId);
-    if (held?.response.kind !== "attack")
-      throw new Error("Expected a readied attack.");
-    const { selection } = held.response;
     return {
       kind: "releaseReadiedAttack",
       procedureRef: subject.procedureRef,
       targetId: subject.targetId,
-      fills: initialHoles.map((hole) => ({
-        kind: "targetSpatialFacts" as const,
-        holeId: hole.holeId,
-        spatialFacts: [
-          attackTargetDistanceSpatialFact(
-            given.responderId,
-            subject.targetId,
-            selection,
-            movementFeet(5),
-          ),
-        ],
-      })),
+      fills: [],
     };
   }
   if (subject.command === "opportunityAttack")
@@ -650,3 +665,54 @@ export const cleric = combatantId("cleric");
 export const orc = combatantId("orc");
 export const foe = combatantId("foe");
 export const second = combatantId("second");
+
+type Combatant = Parameters<
+  typeof startBattleSessionRight
+>[0]["combatants"][number];
+
+/** The table of a battle, with a grapple that already holds if one is given. */
+export const battle = (
+  combatants: readonly Combatant[],
+  grapple?: { readonly by: CombatantId; readonly of: CombatantId },
+): Table =>
+  table(
+    startBattleSessionRight({
+      battleId: battleId("native-scene"),
+      combatants: [...combatants],
+      ...(grapple === undefined
+        ? {}
+        : {
+            initialHandGrapples: [
+              {
+                grapplerId: grapple.by,
+                targetId: grapple.of,
+                escapeDc: difficultyClass(13),
+              },
+            ],
+          }),
+    }),
+  );
+
+/** A level 3 caster with 30 Hit Points and slots of levels 1 and 2. */
+export const caster = (
+  id: CombatantId,
+  initiative: number,
+  className: ClassName,
+  spells: readonly string[],
+  cantrips: readonly string[] = [],
+  seed: Partial<Seed> = {},
+) =>
+  hero({
+    id,
+    initiative,
+    className,
+    level: 3,
+    maxHp: 30,
+    spells,
+    cantrips,
+    slots: [
+      [1, 4],
+      [2, 2],
+    ],
+    seed,
+  });
