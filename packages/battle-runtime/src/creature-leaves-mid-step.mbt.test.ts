@@ -179,13 +179,19 @@ const struckWhileMoving = (session: BattleRuntimeSession, restore: boolean) =>
     {
       restore,
       onWindow: ({ choices }) => {
-        const [choice] = choices;
-        if (choice === undefined) throw new Error("Expected the attack.");
-        return {
-          kind: "resolve",
-          responderId: target,
-          choice: opportunityAttackProcedureSelectionForTest(choice),
-        };
+        // The rival may be asked about the hit that follows, and keeps its cone.
+        const strike = choices.find(
+          (choice) =>
+            choice.kind === "nestedProcedure" &&
+            choice.subject.command === "opportunityAttack",
+        );
+        return strike === undefined
+          ? undefined
+          : {
+              kind: "resolve",
+              responderId: target,
+              choice: opportunityAttackProcedureSelectionForTest(strike),
+            };
       },
     },
   ).session;
