@@ -175,6 +175,7 @@ export {
 } from "./character-development-schema.ts";
 export {
   CharacterItemAttunementSchema,
+  WeaponWithDawnUseSchema,
   CheckedDawnOccurrenceSchema,
   DawnOccurrenceIdSchema,
   RetainedCharacterEquipmentSchema,
@@ -221,8 +222,10 @@ export {
   equipmentAfterWeaponDawn,
   equipmentWithSpentWeaponDawnUses,
   spentWeaponDawnUses,
+  weaponsWithDawnUse,
   type CharacterBuildWeaponDawnUseIssue,
   type WeaponDawnResetIssue,
+  type WeaponWithDawnUse,
 } from "./character-build-weapon-dawn-use.ts";
 
 export {

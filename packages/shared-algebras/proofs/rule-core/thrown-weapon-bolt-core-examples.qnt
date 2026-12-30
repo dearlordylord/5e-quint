@@ -17,10 +17,15 @@ module thrownWeaponBoltCoreExamples {
   pure val fighter: BoltThrower = {
     attacksLeft: 2,
     formWieldsWeapon: true,
+    canAttack: true,
     insideAntimagic: false,
   }
 
-  pure val creature: LineCreature = { hitPoints: 20, insideAntimagic: false }
+  pure val creature: LineCreature = {
+    hitPoints: 20,
+    insideAntimagic: false,
+    behindBarrier: false,
+  }
 
   pure def throwing(thrower: BoltThrower, weapon: BoltWeapon): BoltResult =
     throwBolt(
@@ -50,6 +55,7 @@ module thrownWeaponBoltCoreExamples {
     assert(throwing(fighter, { ...javelin, boltReady: false }) == RejectedBolt),
     assert(throwing({ ...fighter, attacksLeft: 0 }, javelin) == RejectedBolt),
     assert(throwing({ ...fighter, formWieldsWeapon: false }, javelin) == RejectedBolt),
+    assert(throwing({ ...fighter, canAttack: false }, javelin) == RejectedBolt),
     assert(throwing({ ...fighter, insideAntimagic: true }, javelin) == RejectedBolt),
   }
 
@@ -76,9 +82,13 @@ module thrownWeaponBoltCoreExamples {
     assert(afterBolt(lightning, 24, creature, 1) == { ...creature, hitPoints: 0 }),
   }
 
-  run test_antimagic_keeps_the_bolt_out = {
+  run test_antimagic_and_a_barrier_keep_the_bolt_out = {
     val shielded = { ...creature, insideAntimagic: true }
-    assert(afterBolt(lightning, 24, shielded, 1) == shielded)
+    val enclosed = { ...creature, behindBarrier: true }
+    all {
+      assert(afterBolt(lightning, 24, shielded, 1) == shielded),
+      assert(afterBolt(lightning, 24, enclosed, 1) == enclosed),
+    }
   }
 
   run test_a_hit_can_deal_lightning_instead_of_piercing = all {

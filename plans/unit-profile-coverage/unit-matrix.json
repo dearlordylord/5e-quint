@@ -11027,6 +11027,10 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt"
         },
         {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/thrown-weapon-bolt.mbt.test.ts"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/procedure-admission/weapon-magic-template.test.ts"
         },
@@ -77488,6 +77492,7 @@
           "packages/mcp/src/dimension-door-played.test.ts",
           "packages/mcp/src/find-steed-played.test.ts",
           "packages/mcp/src/free-rebuke-created-play.test.ts",
+          "packages/mcp/src/javelin-of-lightning-play.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts",
@@ -83063,6 +83068,10 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt"
             },
             {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/thrown-weapon-bolt.mbt.test.ts"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/procedure-admission/weapon-magic-template.test.ts"
             },
@@ -83088,14 +83097,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_javelin_of_lightning.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.thrown-weapon-bolt"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/javelin-of-lightning-play.test.ts"
+        ]
       },
       "unitId": "magic_item_javelin_of_lightning"
     },

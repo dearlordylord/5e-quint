@@ -13,7 +13,10 @@ import {
   FindFamiliarRitualProgressSchema,
   CharacterSheetRetainedCompanionId,
 } from "@dnd/character-sheet-runtime";
-import { CharacterItemAttunementSchema } from "@dnd/character-creation-runtime";
+import {
+  CharacterItemAttunementSchema,
+  WeaponWithDawnUseSchema,
+} from "@dnd/character-creation-runtime";
 import { UnitId } from "@dnd/shared/game-facts";
 import { DRUID_CIRCLE_LAND_CHOICES } from "@dnd/surface/surface/types";
 import {
@@ -237,11 +240,14 @@ export const CharacterSessionOperationResultSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("dawnPassed"),
     recharged: Schema.Array(
-      Schema.Struct({
-        instanceId: OwnedItemInstanceIdSchema,
-        definitionId: UnitId,
-        remaining: NonNegativeIntegerSchema,
-      }),
+      Schema.Union([
+        Schema.Struct({
+          instanceId: OwnedItemInstanceIdSchema,
+          definitionId: UnitId,
+          remaining: NonNegativeIntegerSchema,
+        }),
+        WeaponWithDawnUseSchema,
+      ]),
     ),
   }),
   Schema.Struct({

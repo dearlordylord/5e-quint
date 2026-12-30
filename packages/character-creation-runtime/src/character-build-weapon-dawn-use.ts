@@ -17,6 +17,7 @@ import {
   type CheckedDawnOccurrence,
   type DawnOccurrenceId,
   type WeaponDawnUseSchema,
+  type WeaponWithDawnUseSchema,
 } from "./character-build-value-schemas.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import type { CharacterEquipmentItemId, UnitCatalog } from "./types.ts";
@@ -25,6 +26,8 @@ const isCheckedDawnOccurrence = Schema.is(CheckedDawnOccurrenceSchema);
 
 type WeaponDawnUse = typeof WeaponDawnUseSchema.Type;
 type EquipmentDawnUses = Pick<RetainedCharacterEquipment, "weaponDawnUses">;
+
+export type WeaponWithDawnUse = typeof WeaponWithDawnUseSchema.Type;
 
 type WeaponDawnUseOwnerIssue = {
   readonly tag: "weaponDawnUseNotOwned" | "weaponDawnUseUnsupported";
@@ -85,11 +88,17 @@ function weaponDawnUseOwnerIssue(
 ): WeaponDawnUseOwnerIssue | undefined {
   if (ownedCopiesQuantity(owned, itemId) === 0)
     return { tag: "weaponDawnUseNotOwned", itemId };
-  const mechanics = equipmentItemMagicVariant(itemId, unitLibrary)?.variant
-    .magic.mechanics;
-  return mechanics?.family === "thrown_weapon_bolt"
+  return hasDawnUse(itemId, unitLibrary)
     ? undefined
     : { tag: "weaponDawnUseUnsupported", itemId };
+}
+
+function hasDawnUse(
+  itemId: CharacterEquipmentItemId,
+  unitLibrary: UnitCatalog,
+): boolean {
+  const magic = equipmentItemMagicVariant(itemId, unitLibrary)?.variant.magic;
+  return magic?.mechanics.family === "thrown_weapon_bolt";
 }
 
 export function characterBuildWeaponDawnUseIssueMessage(
@@ -133,6 +142,39 @@ export function spentWeaponDawnUses(
   itemId: CharacterEquipmentItemId,
 ): number {
   return weaponDawnUse(equipment, itemId)?.spentCopies ?? 0;
+}
+
+/**
+ * The owned magic weapons with a use that returns at dawn, and how many copies of
+ * each still have it. Copies owned under their main-hand and off-hand ids are one
+ * weapon.
+ */
+export function weaponsWithDawnUse(input: {
+  readonly equipment: Pick<
+    RetainedCharacterEquipment,
+    "owned" | "weaponDawnUses"
+  >;
+  readonly unitLibrary: UnitCatalog;
+}): readonly WeaponWithDawnUse[] {
+  const { equipment, unitLibrary } = input;
+  return equipment.owned
+    .flatMap((item) =>
+      item.kind === "catalogItem" && hasDawnUse(item.itemId, unitLibrary)
+        ? [item.itemId]
+        : [],
+    )
+    .filter(
+      (itemId, index, itemIds) =>
+        itemIds.findIndex((other) => sameEquipmentItemStock(other, itemId)) ===
+        index,
+    )
+    .map((itemId) => ({
+      itemId,
+      readyCopies: resourceCount(
+        ownedCopiesQuantity(equipment.owned, itemId) -
+          spentWeaponDawnUses(equipment, itemId),
+      ),
+    }));
 }
 
 /** The equipment once this many copies of the weapon have spent their use. */

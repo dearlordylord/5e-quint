@@ -1,4 +1,4 @@
-{"toolCount":165,"totalBytes":300495,"definitionCount":177,"responseBytes":300529}
+{"toolCount":165,"totalBytes":300642,"definitionCount":177,"responseBytes":300676}
 {"name":"activate_held_magic_item","totalBytes":1446,"inputBytes":651,"outputBytes":0,"descriptionBytes":504,"definitionCount":0,"sha256":"2721a1f21fe04a9b635ab0f672394d53d287e6a16a85837b61f95e46394df74f"}
 {"name":"add_combatant","totalBytes":5114,"inputBytes":4731,"outputBytes":0,"descriptionBytes":114,"definitionCount":3,"sha256":"bb819f7e6b532e0a64fefdc726e2cd734a487206ffe46d727c671335d82a619d"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -85,7 +85,7 @@
 {"name":"multiattack","totalBytes":1286,"inputBytes":651,"outputBytes":0,"descriptionBytes":370,"definitionCount":0,"sha256":"6e46ec6e57de55ade8236874f04cd60edcb8dee6af57d8074f861d873d0ff6aa"}
 {"name":"order_creatures","totalBytes":1387,"inputBytes":651,"outputBytes":0,"descriptionBytes":463,"definitionCount":0,"sha256":"e837ef7c12deed6e4277b849948cd412412899587b0c1f2c2e9c73884c02ea51"}
 {"name":"pass_calendar_time","totalBytes":1779,"inputBytes":1375,"outputBytes":0,"descriptionBytes":125,"definitionCount":2,"sha256":"a423359a28882281a7becbf8c5c7102071ffde1dc1803f8aef946d170bd99fd5"}
-{"name":"pass_dawn","totalBytes":2365,"inputBytes":1924,"outputBytes":0,"descriptionBytes":180,"definitionCount":2,"sha256":"cda448e8b67554b94adfa80da455e854712923541abca7b9debaf046c1292e89"}
+{"name":"pass_dawn","totalBytes":2512,"inputBytes":2071,"outputBytes":0,"descriptionBytes":180,"definitionCount":2,"sha256":"a3a8542fa43bc105cacbda703a9d4fe170036dcc5dc8cf7356ec4341f7a27d68"}
 {"name":"provide_battle_input","totalBytes":3460,"inputBytes":2896,"outputBytes":0,"descriptionBytes":271,"definitionCount":0,"sha256":"2e22cf07b1af63b8c2dcabd9f900bc9456eef02419d391cafc6efadeee451fc0"}
 {"name":"query_ability_check_ability","totalBytes":1520,"inputBytes":1099,"outputBytes":0,"descriptionBytes":125,"definitionCount":1,"sha256":"2511f04cd3001c7f2a3e7301775927e4e395c7eb368095fa22da138efe24ef43"}
 {"name":"query_ability_check_proficiency_bonus","totalBytes":1611,"inputBytes":1173,"outputBytes":0,"descriptionBytes":122,"definitionCount":0,"sha256":"eedd1b927f398762ba3f7b6a7715d02b0a8610465b8649d6ddf38fba2464a558"}

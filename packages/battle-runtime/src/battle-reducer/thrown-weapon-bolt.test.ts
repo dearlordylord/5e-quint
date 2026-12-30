@@ -17,10 +17,6 @@ import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
-import {
-  magicSuppressionEmanationEffectTemplateForTest,
-  magicSuppressionEmanationMembershipForTest,
-} from "../antimagic-field.test-support.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import {
   restoreBattleRuntimeContinuation,
@@ -29,31 +25,20 @@ import {
 import {
   attackRollFill,
   attackTargetFill,
-  battleAreaId,
   battleId,
   battleObjectId,
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
-  battleTablePositionId,
   characterSeed,
-  combatantId,
   damageRollFillWithGroups,
-  findHole,
   resolveBattleSubject,
-  savingThrowOutcomeFill,
   statBlockCatalog,
   statBlockCreatureInit,
   testBattleCreatureStateWithConditions,
   startBattleSessionRight,
-  testDaggerAttack,
   testShortswordAttack,
-  unitLibrary,
 } from "../battle-runtime.test-support.ts";
-import type {
-  BattleFill,
-  BattleHole,
-  BattleState,
-} from "../battle-state-execution.ts";
+import type { BattleFill, BattleState } from "../battle-state-execution.ts";
 import { battleTable } from "../battle-table.test-support.ts";
 import {
   discoverBattleActs,
@@ -61,121 +46,38 @@ import {
   type CombatantId,
 } from "../index.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
-import { ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE } from "../unit-feature-support.ts";
 import {
   attackActionOptionsForActor,
   damageTypesWithMagicHitDamageType,
 } from "./attack-damage-apply.ts";
-import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
-import {
-  characterBoundWeaponAttacks,
-  isCharacterBattleCreatureState,
-} from "./creature-state-queries.ts";
 import {
   ownedWeaponIsHeld,
   stateWithOwnedWeaponChange,
 } from "./owned-weapon-custody.ts";
 import {
-  type BoltState,
+  behindId,
+  boltOf,
+  bolts,
+  boltSession,
+  boltStates,
+  carried,
+  daggerId,
+  extraAttack,
+  handsFull,
+  held,
+  heldAndCarried,
+  javelinId,
   javelinOfLightning as javelin,
   javelinUnitId,
+  lineFill,
+  offHandJavelinId,
+  onGround,
+  secondJavelinId,
+  targetId,
+  thrower,
+  throwerId,
 } from "./thrown-weapon-bolt.test-support.ts";
-
-const throwerId = combatantId("bolt-thrower");
-const targetId = combatantId("bolt-target");
-const behindId = combatantId("bolt-behind");
-const javelinId = battleObjectId("main:weapon_javelin");
-const secondJavelinId = battleObjectId("main:weapon_javelin#2");
-const offHandJavelinId = battleObjectId("off:weapon_javelin");
-const daggerId = battleObjectId("main:weapon_dagger");
-
-type Seed = Omit<Partial<Parameters<typeof characterSeed>[0]>, "combatantId">;
-
-const held = (boltState?: BoltState): Seed => ({
-  attack: javelin(boltState),
-  selectedLoadout: {
-    weapon: { itemId: javelinId, unitId: javelinUnitId, grip: "one_handed" },
-  },
-});
-
-/** A Dagger in hand and Javelins of Lightning at the belt. */
-const carried = (...boltStates: readonly BoltState[]): Seed => {
-  const [first, ...others] = boltStates.map((boltState, index) => {
-    const itemId = index === 0 ? javelinId : secondJavelinId;
-    return { itemId, attack: javelin(boltState) };
-  });
-  if (first === undefined) throw new Error("Expected a javelin to carry.");
-  return {
-    attack: testDaggerAttack(),
-    selectedLoadout: {
-      weapon: {
-        itemId: daggerId,
-        unitId: unitId("weapon_dagger"),
-        grip: "one_handed",
-      },
-    },
-    otherOwnedWeapons: [first, ...others],
-  };
-};
-
-const extraAttack: NonNullable<Seed["characterUnitRefs"]>[number] = {
-  unit: unitLibrary.requireUnit("fighter_extra_attack"),
-  supportProfiles: [
-    {
-      kind: ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE,
-      additionalAttacks: 1,
-    },
-  ],
-};
-
-function boltSession(thrower: Seed = held()): BattleRuntimeSession {
-  const other = { currentHp: 60, maxHp: 60, attack: null };
-  return startBattleSessionRight({
-    battleId: battleId("battle:javelin-of-lightning"),
-    combatants: [
-      characterSeed({ initiative: 20, ...thrower, combatantId: throwerId }),
-      characterSeed({ ...other, initiative: 10, combatantId: targetId }),
-      characterSeed({ ...other, initiative: 5, combatantId: behindId }),
-    ],
-  });
-}
-
-function bolts(session: BattleRuntimeSession) {
-  return discoverBattleActs(session).flatMap(({ subject, initialHoles }) =>
-    subject.tag === "runtimeCommand" && subject.command === "throwWeaponAsBolt"
-      ? [{ subject, hole: findHole(initialHoles, "savingThrowOutcome") }]
-      : [],
-  );
-}
-
-function boltOf(session: BattleRuntimeSession) {
-  const [act] = bolts(session);
-  if (act === undefined) throw new Error("Expected a bolt.");
-  return act;
-}
-
-/** The creatures in the Line, by whether each one saved. */
-function lineFill(
-  hole: BattleHole,
-  saved: readonly (readonly [CombatantId, boolean])[],
-  originAnchorId = throwerId,
-) {
-  const { value, ...fill } = savingThrowOutcomeFill(
-    hole,
-    saved.map(([id, succeeded]) => ({
-      targetId: id,
-      succeeded,
-      withoutRoll: true as const,
-    })),
-  );
-  return {
-    ...fill,
-    value: {
-      area: { originAnchorId, affectedTargetIds: saved.map(([id]) => id) },
-      outcomes: value.outcomes,
-    },
-  };
-}
+import { withAntimagicField } from "./worn-item-detonation.test-support.ts";
 
 /** Throws the bolt, answers the saves and deals the damage. */
 function thrown(
@@ -208,13 +110,6 @@ function refusal(
   return result.tag === "invalid" ? result.message : undefined;
 }
 
-function thrower(state: BattleState) {
-  const creature = requireCombatant(state, throwerId);
-  if (!isCharacterBattleCreatureState(creature))
-    throw new Error("Expected a character.");
-  return creature;
-}
-
 function damageTo(
   before: BattleRuntimeSession,
   after: BattleRuntimeSession,
@@ -222,18 +117,6 @@ function damageTo(
 ) {
   return (
     requireCombatant(before.state, id).hp - requireCombatant(after.state, id).hp
-  );
-}
-
-/** What each of the thrower's javelins has left, by its object. */
-function boltStates(state: BattleState) {
-  return Object.fromEntries(
-    characterBoundWeaponAttacks(thrower(state)).flatMap(
-      ({ weaponObjectId, weapon: { magic } }) =>
-        magic?.kind === "thrownBoltTemplate"
-          ? [[weaponObjectId, magic.boltState]]
-          : [],
-    ),
   );
 }
 
@@ -245,24 +128,6 @@ function withState(
     ...session.state,
     ...changes,
   });
-}
-
-function withAntimagicField(session: BattleRuntimeSession, id: CombatantId) {
-  return battleRuntimeSessionWithState(
-    session,
-    battleStateWithAllocatedEffectForTest({
-      state: session.state,
-      ownerId: id,
-      effect: magicSuppressionEmanationEffectTemplateForTest({
-        areaId: battleAreaId("javelin:antimagic"),
-        aura: magicSuppressionEmanationMembershipForTest({
-          sourceCombatantId: id,
-          originIncluded: true,
-          nonOriginCombatantIds: [],
-        }),
-      }),
-    }),
-  );
 }
 
 function withLightningResistance(
@@ -358,21 +223,8 @@ describe("a Javelin of Lightning thrown as a bolt", () => {
 
   test("can be the second attack of the action, from another javelin", () => {
     const before = boltSession({
-      ...held(),
-      otherOwnedWeapons: [
-        {
-          itemId: secondJavelinId,
-          attack: javelin("ready"),
-        },
-      ],
+      ...heldAndCarried(),
       characterUnitRefs: [extraAttack],
-      selectedLoadout: {
-        weapon: {
-          itemId: javelinId,
-          unitId: javelinUnitId,
-          grip: "one_handed",
-        },
-      },
     });
     const first = thrown(before).session;
     expect(bolts(first).map(({ subject }) => subject.weaponObjectId)).toEqual([
@@ -432,39 +284,12 @@ describe("a Javelin of Lightning thrown as a bolt", () => {
   });
 
   test("can't be thrown without a free hand to draw it", () => {
-    const session = boltSession({
-      ...carried("ready"),
-      attack: testDaggerAttack(),
-      offHandAttack: javelin("spentUntilDawn"),
-      selectedLoadout: {
-        weapon: {
-          itemId: daggerId,
-          unitId: unitId("weapon_dagger"),
-          grip: "one_handed",
-        },
-        offHandWeapon: {
-          itemId: offHandJavelinId,
-          unitId: javelinUnitId,
-        },
-      },
-    });
+    const session = boltSession(handsFull("ready"));
     expect(bolts(session)).toEqual([]);
   });
 
   test("can't be thrown while it lies on the ground", () => {
-    const session = boltSession();
-    const placed = battleStateWithGroundObjects(session.state, [
-      {
-        actorId: throwerId,
-        objectId: javelinId,
-        positionId: battleTablePositionId("javelin-ground"),
-        source: { kind: "attackWeaponChange" },
-      },
-    ]);
-    if (placed.tag !== "applied") throw new Error("Expected it to fall.");
-    expect(bolts(battleRuntimeSessionWithState(session, placed.state))).toEqual(
-      [],
-    );
+    expect(bolts(onGround(boltSession()))).toEqual([]);
   });
 
   test("needs an attack left, a creature able to act, its own turn and working magic", () => {

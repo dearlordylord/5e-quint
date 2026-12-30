@@ -157,6 +157,12 @@ export const WeaponDawnUseSchema = Schema.Struct({
   ),
 });
 
+/** Such a weapon, and how many of its copies have their use. */
+export const WeaponWithDawnUseSchema = Schema.Struct({
+  itemId: anyEquipmentItemId,
+  readyCopies: ResourceCount,
+});
+
 export const RetainedCharacterEquipmentSchema = Schema.Struct({
   owned: Schema.Array(
     Schema.Union([

@@ -1893,7 +1893,10 @@
 - Owned equipment can carry `weaponDawnUses`: how many copies of a magic weapon
   have spent a use that returns at dawn. Settling a battle records the bolts it
   spent, and `applyCharacterSheetWeaponDawnReset` gives them back for an
-  identified dawn, once for each dawn.
+  identified dawn, once for each dawn. So do `characterSheetAtDawn` and
+  `passDawn`, without a roll. Their `recharged` list then has an entry of a second
+  shape for the weapon, `itemId` and `readyCopies`, beside the entries with
+  `instanceId`, `definitionId` and `remaining`.
 - A character whose off hand names a copy of a weapon that is owned under its
   main-hand id no longer brings one copy too many into battle.
 - Magic Resistance applies to a repeated save against a magical condition even

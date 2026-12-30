@@ -3,7 +3,6 @@
 import { combatantId } from "@dnd/battle-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
-import { expect } from "vitest";
 import {
   characterSheet,
   monsterBattleInput,
@@ -27,18 +26,15 @@ import {
   testProgression,
   testUnitChoiceSourceKey,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
-import { CANCEL_IMPOSSIBLE_ACTION } from "./battle-action-cancellation-guidance.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import { castsAt } from "./damage-reaction-answers.test-support.ts";
-import { stateOf } from "./open-battle.test-support.ts";
 import {
   type Answer,
   type Battle,
   CASTER,
   OGRE,
   SATYR,
-  type Table,
 } from "./damage-reaction-table.test-support.ts";
 
 export const SECOND_CASTER = "second-caster";
@@ -422,38 +418,6 @@ export const says =
   ): Answer =>
   (hole) =>
     hole.kind === kind ? { value, ...more } : undefined;
-
-export const AvailableSchema = Schema.Struct({
-  kind: Schema.Literal("available"),
-  tool: Schema.Literal("cancel_battle_action"),
-  arguments: JsonSchema,
-  instruction: Schema.Literal(CANCEL_IMPOSSIBLE_ACTION),
-});
-const ReadSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({ actionCancellation: JsonSchema }),
-  }),
-  chatGptBattleOperations: Schema.optionalKey(
-    Schema.Struct({ cancellation: Schema.optionalKey(JsonSchema) }),
-  ),
-});
-
-export const cancellationOf = async (table: Table) => {
-  const { operation, chatGptBattleOperations: chatGpt } =
-    Schema.decodeUnknownSync(ReadSchema)(await stateOf(table));
-  return chatGpt?.cancellation ?? operation.result.actionCancellation;
-};
-
-export const offeredCancellation = async (table: Table) =>
-  Schema.decodeUnknownSync(AvailableSchema)(await cancellationOf(table));
-
-/** The act is offered to be cancelled, and the battle is as it was before it. */
-export async function cancels(table: Table, before: unknown) {
-  const { tool, arguments: args } = await offeredCancellation(table);
-  const { refused, text } = await table.call(tool, args);
-  expect(refused, text).toBe(false);
-  expect(await stateOf(table)).toEqual(before);
-}
 
 const BondSchema = Schema.Struct({
   linkedEffectFactRequests: Schema.Tuple([

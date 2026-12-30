@@ -16,6 +16,10 @@
 //   dawn."
 // - .references/srd-5.2.1/equipment.md#Thrown: "you can draw that weapon as part
 //   of the attack".
+// - .references/srd-5.2.1/spells.md#Gaseous Form: "The target can't talk or
+//   manipulate objects". "Finally, the target can't attack or cast spells."
+// - .references/srd-5.2.1/spells.md#Resilient Sphere: "Nothing ... can pass
+//   through the barrier, in or out".
 // - .references/srd-5.2.1/playing-the-game.md: "Round Down" and "Damage against
 //   Multiple Targets": "roll the damage once for all the targets".
 // Which throws can become a bolt is ASSUMPTIONS.md A170.
@@ -37,6 +41,8 @@ module thrownWeaponBoltCore {
     attacksLeft: int,
     // Its own form, or a Wild Shape form that wields the weapon.
     formWieldsWeapon: bool,
+    // False in Gaseous Form.
+    canAttack: bool,
     insideAntimagic: bool,
   }
 
@@ -59,7 +65,12 @@ module thrownWeaponBoltCore {
     | RejectedBolt
     | ResolvedBolt({ thrower: BoltThrower, weapon: BoltWeapon })
 
-  type LineCreature = { hitPoints: int, insideAntimagic: bool }
+  type LineCreature = {
+    hitPoints: int,
+    insideAntimagic: bool,
+    // A Resilient Sphere's barrier is between it and the thrower.
+    behindBarrier: bool,
+  }
 
   // What the Character Sheet keeps for the copies of one weapon.
   type OwnedBolts = { copies: int, spent: int, dawns: Set[int] }
@@ -76,6 +87,7 @@ module thrownWeaponBoltCore {
     reachesHand(weapon),
     thrower.attacksLeft >= 1,
     thrower.formWieldsWeapon,
+    thrower.canAttack,
     not(thrower.insideAntimagic),
   }
 
@@ -101,7 +113,10 @@ module thrownWeaponBoltCore {
       })
     else RejectedBolt
 
-  // The item's magic doesn't reach into an Antimagic Field.
+  // The item's magic doesn't reach into an Antimagic Field, or past a barrier.
+  pure def boltReaches(creature: LineCreature): bool =
+    not(creature.insideAntimagic) and not(creature.behindBarrier)
+
   pure def afterBolt(
     print: BoltPrint,
     rolled: int,
@@ -109,7 +124,7 @@ module thrownWeaponBoltCore {
     saveTotal: int,
   ): LineCreature = {
     val damage = if (saveTotal >= print.saveDc) rolled / 2 else rolled
-    if (creature.insideAntimagic) creature
+    if (not(boltReaches(creature))) creature
     else {
       ...creature,
       hitPoints: if (creature.hitPoints > damage) creature.hitPoints - damage else 0,

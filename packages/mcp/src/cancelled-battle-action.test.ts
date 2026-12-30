@@ -1,15 +1,12 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { battleAmong } from "./attack-roll-after-reaction-battle.test-support.ts";
+import { CANCEL_IMPOSSIBLE_ACTION } from "./battle-action-cancellation-guidance.ts";
 import {
-  AvailableSchema,
   bonds,
-  cancellationOf,
-  cancels,
   casterAndOgre,
   clericWithWardingBond,
   druidAndSatyr,
-  offeredCancellation,
   SECOND_CASTER,
   says,
   seesTheCasting,
@@ -47,6 +44,21 @@ import { notTaken, placesForce } from "./nowhere-to-go-battle.test-support.ts";
 import { dispelsEffect } from "./spell-target-answers.test-support.ts";
 import { stateOf } from "./open-battle.test-support.ts";
 
+const AvailableSchema = Schema.Struct({
+  kind: Schema.Literal("available"),
+  tool: Schema.Literal("cancel_battle_action"),
+  arguments: JsonSchema,
+  instruction: Schema.Literal(CANCEL_IMPOSSIBLE_ACTION),
+});
+const ReadSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({ actionCancellation: JsonSchema }),
+  }),
+  chatGptBattleOperations: Schema.optionalKey(
+    Schema.Struct({ cancellation: Schema.optionalKey(JsonSchema) }),
+  ),
+});
+
 type Match = Parameters<Table["act"]>[0];
 const named =
   (label: string): Match =>
@@ -69,6 +81,12 @@ function nthOf(nth: number, match: Match): Match {
   return (act) => match(act) && ++earlier === nth;
 }
 
+const cancellationOf = async (table: Table) => {
+  const { operation, chatGptBattleOperations: chatGpt } =
+    Schema.decodeUnknownSync(ReadSchema)(await stateOf(table));
+  return chatGpt?.cancellation ?? operation.result.actionCancellation;
+};
+
 type Open = Awaited<ReturnType<Table["played"]>>;
 
 /** Takes the act and gives these answers, which leave a question open. */
@@ -79,6 +97,17 @@ async function leavesOpen(
 ): Promise<Open> {
   await expect(table.act(act, answers)).rejects.toThrow("Nobody answers");
   return table.played("read_battle_state", {});
+}
+
+const offeredCancellation = async (table: Table) =>
+  Schema.decodeUnknownSync(AvailableSchema)(await cancellationOf(table));
+
+/** The act is offered to be cancelled, and the battle is as it was before it. */
+async function cancels(table: Table, before: unknown) {
+  const { tool, arguments: args } = await offeredCancellation(table);
+  const { refused, text } = await table.call(tool, args);
+  expect(refused, text).toBe(false);
+  expect(await stateOf(table)).toEqual(before);
 }
 
 type Cancellation = Pick<typeof AvailableSchema.Type, "tool" | "arguments">;
