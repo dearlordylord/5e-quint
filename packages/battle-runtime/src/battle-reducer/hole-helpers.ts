@@ -9,7 +9,7 @@
 import { attackRequiresObjectFlammability } from "./burning.ts";
 import { attackDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { attackTargetFactRequests } from "./attack-target-fact-requests.ts";
-import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
+import { attackMayTarget } from "./attack-target-permission.ts";
 import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
 import { projectileDeflectionRequest } from "./projectile-deflection.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
@@ -934,7 +934,7 @@ export function attackTargetChoices(
   return combatantIdsReachableBy(state, actorId).filter(
     (id) =>
       id !== actorId &&
-      attackerHoldsLetAttackTarget({
+      attackMayTarget({
         state,
         attackerId: actorId,
         targetId: id,

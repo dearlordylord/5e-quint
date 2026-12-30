@@ -1,8 +1,12 @@
-// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WEAPON_BONUS_TEMPLATE
-// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.weapon-bonus-template magic-item.ammunition-bonus-template
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WEAPON_BONUS_TEMPLATE BATTLE.ITEM.THROWN_WEAPON_BOLT
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.weapon-bonus-template magic-item.ammunition-bonus-template magic-item.thrown-weapon-bolt
 import { Result, Schema } from "effect";
 
-import { MagicItemAttunementSchema } from "@dnd/surface/surface/schema";
+import { DifficultyClass, movementFeet } from "@dnd/shared/types";
+import {
+  MagicItemAttunementSchema,
+  type ThrownWeaponBoltMagicItemMechanics,
+} from "@dnd/surface/surface/schema";
 import type { UnitMechanicsAdmissionIssueDraft } from "@dnd/surface/surface/mechanics-admission";
 import {
   unitMechanicsPath,
@@ -13,15 +17,14 @@ import type { MagicTemplateVariantResolution } from "@dnd/surface/surface/unit-c
 import {
   WEAPON_MAGIC_BONUSES,
   type WeaponBonusTemplateMagic,
+  type WeaponThrownBoltTemplateMagic,
 } from "../character-weapon-execution-schema.ts";
 
 type WeaponMagicTemplateAdmissionIssue =
   UnitMechanicsAdmissionIssueDraft<UnitMechanicsPath>;
 
-type WeaponMagicTemplateAdmission = Result.Result<
-  WeaponBonusTemplateMagic,
-  readonly [WeaponMagicTemplateAdmissionIssue]
->;
+type WeaponMagicTemplateAdmission<Magic = WeaponBonusTemplateMagic> =
+  Result.Result<Magic, readonly [WeaponMagicTemplateAdmissionIssue]>;
 
 const WEAPON_MAGIC_TEMPLATE_VARIANT_PATH = unitMechanicsPath([
   { kind: "singleton", role: "recordMechanics" },
@@ -95,13 +98,23 @@ const decodeAmmunitionBonusTemplateVariantMagic = Schema.decodeUnknownResult(
 );
 
 /**
- * Admit a magic weapon template variant the catalog resolved for a weapon.
- * Only a +1, +2 or +3 bonus to attack and damage rolls runs in Battle; any
- * other variant (Defender's AC transfer, say) is refused.
+ * Admit a magic weapon template variant the catalog resolved for a weapon. A
+ * +1, +2 or +3 bonus to attack and damage rolls runs in Battle, and so does a
+ * thrown weapon that can become a bolt; any other variant (Defender's AC
+ * transfer, say) is refused.
  */
 export function admitWeaponMagicTemplateVariant(
   resolution: MagicTemplateVariantResolution,
-): WeaponMagicTemplateAdmission {
+): WeaponMagicTemplateAdmission<
+  WeaponBonusTemplateMagic | WeaponThrownBoltTemplateMagic
+> {
+  const { template, variant } = resolution;
+  if (variant.magic.mechanics.family === "thrown_weapon_bolt")
+    return admitThrownBoltVariant(
+      template.id,
+      variant,
+      variant.magic.mechanics,
+    );
   return admitBonusTemplateVariant(
     resolution,
     "a weapon",
@@ -128,6 +141,46 @@ export function admitAmmunitionMagicTemplateVariant(
       ({ mechanics }) => mechanics,
     ),
   );
+}
+
+/**
+ * SRD 5.2.1 magic-items.md "Javelin of Lightning". The weapon works for anyone
+ * who holds it: Battle keeps the spent use on the weapon itself, and ending an
+ * Attunement would drop that.
+ */
+function admitThrownBoltVariant(
+  templateUnitId: MagicTemplateVariantResolution["template"]["id"],
+  { id, magic }: MagicTemplateVariantResolution["variant"],
+  { hitDamage, bolt }: ThrownWeaponBoltMagicItemMechanics,
+): WeaponMagicTemplateAdmission<WeaponThrownBoltTemplateMagic> {
+  if (magic.attunement.requiresAttunement || magic.destruction.kind !== "none")
+    return Result.fail([
+      {
+        reason: "unsupported_mechanics",
+        mechanicsPath: WEAPON_MAGIC_TEMPLATE_VARIANT_PATH,
+        message: `Battle runs a thrown weapon's bolt only for a weapon that needs no Attunement and is never destroyed, not ${templateUnitId} variant ${id}.`,
+      },
+    ]);
+  return Result.succeed({
+    kind: "thrownBoltTemplate",
+    templateUnitId,
+    variantId: id,
+    hitDamageType: { from: hitDamage.from, to: hitDamage.to },
+    bolt: {
+      targetRangeFeet: movementFeet(bolt.targetRangeFeet),
+      lineWidthFeet: movementFeet(bolt.line.widthFeet),
+      save: {
+        ability: bolt.save.ability,
+        dc: DifficultyClass.make(bolt.save.dc.dc),
+      },
+      damage: {
+        damageType: bolt.damage.damageType,
+        dice: bolt.damage.amount.dice,
+        dieSize: bolt.damage.amount.dieSize,
+      },
+    },
+    boltState: "ready",
+  });
 }
 
 function admitBonusTemplateVariant(

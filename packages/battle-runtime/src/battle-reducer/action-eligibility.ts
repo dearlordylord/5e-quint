@@ -74,6 +74,7 @@ const BONUS_ACTION_UNIT_FEATURE_KINDS = new Set<
   "bardicInspirationGrant",
   "rogueSteadyAim",
   "touchHealingPool",
+  "giantAncestryTeleport",
 ]);
 
 export function battleSubjectBeginsBonusAction(
@@ -187,26 +188,37 @@ function actionEligibilityFacts(
       "spawnedCompanionTouchSpellProxy",
       () => ({ tag: "notApplicable" }) as const,
     ),
-    Match.when(
-      {
-        tag: "runtimeCommand",
-        command: Match.is("activateHeldItemCharge", "throwWornItemCharges"),
-      },
-      () => ({ tag: "magicAction" }) as const,
+    byTag("runtimeCommand", ({ command }) =>
+      runtimeActEligibilityFacts(command),
     ),
-    Match.when(
-      {
-        tag: "runtimeCommand",
-        command: Match.is(
-          "consumeHeldPotion",
-          "endMistCloudFormWithBonusAction",
-        ),
-      },
-      () => ({ tag: "bonusAction" }) as const,
-    ),
-    byTag("runtimeCommand", () => ({ tag: "notApplicable" }) as const),
     byTag("unitFeature", () => ({ tag: "unitFeatureActor" }) as const),
     Match.exhaustive,
+  );
+}
+
+/** The runtime commands that a creature takes an action or a Bonus Action for. */
+function runtimeActEligibilityFacts(
+  command: Extract<
+    BattleSubject,
+    { readonly tag: "runtimeCommand" }
+  >["command"],
+): ActionEligibilityFacts {
+  return Match.value(command).pipe(
+    Match.whenOr(
+      "activateHeldItemCharge",
+      "throwWornItemCharges",
+      () => ({ tag: "magicAction" }) as const,
+    ),
+    Match.whenOr(
+      "consumeHeldPotion",
+      "endMistCloudFormWithBonusAction",
+      () => ({ tag: "bonusAction" }) as const,
+    ),
+    Match.when(
+      "throwWeaponAsBolt",
+      () => ({ tag: "standardAction", action: "attack" }) as const,
+    ),
+    Match.orElse(() => ({ tag: "notApplicable" }) as const),
   );
 }
 

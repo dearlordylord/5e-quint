@@ -66,6 +66,7 @@ import {
   parseSupportedUnitFeatureProfile,
   unitHasAttackActionAreaSaveDamageReplacementResourceShape,
   touchHealingPoolProfileForUnit,
+  type BattleGiantAncestryTeleportSupportProfile,
   type BattleUnitSupportProfile,
   type BattleUnitSupportProfileSourceFacts,
   type BattleUnitSupportProfileIssue,
@@ -437,6 +438,14 @@ function supportedUnitFeatureFacts(
   return facts;
 }
 
+function isGiantAncestryTeleport(
+  profile: BattleUnitSupportProfile,
+): profile is BattleGiantAncestryTeleportSupportProfile {
+  return (
+    typeof profile === "object" && profile.kind === "giantAncestryTeleport"
+  );
+}
+
 function selectedResourceProcedureSourceFacts(
   resource: CharacterBattleResourceInit,
   unitRefs: readonly {
@@ -447,6 +456,12 @@ function selectedResourceProcedureSourceFacts(
   BattleUnitSupportProfileSourceFacts | undefined,
   BattleUnitSupportProfileIssue
 > {
+  const teleport = unitRefs
+    .filter(({ unit }) => unit.id === resource.unit.id)
+    .flatMap(({ supportProfiles }) => supportProfiles)
+    .find(isGiantAncestryTeleport);
+  if (teleport !== undefined)
+    return Result.succeed({ giantAncestryBenefitId: teleport.benefitId });
   const selectedDamageTypes = [
     ...new Set(
       unitRefs.flatMap((unitRef) =>

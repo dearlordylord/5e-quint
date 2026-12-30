@@ -1,6 +1,6 @@
-// The benefits a character chose that no Battle runs yet, or runs only in part,
-// for the inspection of its sheet: a reader of the sheet learns there who
-// applies them.
+// The benefits a character chose that a Battle runs only in part, for the
+// inspection of its sheet: a reader of the sheet learns there who applies the
+// rest.
 import type {
   CharacterBuild,
   UnitCatalog,
@@ -19,9 +19,6 @@ type BenefitLeftToTable = typeof BenefitLeftToTableSchema.Type;
 export const BenefitsLeftToTableSchema = Schema.NonEmptyArray(
   BenefitLeftToTableSchema,
 );
-
-const TABLE_APPLIES_BENEFIT =
-  "No Battle runs this benefit yet. The table applies it and counts its uses: as many as the character's Proficiency Bonus, all of them back after a Long Rest.";
 
 /** A Battle runs a benefit after a hit, but not on every hit (ASSUMPTIONS.md A199). */
 const TABLE_APPLIES_BENEFIT_ON_OTHER_HITS =
@@ -63,21 +60,28 @@ function benefitOfTrait(
   ) {
     return [];
   }
-  return unit.mechanics.options
-    .filter(({ id }) => id === chosen)
-    .map((option) => ({
-      unitId: unit.id,
-      name: unit.name,
-      benefit: option.displayName,
-      instruction: TABLE_INSTRUCTIONS[giantAncestryBenefitBattleRun(option)],
-    }));
+  return unit.mechanics.options.flatMap((option) => {
+    const instruction =
+      TABLE_INSTRUCTIONS[giantAncestryBenefitBattleRun(option)];
+    return option.id === chosen && instruction !== null
+      ? [
+          {
+            unitId: unit.id,
+            name: unit.name,
+            benefit: option.displayName,
+            instruction,
+          },
+        ]
+      : [];
+  });
 }
 
+/** What the table applies of each benefit; a Battle and the sheet run all of Cloud's Jaunt. */
 const TABLE_INSTRUCTIONS: Readonly<
-  Record<ReturnType<typeof giantAncestryBenefitBattleRun>, string>
+  Record<ReturnType<typeof giantAncestryBenefitBattleRun>, string | null>
 > = {
   afterHit: TABLE_APPLIES_BENEFIT_ON_OTHER_HITS,
   damageTaken: TABLE_APPLIES_BENEFIT_ON_OTHER_DAMAGE,
   retaliation: TABLE_APPLIES_BENEFIT_ON_OTHER_DAMAGE_FROM_A_CREATURE,
-  notRunYet: TABLE_APPLIES_BENEFIT,
+  teleport: null,
 };

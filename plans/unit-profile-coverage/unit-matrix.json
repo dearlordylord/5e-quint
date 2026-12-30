@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 605,
-      "numerator": 516,
-      "percent": "85.3%"
+      "numerator": 517,
+      "percent": "85.5%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 693,
-      "numerator": 603,
-      "percent": "87%"
+      "numerator": 604,
+      "percent": "87.2%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 604
+      "value": 605
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 321,
+      "denominator": 322,
       "numerator": 263,
-      "percent": "81.9%"
+      "percent": "81.7%"
     },
     "profileClassificationCoverage": {
-      "denominator": 604,
-      "numerator": 604,
+      "denominator": 605,
+      "numerator": 605,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 266,
-      "numerator": 261,
+      "denominator": 268,
+      "numerator": 263,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 266,
-      "numerator": 255,
+      "denominator": 268,
+      "numerator": 257,
       "percent": "95.9%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 312,
-      "numerator": 298,
+      "denominator": 314,
+      "numerator": 300,
       "percent": "95.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 312,
-      "numerator": 310,
+      "denominator": 314,
+      "numerator": 312,
       "percent": "99.4%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 310,
-      "numerator": 304,
+      "denominator": 311,
+      "numerator": 305,
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 266,
-      "numerator": 261,
+      "denominator": 268,
+      "numerator": 263,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 266,
-      "numerator": 261,
+      "denominator": 268,
+      "numerator": 263,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 277,
+      "denominator": 278,
       "numerator": 213,
-      "percent": "76.9%"
+      "percent": "76.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 517,
-      "numerator": 321,
-      "percent": "62.1%"
+      "denominator": 518,
+      "numerator": 322,
+      "percent": "62.2%"
     }
   },
   "profiles": [
@@ -10976,6 +10976,7 @@
         "packages/shared-algebras/src/worn-item-algebra.ts",
         "packages/character-creation-runtime/src/character-build-worn-detonation.ts",
         "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
+        "packages/battle-runtime/src/battle-reducer/item-area-save-damage.ts",
         "packages/battle-runtime/src/battle-reducer/saved-area-damage.ts",
         "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
       ],
@@ -11012,6 +11013,68 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/worn-item-detonation-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.thrown-weapon-bolt",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+        "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt.ts",
+        "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt-resolution.ts",
+        "packages/battle-runtime/src/battle-reducer/item-area-save-damage.ts",
+        "packages/character-creation-runtime/src/character-build-weapon-dawn-use.ts",
+        "packages/character-sheet-runtime/src/weapon-dawn-reset.ts",
+        "packages/character-sheet-runtime/src/dawn.ts",
+        "packages/character-battle-runtime/src/weapon-dawn-use-init.ts",
+        "packages/character-battle-runtime/src/weapon-dawn-use-settlement.ts"
+      ],
+      "sourceBoundary": "A magic weapon template variant with thrown_weapon_bolt mechanics that needs no Attunement and is never destroyed. Its record gives the damage type a hit can deal instead, how far the target can be, the Line's width, the save and the damage. The table owns which creature is the target and which others are in the Line. The Character Sheet counts the copies whose use is spent until the next dawn, and the table says when a dawn comes.",
+      "taskRefs": [
+        "GH648-JAVELIN-OF-LIGHTNING"
+      ],
+      "title": "A magic weapon that can be thrown as a bolt once until dawn",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/thrown-weapon-bolt.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-dawn-use.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/procedure-admission/weapon-magic-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-weapon-dawn-use.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-dawn-reset.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/javelin-of-lightning-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/dawn.test.ts"
         }
       ]
     },
@@ -11667,6 +11730,36 @@
       ]
     },
     {
+      "id": "unit-feature.giant-ancestry-teleport",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/clouds-jaunt.ts"
+      ],
+      "sourceBoundary": "Species trait Unit authored as a species_ancestry_benefit_choice whose chosen option carries a teleport record: a Bonus Action activation, a range and an unoccupied space the creature can see. The battle offers it while the Bonus Action and a use are left and asks the table for the destination; the teleport spends no movement, provokes no Opportunity Attack, leaves a mount behind and ends an enclosing barrier. An Antimagic Field, a stat block grapple that prevents teleportation and a Wild Shape form keep it in. The Character Sheet spends a use outside a battle, and the table keeps the space.",
+      "taskRefs": [
+        "SPECIES-GOLIATH-GIANT-ANCESTRY-TELEPORT"
+      ],
+      "title": "Unit feature offers a species trait's chosen benefit as a Bonus Action teleport of the creature to a space it can see within a range, spending one of its Proficiency Bonus uses",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/goliath-clouds-jaunt-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/clouds-jaunt-play.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-creature-reanimation",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -12039,13 +12132,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 312,
-        "numerator": 298,
+        "denominator": 314,
+        "numerator": 300,
         "percent": "95.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 312,
-        "numerator": 310,
+        "denominator": 314,
+        "numerator": 312,
         "percent": "99.4%"
       }
     },
@@ -16966,6 +17059,29 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ITEM.THROWN_WEAPON_BOLT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A magic weapon thrown as a bolt takes the place of an attack, deals its damage in a Line and returns to hand"
+          },
+          {
+            "obligationId": "SHEET.ITEM.WEAPON_DAWN_USE",
+            "runtime": "character-sheet",
+            "status": "covered",
+            "title": "Copies of a magic weapon spend a use in battle and get it back at an identified dawn"
+          }
+        ],
+        "profileId": "magic-item.thrown-weapon-bolt",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
             "runtime": "battle",
             "status": "covered",
@@ -17295,6 +17411,22 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.giant-ancestry-teleport",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.SPELL.CREATURE_REANIMATION",
             "runtime": "battle",
             "status": "covered",
@@ -17475,8 +17607,8 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 310,
-          "numerator": 304,
+          "denominator": 311,
+          "numerator": 305,
           "percent": "98.1%"
         }
       },
@@ -21653,6 +21785,35 @@
             }
           ],
           "unitId": "magic_item_headband_of_intellect"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.THROWN_WEAPON_BOLT",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A magic weapon thrown as a bolt takes the place of an attack, deals its damage in a Line and returns to hand"
+                },
+                {
+                  "obligationId": "SHEET.ITEM.WEAPON_DAWN_USE",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Copies of a magic weapon spend a use in battle and get it back at an identified dawn"
+                }
+              ],
+              "profileId": "magic-item.thrown-weapon-bolt",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_javelin_of_lightning"
         },
         {
           "joinStatus": "covered",
@@ -26512,7 +26673,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 69,
+    "rowCount": 70,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -27597,7 +27758,8 @@
             "character-sheet.class-feature-use-count-resource",
             "unit-feature.giant-ancestry-after-hit",
             "unit-feature.giant-ancestry-damage-taken",
-            "unit-feature.giant-ancestry-retaliatory-damage"
+            "unit-feature.giant-ancestry-retaliatory-damage",
+            "unit-feature.giant-ancestry-teleport"
           ],
           "tag": "profile-subset-supported"
         },
@@ -27694,6 +27856,23 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_ammunition_1_2_or_3"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "weapon_template",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_javelin_of_lightning.json",
+        "support": {
+          "profileIds": [
+            "magic-item.thrown-weapon-bolt"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_javelin_of_lightning"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -34161,6 +34340,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "Cloud's Jaunt Quint facts cover uses equal to the Proficiency Bonus, a Long Rest refill, one Bonus Action a turn that keeps movement and provokes no Opportunity Attack, a destination from 5 to 30 feet that the Goliath sees and not into an Antimagic Field, a rider on foot after, and no offer in an Antimagic Field, a grapple that prevents teleportation or a Wild Shape form.",
+      "profileIds": [
+        "unit-feature.giant-ancestry-teleport"
+      ],
+      "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-TELEPORT"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused character-battle-runtime tests and an MCP play on both surfaces cover a created Goliath with Cloud's Jaunt: the Bonus Action teleport to a space the table reports within 30 feet, one use and the Bonus Action spent and no movement, every wrong destination refused with nothing spent, no offer in an Antimagic Field, a teleport-preventing grapple or a Wild Shape form, a misty cloud that can teleport, a rider on foot after, a use spent on the sheet outside a battle, and the uses kept spent on the sheet after the battle.",
+      "profileIds": [
+        "unit-feature.giant-ancestry-teleport"
+      ],
+      "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-TELEPORT"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The summoning model bounds the forms and the range, needs a free id, puts the creature directly after its summoner on the same Initiative count, replaces only what the same caster's same spell brought, and takes a creature away at 0 Hit Points or when its summoner dies if the spell says so.",
       "profileIds": [
         "spell.invocation-creature-summoning"
@@ -34367,6 +34562,22 @@
         "magic-item.worn-thrown-detonation"
       ],
       "taskId": "GH648-NECKLACE-OF-FIREBALLS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Thrown weapon bolt examples cover a throw from the hand and one drawn for it, a weapon out of reach, a spent use, no attack left, a Wild Shape form, an Antimagic Field, the range, a Line without a creature, the bounds of the damage roll, both saves, the damage types of a hit, spent copies, and a dawn that gives a use back once.",
+      "profileIds": [
+        "magic-item.thrown-weapon-bolt"
+      ],
+      "taskId": "GH648-JAVELIN-OF-LIGHTNING"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover the published javelin from a character's owned copies: its admission, the Line and save, half damage, a bolt from either hand or drawn for the throw, the attack it replaces and Extra Attack, a second javelin, a javelin on the ground, Wild Shape, Antimagic Fields, Magic Resistance, refused areas and rolls, Lightning damage from an attack and from True Strike, save and restore, the end of an Attunement, and the uses the Character Sheet keeps until dawn.",
+      "profileIds": [
+        "magic-item.thrown-weapon-bolt"
+      ],
+      "taskId": "GH648-JAVELIN-OF-LIGHTNING"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -55964,18 +56175,10 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "selection-grant-container",
-          "owner": "character-creation-runtime species ancestry benefit owner plus battle-runtime Giant Ancestry after-hit, damage-taken and retaliatory-damage owners",
-          "reason": "Character Creation owns the benefit selection; the battle runs Fire's Burn, Frost's Chill and Hill's Tumble after a hit, Stone's Endurance on an attack's rolled damage and Storm's Thunder on a creature's damage, and spends their uses; no battle procedure runs Cloud's Jaunt yet."
+          "owner": "character-creation-runtime species ancestry benefit owner plus battle-runtime Giant Ancestry after-hit, damage-taken, retaliatory-damage and teleport owners",
+          "reason": "Character Creation owns the benefit selection; the battle runs Fire's Burn, Frost's Chill and Hill's Tumble after a hit, Stone's Endurance on an attack's rolled damage, Storm's Thunder on a creature's damage and Cloud's Jaunt as a Bonus Action, and spends their uses."
         },
         "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Giant Ancestry benefit battle owner",
-              "reason": "The option carries only its identity; no battle procedure runs it or spends a use yet, so the sheet counts no uses of it."
-            },
-            "mechanic": "Cloud's Jaunt: a Bonus Action teleport of up to 30 feet to an unoccupied space the Goliath can see"
-          },
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
@@ -56007,6 +56210,14 @@
               "reason": "The question for the 1d8 roll is a dice question that can't ask the table about the reactions to that damage; the new damage window keeps only the facts that the first damage settled."
             },
             "mechanic": "A Reaction of the creature that Storm's Thunder damages, where it needs sight or a range that the first damage didn't settle, such as Hellish Rebuke"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future battle map owner",
+              "reason": "The battle keeps no map, so the table keeps the space that the Goliath teleports to and judges sight and distance; the battle checks the reported distance and the Antimagic Field transit."
+            },
+            "mechanic": "Cloud's Jaunt's landing space"
           }
         ],
         "profileIds": [
@@ -56014,20 +56225,22 @@
           "character-sheet.class-feature-use-count-resource",
           "unit-feature.giant-ancestry-after-hit",
           "unit-feature.giant-ancestry-damage-taken",
-          "unit-feature.giant-ancestry-retaliatory-damage"
+          "unit-feature.giant-ancestry-retaliatory-damage",
+          "unit-feature.giant-ancestry-teleport"
         ],
         "rawRequirementIds": [
           "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
         ],
         "supportedMechanics": [
-          "Surface authors Giant Ancestry as a species_ancestry_benefit_choice with the six benefits Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's Tumble, Stone's Endurance and Storm's Thunder, a Proficiency Bonus use-count resource and a Long Rest reset; Fire's Burn, Frost's Chill and Hill's Tumble carry their after-hit dice, Speed reduction and condition, Stone's Endurance its 1d12 and Constitution reduction, and Storm's Thunder its 60-foot trigger and 1d8 Thunder damage",
+          "Surface authors Giant Ancestry as a species_ancestry_benefit_choice with the six benefits Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's Tumble, Stone's Endurance and Storm's Thunder, a Proficiency Bonus use-count resource and a Long Rest reset; Fire's Burn, Frost's Chill and Hill's Tumble carry their after-hit dice, Speed reduction and condition, Stone's Endurance its 1d12 and Constitution reduction, Storm's Thunder its 60-foot trigger and 1d8 Thunder damage, and Cloud's Jaunt its Bonus Action teleport of up to 30 feet",
           "Character Creation discovers one benefit choice hole from the selected Giant Ancestry trait Unit, refuses any other option and retains the selection on CharacterBuild.speciesChoiceFacts",
           "A battle offers Fire's Burn (1d10 Fire damage) and Frost's Chill (1d6 Cold damage) with the damage of a hit with a weapon, an Unarmed Strike or a stat block attack while a use is left; the die joins the damage roll, and Chill lowers the target's Speed by 10 feet until the start of the Goliath's next turn once damage is dealt, once however many Chills it takes",
           "A battle offers Stone's Endurance as a Reaction once the rolled damage of an attack roll that hits the Goliath, from a weapon or a stat block attack, is known, while a use and the Reaction are left; the damage is reduced by 1d12 plus the Goliath's Constitution modifier, never below 0",
           "A battle offers Storm's Thunder as a Reaction once a creature's attack or spell damages the Goliath from within 60 feet, while a use and the Reaction are left, also to a Goliath in the form of a misty cloud; the distance comes from the attack or the spell, or the table reports it where the question about the damage asks, and the 1d8 Thunder damage goes to that creature through its Resistance",
           "A battle offers Hill's Tumble once a hit with a weapon, an Unarmed Strike or a stat block attack deals damage to a Large or smaller creature while a use is left, and gives the target the Prone condition",
-          "Each benefit spends one use when it is taken, over MCP on both tool surfaces, including on an Opportunity Attack; the uses spent in a battle stay spent on the Character Sheet until a Long Rest, and the sheet refuses to spend them outside a battle",
-          "The creation question and the inspection of the Character Sheet say, over MCP on both tool surfaces, which benefits no battle runs yet, and that the table applies those and counts their uses"
+          "A battle offers Cloud's Jaunt as a Bonus Action while a use is left and asks the table for an unoccupied space within 30 feet that the Goliath can see; the teleport spends no movement, provokes no Opportunity Attack, leaves a mount behind and ends an enclosing barrier, and an Antimagic Field, a stat block grapple that prevents teleportation or a Wild Shape form keeps it in, while a misty cloud doesn't",
+          "Each benefit spends one use when it is taken, over MCP on both tool surfaces, including on an Opportunity Attack; the uses spent in a battle stay spent on the Character Sheet until a Long Rest, and the sheet spends a use of Cloud's Jaunt outside a battle, unless the Goliath is Incapacitated, and refuses the others",
+          "The creation question and the inspection of the Character Sheet say, over MCP on both tool surfaces, where no battle runs a benefit, and that the table applies it then and counts its uses"
         ],
         "tag": "profile-subset-supported"
       },
@@ -56052,6 +56265,11 @@
           "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-RETALIATORY-DAMAGE"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/goliath-clouds-jaunt-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-TELEPORT"
         }
       ],
       "executableMechanics": true,
@@ -56230,6 +56448,36 @@
               "ownerPath": "packages/mcp/src/storms-thunder-play.test.ts"
             }
           ]
+        },
+        {
+          "id": "unit-feature.giant-ancestry-teleport",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/clouds-jaunt.ts"
+          ],
+          "sourceBoundary": "Species trait Unit authored as a species_ancestry_benefit_choice whose chosen option carries a teleport record: a Bonus Action activation, a range and an unoccupied space the creature can see. The battle offers it while the Bonus Action and a use are left and asks the table for the destination; the teleport spends no movement, provokes no Opportunity Attack, leaves a mount behind and ends an enclosing barrier. An Antimagic Field, a stat block grapple that prevents teleportation and a Wild Shape form keep it in. The Character Sheet spends a use outside a battle, and the table keeps the space.",
+          "taskRefs": [
+            "SPECIES-GOLIATH-GIANT-ANCESTRY-TELEPORT"
+          ],
+          "title": "Unit feature offers a species trait's chosen benefit as a Bonus Action teleport of the creature to a space it can see within a range, spending one of its Proficiency Bonus uses",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/goliath-clouds-jaunt-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/clouds-jaunt-play.test.ts"
+            }
+          ]
         }
       ],
       "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
@@ -56238,6 +56486,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/clouds-jaunt-play.test.ts",
           "packages/mcp/src/created-dwarf-and-goliath-play.test.ts",
           "packages/mcp/src/giant-ancestry-after-hit-play.test.ts",
           "packages/mcp/src/stones-endurance-play.test.ts",
@@ -77593,6 +77842,7 @@
           "packages/mcp/src/dimension-door-played.test.ts",
           "packages/mcp/src/find-steed-played.test.ts",
           "packages/mcp/src/free-rebuke-created-play.test.ts",
+          "packages/mcp/src/javelin-of-lightning-play.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts",
@@ -83382,6 +83632,7 @@
             "packages/shared-algebras/src/worn-item-algebra.ts",
             "packages/character-creation-runtime/src/character-build-worn-detonation.ts",
             "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
+            "packages/battle-runtime/src/battle-reducer/item-area-save-damage.ts",
             "packages/battle-runtime/src/battle-reducer/saved-area-damage.ts",
             "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
           ],
@@ -83432,6 +83683,102 @@
         ]
       },
       "unitId": "magic_item_necklace_of_fireballs"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.thrown-weapon-bolt"
+        ],
+        "supportedMechanics": [
+          "A hit with the javelin deals Piercing damage or, if its wielder chooses, Lightning damage.",
+          "Once until the next dawn, the javelin is thrown as a bolt in the place of one attack of the Attack action: its target within 120 feet and every other creature in the 5-foot-wide Line to it make a DC 13 Dexterity saving throw and take 4d6 Lightning damage, or half as much on a success. The javelin is back in its thrower's hand afterwards.",
+          "The Character Sheet counts how many of its owner's javelins have spent the bolt, and an identified dawn gives them all back."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "weapon_template",
+      "profiles": [
+        {
+          "id": "magic-item.thrown-weapon-bolt",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+            "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt.ts",
+            "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt-resolution.ts",
+            "packages/battle-runtime/src/battle-reducer/item-area-save-damage.ts",
+            "packages/character-creation-runtime/src/character-build-weapon-dawn-use.ts",
+            "packages/character-sheet-runtime/src/weapon-dawn-reset.ts",
+            "packages/character-sheet-runtime/src/dawn.ts",
+            "packages/character-battle-runtime/src/weapon-dawn-use-init.ts",
+            "packages/character-battle-runtime/src/weapon-dawn-use-settlement.ts"
+          ],
+          "sourceBoundary": "A magic weapon template variant with thrown_weapon_bolt mechanics that needs no Attunement and is never destroyed. Its record gives the damage type a hit can deal instead, how far the target can be, the Line's width, the save and the damage. The table owns which creature is the target and which others are in the Line. The Character Sheet counts the copies whose use is spent until the next dawn, and the table says when a dawn comes.",
+          "taskRefs": [
+            "GH648-JAVELIN-OF-LIGHTNING"
+          ],
+          "title": "A magic weapon that can be thrown as a bolt once until dawn",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/thrown-weapon-bolt.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-sheet-runtime/src/weapon-dawn-use.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/procedure-admission/weapon-magic-template.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-weapon-dawn-use.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/weapon-dawn-reset.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/javelin-of-lightning-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/dawn.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_javelin_of_lightning.json",
+      "tablePlays": {
+        "isSubset": false,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/javelin-of-lightning-play.test.ts"
+        ]
+      },
+      "unitId": "magic_item_javelin_of_lightning"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -86536,24 +86883,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_instant_fortress.json",
       "unitId": "magic_item_instant_fortress"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_javelin_of_lightning.json",
-      "unitId": "magic_item_javelin_of_lightning"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

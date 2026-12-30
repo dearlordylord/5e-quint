@@ -294,8 +294,13 @@ function weaponWithoutAttunement(
     (candidate) => candidate.procedureRef === attack.procedureRef,
   );
   if (replacement === undefined) return attack;
+  const { magic } = attack.weapon;
   return {
     ...replacement,
+    // The bolt of a weapon that needs no Attunement stays spent.
+    ...(magic?.kind === "thrownBoltTemplate"
+      ? { weapon: { ...replacement.weapon, magic } }
+      : {}),
     ...optionalProperty("meleeGripDamage", attack.meleeGripDamage),
     ...optionalProperty("weaponDelivery", attack.weaponDelivery),
     ...optionalProperty("ammunitionMagic", attack.ammunitionMagic),

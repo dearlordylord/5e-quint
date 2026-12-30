@@ -725,9 +725,7 @@ function intrinsicSubjectPresentation(
   subject: IntrinsicBattleSubject,
 ): BattleActPresentation | undefined {
   if (isUsedItemSubject(subject)) {
-    return subject.command === "consumeHeldPotion"
-      ? heldPotionPresentation(state, subject)
-      : wornItemThrowPresentation(state, subject);
+    return usedItemPresentation(state, subject);
   }
   if (
     subject.tag === "runtimeCommand" &&
@@ -824,14 +822,63 @@ type WornItemThrowSubject = Extract<
   { readonly command: "throwWornItemCharges" }
 >;
 
+type WeaponBoltSubject = Extract<
+  RuntimeCommandSubject,
+  { readonly command: "throwWeaponAsBolt" }
+>;
+
+type UsedItemSubject =
+  | HeldPotionSubject
+  | WornItemThrowSubject
+  | WeaponBoltSubject;
+
 function isUsedItemSubject(
   subject: IntrinsicBattleSubject,
-): subject is HeldPotionSubject | WornItemThrowSubject {
+): subject is UsedItemSubject {
   return (
     subject.tag === "runtimeCommand" &&
     (subject.command === "consumeHeldPotion" ||
-      subject.command === "throwWornItemCharges")
+      subject.command === "throwWornItemCharges" ||
+      subject.command === "throwWeaponAsBolt")
   );
+}
+
+function usedItemPresentation(
+  state: BattleState,
+  subject: UsedItemSubject,
+): BattleActPresentation | undefined {
+  return Match.value(subject).pipe(
+    Match.when({ command: "consumeHeldPotion" }, (potion) =>
+      heldPotionPresentation(state, potion),
+    ),
+    Match.when({ command: "throwWornItemCharges" }, (thrown) =>
+      wornItemThrowPresentation(state, thrown),
+    ),
+    Match.when({ command: "throwWeaponAsBolt" }, (bolt) =>
+      weaponBoltPresentation(state, bolt),
+    ),
+    Match.exhaustive,
+  );
+}
+
+/** Names the record of the magic that turns the weapon into a bolt. */
+function weaponBoltPresentation(
+  state: BattleState,
+  { actorId, weaponObjectId }: WeaponBoltSubject,
+): BattleActPresentation | undefined {
+  const actor = state.combatants.get(actorId);
+  if (!isCharacterBattleCreatureState(actor)) return undefined;
+  const attack = characterBoundWeaponAttacks(actor).find(
+    (weapon) => weapon.weaponObjectId === weaponObjectId,
+  );
+  const magic = attack?.weapon.magic;
+  return attack === undefined || magic?.kind !== "thrownBoltTemplate"
+    ? undefined
+    : {
+        kind: "unit",
+        procedureRef: attack.procedureRef,
+        unitId: magic.templateUnitId,
+      };
 }
 
 /** Names the record of the worn item whose charges are thrown. */
@@ -1278,6 +1325,9 @@ function singleCommandPresentationText(
   if (subject.command === "throwWornItemCharges") {
     return wornItemThrowPresentationText(subject);
   }
+  if (subject.command === "throwWeaponAsBolt") {
+    return weaponBoltPresentationText(subject);
+  }
   return subject.command === "fixedCostMovementReplacement"
     ? fixedCostMovementReplacementPresentationText(state, subject)
     : runtimeSpellCommandPresentationText(state, context, subject);
@@ -1292,6 +1342,20 @@ function wornItemThrowPresentationText({
   return {
     label: INTRINSIC_RUNTIME_COMMAND_LABELS[command],
     summary: `Throw ${charges} ${Number(charges) === 1 ? "charge" : "charges"} from ${instanceId}.`,
+  };
+}
+
+/** One bolt is offered for each weapon that has it left, so the summary names it. */
+function weaponBoltPresentationText({
+  command,
+  weaponObjectId,
+}: WeaponBoltSubject): {
+  readonly label: string;
+  readonly summary: string;
+} {
+  return {
+    label: INTRINSIC_RUNTIME_COMMAND_LABELS[command],
+    summary: `Throw ${weaponObjectId} as a bolt.`,
   };
 }
 
@@ -1882,6 +1946,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   consumeHeldPotion: "Use Held Potion",
   activateHeldItemCharge: "Activate Held Magic Item",
   throwWornItemCharges: "Throw Worn Item's Charges",
+  throwWeaponAsBolt: "Throw Weapon as a Bolt",
   rollHeldItemDestruction: "Roll for the Item's Last Charge",
   changeWeaponGrip: "Change Grip",
   exchangeSpellSlotForFeatureUse: "Expend a Spell Slot to Regain a Use",
@@ -2188,11 +2253,26 @@ function procedurePresentationJoin(
       presentation,
     };
   }
-  return {
-    label: name,
-    summary: unitActSummary(actor, subject, name),
-    presentation,
-  };
+  return { ...unitActText(actor, subject, name), presentation };
+}
+
+/** Its name, and for Giant Ancestry's Cloud's Jaunt the benefit's name too (Giant Ancestry: Cloud's Jaunt). */
+function unitActText(
+  actor: CharacterBattleCreatureState,
+  subject: CharacterProcedureBattleSubject,
+  name: string,
+): { readonly label: string; readonly summary: string } {
+  const procedure = characterProcedureBinding(
+    actor.origin.execution,
+    subject.procedureRef,
+  )?.procedure;
+  return procedure?.kind === "unitFeature" &&
+    procedure.execution.kind === "giantAncestryTeleport"
+    ? {
+        label: `${name}: ${procedure.execution.name}`,
+        summary: `Teleport up to ${procedure.execution.maxDistanceFeet} feet with ${procedure.execution.name} as a Bonus Action.`,
+      }
+    : { label: name, summary: unitActSummary(actor, subject, name) };
 }
 
 /**

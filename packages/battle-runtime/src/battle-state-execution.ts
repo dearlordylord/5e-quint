@@ -6644,6 +6644,14 @@ export type BattleAcceptedSubjectReplayEvidence = {
   readonly acceptedOrdinaryObjectAttackRoll?: BattleAcceptedOrdinaryObjectAttackRoll;
   readonly acceptedAttackAmmunitionSpend?: BattleAcceptedAttackAmmunitionSpend;
   readonly acceptedThrownWeaponRelease?: BattleAcceptedThrownWeaponRelease;
+  /**
+   * The answer for the creature that wards turned a reaction attack to, once
+   * the attack is rolled. The ward that turned it may have ended since.
+   */
+  readonly acceptedNewTarget?: Extract<
+    BattleFill,
+    { readonly kind: "targetChoice" }
+  >;
 };
 
 export type BattleSubjectResolutionPhase =
@@ -10464,6 +10472,21 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
       };
       readonly targetSpatialFactRequest?: never;
     }
+  | ({
+      /**
+       * A Line from the actor to a target within range. The target and every
+       * other creature in the Line are its members.
+       */
+      readonly areaInput: {
+        readonly kind: "areaMembership";
+        readonly originAnchorId: CombatantId;
+        readonly lineToTarget: {
+          readonly targetRangeFeet: MovementFeet;
+          readonly widthFeet: MovementFeet;
+        };
+      };
+      readonly targetSpatialFactRequest?: never;
+    } & BattleDamageTakenReactionRequests)
   | ({
       /** A Sphere around a point within range that the actor chooses. */
       readonly areaInput: {

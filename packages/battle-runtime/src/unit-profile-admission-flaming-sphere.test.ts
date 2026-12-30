@@ -290,13 +290,18 @@ describe("L12G deterministic Flaming Sphere admission", () => {
         (invocation) => invocation.procedure === "persistentAreaSaveDamage",
       ),
     ).toHaveLength(1);
+    // Typed on its own line, so that the large invocation types are compared
+    // once, outside the object below (TS2859 in the shared workspace program).
+    const refreshedInvocations: Parameters<
+      typeof characterExecutionWithSpellInvocations
+    >[1] = admittedAfterPayment.invocations;
     const refreshedCaster = {
       ...caster,
       origin: {
         ...caster.origin,
         execution: characterExecutionWithSpellInvocations(
           caster.origin.execution,
-          admittedAfterPayment.invocations,
+          refreshedInvocations,
         ),
       },
     };

@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.THROWN_WEAPON_BOLT
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.thrown-weapon-bolt
 import assert from "node:assert/strict";
 
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -6,6 +8,7 @@ import { describe, expect, test } from "vitest";
 
 import ammunitionTemplateInput from "../../../surface/content/magic_item_ammunition_1_2_or_3.json";
 import defenderInput from "../../../surface/content/magic_item_defender.json";
+import javelinInput from "../../../surface/content/magic_item_javelin_of_lightning.json";
 import weaponTemplateInput from "../../../surface/content/magic_item_weapon_1_2_or_3.json";
 import {
   admitAmmunitionMagicTemplateVariant,
@@ -97,6 +100,43 @@ describe("admitWeaponMagicTemplateVariant", () => {
     });
     assert(Result.isFailure(admitted));
     expect(admitted.failure[0].reason).toBe("ambiguous_mechanics");
+  });
+});
+
+describe("a thrown weapon's bolt", () => {
+  const javelin = weaponTemplate(javelinInput);
+  const variant = onlyVariant(javelin, "magic_item_javelin_of_lightning");
+
+  test("admits the Javelin of Lightning with its bolt ready", () => {
+    expect(
+      admitWeaponMagicTemplateVariant({ template: javelin, variant }),
+    ).toEqual(
+      Result.succeed({
+        kind: "thrownBoltTemplate",
+        templateUnitId: "magic_item_javelin_of_lightning",
+        variantId: "magic_item_javelin_of_lightning",
+        hitDamageType: { from: "piercing", to: "lightning" },
+        bolt: {
+          targetRangeFeet: 120,
+          lineWidthFeet: 5,
+          save: { ability: "dex", dc: 13 },
+          damage: { damageType: "lightning", dice: 4, dieSize: 6 },
+        },
+        boltState: "ready",
+      }),
+    );
+  });
+
+  test.each([
+    { attunement: { requiresAttunement: true } },
+    { destruction: { kind: "becomes_nonmagical_on_hit" } },
+  ] as const)("refuses a weapon that could lose its spent use: %o", (magic) => {
+    const admitted = admitWeaponMagicTemplateVariant({
+      template: javelin,
+      variant: { ...variant, magic: { ...variant.magic, ...magic } },
+    });
+    assert(Result.isFailure(admitted));
+    expect(admitted.failure[0].reason).toBe("unsupported_mechanics");
   });
 });
 

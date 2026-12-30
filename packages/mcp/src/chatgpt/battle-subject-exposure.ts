@@ -63,6 +63,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.activateHeldItemCharge": tool("activate_held_magic_item"),
   "runtimeCommand.rollHeldItemDestruction": tool("activate_held_magic_item"),
   "runtimeCommand.throwWornItemCharges": tool("activate_held_magic_item"),
+  "runtimeCommand.throwWeaponAsBolt": tool("activate_held_magic_item"),
   "runtimeCommand.startSpellCasting": tool("cast_spell"),
   "runtimeCommand.continueSpellCasting": tool("cast_spell"),
   "runtimeCommand.castTriggeredReactionSpell": tool("cast_spell"),

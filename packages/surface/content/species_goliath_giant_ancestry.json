@@ -7,7 +7,12 @@
     "options": [
       {
         "displayName": "Cloud's Jaunt",
-        "id": "clouds_jaunt"
+        "id": "clouds_jaunt",
+        "teleport": {
+          "activation": "bonus_action",
+          "destination": "unoccupied_space_you_can_see",
+          "rangeFeet": 30
+        }
       },
       {
         "afterHit": {

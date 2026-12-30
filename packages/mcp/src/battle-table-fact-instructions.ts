@@ -286,12 +286,17 @@ export const SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION =
 export const THROWN_ITEM_AREA_INSTRUCTION =
   "When a savingThrowOutcome hole's areaInput has radiusFeet, charges are thrown off a worn item. The table picks a point within areaInput.rangeFeet of the acting creature, computes the Sphere of areaInput.radiusFeet around it, and reports every affectedTargetId; geometry is not inferred by the engine. If that point is inside an Antimagic Field, nothing detonates: report no affectedTargetIds and no objectIgnitionFacts. Nothing passes the barrier of a Resilient Sphere: a creature inside one can only pick a point in there with it, and only what is in there is affected.";
 
+/** SRD 5.2.1 "Javelin of Lightning" (ASSUMPTIONS A170). */
+export const THROWN_BOLT_AREA_INSTRUCTION =
+  "When a savingThrowOutcome hole's areaInput has lineToTarget, a weapon is thrown as a bolt. Use the acting creature as originAnchorId. The table picks a target creature within areaInput.lineToTarget.targetRangeFeet of it, computes the Line of areaInput.lineToTarget.widthFeet between the two, and reports the target and every other creature in the Line except the acting creature as affectedTargetIds; geometry is not inferred by the engine. Name only creatures that hole.targetIds lists: the bolt reaches nobody inside an Antimagic Field or on the other side of a Resilient Sphere's barrier.";
+
 /** What fill_battle_hole says about areas that ask for more than a place. */
 export const SPELL_AREA_INSTRUCTIONS = [
   MOVEMENT_COST_AREA_INSTRUCTION,
   SUNLIGHT_AREA_INSTRUCTION,
   SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
   THROWN_ITEM_AREA_INSTRUCTION,
+  THROWN_BOLT_AREA_INSTRUCTION,
 ] as const;
 
 /** What fill_battle_hole says about a walk, a flight that ends, and a fall. */

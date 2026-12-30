@@ -253,6 +253,8 @@ export function describeWeaponApplicability(
       return `(${applicability.categories.join(", ")})`;
     case "any_melee_weapon":
       return "(any melee weapon)";
+    case "named_weapon":
+      return `(${applicability.weaponId})`;
     case "ammunition":
       return "(ammunition)";
   }

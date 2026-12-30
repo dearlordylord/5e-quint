@@ -42,8 +42,8 @@
         {
           "unitId": "species_goliath_giant_ancestry",
           "name": "Giant Ancestry",
-          "benefit": "Cloud's Jaunt",
-          "instruction": "No Battle runs this benefit yet. The table applies it and counts its uses: as many as the character's Proficiency Bonus, all of them back after a Long Rest."
+          "benefit": "Fire's Burn",
+          "instruction": "A Battle offers this benefit on the character's hits on a creature with a weapon, an Unarmed Strike or True Strike, and counts those uses. The table applies it on a hit with any other spell attack or on an object, and counts those uses with the Battle's: together as many as the character's Proficiency Bonus, all of them back after a Long Rest."
         }
       ],
       "withoutRecord": [],

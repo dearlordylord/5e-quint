@@ -393,6 +393,8 @@ export {
   type ItemChargeSpellCasting,
   ThrownSpellDetonationMagicItemMechanicsSchema,
   type ThrownSpellDetonationMagicItemMechanics,
+  ThrownWeaponBoltMagicItemMechanicsSchema,
+  type ThrownWeaponBoltMagicItemMechanics,
   MagicItemRecordSchema,
   MagicEquipmentTraitSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,

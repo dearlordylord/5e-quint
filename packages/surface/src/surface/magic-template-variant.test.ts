@@ -11,9 +11,11 @@ import adamantineInput from "../../content/magic_item_adamantine_armor.json";
 import ammunitionTemplateInput from "../../content/magic_item_ammunition_1_2_or_3.json";
 import armorTemplateInput from "../../content/magic_item_armor_1_2_or_3.json";
 import defenderInput from "../../content/magic_item_defender.json";
+import javelinOfLightningInput from "../../content/magic_item_javelin_of_lightning.json";
 import mithralInput from "../../content/magic_item_mithral_armor.json";
 import shieldTemplateInput from "../../content/magic_item_shield_1_2_or_3.json";
 import weaponTemplateInput from "../../content/magic_item_weapon_1_2_or_3.json";
+import javelinInput from "../../content/weapon_javelin.json";
 import longbowInput from "../../content/weapon_longbow.json";
 import longswordInput from "../../content/weapon_longsword.json";
 import { decodeUnitRecordSync } from "./schema.ts";
@@ -47,6 +49,7 @@ function baseItem(input: unknown) {
 
 const longsword = baseItem(longswordInput);
 const longbow = baseItem(longbowInput);
+const javelin = baseItem(javelinInput);
 const chainMail = baseItem(chainMailInput);
 const hide = baseItem(hideInput);
 const leather = baseItem(leatherInput);
@@ -55,7 +58,9 @@ const weaponTemplate = decodeUnitRecordSync(weaponTemplateInput);
 const unitCatalog = catalogOf([
   longsword,
   longbow,
+  javelin,
   weaponTemplate,
+  decodeUnitRecordSync(javelinOfLightningInput),
   decodeUnitRecordSync(defenderInput),
   decodeUnitRecordSync(ammunitionTemplateInput),
   decodeUnitRecordSync(armorTemplateInput),
@@ -122,6 +127,27 @@ describe("resolveMagicTemplateVariant", () => {
         variantId: "magic_item_defender",
         templateUnitId: "magic_item_defender",
         itemUnitId: "weapon_longbow",
+      }),
+    );
+  });
+
+  test("a template for one named weapon applies to that weapon only", () => {
+    const variantId = "magic_item_javelin_of_lightning";
+    const resolved = resolveMagicTemplateVariant({
+      item: javelin,
+      variantId,
+      unitCatalog,
+    });
+    assert(Result.isSuccess(resolved));
+    expect(resolved.success.variant.id).toBe(variantId);
+    expect(
+      resolveMagicTemplateVariant({ item: longsword, variantId, unitCatalog }),
+    ).toEqual(
+      Result.fail({
+        tag: "notApplicable",
+        variantId,
+        templateUnitId: variantId,
+        itemUnitId: "weapon_longsword",
       }),
     );
   });

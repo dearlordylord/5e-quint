@@ -194,6 +194,11 @@ export const CHATGPT_MAGIC_TOOLS = {
     description:
       "Use when a combatant activates or extends an available ongoing feature. Start the offered activation or extension and apply its resource and Concentration requirements.",
   },
+  teleport_with_feature: {
+    family: "features",
+    description:
+      "Use when a combatant teleports itself with an available feature, such as Cloud's Jaunt. Start that teleport and request the destination that the battle asks for.",
+  },
   temporarily_dismiss_companion: {
     family: "companions",
     description:

@@ -26,7 +26,6 @@ import {
   type CharacterBattleCreatureInitWeaponAttack,
   type CharacterBattleCreatureInit,
   type CharacterBattleOtherOwnedWeaponInit,
-  type BattleObjectId,
   type BattleStateInitIssue,
   martialArtsAttackProjectionProfileForUnit,
   unarmedStrikeAlternateDamageTypeForUnit,
@@ -149,6 +148,11 @@ import {
   omitRuntimeDetachedClassSpellChoices,
   type ClassSpellChoiceKind,
 } from "./class-spell-choice-projection.ts";
+import {
+  ownedWeaponCopyObjectId,
+  weaponStockKey,
+} from "./owned-weapon-object-id.ts";
+import { weaponsWithDawnUses } from "./weapon-dawn-use-init.ts";
 
 export type CharacterBattleRuntimeIssueMessage = (
   issue: BattleCreatureInitIssue | BattleStateInitIssue,
@@ -696,11 +700,12 @@ export function characterBattleWeaponAttackInitProjectionFromWeaponProficiencies
   )?.attack;
   return Result.map(
     characterOtherOwnedWeapons({ ...input, weaponProficiencies }),
-    (otherOwnedWeapons) => ({
-      attack: attack ?? null,
-      offHandAttack,
-      otherOwnedWeapons,
-    }),
+    (otherOwnedWeapons) =>
+      weaponsWithDawnUses(input.build.equipment, {
+        attack: attack ?? null,
+        offHandAttack,
+        otherOwnedWeapons,
+      }),
   );
 }
 
@@ -724,13 +729,21 @@ function characterOtherOwnedWeapons(
   BattleCreatureInitIssue
 > {
   const { weapon, offHandWeapon } = input.build.equipment.loadout;
-  const loadoutItemIds = [weapon?.itemId, offHandWeapon?.itemId];
-  const copies = traverseValidation(ownedWeaponStock(input.build), (stock) =>
-    ownedWeaponSpareCopies(
-      input,
-      stock,
-      loadoutItemIds.filter((itemId) => itemId === stock.itemId).length,
-    ),
+  const heldItemIds = [weapon?.itemId, offHandWeapon?.itemId].flatMap(
+    (itemId) => (itemId === undefined ? [] : [itemId]),
+  );
+  const ownedStock = ownedWeaponStock(input.build);
+  const copies = traverseValidation(ownedStock, (stock) =>
+    ownedWeaponSpareCopies(input, stock, {
+      underItsId: heldItemIds.filter((itemId) => itemId === stock.itemId)
+        .length,
+      // One hand's id can name a copy that is owned under the other hand's.
+      underTheOtherHandsId: heldItemIds.filter(
+        (itemId) =>
+          !ownedStock.some((owned) => owned.itemId === itemId) &&
+          weaponStockKey(itemId) === weaponStockKey(stock.itemId),
+      ).length,
+    }),
   );
   if (Result.isFailure(copies)) {
     const [firstFailure, ...remainingFailures] = copies.failure;
@@ -781,12 +794,15 @@ function isOwnedWeaponItem(
 function ownedWeaponSpareCopies(
   input: CharacterWeaponAttackProjectionInput,
   stock: OwnedWeaponStock,
-  heldCopies: number,
+  held: { readonly underItsId: number; readonly underTheOtherHandsId: number },
 ): Result.Result<
   readonly CharacterBattleOtherOwnedWeaponInit[],
   BattleCreatureInitIssue
 > {
-  const spareCopies = Math.max(stock.quantity - heldCopies, 0);
+  const spareCopies = Math.max(
+    stock.quantity - held.underItsId - held.underTheOtherHandsId,
+    0,
+  );
   if (spareCopies === 0) return Result.succeed([]);
   const request = {
     slot: "main",
@@ -805,14 +821,14 @@ function ownedWeaponSpareCopies(
   if (Result.isFailure(characterWeaponBattleUse({ ...input, request })))
     return Result.succeed([]);
   return Result.map(
-    ownedWeaponCopyAttacks(input, request, heldCopies === 0),
+    ownedWeaponCopyAttacks(input, request, held.underItsId === 0),
     (attacks) =>
       attacks === null
         ? []
         : Array.from({ length: spareCopies }, (_, index) => ({
             itemId: ownedWeaponCopyObjectId(
               stock.itemId,
-              heldCopies + index + 1,
+              held.underItsId + index + 1,
             ),
             attack: index === 0 ? attacks.firstCopy : attacks.otherCopies,
           })),
@@ -853,13 +869,6 @@ function ownedWeaponCopyAttacks(
       ? null
       : { firstCopy: first, otherCopies: other },
   );
-}
-
-function ownedWeaponCopyObjectId(
-  itemId: CharacterEquipmentItemId,
-  copy: number,
-): BattleObjectId {
-  return battleObjectId(copy === 1 ? itemId : `${itemId}#${copy}`);
 }
 
 export function characterBattleLoadoutFromBuild(input: {
@@ -1337,13 +1346,18 @@ export function ammunitionMagicForBattle(
   );
 }
 
-function magicTemplateVariantForBattle(
+function magicTemplateVariantForBattle<Magic extends CharacterWeaponMagic>(
   resolved: Result.Result<MagicTemplateVariantResolution, string>,
-  admit: typeof admitWeaponMagicTemplateVariant,
+  admit: (
+    resolution: MagicTemplateVariantResolution,
+  ) => Result.Result<
+    Magic,
+    Result.Result.Failure<ReturnType<typeof admitWeaponMagicTemplateVariant>>
+  >,
   refusedUnitId: (
     resolution: MagicTemplateVariantResolution,
   ) => UnitRecord["id"],
-): Result.Result<WeaponBonusTemplateMagic, BattleCreatureInitIssue> {
+): Result.Result<Magic, BattleCreatureInitIssue> {
   if (Result.isFailure(resolved))
     return battleCreatureInitIssue(resolved.failure);
   const admitted = admit(resolved.success);

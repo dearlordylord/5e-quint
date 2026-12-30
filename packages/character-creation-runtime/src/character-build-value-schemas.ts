@@ -96,6 +96,18 @@ export const DawnOccurrenceIdSchema = Schema.Trimmed.check(
 ).pipe(Schema.brand("DawnOccurrenceId"));
 export type DawnOccurrenceId = typeof DawnOccurrenceIdSchema.Type;
 
+const DAWN_OCCURRENCE_ORIGINS = ["localDawn", "gmSubstitute"] as const;
+export const CheckedDawnOccurrenceSchema = Schema.Struct({
+  occurrenceId: DawnOccurrenceIdSchema,
+  origin: Schema.Literals(DAWN_OCCURRENCE_ORIGINS),
+});
+
+/**
+ * The calling table or time owner attests that this identified local dawn
+ * occurred, or that the GM's substitute occurred where dawn does not.
+ */
+export type CheckedDawnOccurrence = typeof CheckedDawnOccurrenceSchema.Type;
+
 export const OwnedItemInstanceSchema = Schema.Struct({
   kind: Schema.Literal("itemInstance"),
   instanceId: OwnedItemInstanceIdSchema,
@@ -129,6 +141,26 @@ export const CharacterItemAttunementSchema = Schema.Union([
     itemId: anyEquipmentItemId,
   }),
 ]);
+
+/**
+ * An owned weapon with a use that returns at dawn, how many of its copies have
+ * spent it, and the dawns that already gave it back.
+ */
+export const WeaponDawnUseSchema = Schema.Struct({
+  itemId: anyEquipmentItemId,
+  spentCopies: ResourceCount.check(
+    Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+  ),
+  consumedOccurrenceIds: Schema.Array(DawnOccurrenceIdSchema).check(
+    Schema.isUnique(),
+  ),
+});
+
+/** Such a weapon, and how many of its copies have their use. */
+export const WeaponWithDawnUseSchema = Schema.Struct({
+  itemId: anyEquipmentItemId,
+  readyCopies: ResourceCount,
+});
 
 export const RetainedCharacterEquipmentSchema = Schema.Struct({
   owned: Schema.Array(
@@ -184,4 +216,6 @@ export const RetainedCharacterEquipmentSchema = Schema.Struct({
   attunements: Schema.optionalKey(
     Schema.NonEmptyArray(CharacterItemAttunementSchema),
   ),
+  /** The weapons whose use returns at dawn. Omission means none is spent. */
+  weaponDawnUses: Schema.optionalKey(Schema.NonEmptyArray(WeaponDawnUseSchema)),
 });

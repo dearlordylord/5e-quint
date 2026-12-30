@@ -763,7 +763,8 @@ module characterCreationRuntimeSlice {
       .with("revision", draft.revision + 1)
 
   // equipment.md, Two-Handed and Versatile: a weapon held in two hands leaves no
-  // hand for a Shield. The fill that would put both in the loadout is refused.
+  // hand for a Shield. Any weapon may be held so (ASSUMPTIONS.md A58). The fill
+  // that would put both in the loadout is refused.
   pure def shieldBesideTwoHandedIssues(draft: Draft, fills: List[Fill]): Set[FillIssue] =
     fills.foldl({ fillIndex: 0, draft: draft, issues: Set() }, (acc, fill) => {
       val filled = applyFill(acc.draft, fill)

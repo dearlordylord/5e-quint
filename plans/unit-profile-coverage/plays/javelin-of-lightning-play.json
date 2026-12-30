@@ -1,0 +1,23 @@
+{
+  "testPath": "packages/mcp/src/javelin-of-lightning-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "hellish_rebuke",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "magic_item_javelin_of_lightning",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

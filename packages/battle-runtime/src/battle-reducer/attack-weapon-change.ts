@@ -132,6 +132,18 @@ export function stateWithWeaponChangeAfterAttackAllowance(
 }
 
 /**
+ * The weapon change left after something else takes the place of an attack of
+ * the Attack action, and carried no change before it: a weapon thrown as a
+ * bolt.
+ */
+export function stateWithWeaponChangeAfterReplacedAttack(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleState {
+  return stateWithWeaponChangeAllowanceAfter(state, actorId, "available");
+}
+
+/**
  * The weapon change a Grapple or Shove leaves after it. One that replaces an
  * attack of the Attack action leaves what any other attack of the action
  * leaves: one after it, unless it carried its change before. One another

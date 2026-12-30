@@ -236,6 +236,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "consumeHeldPotion",
   "activateHeldItemCharge",
   "throwWornItemCharges",
+  "throwWeaponAsBolt",
   "rollHeldItemDestruction",
   "changeWeaponGrip",
   "exchangeSpellSlotForFeatureUse",
@@ -1091,6 +1092,14 @@ const BattleWornItemChargeThrowSubjectSchema = Schema.Struct({
   charges: ResourceCount.check(Schema.isGreaterThan(0)),
 });
 
+/** A magic weapon thrown as a bolt in the place of an attack roll. */
+const BattleWeaponBoltThrowSubjectSchema = Schema.Struct({
+  tag: Schema.Literal("runtimeCommand"),
+  actorId: CombatantId,
+  command: Schema.Literal("throwWeaponAsBolt"),
+  weaponObjectId: BattleObjectId,
+});
+
 /** The roll an item makes when a spell takes its last charge. */
 const BattleHeldItemDestructionRollSubjectSchema = Schema.Struct({
   tag: Schema.Literal("runtimeCommand"),
@@ -1639,6 +1648,7 @@ export const BattleSubjectSchema = Schema.Union([
   BattleHeldPotionSubjectSchema,
   BattleHeldItemChargeActivationSubjectSchema,
   BattleWornItemChargeThrowSubjectSchema,
+  BattleWeaponBoltThrowSubjectSchema,
   BattleHeldItemDestructionRollSubjectSchema,
   BattleChangeWeaponGripSubjectSchema,
   BattleSpellSlotForFeatureUseExchangeSubjectSchema,
@@ -2190,6 +2200,7 @@ function battleRuntimeCommandProcedureRefs(
       consumeHeldPotion: noProcedureExecutionReferences,
       activateHeldItemCharge: noProcedureExecutionReferences,
       throwWornItemCharges: noProcedureExecutionReferences,
+      throwWeaponAsBolt: noProcedureExecutionReferences,
       rollHeldItemDestruction: noProcedureExecutionReferences,
       changeWeaponGrip: noProcedureExecutionReferences,
       exchangeSpellSlotForFeatureUse: noProcedureExecutionReferences,
@@ -2320,6 +2331,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         consumeHeldPotion: (v) => v.actorId,
         activateHeldItemCharge: (v) => v.actorId,
         throwWornItemCharges: (v) => v.actorId,
+        throwWeaponAsBolt: (v) => v.actorId,
         rollHeldItemDestruction: (v) => v.actorId,
         changeWeaponGrip: (v) => v.actorId,
         exchangeSpellSlotForFeatureUse: (v) => v.actorId,
@@ -2568,6 +2580,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       consumeHeldPotion: noBoundExecutionReferences,
       activateHeldItemCharge: noBoundExecutionReferences,
       throwWornItemCharges: noBoundExecutionReferences,
+      throwWeaponAsBolt: noBoundExecutionReferences,
       rollHeldItemDestruction: noBoundExecutionReferences,
       changeWeaponGrip: noBoundExecutionReferences,
       exchangeSpellSlotForFeatureUse: noBoundExecutionReferences,
@@ -3123,6 +3136,16 @@ function battleSubjectKey(subject: BattleSubject): string {
                 command.command,
                 command.instanceId,
                 command.activationId,
+              ]),
+          ),
+          Match.when(
+            { tag: "runtimeCommand", command: "throwWeaponAsBolt" },
+            (command) =>
+              JSON.stringify([
+                command.tag,
+                command.actorId,
+                command.command,
+                command.weaponObjectId,
               ]),
           ),
           Match.when(

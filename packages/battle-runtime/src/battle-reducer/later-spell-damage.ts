@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-bestow-curse
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CURSE_EFFECTS
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_DAMAGE_PENALTY
 //
 // The damage rolls a lasting spell makes after its casting: an area's damage
 // to a creature inside it, damage at the start or end of a creature's turn.

@@ -7,10 +7,7 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-host-test-policy.mjs";
-import {
-  type CharacterWishes,
-  createsCharacter,
-} from "./character-over-tools.test-support.ts";
+import { createsCharacter } from "./character-over-tools.test-support.ts";
 import {
   failsSave,
   reportsAsAsked,
@@ -28,6 +25,13 @@ import {
   WARLOCK,
 } from "./damage-reaction-table.test-support.ts";
 import {
+  battleWaits,
+  createsEnemy,
+  fights,
+  levelFiveFighter,
+  RAKSHASA,
+} from "./item-fight.test-support.ts";
+import {
   betweenBattles,
   characterIdOf,
   instanceIdOf,
@@ -35,37 +39,9 @@ import {
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const WEARER = "wearer";
-const RAKSHASA = "rakshasa";
 const NECKLACE = "magic_item_necklace_of_fireballs";
 const COPY = `${NECKLACE}:1`;
 const BEADS = 3;
-
-const COMMON = ["background_soldier", "species_human", "option_b"];
-const WEARER_WISHES: CharacterWishes = {
-  name: WEARER,
-  classPath: [
-    "class_fighter",
-    "class_fighter",
-    "class_fighter",
-    "class_fighter",
-    "class_fighter",
-  ],
-  abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
-  options: [...COMMON, "two_and_one:str:con"],
-};
-/** A Warlock of level 5 with Hellish Rebuke. */
-const WARLOCK_WISHES: CharacterWishes = {
-  name: WARLOCK,
-  classPath: [
-    "class_warlock",
-    "class_warlock",
-    "class_warlock",
-    "class_warlock",
-    "class_warlock",
-  ],
-  abilityScores: { str: 8, dex: 13, con: 14, int: 10, wis: 12, cha: 15 },
-  options: [...COMMON, "two_and_one:cha:con", "hellish_rebuke"],
-};
 
 /**
  * The tools make the wearer, the GM gives it a necklace with three beads, and it
@@ -78,43 +54,15 @@ const necklaceBattle = (
 ) =>
   Table.open(surface, async (table) => {
     const items = betweenBattles(surface, table);
-    await createsCharacter(table, WEARER_WISHES);
+    await createsCharacter(table, levelFiveFighter(WEARER));
     const given = await items.gives(WEARER, {
       kind: "itemInstance",
       unitId: NECKLACE,
       charges: BEADS,
     });
     await items.equips(WEARER, { wornItems: [instanceIdOf(given)] });
-    if (enemy === WARLOCK) await createsCharacter(table, WARLOCK_WISHES);
-    await table.played("start_battle", {
-      battleId: "battle:necklace",
-      initiativeMode: "direct",
-      companionAdmissions: [],
-      initialCombatants: [
-        {
-          kind: "characterSession",
-          characterId: characterIdOf(WEARER),
-          combatantId: WEARER,
-          initiative: 20,
-          ammunitionStocks: [],
-        },
-        {
-          ...(enemy === WARLOCK
-            ? {
-                kind: "characterSession",
-                characterId: characterIdOf(WARLOCK),
-              }
-            : {
-                kind: "statBlock",
-                statBlockId: `stat_block_${enemy}`,
-                admissionSource: { kind: "encounterParticipant" },
-              }),
-          combatantId: enemy,
-          initiative: 10,
-          ammunitionStocks: [],
-        },
-      ],
-    });
+    await createsEnemy(table, enemy);
+    await fights(table, { battleId: "battle:necklace", who: WEARER, enemy });
     await game(table);
   });
 
@@ -199,7 +147,7 @@ describe.each(SURFACES)(
     // "This necklace has 1d6 + 3 beads hanging from it."
     it("is given with the beads that the table rolled, 9 at most", () =>
       Table.open(surface, async (table) => {
-        await createsCharacter(table, WEARER_WISHES);
+        await createsCharacter(table, levelFiveFighter(WEARER));
         const items = betweenBattles(surface, table);
         const gift = { kind: "itemInstance", unitId: NECKLACE };
         const before = await items.owned(WEARER);
@@ -363,26 +311,7 @@ describe.each(SURFACES)(
         const endTurn = (await table.acts()).find(
           ({ label }) => label === "End Turn",
         );
-        /** The turn and the battle wait for the throw. */
-        const waits = async () => {
-          const [ready] = endTurn?.readyCalls ?? [];
-          const ended =
-            surface === "chatgpt" && ready !== undefined
-              ? await table.call(ready.tool, ready.arguments)
-              : await table.call("resolve_battle_act", {
-                  subject: endTurn?.subject,
-                });
-          expect(ended.refused).toBe(true);
-          // While the act is open, a ChatGPT host has no key for another one.
-          expect(ended.text).toContain(
-            surface === "chatgpt"
-              ? "BATTLE_ACT_KEY_NOT_AVAILABLE"
-              : "BATTLE_FILLS_PENDING",
-          );
-          const ending = await table.call("end_battle", {});
-          expect(ending.refused).toBe(true);
-          expect(ending.text).toContain("BATTLE_FILLS_PENDING");
-        };
+        const waits = () => battleWaits(surface, table, endTurn);
 
         // A ChatGPT host selects the act before its first question.
         const act = (await table.acts()).find(TWO_BEADS);

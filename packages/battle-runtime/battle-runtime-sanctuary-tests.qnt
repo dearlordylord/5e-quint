@@ -7,6 +7,7 @@ module battleRuntimeSanctuaryTests {
   import battleRuntimeSanctuarySpellResolution.* from "./battle-runtime-sanctuary-spell-resolution"
   import battleRuntimeFighterOngoingFeatures.* from "./battle-runtime-fighter-ongoing-features"
   import battleRuntimeTimedEffects.* from "./battle-runtime-timed-effects"
+  import battleRuntimeOpportunityAttack.* from "./battle-runtime-opportunity-attack"
 
   run test_sanctuary_targeting_interdiction_trigger_scope = {
     val warded = resolveSanctuaryWardSpell(initialState, Goblin)
@@ -72,4 +73,15 @@ module battleRuntimeSanctuaryTests {
     }
   }
 
+  run test_sanctuary_ends_at_an_opportunity_attack_roll = {
+    val fighterWarded = resolveSanctuaryWardSpell(initialState, Fighter)
+    val missed = resolveOpportunityAttack(fighterWarded, Fighter, Goblin, 2, 2, 4, true)
+    val hit = resolveOpportunityAttack(fighterWarded, Fighter, Goblin, 25, 15, 4, true)
+    all {
+      assert(not(activeEffectsContainSanctuaryWard(missed.fighter.activeEffects))),
+      assert(missed.goblin.hp == fighterWarded.goblin.hp),
+      assert(not(activeEffectsContainSanctuaryWard(hit.fighter.activeEffects))),
+      assert(hit.goblin.hp < fighterWarded.goblin.hp),
+    }
+  }
 }

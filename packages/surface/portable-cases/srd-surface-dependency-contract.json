@@ -210,6 +210,13 @@
       "fieldName": "unitId",
       "targetKind": "unit",
       "relation": "item-reference"
+    },
+    {
+      "sourceKind": "unit",
+      "path": "weaponApplicability.weaponId",
+      "fieldName": "weaponId",
+      "targetKind": "unit",
+      "relation": "item-reference"
     }
   ]
 }

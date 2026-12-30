@@ -611,10 +611,24 @@ function characterWeaponPresentationSuffixes(
       ? [abilityPresentationName(attack.ability)]
       : [];
   return [
+    // The bonus of a +N weapon is in its name.
+    ...thrownBoltWeaponSuffix(attack),
     ...abilitySuffix,
     ...characterWeaponDamageTypeSuffix(attack, baseAttack, source),
     ...magicAmmunitionSuffix(attack),
   ];
+}
+
+/** A javelin whose bolt is spent is told apart from a copy that still has it. */
+function thrownBoltWeaponSuffix({
+  weapon: { magic },
+}: CharacterWeaponAttackActionOption): readonly string[] {
+  if (magic?.kind !== "thrownBoltTemplate") return [];
+  return Match.value(magic.boltState).pipe(
+    Match.when("ready", () => ["magic"]),
+    Match.when("spentUntilDawn", () => ["magic", "bolt spent"]),
+    Match.exhaustive,
+  );
 }
 
 /** An attack firing magic ammunition names the piece: "Longbow (+1 arrow)". */
