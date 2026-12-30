@@ -1022,7 +1022,7 @@ function resolveCompelledApproachCommand(
     },
     remainingFills: extraFills,
     moveDamageRoute: MoveDamageRoute.native,
-    afterWalk: afterCompelledApproach(input.subject),
+    afterWalk: afterCompelledApproach(input.subject, input.fills),
   });
 }
 
@@ -1034,6 +1034,7 @@ function resolveCompelledApproachCommand(
  */
 export function afterCompelledApproach(
   subject: CompelledApproachSubject,
+  subjectFills?: readonly BattleFill[],
 ): AfterWalk {
   return ({ before, state, movement, completion, remainingFills }) => {
     const effect = compelledNextTurnBehaviorEffectForSubject(
@@ -1055,21 +1056,28 @@ export function afterCompelledApproach(
     return !stopped &&
       completion?.kind === "compelledApproach" &&
       completion.movedWithinFiveFeetOfSource
-      ? endTurnAfterCompelledWalk(before, subject, walk)
+      ? endTurnAfterCompelledWalk(before, subject, subjectFills, walk)
       : settledMoveResult({ state: before, movementEffects: walk });
   };
 }
 
-/** Ends the turn of a creature that has made its walk, and tells the walk. */
+/**
+ * Ends the turn of a creature that has made its walk, and tells the walk. A walk
+ * that no Reaction has paused is still part of its subject's own answers. One
+ * that goes on after a Reaction asks from where that Reaction left the battle.
+ */
 function endTurnAfterCompelledWalk(
   before: BattleState,
   subject: CompelledApproachSubject | CompelledFleeSubject,
+  subjectFills: readonly BattleFill[] | undefined,
   { state, movement, remainingFills }: Omit<EndedWalk, "before" | "completion">,
 ): BattleResolutionResult {
   const movements = settledMoveOutcomes(state, movement);
   return continueWithObjectOutcomes(
-    resolveStagedDelegatedEndTurnCommand(
-      { state: before, subject, fills: remainingFills },
+    (subjectFills === undefined
+      ? resolveStagedDelegatedEndTurnCommand
+      : resolveDelegatedEndTurnCommand)(
+      { state: before, subject, fills: subjectFills ?? remainingFills },
       {
         state,
         subject: {
@@ -1166,7 +1174,7 @@ function resolveCompelledFleeCommand(
     movement: movementAdmission.movement,
     remainingFills: extraFills,
     moveDamageRoute: MoveDamageRoute.native,
-    afterWalk: afterCompelledFlee(input.subject),
+    afterWalk: afterCompelledFlee(input.subject, input.fills),
   });
 }
 
@@ -1264,7 +1272,10 @@ function resolveDashAwayWithoutRoute(
  * during the route: the creature finishes its move and, no longer compelled,
  * keeps the rest of its turn (ASSUMPTIONS.md A96).
  */
-export function afterCompelledFlee(subject: CompelledFleeSubject): AfterWalk {
+export function afterCompelledFlee(
+  subject: CompelledFleeSubject,
+  subjectFills?: readonly BattleFill[],
+): AfterWalk {
   return ({ before, state, movement, remainingFills }) => {
     const { actorId } = subject;
     const walk = { state, movement, remainingFills };
@@ -1282,7 +1293,7 @@ export function afterCompelledFlee(subject: CompelledFleeSubject): AfterWalk {
       (stopped && combatantCanMoveInState(state, actorId))
     )
       return settledMoveResult({ state: before, movementEffects: walk });
-    return endTurnAfterCompelledWalk(before, subject, {
+    return endTurnAfterCompelledWalk(before, subject, subjectFills, {
       ...walk,
       state: stateAfterCompelledFlee(state, actorId, fleeEffect),
     });

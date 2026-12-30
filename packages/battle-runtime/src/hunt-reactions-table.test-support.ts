@@ -432,6 +432,11 @@ export function huntTable(
     answer,
     refusal,
     session: () => session,
+    /** The act that waits for an answer, as a save keeps it. */
+    pending: () => {
+      if (transaction === null) throw new Error("Nothing waits.");
+      return { session, transaction };
+    },
     state: () => session.state,
     hp: (id: CombatantId) => Number(session.state.combatants.get(id)?.hp),
     creature: (id: CombatantId) => {

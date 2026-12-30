@@ -23,6 +23,7 @@
 //   The battle doesn't ask: the mover comes first. A Reaction to the one damage
 //   can't undo the feet that the other one has already travelled.
 import { movementFeet } from "@dnd/shared/types";
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   characterBattleFeatureInitForTest,
@@ -32,6 +33,7 @@ import {
   unitFeatureDecisionFill,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
+import { restoreBattleRuntimeContinuation } from "./battle-runtime-transaction.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
 import {
   A,
@@ -46,6 +48,7 @@ import {
 } from "./hunt-reactions-table.test-support.ts";
 import { battleLineDirectionId, type CombatantId } from "./identity.ts";
 import { LANDS_ON_ROUGH_GROUND } from "./movement-question-facts.test-support.ts";
+import { savedCast } from "./spell-cast-reactions.test-support.ts";
 import {
   statBlockCreature,
   statBlockWithCreatureType,
@@ -462,7 +465,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       const turnUndead = unitLibrary.requireUnit("cleric_turn_undead");
       const classLevels = [
         { className: "cleric" as const, level: classLevel(2) },
-      ];
+      ] as const;
       const t = among(
         saved,
         druid(D, 50),
@@ -886,4 +889,43 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       expect(outcome(t)).toEqual({ hp: 21, moved: wentFeet(20) });
     });
   });
+});
+
+// Only an Approach knows whether it ends within 5 feet of the caster.
+test("a save that gives an ordinary Move the Approach's end is refused", () => {
+  const t = among(
+    false,
+    druid(D, 50),
+    person(C, 40, 20, rayOfFrost),
+    person(A, 30, 40),
+  );
+  spikesOf(t, D);
+  t.endTurn(D);
+  t.cast("ray_of_frost", "ready", "afterDamage");
+  t.endTurn(C);
+  t.begin({ tag: "runtimeCommand", actorId: A, command: "move" });
+  goesOn(t, 10);
+  t.damage([2, 2]);
+  expect(t.asks()).toBe(RAY_OFFER);
+  const saved = savedCast(t.pending());
+  expect(Result.isSuccess(restoreBattleRuntimeContinuation(saved))).toBe(true);
+  const forged = structuredClone(saved);
+  let changed = 0;
+  const forge = (value: unknown): void => {
+    if (typeof value !== "object" || value === null) return;
+    if ("legs" in value && "answeredHoleIds" in value) {
+      Object.assign(value, {
+        completion: {
+          kind: "compelledApproach",
+          movedWithinFiveFeetOfSource: true,
+        },
+      });
+      changed += 1;
+    }
+    const inner = value instanceof Map ? value.values() : Object.values(value);
+    for (const each of inner) forge(each);
+  };
+  forge(forged);
+  expect(changed).toBeGreaterThan(0);
+  expect(Result.isFailure(restoreBattleRuntimeContinuation(forged))).toBe(true);
 });
