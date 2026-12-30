@@ -879,6 +879,8 @@ export const lawScenes: readonly OwnScene[] = [
         "Counterspell (bob)",
       ]),
       asks("Counterspell", "ann", true),
+      // Ann is a creature casting a spell too. I had not foreseen this question.
+      asks("Counterspell", "bob", false),
       asks("con save", "wizard", [1]),
     ],
     end: {
