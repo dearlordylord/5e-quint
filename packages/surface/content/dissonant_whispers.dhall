@@ -95,7 +95,10 @@ let dissonantWhispers =
                     , value =
                       { kind = "target"
                       , selection =
-                        { mode = "one", targetKinds = [ "creature" ] }
+                        { mode = "one"
+                        , targetKinds = [ "creature" ]
+                        , visibility = "caster_can_see"
+                        }
                       }
                     }
                   , ability = "wis"

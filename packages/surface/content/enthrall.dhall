@@ -50,6 +50,7 @@ let enthrall =
                         , selection =
                             { mode = "any_number"
                             , targetKinds = [ "creature" ]
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

@@ -58,6 +58,7 @@ let blindnessDeafness =
                                 , perSlotAboveBase = 1
                                 , baseLevel = 2
                                 }
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

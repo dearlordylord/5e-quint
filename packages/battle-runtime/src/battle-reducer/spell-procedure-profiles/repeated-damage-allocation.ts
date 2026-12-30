@@ -214,7 +214,12 @@ const DURATION_FIELDS = ["kind"] as const;
 const PHASE_FIELDS = ["kind", "attachment", "effects"] as const;
 const ATTACHMENT_FIELDS = ["kind", "holeId", "label", "value"] as const;
 const ATTACHMENT_VALUE_FIELDS = ["kind", "selection"] as const;
-const SELECTION_FIELDS = ["mode", "count", "repeatsAllowed"] as const;
+const SELECTION_FIELDS = [
+  "mode",
+  "count",
+  "repeatsAllowed",
+  "visibility",
+] as const;
 const COUNT_FIELDS = ["kind", "base", "baseLevel", "perSlotAboveBase"] as const;
 const EFFECT_FIELDS = ["kind", "amount", "damageType"] as const;
 const AMOUNT_FIELDS = ["kind", "expr"] as const;

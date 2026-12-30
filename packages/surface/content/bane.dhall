@@ -58,6 +58,7 @@ let bane =
                                 , perSlotAboveBase = 1
                                 , baseLevel = 1
                                 }
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

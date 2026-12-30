@@ -750,9 +750,13 @@ type NumericSavePenaltyCount = Extract<
 function hasExactNumericSavePenaltySelectionFields(
   selection: NumericSavePenaltySelection,
 ): boolean {
+  // Whether the caster must see its targets is a rule fact of every spell.
+  const fields = Object.keys(selection).filter(
+    (field) => field !== "visibility",
+  );
   return (
-    hasExactFields(selection, ["mode", "count"]) ||
-    (hasExactFields(selection, ["mode", "count", "targetKinds"]) &&
+    sameStringSet(fields, ["mode", "count"]) ||
+    (sameStringSet(fields, ["mode", "count", "targetKinds"]) &&
       selection.targetKinds !== undefined &&
       sameStringSet(selection.targetKinds, ["creature"]))
   );

@@ -78,6 +78,7 @@ let hideousLaughter =
                                 , baseLevel = 1
                                 }
                             , targetKinds = [ "creature" ]
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

@@ -76,6 +76,8 @@ export type SpellDefinitionRuleFacts = {
   readonly duration: Duration;
   /** The casting time of a spell that takes a minute or more to cast. */
   readonly longCastingTime?: LongCastingTime;
+  /** The caster must see each creature that it chooses for the spell. */
+  readonly casterMustSeeTargets?: true;
   readonly components: {
     readonly verbal: boolean;
     readonly somatic: boolean;
@@ -221,6 +223,7 @@ export const SpellDefinitionRuleFactsSchema = Schema.Struct({
   range: RangeSchema,
   duration: DurationSchema,
   longCastingTime: Schema.optionalKey(LongCastingTimeSchema),
+  casterMustSeeTargets: Schema.optionalKey(Schema.Literal(true)),
   components: Schema.Struct({
     verbal: Schema.Boolean,
     somatic: Schema.Boolean,

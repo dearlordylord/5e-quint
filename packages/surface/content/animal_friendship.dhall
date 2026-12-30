@@ -57,6 +57,7 @@ let animalFriendship =
                                 , baseLevel = 1
                                 }
                             , typeFilter = [ "beast" ]
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

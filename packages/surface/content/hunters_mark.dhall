@@ -93,7 +93,11 @@ let huntersMark =
               , label = "mark target"
               , value =
                   { kind = "mark"
-                  , selection = { mode = "one", targetKinds = [ "creature" ] }
+                  , selection =
+                      { mode = "one"
+                      , targetKinds = [ "creature" ]
+                      , visibility = "caster_can_see"
+                      }
                   , transfer =
                       Some
                         { onEvent = { kind = "target_drops_to_0_hp" }

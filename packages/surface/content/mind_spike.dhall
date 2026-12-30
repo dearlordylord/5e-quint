@@ -58,7 +58,11 @@ let mindSpike =
                     , label = "target"
                     , value =
                         { kind = "target"
-                        , selection = { mode = "one" }
+                        , selection =
+                            { mode = "one"
+                            , targetKinds = [ "creature" ]
+                            , visibility = "caster_can_see"
+                            }
                         }
                     }
                 , ability = "wis"

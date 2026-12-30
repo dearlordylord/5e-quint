@@ -64,6 +64,7 @@ let charmPerson =
                                 , baseLevel = 1
                                 }
                             , typeFilter = [ "humanoid" ]
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

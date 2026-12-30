@@ -402,11 +402,13 @@ const MARKED_DAMAGE_RIDER_MARK_VALUE_FIELDS = [
   "selection",
   "transfer",
 ] as const satisfies ReadonlyArray<keyof MarkedDamageRiderMarkAttachmentValue>;
+type FieldOf<T> = T extends unknown ? keyof T : never;
 const MARKED_DAMAGE_RIDER_SELECTION_FIELDS = [
   "mode",
   "targetKinds",
+  "visibility",
 ] as const satisfies ReadonlyArray<
-  keyof MarkedDamageRiderMarkAttachmentValue["selection"]
+  FieldOf<MarkedDamageRiderMarkAttachmentValue["selection"]>
 >;
 const MARKED_DAMAGE_RIDER_TRANSFER_FIELDS = [
   "onEvent",

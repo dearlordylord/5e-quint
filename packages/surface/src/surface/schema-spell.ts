@@ -2981,6 +2981,7 @@ export const TargetSelectionSchema = Schema.Union([
     mode: Schema.Literal("any_number"),
     targetKinds: optionalExact(nonEmpty(TargetKindSchema)),
     typeFilter: optionalExact(TargetTypeFilterSchema),
+    visibility: optionalExact(TargetVisibilityRequirementSchema),
   }),
   Schema.Struct({
     mode: Schema.Literal("any_number"),

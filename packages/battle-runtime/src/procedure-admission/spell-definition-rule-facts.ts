@@ -27,6 +27,12 @@ export function projectSpellDefinitionRuleFacts(
     ...(castingTime !== null && isLongCastingTime(castingTime)
       ? { longCastingTime: castingTime }
       : {}),
+    ...(spellTargetSelections(mechanics).some(
+      (selection) =>
+        "visibility" in selection && selection.visibility === "caster_can_see",
+    )
+      ? { casterMustSeeTargets: true }
+      : {}),
     components: {
       verbal: mechanics.components.v,
       somatic: mechanics.components.s,
@@ -111,7 +117,8 @@ function spellTargetSelections(
 function targetSelectionFromAttachment(
   attachment: Attachment,
 ): TargetSelection | null {
-  return attachment.kind === "hole" && attachment.value.kind === "target"
+  return attachment.kind === "hole" &&
+    (attachment.value.kind === "target" || attachment.value.kind === "mark")
     ? attachment.value.selection
     : null;
 }

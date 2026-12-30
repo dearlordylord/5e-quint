@@ -41,6 +41,7 @@ let sacredFlame =
                         , selection =
                             { mode = "one"
                             , targetKinds = [ "creature" ]
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

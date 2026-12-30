@@ -292,6 +292,7 @@ const DIRECT_HIT_POINT_RESTORATION_TARGET_SELECTION_KEYS = [
   "mode",
   "count",
   "targetKinds",
+  "visibility",
 ] as const;
 const DIRECT_HIT_POINT_RESTORATION_TARGET_ATTACHMENT_KEYS = [
   "kind",

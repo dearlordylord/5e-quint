@@ -926,7 +926,7 @@ function spellTargetListFactRequest(
 const spellTargetMustBeSeen = (
   invocation: BattleExecutableSpellInvocation,
 ): boolean =>
-  ("visibility" in invocation && invocation.visibility === "caster_can_see") ||
+  invocation.spellRuleFacts.casterMustSeeTargets === true ||
   invocation.procedure === "compositeTargetBuffWithAftermath" ||
   invocation.procedure === "repeatedDamageAllocation" ||
   spellSavesOnlyUnwillingTargets(invocation) ||

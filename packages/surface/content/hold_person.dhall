@@ -60,6 +60,7 @@ let hold_person =
                                 , baseLevel = 2
                                 }
                             , typeFilter = [ "humanoid" ]
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

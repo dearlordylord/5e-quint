@@ -40,6 +40,7 @@ let massHealingWord =
                         , selection =
                             { mode = "choose_up_to"
                             , count = 6
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

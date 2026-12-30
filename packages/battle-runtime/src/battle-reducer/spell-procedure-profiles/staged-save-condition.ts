@@ -822,6 +822,7 @@ function saveGatedConditionTargetProjection(
     "mode",
     "count",
     "targetKinds",
+    "visibility",
   ]);
   const selection =
     admission.tag === "admitted"
