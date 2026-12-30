@@ -456,7 +456,7 @@ const ACTIONS: readonly ActionCase[] = [
   {
     action: "Scorching Ray",
     representative: true,
-    windows: ["cast", "hit", "hit", "hit", "damage", "damage", "damage"],
+    windows: ["cast", "hit", "damage", "hit", "damage", "hit", "damage"],
     attacker: spellcaster({ prepared: ["scorching_ray"], spellLevel: 2 }),
     prepared: helped,
     besideAnother: true,
