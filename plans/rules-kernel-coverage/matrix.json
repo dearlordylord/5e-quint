@@ -10459,12 +10459,19 @@
           "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/creature-leaves-mid-step.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-leaves-mid-step.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-creature-summoning"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
-        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-creature-leaves-mid-step.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -10476,7 +10483,9 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/spells.md#Find Steed",
-        ".references/srd-5.2.1/playing-the-game.md#Initiative"
+        ".references/srd-5.2.1/spells.md#Find Familiar",
+        ".references/srd-5.2.1/playing-the-game.md#Initiative",
+        ".references/srd-5.2.1/playing-the-game.md#Reactions"
       ],
       "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
     },
@@ -20514,6 +20523,12 @@
       "obligationIds": ["BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Random turns of a Wizard, a rival with a readied cone, a target and two familiars. A familiar drops after a Fire Bolt has hit and before its damage, in its own move, or as its turn ends: the hit still deals its damage, the action stays spent, and the next creature in the order has its turn. Checked through the host transaction, also with the battle saved and restored at each pause.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-creature-leaves-mid-step.mbt.qnt",
+      "role": "mbt-fixture"
     },
     {
       "evidence": "Random turns of two casters, their steeds and a monster: castings from near and too far away, hits that kill a caster or a steed, also on a steed's own turn, checked against the summoning model through the acts that the battle offers.",
