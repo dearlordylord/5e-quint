@@ -73,7 +73,13 @@ describe("Direct-healing spell procedure admission", () => {
     ]);
   });
 
-  test.each(targetSelectionConstraintMutations)(
+  // Whether the caster must see its targets is a rule fact of every spell, so
+  // this reader represents that constraint (spell-sight-word-admission.test.ts).
+  test.each(
+    targetSelectionConstraintMutations.filter(
+      ([name]) => name !== "visibility",
+    ),
+  )(
     "rejects unrepresented direct-healing selection constraint %s at attachment path",
     (_name, selectionMutation) => {
       const base = spellRecord("cure_wounds");
