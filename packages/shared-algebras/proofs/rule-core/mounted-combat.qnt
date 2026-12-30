@@ -25,9 +25,9 @@
 // - .references/srd-5.2.1/spells.md, "Resilient Sphere": a sphere "encloses a
 //   Large or smaller creature", and "Nothing ... can pass through the barrier,
 //   in or out".
-// - .references/srd-5.2.1/spells.md, "Polymorph": "you transform the target into
-//   a Beast", whose game statistics "are replaced by the stat block of the chosen
-//   Beast".
+// - .references/srd-5.2.1/spells.md, "Polymorph": the target can "shape-shift
+//   into a Beast form", and its "game statistics are replaced by the stat block
+//   of the chosen Beast".
 // - .references/srd-5.2.1/spells.md, "Blink": the caster rolls "at the end of
 //   each of your turns", and may "vanish" until "the start of your next turn".
 //
