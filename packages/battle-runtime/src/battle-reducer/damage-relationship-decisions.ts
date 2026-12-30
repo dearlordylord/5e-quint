@@ -345,6 +345,61 @@ type ReceiptAdmission =
       readonly decisions: BattleDamageRelationshipDecisions | undefined;
     };
 
+const scopedRelationshipHoleId = (
+  event: BattleHoleId,
+  targetId: CombatantId,
+): BattleHoleId =>
+  holeId(`${relationshipHoleId(event)}:${JSON.stringify(targetId)}`);
+
+const damageConsequenceAddressesTarget = (
+  fill: BattleFill,
+  event: BattleHoleId,
+  targetId: CombatantId,
+): boolean =>
+  String(fill.holeId).startsWith(
+    fill.kind === "attackDamageDisposition"
+      ? sharedDamageDispositionTargetPrefix(event, targetId)
+      : receiptTargetPrefix(event, targetId),
+  );
+
+/** What one creature's damage asks, in this order. */
+const DAMAGE_QUESTION_ORDER: readonly BattleFill["kind"][] = [
+  "attackDamageDisposition",
+  "damageRelationshipDecisions",
+  "temporaryHitPointChoice",
+];
+
+/**
+ * The answers that a sequence, which waits at one creature's question, hasn't
+ * read. `openKind` is null if the creature's own question comes before all of
+ * those that the sequence asks.
+ */
+export function unreadDamageRelationshipFills(input: {
+  readonly fills: readonly BattleFill[];
+  readonly damageEventHoleId: BattleHoleId;
+  readonly settledTargetIds: readonly CombatantId[];
+  readonly openTargetId: CombatantId;
+  readonly openKind: BattleFill["kind"] | null;
+}): readonly BattleFill[] {
+  const { damageEventHoleId, openKind } = input;
+  const addresses = (fill: BattleFill, targetId: CombatantId): boolean =>
+    fill.kind === "damageRelationshipDecisions"
+      ? fill.holeId === scopedRelationshipHoleId(damageEventHoleId, targetId)
+      : damageConsequenceAddressesTarget(fill, damageEventHoleId, targetId);
+  const readKinds =
+    openKind === null
+      ? []
+      : DAMAGE_QUESTION_ORDER.slice(
+          0,
+          DAMAGE_QUESTION_ORDER.indexOf(openKind) + 1,
+        );
+  return input.fills.filter(
+    (fill) =>
+      !input.settledTargetIds.some((id) => addresses(fill, id)) &&
+      !(readKinds.includes(fill.kind) && addresses(fill, input.openTargetId)),
+  );
+}
+
 function parseDamageOccurrenceAnswers(
   input: DamageRelationshipApplicationInput,
 ) {
@@ -357,17 +412,11 @@ function parseDamageOccurrenceAnswers(
   const keyForTarget = (id: CombatantId) =>
     input.scope === undefined
       ? relationshipHoleId(damageEventHoleId)
-      : holeId(
-          `${relationshipHoleId(damageEventHoleId)}:${JSON.stringify(id)}`,
-        );
+      : scopedRelationshipHoleId(damageEventHoleId, id);
   const addressesTarget = (fill: BattleFill, id: CombatantId): boolean =>
     fill.kind === "damageRelationshipDecisions"
       ? fill.holeId === keyForTarget(id)
-      : String(fill.holeId).startsWith(
-          fill.kind === "attackDamageDisposition"
-            ? sharedDamageDispositionTargetPrefix(damageEventHoleId, id)
-            : receiptTargetPrefix(damageEventHoleId, id),
-        );
+      : damageConsequenceAddressesTarget(fill, damageEventHoleId, id);
   if (
     eventFills.some(
       (fill) => !targetIds.some((id) => addressesTarget(fill, id)),
