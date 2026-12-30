@@ -497,6 +497,20 @@ function markFixedCostMovementReplacementUsed(
   actorId: CombatantId,
   consumedEffect: FixedCostMovementReplacementEffect,
 ): BattleState {
+  return stateWithFixedCostMovementReplacementUse(
+    state,
+    actorId,
+    spellActiveEffectExecutionRef(consumedEffect),
+    true,
+  );
+}
+
+function stateWithFixedCostMovementReplacementUse(
+  state: BattleState,
+  actorId: CombatantId,
+  effectRef: ReturnType<typeof spellActiveEffectExecutionRef>,
+  usedThisTurn: boolean,
+): BattleState {
   const actor = state.combatants.get(actorId);
   /* v8 ignore start -- @preserve -- The subject is admitted from the same combatant map that supplied the consumed Jump effect. */
   if (actor === undefined) {
@@ -505,9 +519,8 @@ function markFixedCostMovementReplacementUsed(
   /* v8 ignore stop -- @preserve */
   const activeEffects = actor.activeEffects.map((effect) =>
     effect.kind === "fixedCostMovementReplacement" &&
-    spellActiveEffectExecutionRef(effect) ===
-      spellActiveEffectExecutionRef(consumedEffect)
-      ? { ...effect, usedThisTurn: true }
+    spellActiveEffectExecutionRef(effect) === effectRef
+      ? { ...effect, usedThisTurn }
       : effect,
   );
   return {
@@ -517,6 +530,26 @@ function markFixedCostMovementReplacementUsed(
       activeEffects,
     }),
   };
+}
+
+/**
+ * The battle where a Reaction canceled the declared movement: the creature
+ * stays and spends none of it (ASSUMPTIONS A160). A canceled jump of the Jump
+ * spell isn't the one that the turn allows.
+ */
+export function stateAfterCanceledMovement(
+  state: BattleState,
+  subject: BattleSubject,
+): BattleState {
+  return subject.tag === "runtimeCommand" &&
+    subject.command === "fixedCostMovementReplacement"
+    ? stateWithFixedCostMovementReplacementUse(
+        state,
+        subject.actorId,
+        subject.effectRef,
+        false,
+      )
+    : state;
 }
 
 function resolveStandFromProneCommand(

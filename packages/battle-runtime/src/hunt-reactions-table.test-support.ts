@@ -208,6 +208,10 @@ export function huntTable(
   let session = initial;
   let transaction: Transaction = null;
   let frontier: Needs["resolution"]["envelope"]["frontier"] | null = null;
+  let moves: readonly {
+    readonly moverId: CombatantId;
+    readonly feet: number;
+  }[] = [];
   const log: string[] = [];
 
   const choiceName = (choice: BattleInterruptProcedureChoice) =>
@@ -238,6 +242,12 @@ export function huntTable(
       session = result.session;
       transaction = null;
       frontier = null;
+      moves = (result.resolution.movements ?? []).map(
+        ({ moverId, movementCostFeet }) => ({
+          moverId,
+          feet: Number(movementCostFeet),
+        }),
+      );
     } else {
       session = result.resolution.session;
       transaction = result.transaction;
@@ -641,6 +651,8 @@ export function huntTable(
     },
     /** The answer to a movement question that is already asked. */
     go,
+    /** The movements that the last finished act tells the table of. */
+    moves: () => moves,
     feetSpent: (id: CombatantId) =>
       Number(session.state.combatants.get(id)?.movementSpentFeet),
   };
