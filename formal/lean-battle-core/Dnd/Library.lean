@@ -1642,23 +1642,295 @@ private theorem unwindTurn_keeps (hk : Keeps A I) (hu : Reacts rs A) (hp : Pendi
     exact unwind_keeps hk hu hp' (hj.grows hg.length) h₁
   · exact ⟨h₁, h₂⟩
 
+namespace LibraryStable
+
+private def Teams (s t : State) : Prop := ∀ x, s.teamAlive x = true → t.teamAlive x = true
+
+private theorem Teams.refl (s : State) : Teams s s := fun _ h => h
+
+private theorem Teams.trans {s t u : State} (h : Teams s t) (k : Teams t u) : Teams s u :=
+  fun x hx => k x (h x hx)
+
+private theorem Teams.undecided {s t : State} (h : Teams s t) (ho : s.outcome? = none) :
+    t.outcome? = none := by
+  obtain ⟨hp,hf⟩ := State.outcome?_eq_none.mp ho
+  exact State.outcome?_eq_none.mpr ⟨h _ hp,h _ hf⟩
+
+private theorem update_teams (s : State) (id : CreatureId) (f : Creature → Creature)
+    (ht : ∀ c, (f c).team = c.team) (hl : ∀ c, (f c).life = c.life) :
+    Teams s (s.updateCreature id f) := by
+  intro x hx
+  rw [State.teamAlive_updateCreature (fun c _ => by rw [ht,hl])]
+  exact hx
+
+private theorem join_teams (s : State) (c : Creature) : Teams s (s.join c) := by
+  intro x hx
+  simp only [State.teamAlive,State.join,List.any_append,Bool.or_eq_true] at *
+  exact .inl hx
+
+private theorem exec_teams (rs : RuleSet) (s : State) (ctx : Ctx) (i : Instr) : Teams s (exec rs s ctx i) := by
+  unfold exec
+  split
+  · exact .refl s
+  · dsimp only
+    split <;> first
+      | exact (s.giveEffect_shifts ..).teams
+      | exact (s.updateCreature_same _ fun _ => by rfl).shifts.teams
+      | exact (s.updateCreature_same _ (Creature.exchange_same _ _ _ _ _)).shifts.teams
+      | exact (s.lapse_shifts _).teams
+      | exact (s.dismiss_shifts ..).teams
+      | exact .refl s
+      | (rcases s.reshape_cases ctx.source ‹_› with h | h <;> rw [h]
+         · exact .refl s
+         · exact update_teams _ _ _ (fun c => by unfold Creature.transform; split <;> rfl)
+             (fun c => (c.own_transform _).2))
+      | exact update_teams _ _ _ (fun c => (Creature.Fades.revert c).team)
+          (fun c => c.own_revert.2)
+      | (unfold State.summon; repeat' split
+         all_goals first | exact join_teams _ _ | exact .refl s)
+
+private theorem runAuto_teams (rs : RuleSet) (ctx : Ctx) (todo : List Instr) (s : State) :
+    Teams s (runAuto rs ctx todo s).1 := by
+  induction todo generalizing ctx s with
+  | nil => exact .refl s
+  | cons i is ih =>
+    unfold runAuto
+    split
+    · exact .refl s
+    · exact (exec_teams rs s ctx i).trans (ih (ctx.skip i) (exec rs s ctx i))
+
+private theorem unwindWith_teams {rs : RuleSet} {inner : State → State}
+    (hin : ∀ s, Teams s (inner s)) (fs : List Frame) (s : State) :
+    Teams s (unwindWith rs inner fs s) := by
+  induction fs generalizing s with
+  | nil => exact .refl s
+  | cons f fs ih =>
+    cases f with
+    | offer | volley | window =>
+      unfold unwindWith; split
+      · exact .refl s
+      · exact ih s
+    | proc ctx todo =>
+      have hr := runAuto_teams rs ctx todo s
+      unfold unwindWith; split <;> rename_i heq <;> rw [heq] at hr
+      · exact hr.trans (ih _)
+      · split <;> exact hr
+    | cast a spec ts facts =>
+      have h := (perform_grows (rs := rs) s a spec ts facts).shifts.teams
+      have hm := (show Teams s (perform rs s a spec ts facts) from h).trans (hin _)
+      unfold unwindWith; dsimp only; split
+      · exact hm.trans (ih _)
+      · exact hm
+
+private theorem unwind_teams (rs : RuleSet) (fs : List Frame) (s : State) :
+    Teams s (unwind rs fs s) :=
+  unwindWith_teams (rs := rs) (inner := unwindBody rs) (fun s =>
+    unwindWith_teams (rs := rs) (inner := fun t => {t with stack := []})
+      (fun _ _ h => h) s.stack s) fs s
+
+private theorem unwindTurn_teams (rs : RuleSet) (s : State) : Teams s (unwindTurn rs s) := by
+  have h := unwind_teams rs s.stack s
+  unfold unwindTurn
+  dsimp only
+  split
+  · let m := unwind rs s.stack s
+    let e := endTurn rs m m.heard
+    have he : Teams m e := fun _ hx => hx
+    exact h.trans (he.trans (unwind_teams rs e.stack e))
+  · exact h
+
+private structure Walk (s t : State) : Prop where
+  order : s.order.Sublist t.order
+  length : s.roster.length ≤ t.roster.length
+  teams : Teams s t
+  creature : ∀ {j c}, s.creature? j = some c → ∃ d, t.creature? j = some d ∧
+    (c.life ≠ .alive → d.life ≠ .alive)
+  clock : s.round < t.round ∨ (s.round = t.round ∧ s.turn ≤ t.turn)
+
+private theorem Walk.refl (s : State) : Walk s s :=
+  ⟨.refl _,Nat.le_refl _,.refl _,(State.Grows.refl s).creature,.inr ⟨rfl,Nat.le_refl _⟩⟩
+
+private theorem Walk.trans {s t u : State} (h : Walk s t) (k : Walk t u) : Walk s u where
+  order := h.order.trans k.order
+  length := Nat.le_trans h.length k.length
+  teams := h.teams.trans k.teams
+  creature hc := by
+    obtain ⟨d,hd,hcd⟩ := h.creature hc
+    obtain ⟨e,he,hde⟩ := k.creature hd
+    exact ⟨e,he,fun hl => hde (hcd hl)⟩
+  clock := by have := h.clock; have := k.clock; omega
+
+private theorem Walk.ofGrows {s t : State} (h : s.Grows t) (ht : Teams s t) : Walk s t :=
+  ⟨h.order,h.length,ht,h.creature,.inr ⟨h.round.symm,by have hh := h.turn; omega⟩⟩
+
+private theorem Walk.ofSameBody {s t : State} (h : s.SameBody t) : Walk s t :=
+  .ofGrows h.shifts.grows h.shifts.teams
+
+private theorem Walk.terminal {s t : State} (h : Walk s t) (w : Team) :
+    Walk s (StablePublic.terminal t w) :=
+  ⟨h.order,h.length,h.teams,h.creature,h.clock⟩
+
+private theorem select_walk (s : State) (p : Nat) : Walk s (StablePublic.select s p) := by
+  refine ⟨.refl _,Nat.le_refl _,.refl _,?_,?_⟩
+  · intro j c hc; exact ⟨c,hc,id⟩
+  · have := StablePublic.select_later s p
+    omega
+
+private theorem enter_walk (rs : RuleSet) (s : State) : Walk s (StablePublic.enter rs s) :=
+  (Walk.ofSameBody (StablePublic.begin_same s)).trans
+    (Walk.ofGrows (unwind_grows _ _) (unwind_teams rs _ _))
+
+private theorem endEffects_walk (rs : RuleSet) (s : State) : Walk s (StablePublic.endEffects rs s) := by
+  let e := endTurn rs s s.heard
+  have he : s.Grows e :=
+    let k := State.Grows.refl s; ⟨k.order,k.turn,k.round,k.length,k.creature⟩
+  exact (Walk.ofGrows he (fun _ h => h)).trans
+    (Walk.ofGrows (unwind_grows _ _) (unwind_teams rs _ _))
+
+private theorem strict_after {s t u : State} (h : s.TurnBefore t) (k : Walk t u) : s.TurnBefore u := by
+  have hc := k.clock
+  unfold State.TurnBefore at *
+  omega
+
+private theorem visit_walk (rs : RuleSet) (s : State) (p : Nat) :
+    match StablePublic.visit rs s p with
+    | .quiet t | .stopped _ t => Walk s t ∧
+      (s.outcome? = none → p < s.order.length → s.TurnBefore t) := by
+  have hb := select_walk s p
+  have hm := hb.trans (enter_walk rs _)
+  have he := hm.trans (endEffects_walk rs _)
+  have hd := (hb.trans (Walk.ofSameBody (StablePublic.begin_same _))).trans
+    (Walk.ofSameBody (StablePublic.endBoundary_same _))
+  have hstrict : s.TurnBefore (StablePublic.select s p) := StablePublic.select_later s p
+  have hmstrict := strict_after hstrict (enter_walk rs (StablePublic.select s p))
+  have hestrict := strict_after hmstrict
+    (endEffects_walk rs (StablePublic.enter rs (StablePublic.select s p)))
+  have hdstrict := strict_after (strict_after hstrict
+    (Walk.ofSameBody (StablePublic.begin_same (StablePublic.select s p))))
+    (Walk.ofSameBody (StablePublic.endBoundary_same _))
+  cases ho : s.outcome? with
+  | some w =>
+    simp only [StablePublic.visit,ho]
+    exact ⟨(Walk.refl s).terminal w,fun h _ => by cases h⟩
+  | none =>
+    by_cases hp : p < s.order.length
+    · simp only [StablePublic.visit,ho,hp,↓reduceIte]
+      by_cases hdead : (StablePublic.select s p).lifeOf ((StablePublic.select s p).actorId?.getD 0) = .dead
+      · simp only [hdead,↓reduceIte]
+        exact ⟨hd,fun _ _ => hdstrict⟩
+      · simp only [hdead,↓reduceIte]
+        by_cases hord : ((StablePublic.enter rs (StablePublic.select s p)).order != s.order) = true
+        · simp only [hord,↓reduceIte]
+          exact ⟨hm,fun _ _ => hmstrict⟩
+        · simp only [hord]
+          cases hout : (StablePublic.enter rs (StablePublic.select s p)).outcome? with
+          | some w => exact ⟨hm.terminal w,fun _ _ => hmstrict⟩
+          | none =>
+            by_cases hstack : ((StablePublic.enter rs (StablePublic.select s p)).stack != []) = true
+            · simp only [hstack,↓reduceIte]
+              exact ⟨hm,fun _ _ => hmstrict⟩
+            · simp only [hstack]
+              by_cases hlive : (StablePublic.enter rs (StablePublic.select s p)).aliveAt
+                  (StablePublic.enter rs (StablePublic.select s p)).turn = true
+              · simp only [hlive,↓reduceIte]
+                exact ⟨hm,fun _ _ => hmstrict⟩
+              · simp only [hlive]
+                by_cases heord : ((StablePublic.endEffects rs (StablePublic.enter rs
+                    (StablePublic.select s p))).order != s.order) = true
+                · simp only [heord,↓reduceIte]
+                  exact ⟨he,fun _ _ => hestrict⟩
+                · simp only [heord]
+                  cases heout : (StablePublic.endEffects rs (StablePublic.enter rs
+                      (StablePublic.select s p))).outcome? with
+                  | some w => exact ⟨he.terminal w,fun _ _ => hestrict⟩
+                  | none =>
+                    by_cases hestack : ((StablePublic.endEffects rs (StablePublic.enter rs
+                        (StablePublic.select s p))).stack != []) = true
+                    · simp only [hestack,↓reduceIte]
+                      exact ⟨he,fun _ _ => hestrict⟩
+                    · simp only [hestack]
+                      exact ⟨he.trans (Walk.ofSameBody (StablePublic.endBoundary_same _)),
+                        fun _ _ => hestrict⟩
+    · simp only [StablePublic.visit,ho,hp,↓reduceIte]
+      exact ⟨.refl s,fun _ h => False.elim h⟩
+
+private theorem scan_walk (rs : RuleSet) (ps : List Nat) (s : State) :
+    Walk s (StablePublic.scan rs ps s).state := by
+  induction ps generalizing s with
+  | nil =>
+    unfold StablePublic.scan
+    split
+    · exact (Walk.refl s).terminal _
+    · exact .refl s
+  | cons p ps ih =>
+    have hv := visit_walk rs s p
+    cases he : StablePublic.visit rs s p with
+    | stopped why t =>
+      simp only [he] at hv
+      simpa only [StablePublic.scan,he] using hv.1
+    | quiet t =>
+      simp only [he] at hv
+      simpa only [StablePublic.scan,he] using hv.1.trans (ih t)
+
+private theorem advance_walk (rs : RuleSet) (s : State) : Walk s (StablePublic.advance rs s).state := by
+  unfold StablePublic.advance
+  split
+  · exact (Walk.ofSameBody (StablePublic.endBoundary_same s)).trans (scan_walk rs _ _)
+  · exact .refl s
+
+private theorem advance_strict (rs : RuleSet) {s : State} (horder : s.order ≠ []) (ho : s.outcome? = none)
+    (hs : s.stack = []) (he : s.ending = true) (hw : s.winner = none) :
+    s.TurnBefore (StablePublic.advance rs s).state := by
+  have hn : StablePublic.itinerary s ≠ [] := by
+    intro hz
+    have hl := StablePublic.itinerary_length s
+    rw [hz] at hl
+    exact horder (List.eq_nil_of_length_eq_zero hl.symm)
+  obtain ⟨p,ps,hps⟩ := List.exists_cons_of_ne_nil hn
+  have hp : p < s.order.length := (StablePublic.itinerary_complete s p).mp (by rw [hps]; simp)
+  have hboundary := StablePublic.endBoundary_same s
+  have hout : (StablePublic.endBoundary s).outcome? = none := hboundary.outcome?.trans ho
+  have hv := visit_walk rs (StablePublic.endBoundary s) p
+  unfold StablePublic.advance
+  simp only [hs,he,hw,and_self,↓reduceIte,hps]
+  cases hvisit : StablePublic.visit rs (StablePublic.endBoundary s) p with
+  | stopped why t =>
+    simp only [hvisit] at hv
+    have ht := hv.2 hout hp
+    rw [StablePublic.scan,hvisit]
+    simpa only [State.TurnBefore,StablePublic.endBoundary,State.mapEffects] using ht
+  | quiet t =>
+    simp only [hvisit] at hv
+    have ht := strict_after (hv.2 hout hp) (scan_walk rs ps t)
+    rw [StablePublic.scan,hvisit]
+    simpa only [State.TurnBefore,StablePublic.endBoundary,State.mapEffects] using ht
+
+
+end LibraryStable
+
 /-- `I` holds again at the next Hole, or it held when the turn passed. -/
 private def Kept (rs : RuleSet) (A : CreatureId → Op → Prop) (I : Creature → Prop) (j : CreatureId)
     (s s' : State) : Prop :=
   (At j I s' ∧ Pending rs A s') ∨
-    ∃ u : State, s' = nextTurn rs u ∧ At j I u ∧ s.SameTurn u ∧ s.order.Sublist u.order ∧
-      s.roster.length ≤ u.roster.length
+    ∃ u : State, s' = (StablePublic.advance rs u).state ∧ (At j I u ∧ Pending rs A u) ∧ s.SameTurn u ∧ s.order.Sublist u.order ∧
+      s.roster.length ≤ u.roster.length ∧ u.outcome? = none
 
 private theorem settle_keeps (hk : Keeps A I) (hu : Reacts rs A) (hp : Pending rs A s) (hj : Settled A I j s)
     (h : At j I s) :
     Kept rs A I j s (settle rs s) := by
-  unfold settle
-  split
-  · exact .inl ⟨h, .of_idle rfl⟩
-  · obtain ⟨h₁, h₂⟩ := unwindTurn_keeps hk hu hp hj h
-    dsimp only; split
-    · have hu := unwindTurn_grows (rs := rs) s
-      exact .inr ⟨_, rfl, h₁, ⟨hu.round, hu.turn⟩, hu.order, hu.length⟩
+  cases ho : s.outcome? with
+  | some w =>
+    simp only [settle, ho]
+    exact .inl ⟨h, .of_idle rfl⟩
+  | none =>
+    simp only [settle, ho]
+    obtain ⟨h₁, h₂⟩ := unwindTurn_keeps hk hu hp hj h
+    split
+    · have hg := unwindTurn_grows (rs := rs) s
+      have ht := LibraryStable.unwindTurn_teams rs s
+      have hout := State.outcome?_eq_none.mp ho
+      exact .inr ⟨_, rfl, ⟨h₁, h₂⟩, ⟨hg.round, hg.turn⟩, hg.order, hg.length,
+        State.outcome?_eq_none.mpr ⟨ht _ hout.1, ht _ hout.2⟩⟩
     · exact .inl ⟨h₁, h₂⟩
 
 private theorem startFrames_pending (hu : Reacts rs A) {f : Frame} (hf : f ∈ startFrames rs s)
@@ -1668,6 +1940,132 @@ private theorem startFrames_pending (hu : Reacts rs A) {f : Frame} (hf : f ∈ s
     exact spawn_pending hu hf u
   · intro g hg; cases List.mem_singleton.mp hg
     intro i hi; cases List.mem_singleton.mp hi; exact hd _ _ hop
+
+private theorem advance_invariant (rs : RuleSet) {P : State → Prop}
+    (hbegin : ∀ s p, P s → P (StablePublic.begin (StablePublic.select s p)))
+    (henter : ∀ s p, P s → P (StablePublic.enter rs (StablePublic.select s p)))
+    (hend : ∀ s, P s → P (StablePublic.endEffects rs s))
+    (hboundary : ∀ s, P s → P (StablePublic.endBoundary s))
+    (hterminal : ∀ s w, P s → P (StablePublic.terminal s w))
+    {s : State} (h : P s) : P (StablePublic.advance rs s).state := by
+  have visit : ∀ s p, P s → match StablePublic.visit rs s p with
+      | .quiet t | .stopped _ t => P t := by
+    intro s p h
+    have hm := henter s p h
+    have he := hend _ hm
+    have hd := hboundary _ (hbegin s p h)
+    have hf := hboundary _ he
+    cases ho : s.outcome? with
+    | some w => simpa only [StablePublic.visit, ho] using hterminal s _ h
+    | none =>
+      by_cases hp : p < s.order.length
+      · simp only [StablePublic.visit, ho, hp, ↓reduceIte]
+        by_cases hdead : (StablePublic.select s p).lifeOf ((StablePublic.select s p).actorId?.getD 0) = .dead
+        · simpa only [hdead, ↓reduceIte] using hd
+        · simp only [hdead, ↓reduceIte]
+          by_cases hord : ((StablePublic.enter rs (StablePublic.select s p)).order != s.order) = true
+          · simpa only [hord, ↓reduceIte] using hm
+          · simp only [hord, Bool.false_eq_true, ↓reduceIte]
+            cases hout : (StablePublic.enter rs (StablePublic.select s p)).outcome? with
+            | some w => exact hterminal _ _ hm
+            | none =>
+              by_cases hstack : ((StablePublic.enter rs (StablePublic.select s p)).stack != []) = true
+              · simpa only [hstack, ↓reduceIte] using hm
+              · simp only [hstack, Bool.false_eq_true, ↓reduceIte]
+                by_cases hlive : (StablePublic.enter rs (StablePublic.select s p)).aliveAt
+                    (StablePublic.enter rs (StablePublic.select s p)).turn = true
+                · simpa only [hlive, ↓reduceIte] using hm
+                · simp only [hlive, Bool.false_eq_true, ↓reduceIte]
+                  by_cases heord : ((StablePublic.endEffects rs (StablePublic.enter rs
+                      (StablePublic.select s p))).order != s.order) = true
+                  · simpa only [heord, ↓reduceIte] using he
+                  · simp only [heord, Bool.false_eq_true, ↓reduceIte]
+                    cases heout : (StablePublic.endEffects rs (StablePublic.enter rs
+                        (StablePublic.select s p))).outcome? with
+                    | some w => exact hterminal _ _ he
+                    | none =>
+                      by_cases hestack : ((StablePublic.endEffects rs (StablePublic.enter rs
+                          (StablePublic.select s p))).stack != []) = true
+                      · simpa only [hestack, ↓reduceIte] using he
+                      · simpa only [hestack, Bool.false_eq_true, ↓reduceIte] using hf
+      · simpa only [StablePublic.visit, ho, hp, ↓reduceIte] using h
+  have scan : ∀ ps s, P s → P (StablePublic.scan rs ps s).state := by
+    intro ps
+    induction ps with
+    | nil => intro s h; unfold StablePublic.scan; split
+             · exact hterminal _ _ h
+             · exact h
+    | cons p ps ih =>
+      intro s h
+      have hv := visit s p h
+      cases he : StablePublic.visit rs s p with
+      | quiet t => simpa only [StablePublic.scan, he] using ih t (by simpa only [he] using hv)
+      | stopped why t => simpa only [StablePublic.scan, he] using hv
+  unfold StablePublic.advance
+  split
+  · exact scan _ _ (hboundary _ h)
+  · exact h
+
+private theorem phaseFrames_pending (hu : Reacts rs A) {f : Frame}
+    (hf : f ∈ StablePublic.phaseFrames rs s) (hd : ∀ x op, op.due = true → A x op)
+    (u : State) : Pending rs A { u with stack := [f] } := by
+  rcases StablePublic.mem_phaseFrames hf with hf | ⟨a, op, _, _, rfl, hop⟩
+  · obtain ⟨ctx, hf⟩ := mem_turnFrames hf
+    exact spawn_pending hu hf u
+  · intro g hg; cases List.mem_singleton.mp hg
+    intro i hi; cases List.mem_singleton.mp hi; exact hd _ _ hop
+
+private theorem advance_keeps (hk : Keeps A I) (hu : Reacts rs A)
+    (hb : ∀ s, At j I s → At j I (StablePublic.begin s))
+    (he : ∀ s, At j I s → At j I (StablePublic.endBoundary s))
+    (hj : Settled A I j s) (h : At j I s) (hp : Pending rs A s) :
+    At j I (StablePublic.advance rs s).state ∧ Pending rs A (StablePublic.advance rs s).state := by
+  have key : At j I (StablePublic.advance rs s).state ∧
+      Pending rs A (StablePublic.advance rs s).state ∧ Settled A I j (StablePublic.advance rs s).state := by
+    apply advance_invariant (P := fun s => At j I s ∧ Pending rs A s ∧ Settled A I j s) rs
+    · intro s p h
+      exact ⟨hb (StablePublic.select s p) h.1, h.2.1,
+        h.2.2.grows (Nat.le_of_eq (StablePublic.begin_same (StablePublic.select s p)).length.symm)⟩
+    · intro s p h
+      have h' := hb (StablePublic.select s p) h.1
+      have hj' := h.2.2.grows (Nat.le_of_eq (StablePublic.begin_same (StablePublic.select s p)).length.symm)
+      let b := StablePublic.begin (StablePublic.select s p)
+      have hp' : Pending rs A { b with stack := StablePublic.phaseFrames rs b } := by
+        intro f hf
+        exact phaseFrames_pending (s := b) hu hf hk.due b f (by simp)
+      have hu' := unwind_keeps (s := b) (fs := StablePublic.phaseFrames rs b) hk hu hp' hj' h'
+      exact ⟨hu'.1, hu'.2,
+        hj'.grows (unwind_grows (rs := rs) (StablePublic.phaseFrames rs b) b).length⟩
+    · intro s h
+      have hp' : Pending rs A (endTurn rs s s.heard) := by
+        intro f hf
+        rcases List.mem_append.mp hf with hf | hf
+        · obtain ⟨ctx, hf⟩ := mem_turnFrames hf
+          exact spawn_pending hu hf s f (by simp)
+        · obtain ⟨r, _, rfl, _⟩ := mem_windows.mp hf; trivial
+      have hu' := unwind_keeps (s := endTurn rs s s.heard) hk hu hp' h.2.2 h.1
+      exact ⟨hu'.1, hu'.2, h.2.2.grows
+        (unwind_grows (rs := rs) (endTurn rs s s.heard).stack (endTurn rs s s.heard)).length⟩
+    · intro s h
+      exact ⟨he s h.1, h.2.1, h.2.2.grows (Nat.le_of_eq (StablePublic.endBoundary_same s).length.symm)⟩
+    · intro s w h
+      exact ⟨h.1, .of_idle rfl, h.2.2⟩
+    · exact ⟨h, hp, hj⟩
+  exact ⟨key.1, key.2.1⟩
+
+private theorem at_body (hb : ∀ {c d : Creature}, c.SameBody d → I c → I d)
+    {s t : State} (ht : s.SameBody t) (h : At j I s) : At j I t := by
+  intro d hd
+  obtain ⟨c, hc, hcd⟩ := State.creature_back ht.length ht.creature hd
+  exact hb hcd (h c hc)
+
+private theorem begin_creature? (s : State) (j : CreatureId) :
+    (StablePublic.begin s).creature? j = (s.creature? j).map fun c =>
+      let d := { c with effects := tickAll (s.actorId?.toList.map (·, Boundary.starts)) c.effects }
+      let e := if j ∈ s.actorId?.toList then d.refreshBudget else d
+      { e with marks := e.marks.filter (fun m => m.scope.outlasts (j ∈ s.actorId?.toList)), budget := e.renewed } := by
+  simp only [StablePublic.begin, State.wipe_creature?, State.refresh_creature?, State.mapEffects_creature?, Option.map_map]
+  congr 1
 
 private theorem nextTurn_keeps (hk : Keeps A I) (hu : Reacts rs A) {u : State}
     (hj : Settled A I j u) (h : At j I u.passTurn) : At j I (nextTurn rs u) ∧ Pending rs A (nextTurn rs u) :=
@@ -1681,8 +2079,8 @@ private theorem step_kept (hk : Keeps A I) (hu : Reacts rs A) {i : Input} (hr : 
       Pending rs A m → At j I m → Kept rs A I j s (settle rs m) := by
     intro m ht ho hp h
     refine (settle_keeps hk hu hp (hj.grows (Nat.le_of_eq ho.2.symm)) h).imp id ?_
-    rintro ⟨u, he, h₁, h₂, h₃, h₄⟩
-    exact ⟨u, he, h₁, ⟨h₂.1.trans ht.1, h₂.2.trans ht.2⟩, ho.1 ▸ h₃, ho.2 ▸ h₄⟩
+    rintro ⟨u, he, h₁, h₂, h₃, h₄, h₅⟩
+    exact ⟨u, he, h₁, ⟨h₂.1.trans ht.1, h₂.2.trans ht.2⟩, ho.1 ▸ h₃, ho.2 ▸ h₄, h₅⟩
   obtain ⟨live, hw, _, ha⟩ := hr.accepted hs
   cases ha with
   | endTurn hole =>
@@ -1782,14 +2180,24 @@ theorem step_keeps (hk : Keeps A I) (hu : Reacts rs A) {i : Input} (hr : s.Ready
     (hq : ∀ m n c, I c → I (Creature.recover m n c) := by
       intro m n c h; first | exact True.intro | (unfold Creature.recover; split <;> exact h)) :
     At j I s' ∧ Pending rs A s' := by
-  rcases step_kept hk hu hr hs hst hp hj h (fun _ _ _ _ _ _ _ _ _ => hq _ _) with h | ⟨u, rfl, h₁, h₂, _, hl⟩
+  rcases step_kept hk hu hr hs hst hp hj h (fun _ _ _ _ _ _ _ _ _ => hq _ _) with
+      h | ⟨u, rfl, h₁, h₂, ho, _, hout⟩
   · exact h
-  · refine nextTurn_keeps hk hu (hj.grows hl) ?_
-    have hn := unwind_grows (rs := rs) (startFrames rs u.passTurn) u.passTurn
-    rcases passTurn_moves u with he | hb
-    · rwa [he]
-    · have := hn.round; have := hn.turn
-      unfold State.SameTurn State.TurnBefore nextTurn at *; omega
+  · unfold StablePublic.advance
+    split
+    · rename_i he
+      have hn : u.order ≠ [] := by
+        intro hempty
+        have hlen := ho.length_le
+        have hpos := hr.wf.turn_lt
+        simp only [hempty, List.length_nil] at hlen
+        omega
+      have hb := LibraryStable.advance_strict rs hn hout he.1 he.2.1 he.2.2
+      have hc := h₂
+      unfold State.SameTurn State.TurnBefore at *
+      simp only [StablePublic.advance, he] at hb hsame
+      omega
+    · exact h₁
 
 theorem At.paid (hk : Keeps A I) (h : At j I s) (i : Input) : At j I (s.paid rs i) := by
   unfold State.paid; repeat' split
@@ -1831,11 +2239,12 @@ theorem run_lasts (hrs : rs.WF) {A : CreatureId → Op → Prop} {I : Creature �
     have key : At j I u ∧ Pending rs A u := by
       rcases step_kept hk hu hr hu' (fun _ _ _ spec a _ hs _ i hi =>
         ha spec (List.mem_of_find?_eq_some hs) i hi a) hp hj (h.paid hk i)
-          (fun _ _ _ _ _ _ _ _ _ => hq _ _) with h | ⟨v, rfl, h₁, _, _, hl⟩
+          (fun _ _ _ _ _ _ _ _ _ => hq _ _) with h | ⟨v, rfl, h₁, _, _, hl, _⟩
       · exact h
-      · refine nextTurn_keeps hk hu (hj.grows hl) fun d hd => ?_
-        obtain ⟨c, hc, hcd⟩ := State.creature_back v.passTurn_length State.passTurn_creature hd
-        exact hb hcd (h₁ c hc)
+      · exact advance_keeps hk hu
+          (fun u h => at_body hb (StablePublic.begin_same u) h)
+          (fun u h => at_body hb (StablePublic.endBoundary_same u) h)
+          (hj.grows hl) h₁.1 h₁.2
     exact ih (step_ready hrs hr hu') hrun key.2 (hj.grows (step_evolves hrs hr hu').length) key.1
 
 /-- What waits on the stack stays within the operations `A`. -/
@@ -1901,17 +2310,21 @@ theorem spent_until_recharged {i : Input} (hr : s.Ready rs) (hs : step rs s i = 
         subst e
         have := hroll ctx g todo rest n hst hj.symm hi
         rw [hscope] at he; simp at he; omega
-      · exact hx) with h | ⟨u, rfl, h₁, _, _, hl⟩
+      · exact hx) with h | ⟨u, rfl, h₁, _, _, hl, _⟩
   · exact h.1
-  · refine (nextTurn_keeps (mark_keeps m) (fun _ _ _ _ _ => trivial)
-      (.inl (Nat.lt_of_lt_of_le (State.lt_of_creature hc) hl)) fun d hd => ?_).1
-    cases hn : u.nextTurn? with
-    | none => rw [show u.passTurn = u by simp [State.passTurn, hn]] at hd; exact h₁ d hd
-    | some p =>
-      rw [passTurn_creature? hn, Option.map_eq_some_iff] at hd
-      obtain ⟨x, hx, rfl⟩ := hd
-      refine List.mem_filter.mpr ⟨h₁ x hx, ?_⟩
-      unfold Mark.recharges at hscope; split at hscope <;> simp_all [MarkScope.outlasts]
+  · refine (advance_keeps (mark_keeps m) (fun _ _ _ _ _ => trivial) ?_ ?_
+      (.inl (Nat.lt_of_lt_of_le (State.lt_of_creature hc) hl)) h₁.1 h₁.2).1
+    · intro u h d hd
+      rw [begin_creature?, Option.map_eq_some_iff] at hd
+      obtain ⟨c, hc, rfl⟩ := hd
+      dsimp only
+      split <;> refine List.mem_filter.mpr ⟨h c hc, ?_⟩
+      all_goals unfold Mark.recharges at hscope; split at hscope <;> simp_all [MarkScope.outlasts]
+    · intro u h d hd
+      unfold StablePublic.endBoundary at hd
+      rw [State.mapEffects_creature?, Option.map_eq_some_iff] at hd
+      obtain ⟨c, hc, rfl⟩ := hd
+      exact h c hc
 
 /-! ### Limited uses -/
 
@@ -1979,16 +2392,20 @@ theorem uses_fall {i : Input} (hr : s.Ready rs) (hs : step rs s i = .ok s') {r :
   have hre : Reacts rs (NoFill r) := fun x hx i hi _ => hf.2 x hx i hi
   rcases step_kept hk hre hr hs (fun _ _ _ spec _ _ hspec _ i hi => hf.1 spec (List.mem_of_find?_eq_some hspec) i hi)
     hp (.inl hl) h (fun _ _ _ _ _ _ _ _ _ _ h => by
-      unfold Creature.recover; split <;> exact h) with h | ⟨u, rfl, h₁, _, _, hu⟩
+      unfold Creature.recover; split <;> exact h) with h | ⟨u, rfl, h₁, _, _, hu, _⟩
   · exact ⟨h.1 d hd, h.2⟩
-  · refine And.imp (· d hd) id (nextTurn_keeps hk hre (.inl (Nat.lt_of_lt_of_le hl hu)) fun x hx => ?_)
-    obtain ⟨y, hy, hxy⟩ := State.creature_back u.passTurn_length State.passTurn_creature hx
-    have : x.uses r = y.uses r := by
-      cases hn : u.nextTurn? with
-      | none => rw [show u.passTurn = u by simp [State.passTurn, hn]] at hx; cases hx.symm.trans hy; rfl
-      | some p =>
-        rw [passTurn_creature? hn, hy] at hx; cases hx; rfl
-    rw [this]; exact h₁ y hy
+  · refine And.imp (· d hd) id (advance_keeps hk hre ?_ ?_
+      (.inl (Nat.lt_of_lt_of_le hl hu)) h₁.1 h₁.2)
+    · intro u h x hx
+      rw [begin_creature?, Option.map_eq_some_iff] at hx
+      obtain ⟨y, hy, rfl⟩ := hx
+      dsimp only
+      split <;> exact h y hy
+    · intro u h x hx
+      unfold StablePublic.endBoundary at hx
+      rw [State.mapEffects_creature?, Option.map_eq_some_iff] at hx
+      obtain ⟨y, hy, rfl⟩ := hx
+      exact h y hy
 
 /-- An accepted command to use the action `id` by creature `j`. -/
 def State.commands (s : State) (j : CreatureId) (id : ActionId) : Input → Bool
@@ -2159,15 +2576,20 @@ theorem run_bears (hrs : rs.WF) {k : EffectKind} (hmem : k ∈ rs.known) (hend :
     obtain ⟨u, hu', hrun⟩ := run_cons_ok.mp hrun
     have key : At j (fun c => ∃ e ∈ c.effects, e.kind = k) u ∧ Pending rs (Spares rs k) u := by
       rcases step_kept hk hu hr hu' (fun _ _ _ spec a _ hs _ i hi => ha spec (List.mem_of_find?_eq_some hs) i hi a) hp (.inl hj)
-        (h.paid hk i) (fun _ _ _ _ _ _ _ _ _ _ h => by unfold Creature.recover; split <;> exact h) with h | ⟨v, rfl, h₁, _, _, hl⟩
+        (h.paid hk i) (fun _ _ _ _ _ _ _ _ _ _ h => by unfold Creature.recover; split <;> exact h) with h | ⟨v, rfl, h₁, _, _, hl, _⟩
       · exact h
-      · refine nextTurn_keeps hk hu (.inl (Nat.lt_of_lt_of_le hj hl)) fun d hd => ?_
-        cases hn : v.nextTurn? with
-        | none => rw [show v.passTurn = v by simp [State.passTurn, hn]] at hd; exact h₁ d hd
-        | some p =>
-          rw [passTurn_creature? hn, Option.map_eq_some_iff] at hd
+      · refine advance_keeps hk hu ?_ ?_ (.inl (Nat.lt_of_lt_of_le hj hl)) h₁.1 h₁.2
+        · intro u h d hd
+          rw [begin_creature?, Option.map_eq_some_iff] at hd
           obtain ⟨c, hc, rfl⟩ := hd
-          obtain ⟨e, he, hek⟩ := h₁ c hc
+          obtain ⟨e, he, hek⟩ := h c hc
+          dsimp only
+          split <;> exact ⟨e, tickAll_never he (hek ▸ hx), hek⟩
+        · intro u h d hd
+          unfold StablePublic.endBoundary at hd
+          rw [State.mapEffects_creature?, Option.map_eq_some_iff] at hd
+          obtain ⟨c, hc, rfl⟩ := hd
+          obtain ⟨e, he, hek⟩ := h c hc
           exact ⟨e, tickAll_never he (hek ▸ hx), hek⟩
     exact ih (step_ready hrs hr hu') hrun key.2 (Nat.lt_of_lt_of_le hj (step_evolves hrs hr hu').length) key.1
 
@@ -2270,6 +2692,116 @@ theorem counter_falls {k : Counter} (hu : Reacts rs (NoGain k)) {i : Input} (hr 
 
 /-! ### Reactions -/
 
+private theorem came_after {t : CreatureId} {s u v : State}
+    (ho : u.order.Sublist v.order)
+    (hc : u.round < v.round ∨ u.round = v.round ∧ u.turn ≤ v.turn)
+    (h : TurnCame t s u) : TurnCame t s v := by
+  obtain ⟨p, r, o, ⟨hso, hou, hp⟩, hlow, hhigh⟩ := h
+  refine ⟨p, r, o, ⟨hso, hou.trans ho, hp⟩, hlow, ?_⟩
+  omega
+
+private theorem advance_budget {A : CreatureId → Op → Prop} {f : Bool → TurnBudget → Prop}
+    (hk : Keeps A fun c => f c.reactive c.budget) (hu : Reacts rs A)
+    (hf : ∀ b, f true b → f true { b with reactions := 1 }) {t : CreatureId} {u : State}
+    (ho : s.order.Sublist u.order) (ht : s.SameTurn u)
+    (hj : Settled A (fun c => f c.reactive c.budget) t u)
+    (h : At t (fun c => f c.reactive c.budget) u) (hp : Pending rs A u) :
+    (At t (fun c => f c.reactive c.budget) (StablePublic.advance rs u).state ∧
+      Pending rs A (StablePublic.advance rs u).state) ∨ TurnCame t s (StablePublic.advance rs u).state := by
+  let I := fun c : Creature => f c.reactive c.budget
+  let Q := fun v : State => s.order.Sublist v.order ∧
+    (s.round < v.round ∨ s.round = v.round ∧ s.turn ≤ v.turn) ∧
+    ((At t I v ∧ Pending rs A v ∧ Settled A I t v) ∨ TurnCame t s v)
+  have move : ∀ {v w : State}, LibraryStable.Walk v w → Q v →
+      s.order.Sublist w.order ∧ (s.round < w.round ∨ s.round = w.round ∧ s.turn ≤ w.turn) := by
+    intro v w hw hq
+    exact ⟨hq.1.trans hw.order, by have := hq.2.1; have := hw.clock; omega⟩
+  have finish : ∀ v fs, (∀ g ∈ fs, Pending rs A { v with stack := [g] }) → Q v →
+      Q (unwind rs fs v) := by
+    intro v fs hfs hq
+    have hw := LibraryStable.Walk.ofGrows (unwind_grows (rs := rs) fs v)
+      (LibraryStable.unwind_teams rs fs v)
+    refine ⟨(move hw hq).1, (move hw hq).2, ?_⟩
+    rcases hq.2.2 with hv | hbad
+    · have hu' := unwind_keeps hk hu (fun g hg => hfs g hg g (by simp)) hv.2.2 hv.1
+      exact .inl ⟨hu'.1, hu'.2, hv.2.2.grows hw.length⟩
+    · exact .inr (came_after hw.order hw.clock hbad)
+  have beginning : ∀ v p, Q v → Q (StablePublic.begin (StablePublic.select v p)) := by
+    intro v p hq
+    let b := StablePublic.select v p
+    have hw := (LibraryStable.select_walk v p).trans
+      (LibraryStable.Walk.ofSameBody (StablePublic.begin_same b))
+    refine ⟨(move hw hq).1, (move hw hq).2, ?_⟩
+    rcases hq.2.2 with hv | hbad
+    · by_cases ha : t ∈ b.actorId?.toList
+      · right
+        have hid : b.actorId? = some t := by simpa using ha
+        refine ⟨p, b.round, v.order, ⟨hq.1, hw.order, ?_⟩, ?_, ?_⟩
+        · exact hid
+        · have hl := StablePublic.select_later v p
+          have hclock := hq.2.1
+          unfold State.TurnBefore at hl
+          exact by dsimp only [b, StablePublic.select] at *; omega
+        · exact .inr ⟨rfl, Nat.le_refl _⟩
+      · left
+        refine ⟨?_, hv.2.1, hv.2.2.grows hw.length⟩
+        intro d hd
+        rw [begin_creature?, Option.map_eq_some_iff] at hd
+        obtain ⟨c, hc, rfl⟩ := hd
+        dsimp only
+        split
+        · rename_i hactive
+          exact False.elim (ha hactive)
+        · change f c.reactive c.renewed
+          unfold Creature.renewed
+          split
+          · rename_i hr
+            have hc' := hv.1 c hc
+            change f c.reactive c.budget at hc'
+            rw [hr] at hc' ⊢
+            exact hf _ hc'
+          · exact hv.1 c hc
+    · exact .inr (came_after hw.order hw.clock hbad)
+  have result : Q (StablePublic.advance rs u).state := by
+    apply advance_invariant (P := Q) rs beginning
+    · intro v p hv
+      have hb := beginning v p hv
+      exact finish _ _ (fun g hg => phaseFrames_pending hu hg hk.due _)
+        hb
+    · intro v hv
+      let e := endTurn rs v v.heard
+      have hp' : Pending rs A e := by
+        intro g hg
+        rcases List.mem_append.mp hg with hg | hg
+        · obtain ⟨ctx, hg⟩ := mem_turnFrames hg
+          exact spawn_pending hu hg v g (by simp)
+        · obtain ⟨r, _, rfl, _⟩ := mem_windows.mp hg; trivial
+      have he : Q e := by
+        refine ⟨hv.1, hv.2.1, ?_⟩
+        rcases hv.2.2 with h | h
+        · exact .inl ⟨h.1, hp', h.2.2⟩
+        · exact .inr h
+      exact finish e e.stack (fun g hg _ hf => by cases List.mem_singleton.mp hf; exact hp' g hg) he
+    · intro v hv
+      have hw := LibraryStable.Walk.ofSameBody (StablePublic.endBoundary_same v)
+      refine ⟨(move hw hv).1, (move hw hv).2, ?_⟩
+      rcases hv.2.2 with h | h
+      · left
+        refine ⟨?_, h.2.1, h.2.2.grows hw.length⟩
+        intro d hd
+        unfold StablePublic.endBoundary at hd
+        rw [State.mapEffects_creature?, Option.map_eq_some_iff] at hd
+        obtain ⟨c, hc, rfl⟩ := hd
+        exact h.1 c hc
+      · exact .inr (came_after hw.order hw.clock h)
+    · intro v w hv
+      refine ⟨hv.1, hv.2.1, ?_⟩
+      rcases hv.2.2 with h | h
+      · exact .inl ⟨h.1, .of_idle rfl, h.2.2⟩
+      · exact .inr h
+    · exact ⟨ho, by unfold State.SameTurn at ht; omega, .inl ⟨h, hp, hj⟩⟩
+  exact result.2.2.imp (fun h => ⟨h.1, h.2.1⟩) id
+
 /-- A bound on some part of the budget of `t` that every input keeps lasts until a turn of `t` starts. `hf`: it survives a Reaction
 for this turn, if `t` is `reactive`. -/
 private theorem budget_kept {A : CreatureId → Op → Prop} {f : Bool → TurnBudget → Prop}
@@ -2279,27 +2811,9 @@ private theorem budget_kept {A : CreatureId → Op → Prop} {f : Bool → TurnB
     (hj : Settled A (fun c => f c.reactive c.budget) t s) (h : At t (fun c => f c.reactive c.budget) (s.paid rs i)) :
     (At t (fun c => f c.reactive c.budget) s' ∧ Pending rs A s') ∨ TurnCame t s s' := by
   rcases step_kept hk hu hr hs hst hp hj h (fun _ _ _ _ _ _ _ _ _ _ h => by
-      unfold Creature.recover; split <;> exact h) with h | ⟨u, rfl, h₁, h₂, ho, _⟩
+      unfold Creature.recover; split <;> exact h) with h | ⟨u, rfl, h₁, h₂, ho, hl, _⟩
   · exact .inl h
-  · have hn : u.passTurn.Grows (nextTurn rs u) := unwind_grows ..
-    have hl : s.roster.length ≤ u.roster.length := by assumption
-    by_cases ha : TurnCame t s (nextTurn rs u)
-    · exact .inr ha
-    · refine .inl (nextTurn_keeps hk hu (u := u) (hj.grows hl) fun d hd => ?_)
-      obtain ⟨c, hc, _⟩ := State.creature_back (R := fun _ _ => True) (s := u) u.passTurn_length
-        (fun hc => (State.passTurn_creature hc).imp fun _ h => ⟨h.1, trivial⟩) hd
-      have hre : d.reactive = c.reactive := (passTurn_reactive hc hd)
-      rcases passTurn_budget hc hd with h | rfl | ⟨p, r, o, ⟨h, k, hp⟩, h', h''⟩
-      · have h₁ := h₁ c hc
-        change f d.reactive d.budget
-        rw [h, hre]; unfold Creature.renewed; split
-        · rename_i hq
-          have h₁ : f c.reactive c.budget := h₁
-          rw [hq] at h₁ ⊢; exact hf _ h₁
-        · exact h₁
-      · exact h₁ _ hc
-      · refine absurd ⟨p, r, o, ⟨ho.trans h, k.trans hn.order, hp⟩, ?_, ?_⟩ ha <;>
-          have := hn.round <;> have := hn.turn <;> unfold State.SameTurn at * <;> omega
+  · exact advance_budget hk hu hf ho h₂ (hj.grows hl) h₁.1 h₁.2
 
 /-- Nobody but whoever has a Reaction on every turn gets one back without a gain. -/
 private theorem spent_keeps : Keeps (NoGain .reaction) (fun c => c.reactive = false → c.budget.reactions ≤ 0) where
@@ -2604,15 +3118,19 @@ theorem legendary_bounded (hrs : rs.WF) {is : List Input} (hr : s.Ready rs)
       (pending_any hr) (.inr harr) (At.paid hk hat i)
       (fun _ _ _ _ _ _ _ _ _ _ h => by unfold Creature.recover; split <;> exact h) with h | ⟨v, rfl, h₁, _⟩
     · exact h.1 c hj
-    · refine (nextTurn_keeps hk (fun _ _ _ _ _ => trivial) (.inr harr) fun d hd => ?_).1 c hj
-      cases hn : v.nextTurn? with
-      | none => rw [show v.passTurn = v by simp [State.passTurn, hn]] at hd; exact h₁ d hd
-      | some p =>
-        rw [passTurn_creature? hn, Option.map_eq_some_iff] at hd
+    · refine (advance_keeps hk (fun _ _ _ _ _ => trivial) ?_ ?_ (.inr harr) h₁.1 h₁.2).1 c hj
+      · intro u h d hd
+        rw [begin_creature?, Option.map_eq_some_iff] at hd
         obtain ⟨x, hx, rfl⟩ := hd
-        dsimp only; split
-        · exact Nat.le_refl _
-        · unfold Creature.renewed; split <;> exact h₁ x hx
+        dsimp only
+        split
+        · unfold Creature.renewed; split <;> exact Nat.le_refl _
+        · unfold Creature.renewed; split <;> exact h x hx
+      · intro u h d hd
+        unfold StablePublic.endBoundary at hd
+        rw [State.mapEffects_creature?, Option.map_eq_some_iff] at hd
+        obtain ⟨x, hx, rfl⟩ := hd
+        exact h x hx
 
 /-- SRD "Legendary Actions": one is taken only when the creature is asked, at the end of another
 creature's turn, and it costs at least one use. -/
@@ -2718,9 +3236,8 @@ theorem settle_body {m : State} {j : CreatureId} (hc : m.creature? j = some c) :
   · exact ⟨c, hc, fun h => h⟩
   · obtain ⟨d, hd, hb⟩ := (unwindTurn_grows (rs := rs) m).creature hc
     dsimp only; split
-    · obtain ⟨e, he, hb'⟩ := State.passTurn_creature hd
-      obtain ⟨g, hg, hb''⟩ := (unwind_grows (rs := rs) _ (unwindTurn rs m).passTurn).creature he
-      exact ⟨g, hg, fun h => hb'' (by rw [hb'.life]; exact hb h)⟩
+    · obtain ⟨e, he, hb'⟩ := (LibraryStable.advance_walk rs (unwindTurn rs m)).creature hd
+      exact ⟨e, he, hb' ∘ hb⟩
     · exact ⟨d, hd, hb⟩
 
 /-- If the operation that a procedure waits for leaves its target down in the target's own
