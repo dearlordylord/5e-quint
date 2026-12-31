@@ -34,6 +34,8 @@ The planner’s independent review compared source and existing evidence against
 
 ## Completed campaigns
 
+[Wave22](oracle/reports/2026-12-31-wave22-source-install.md) implements an isolated optional once-per-cast source hook. Corrected Moonbeam histories finish both initial saves without restoring an ended beam; intact, empty-area and Fireball controls remain. Generic laws and synthetic cancellation/eligibility controls qualify the bounded contract. Production, translator and MBT are unchanged; supervisor review precedes acceptance.
+
 [Wave21](oracle/reports/2026-12-31-wave21-cast-setup.md) locates the missing direct owner for once-per-cast setup after successful payment. Checked equations show the whole body copied per recipient and announcements generated per distinct target. The Moonbeam counterexample remains unchanged because no new phase was authorized. Empty-cast, later half-damage and an independent Fireball contrast keep the boundary concrete. Bane target-side lifetime and translated anchored setup remain source-only risks. Next decide the setup phase contract before repairing owners; no production or MBT result is inferred.
 
 [Wave20](oracle/reports/2026-12-31-wave20-begun-work.md) separates already committed immediate damage from a lasting Concentration source. A scoped law preserves the payload, while a public native two-target Moonbeam cast recreates the ended beam before its next target's save. The one-target contrast stays ended; the extra source causes another later save. No interpreter fix or production inference. Cloudkill remains a separate known production limitation under #1333. Next decide how cast-level setup is kept separate from remaining target work, after auditing the same pattern in adjacent handwritten modules.

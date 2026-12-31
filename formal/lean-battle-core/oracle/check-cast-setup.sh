@@ -42,5 +42,7 @@ check Dnd/Features/Moonbeam
 check Dnd/Features/Fireball
 check oracle/BegunWorkLaw
 check oracle/BegunWorkExamples
+check oracle/SourceInstallLaw
 check oracle/CastSetupLaw
 check oracle/CastSetupControl
+check oracle/SourceInstallExamples
