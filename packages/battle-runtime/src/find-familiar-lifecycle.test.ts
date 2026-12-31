@@ -3106,17 +3106,7 @@ describe("Find Familiar lifecycle", () => {
     const cast = castCatFamiliar(startFixtureBattle({ includeEnemy: true }));
     if (cast.tag !== "resolved") throw new Error("Expected the familiar.");
     const endsTurn = (state: BattleState) =>
-      requireResolved(
-        resolveBattleSubject({
-          state,
-          subject: {
-            tag: "runtimeCommand",
-            actorId: currentActorId(state),
-            command: "endTurn",
-          },
-          fills: [],
-        }),
-      ).state;
+      requireResolved(endTurn({ state, actorId: currentActorId(state) })).state;
     // The caster's turn, then the enemy's.
     const state = endsTurn(endsTurn(cast.state));
     expect(currentActorId(state)).toBe(familiarId);

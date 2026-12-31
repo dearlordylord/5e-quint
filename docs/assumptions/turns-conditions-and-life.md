@@ -30,7 +30,7 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 ## A33: Mid-combat roster and initiative changes are caller decisions
 
-**Assumption:** Creatures may enter or leave combat at any time, keeping their Initiative slot until removed. Arriving creatures receive caller-supplied Initiative; summoned creatures follow an explicit summoning rule when one exists, otherwise caller-supplied Initiative. When the creature whose turn it is leaves, its turn is over, as a dead creature's is (A73): what lasts until the end of that turn ends, and the next living participant's turn starts as after any other turn.
+**Assumption:** Creatures may enter or leave combat at any time, keeping their Initiative slot until removed. Arriving creatures receive caller-supplied Initiative; summoned creatures follow an explicit summoning rule when one exists, otherwise caller-supplied Initiative. When the creature whose turn it is leaves, its turn is over, as a dead creature's is (A73): what lasts until the end of that turn ends, a Legendary Action can follow it, and the next living participant's turn starts as after any other turn. What lasts until the end of a later turn of a creature that leaves ends when it leaves, since that turn never comes.
 
 **Rules basis / gap:** `playing-the-game.md`, "Combat" rolls Initiative at combat start and keeps order fixed across rounds, leaving mid-combat arrival, departure, and generic summoning Initiative undefined.
 

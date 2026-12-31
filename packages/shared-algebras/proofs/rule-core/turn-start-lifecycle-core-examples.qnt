@@ -4,10 +4,10 @@ module turnStartLifecycleCoreExamples {
   import turnStartLifecycleCore.* from "./turn-start-lifecycle-core"
 
   pure val endTurnWithinRound: TurnStartEntry =
-    EndTurn({ endingActor: "goblin", roundWraps: false })
+    EndTurn({ endingActor: "goblin", roundsEnded: 0 })
 
   pure val endTurnWrappingRound: TurnStartEntry =
-    EndTurn({ endingActor: "goblin", roundWraps: true })
+    EndTurn({ endingActor: "goblin", roundsEnded: 1 })
 
   run test_the_opening_selects_a_participant_then_runs_the_shared_turn_start = {
     assert(
@@ -56,7 +56,7 @@ module turnStartLifecycleCoreExamples {
   }
 
   run test_death_and_leaving_pass_the_rest_of_the_turn_and_reach_the_shared_start = {
-    val ending = { endingActor: "goblin", roundWraps: true }
+    val ending = { endingActor: "goblin", roundsEnded: 1 }
     val steps = [
       ExpirePassedTurnsEndTimings,
       AdvanceToNextParticipant,
@@ -72,9 +72,14 @@ module turnStartLifecycleCoreExamples {
 
   run test_a_turn_that_passes_before_it_starts_leaves_its_round_to_count = {
     all {
-      assert(passedTurnCountsRound(true, false)),
-      assert(passedTurnCountsRound(false, true)),
-      assert(not(passedTurnCountsRound(false, false))),
+      assert(roundsEndedByPassedTurn(0, false) == 0),
+      assert(roundsEndedByPassedTurn(0, true) == 1),
+      assert(roundsEndedByPassedTurn(1, false) == 1),
+      assert(
+        turnBoundarySteps(
+          AfterActorLeft({ endingActor: "goblin", roundsEnded: roundsEndedByPassedTurn(1, true) })
+        ).slice(4, 6) == [TickRoundDurations, TickRoundDurations]
+      ),
     }
   }
 

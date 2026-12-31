@@ -4,6 +4,8 @@
 // after a creature that leaves on its own turn starts its turn like any other.
 import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
+import type { BattleActiveEffectExpiration } from "../active-effect/expiration.ts";
+import { battleDeparture } from "../battle-departure.ts";
 import {
   askedHole,
   openedPlay,
@@ -12,6 +14,7 @@ import {
 } from "../battle-play.test-support.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import {
+  addBattleCombatantRight,
   applyIsolatedHpDamageForTest,
   battleProcedureExecutionRefForTest,
   characterSeed,
@@ -24,6 +27,7 @@ import { combatantId, type CombatantId } from "../identity.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { battleWithCreatureBurning } from "./burning.ts";
+import { statBlockLegendaryActionWindowIsOpen } from "./creature-state-execution.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
   potionBattle,
@@ -35,6 +39,7 @@ import {
 } from "./held-potion.test-support.ts";
 
 const thirdId = combatantId("third");
+const newcomerId = combatantId("newcomer");
 
 /**
  * Three creatures in this order. The first, whose turn it is, has used a Potion
@@ -60,6 +65,14 @@ const onLastTurn = (battle: PotionBattle): BattleState =>
 const offeredCommands = (state: BattleState) =>
   discoverBattleActCandidates(state).map(({ subject }) =>
     subject.tag === "runtimeCommand" ? subject.command : subject.tag,
+  );
+
+const killed = (state: BattleState, id: CombatantId): BattleState =>
+  battleWithCreature(
+    state,
+    applyIsolatedHpDamageForTest(requireCombatant(state, id), 100, {
+      deathFailuresAtZeroHp: 1,
+    }),
   );
 
 const nextRollMode = (state: BattleState, id: CombatantId) =>
@@ -144,6 +157,44 @@ describe("a creature that leaves the battle on its own turn", () => {
     expect(nextRollMode(without(state, actorId), recipientId)).toEqual([]);
   });
 
+  test("leaves the table nothing of what ended with a turn that is over", () => {
+    const battle = battleOfThree();
+    const { actorId, recipientId } = battle;
+    const lasting = (
+      { state }: PotionBattle,
+      expiresAt: BattleActiveEffectExpiration,
+      sourceId = thirdId,
+    ) =>
+      withEffect({ ...battle, state }, thirdId, {
+        kind: "nextAttackRollBySelf",
+        ...effectOf(sourceId),
+        mode: "advantage",
+        expiresAt,
+      });
+    const { round } = battle.state.initiative;
+    const withDead = { ...battle, state: killed(battle.state, recipientId) };
+    const over = lasting(
+      lasting(withDead, { kind: "endOfTurn", combatantId: actorId, round }),
+      { kind: "startOfTurn", combatantId: recipientId },
+    );
+    const leftToTable = ({ state }: PotionBattle) =>
+      battleDeparture({
+        session: battleRuntimeSessionWithState(battle.session, state),
+        remaining: without(state, actorId),
+        itemName: () => undefined,
+      }).lastingEffects.filter(({ on }) => on.combatantId === thirdId);
+
+    expect(nextRollMode(over.state, thirdId)).toHaveLength(2);
+    expect(nextRollMode(without(over.state, actorId), thirdId)).toEqual([]);
+    expect(leftToTable(over)).toEqual([]);
+    // What the leaver itself gave until its next turn isn't over.
+    expect(
+      leftToTable(
+        lasting(over, { kind: "startOfTurn", combatantId: actorId }, actorId),
+      ),
+    ).toHaveLength(1);
+  });
+
   test("leaves the next creature the damage of its fire", () => {
     const battle = battleOfThree();
     const { actorId, recipientId } = battle;
@@ -180,18 +231,40 @@ describe("a creature that leaves the battle on its own turn", () => {
     expect(roundsOfSpeed(turnStarted(left), recipientId)).toEqual([9]);
   });
 
+  test("leaves two rounds to count down when a second ends before a turn starts", () => {
+    const battle = battleOfThree();
+    const { actorId, recipientId } = battle;
+    const firstDead = killed(onLastTurn(battle), actorId);
+    // It leaves the start of round 2 to the second creature, and one who comes in
+    // before that one goes next in round 3.
+    const joined = addBattleCombatantRight({
+      state: without(firstDead, thirdId),
+      combatant: characterSeed({ combatantId: newcomerId, initiative: 30 }),
+    });
+    expect(currentActorId(joined)).toBe(recipientId);
+    const left = without(joined, recipientId);
+
+    expect(currentActorId(left)).toBe(newcomerId);
+    expect(Number(left.initiative.round)).toBe(3);
+    expect(roundsOfSpeed(left, actorId)).toEqual([10]);
+    expect(roundsOfSpeed(turnStarted(left), actorId)).toEqual([8]);
+  });
+
+  test("lets a Legendary Action follow its turn, once the next has started", () => {
+    const battle = battleOfThree();
+    const { actorId, recipientId } = battle;
+    const opens = (state: BattleState) =>
+      statBlockLegendaryActionWindowIsOpen(state, thirdId);
+    expect(opens(battle.state)).toBe(false);
+    const left = without(battle.state, actorId);
+    expect(opens(turnStarted(left))).toBe(true);
+    expect(opens(turnStarted(without(left, recipientId)))).toBe(false);
+  });
+
   test("passes the dead on the way to the next turn", () => {
     const battle = battleOfThree();
     const { actorId, recipientId } = battle;
-    const dead = battleWithCreature(
-      battle.state,
-      applyIsolatedHpDamageForTest(
-        requireCombatant(battle.state, recipientId),
-        100,
-        { deathFailuresAtZeroHp: 1 },
-      ),
-    );
-    const left = without(dead, actorId);
+    const left = without(killed(battle.state, recipientId), actorId);
 
     expect(currentActorId(left)).toBe(thirdId);
     expect(offeredCommands(left)).toEqual(["startTurn"]);

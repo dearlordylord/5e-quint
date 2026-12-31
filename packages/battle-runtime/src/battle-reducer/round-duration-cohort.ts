@@ -2,6 +2,7 @@
 import type {
   BattleActiveEffect,
   BattleActiveEffectExpiration,
+  BattleInterruptFrame,
   BattleStartTurnOccurrenceSequenceCheckpoint,
   BattleState,
   BattleTurnStartStatus,
@@ -109,30 +110,60 @@ export function pendingRoundDurationCohort({
     : NO_ROUND_ENDED;
 }
 
+/** The same, or what a turn's start that a Reaction interrupts has yet to count down. */
+function uncountedRoundDurationCohort(
+  state: Pick<BattleState, "currentTurnStart" | "interruptStack">,
+): RoundDurationCohort {
+  const [interrupted] = state.interruptStack.flatMap(interruptedTurnStarts);
+  return state.currentTurnStart === "started" && interrupted !== undefined
+    ? interrupted.roundDurationCohort
+    : pendingRoundDurationCohort(state);
+}
+
+function interruptedTurnStarts(
+  frame: BattleInterruptFrame,
+): readonly BattleStartTurnOccurrenceSequenceCheckpoint[] {
+  if (frame.kind !== "interruptCheckpoint") return [];
+  const { continuation } = frame.frame;
+  return "parentPosition" in continuation &&
+    continuation.parentPosition !== undefined
+    ? [continuation.parentPosition]
+    : [];
+}
 /**
  * The start of the next turn, once the rest of the current turn has passed
  * without End Turn: its creature takes no more turns or has left the battle.
  * The next turn waits for Start Turn, which counts down the round that ends
- * here, or one that ended before a turn that never started. The battle's opening
- * turn is still that when it passes to another creature of the same round.
+ * here, and one that ended before a turn that never started: an effect that both
+ * count down is in the cohort twice. The battle's opening turn is still that when
+ * it passes to another creature of the same round.
  */
 export function turnStartAfterPassedTurn(
   state: Pick<
     BattleState,
-    "initiative" | "combatants" | "lightEmitters" | "currentTurnStart"
+    | "initiative"
+    | "combatants"
+    | "lightEmitters"
+    | "currentTurnStart"
+    | "interruptStack"
   >,
   next: BattleState["initiative"],
 ): BattleTurnStartStatus {
-  if (startsNewRound(state, next)) {
-    return {
-      kind: "pendingAfterPassedTurn",
-      roundDurationCohort: roundDurationCohort(state, next),
-    };
-  }
-  return state.currentTurnStart === "pending"
-    ? "pending"
-    : {
-        kind: "pendingAfterPassedTurn",
-        roundDurationCohort: pendingRoundDurationCohort(state),
-      };
+  if (state.currentTurnStart === "pending" && !startsNewRound(state, next))
+    return "pending";
+  const uncounted = uncountedRoundDurationCohort(state);
+  const ending = roundDurationCohort(state, next);
+  return {
+    kind: "pendingAfterPassedTurn",
+    roundDurationCohort: {
+      activeEffectRefs: [
+        ...uncounted.activeEffectRefs,
+        ...ending.activeEffectRefs,
+      ],
+      lightEmitterRefs: [
+        ...uncounted.lightEmitterRefs,
+        ...ending.lightEmitterRefs,
+      ],
+    },
+  };
 }

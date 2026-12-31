@@ -69,7 +69,6 @@ import {
   isTickingDurationActiveEffect,
   pendingRoundDurationCohort,
   roundDurationCohort,
-  startsNewRound,
   turnStartAfterPassedTurn,
 } from "./round-duration-cohort.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
@@ -1879,20 +1878,13 @@ export function advancePastActorWithoutTurns(state: BattleState): BattleState {
     state.currentTurnStart === "started"
       ? expireParticipantEndOfTurn(state, turn)
       : passParticipantTurn(state, turn);
-  const pendingCohort = pendingRoundDurationCohort(state);
-  const afterPreviousRoundTick = startsNewRound(state, nextTurn.initiative)
-    ? applyRoundDurationTickAfterStartTurnOccurrences(
-        afterPassedTurn,
-        pendingCohort,
-      )
-    : afterPassedTurn;
   return {
-    ...advanceInitiative(afterPreviousRoundTick, nextTurn),
+    ...advanceInitiative(afterPassedTurn, nextTurn),
     currentTurnResources: resetBattleTurnResources(
-      afterPreviousRoundTick.currentTurnResources,
+      afterPassedTurn.currentTurnResources,
     ),
     currentTurnStart: turnStartAfterPassedTurn(
-      afterPreviousRoundTick,
+      afterPassedTurn,
       nextTurn.initiative,
     ),
   };
@@ -1914,7 +1906,8 @@ function battleOnceTurnStarted(
 /**
  * The round that just ended counts down the effects that last some rounds. The
  * first turn of the new round has started by now, so what an effect that ends
- * here did to that turn's resources is undone.
+ * here did to that turn's resources is undone. What the cohort holds twice counts
+ * down two rounds, one after the other.
  */
 function applyRoundDurationTickAfterStartTurnOccurrences(
   state: BattleState,
@@ -1936,6 +1929,10 @@ function applyRoundDurationTickAfterStartTurnOccurrences(
     activeEffectRefs,
   );
   const lightEmitterRefs = new Set(cohort.lightEmitterRefs);
+  const nextRound = {
+    activeEffectRefs: repeatedRefs(cohort.activeEffectRefs),
+    lightEmitterRefs: repeatedRefs(cohort.lightEmitterRefs),
+  };
   const stateAfterTick = battleStateWithFlySpeedGrantEndFallCleanupFrames(
     {
       ...state,
@@ -1948,13 +1945,22 @@ function applyRoundDurationTickAfterStartTurnOccurrences(
     },
     durationTick.grantedFlightEndFallCleanupFrames,
   );
-  return battleStateWithReconciledCurrentActorTurnConstraint(
-    battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
-      battleStateWithoutSpellGrantedActionsEndedSince(state, stateAfterTick),
-      durationTick.spellEndTargetStatePromotionIds,
+  return applyRoundDurationTickAfterStartTurnOccurrences(
+    battleStateWithReconciledCurrentActorTurnConstraint(
+      battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
+        battleStateWithoutSpellGrantedActionsEndedSince(state, stateAfterTick),
+        durationTick.spellEndTargetStatePromotionIds,
+      ),
     ),
+    nextRound,
   );
 }
+
+/** The refs past the first of each kind. */
+const repeatedRefs = (
+  refs: readonly BattleEffectExecutionRef[],
+): readonly BattleEffectExecutionRef[] =>
+  refs.filter((ref, index) => refs.indexOf(ref) !== index);
 
 function resetSpellDamageReductionsForNewTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,

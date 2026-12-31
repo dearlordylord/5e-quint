@@ -7965,7 +7965,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/turn-start-lifecycle-core.qnt"
       ],
-      "reason": "The QNT owner shares the starting-turn steps across opening, End Turn, and advancement after the current actor dies or leaves the battle. Opening selects the first living participant. End Turn selects the next living participant after settling outgoing effects. A resolved procedure that leaves the current actor dead passes the rest of that actor's turn after reactions and cleanup finish, then offers the next living participant's Start Turn. A current actor that the table takes out of the battle passes its turn the same way. Round durations tick after the starting occurrences when Initiative wraps. With nobody alive, the table can end the battle. The focused MBT takes creatures out of a battle of six, on their own turn and on others', and compares the order, the round, the acts offered, Dodge, and what a 10-round effect has left. Contract tests cover the opening roster, Death Saving Throws, reactions, and pending turn-start admission. Character Battle startup finalizes the initial companion roster and Initiative before calling the same opening owner.",
+      "reason": "The QNT owner shares the starting-turn steps across opening, End Turn, and advancement after the current actor dies or leaves the battle. Opening selects the first living participant. End Turn selects the next living participant after settling outgoing effects. A resolved procedure that leaves the current actor dead passes the rest of that actor's turn after reactions and cleanup finish, then offers the next living participant's Start Turn. A current actor that the table takes out of the battle passes its turn the same way, and a round that ended before a turn that never started is still counted. Round durations tick after the starting occurrences when Initiative wraps. With nobody alive, the table can end the battle. The focused MBT takes creatures out of a battle of six, on their own turn and on others', and compares the order, the round, the acts offered, Dodge, and what a 10-round effect has left. Contract tests cover the opening roster, Death Saving Throws, reactions, and pending turn-start admission. Character Battle startup finalizes the initial companion roster and Initiative before calling the same opening owner.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
@@ -31537,6 +31537,7 @@
         "pure-def",
         "constant-def",
         "list",
+        "int",
         "bool",
         "if-expression",
         "comparison",

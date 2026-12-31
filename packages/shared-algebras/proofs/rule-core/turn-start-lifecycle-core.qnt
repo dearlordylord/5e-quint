@@ -25,8 +25,8 @@ module turnStartLifecycleCore {
 
   type EndingTurn = {
     endingActor: str,
-    // Whether the next turn start counts a round down.
-    roundWraps: bool,
+    // The rounds that have ended and that the next turn start counts down.
+    roundsEnded: int,
   }
 
   type TurnBoundaryStep =
@@ -56,26 +56,26 @@ module turnStartLifecycleCore {
     match entry {
       | BattleStart => [SelectOpeningParticipant].concat(startingTurnSteps)
       | EndTurn(ending) =>
-        [FinishOutgoingTurn].concat(nextLivingTurnSteps(ending.roundWraps))
+        [FinishOutgoingTurn].concat(nextLivingTurnSteps(ending.roundsEnded))
       | AfterActorDeath(ending) => passedTurnSteps(ending)
       | AfterActorLeft(ending) => passedTurnSteps(ending)
     }
 
   /** A turn that passes without End Turn: its actor died or left the battle. */
   pure def passedTurnSteps(ending: EndingTurn): List[TurnBoundaryStep] =
-    [ExpirePassedTurnsEndTimings].concat(nextLivingTurnSteps(ending.roundWraps))
+    [ExpirePassedTurnsEndTimings].concat(nextLivingTurnSteps(ending.roundsEnded))
 
   /**
-   * Whether the next turn start counts a round down, when a turn passes whose
-   * own start was still pending: that start may have had a round to count.
+   * The rounds that the next turn start counts down when a turn passes. One whose
+   * own start hadn't counted its rounds yet leaves them to the next.
    */
-  pure def passedTurnCountsRound(pendingStartCountsRound: bool, roundWraps: bool): bool =
-    pendingStartCountsRound or roundWraps
+  pure def roundsEndedByPassedTurn(uncounted: int, roundWraps: bool): int =
+    uncounted + (if (roundWraps) 1 else 0)
 
-  pure def nextLivingTurnSteps(roundWraps: bool): List[TurnBoundaryStep] =
+  pure def nextLivingTurnSteps(roundsEnded: int): List[TurnBoundaryStep] =
     [AdvanceToNextParticipant]
       .concat(startingTurnSteps)
-      .concat(if (roundWraps) [TickRoundDurations] else [])
+      .concat(range(0, roundsEnded).foldl([], (ticks, _) => ticks.append(TickRoundDurations)))
 
   /** While a turn start is pending, it is the only subject the battle admits. */
   pure def subjectAdmitted(

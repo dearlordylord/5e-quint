@@ -6,8 +6,9 @@
 // has an effect that lasts 10 rounds. One step is one act, or one creature that
 // the table takes out.
 //
-// Left out: a creature that dies on its turn, and what the start of a turn asks.
-// Both have runtime tests.
+// Left out: a creature that dies on its turn or joins the battle, the Reaction and
+// movement that come back, what ends with the turn of a creature that leaves, and what
+// the start of a turn asks. They have runtime tests.
 
 module battleRuntimeLeavingCreatureMbt {
   import turnStartLifecycleCore.* from "../shared-algebras/proofs/rule-core/turn-start-lifecycle-core"
@@ -23,7 +24,7 @@ module battleRuntimeLeavingCreatureMbt {
     // What is left of the way into the acting creature's turn.
     startSteps: List[TurnBoundaryStep],
     actionAvailable: bool,
-    // playing-the-game.md, Dodge: "until the start of your next turn".
+    // rules-glossary.md, Dodge [Action]: "until the start of your next turn".
     dodging: Set[str],
     effectRoundsLeft: int,
   }
@@ -42,8 +43,8 @@ module battleRuntimeLeavingCreatureMbt {
 
   pure def roundWraps(battle: Battle): bool = after(battle, battle.acting) == Set()
 
-  pure def countsRound(battle: Battle): bool =
-    battle.startSteps.select(step => step == TickRoundDurations) != []
+  pure def uncountedRounds(battle: Battle): int =
+    battle.startSteps.select(step => step == TickRoundDurations).length()
 
   pure def advanced(battle: Battle): Battle = {
     val wraps = roundWraps(battle)
@@ -81,7 +82,10 @@ module battleRuntimeLeavingCreatureMbt {
   pure def afterEndTurn(battle: Battle): Battle =
     afterSteps(
       { ...battle, actionAvailable: false },
-      turnBoundarySteps(EndTurn({ endingActor: battle.acting, roundWraps: roundWraps(battle) }))
+      turnBoundarySteps(EndTurn({
+        endingActor: battle.acting,
+        roundsEnded: if (roundWraps(battle)) 1 else 0,
+      }))
     )
 
   // What the acting creature may do now, of the acts that this module takes.
@@ -100,7 +104,7 @@ module battleRuntimeLeavingCreatureMbt {
     else {
       val steps = turnBoundarySteps(AfterActorLeft({
         endingActor: creature,
-        roundWraps: passedTurnCountsRound(countsRound(battle), roundWraps(left)),
+        roundsEnded: roundsEndedByPassedTurn(uncountedRounds(battle), roundWraps(left)),
       }))
       {
         ...afterSteps(left, steps.slice(0, 2)),

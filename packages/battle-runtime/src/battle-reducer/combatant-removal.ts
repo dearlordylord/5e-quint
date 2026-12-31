@@ -238,11 +238,10 @@ export function removeCombatantsFromBattle(input: {
         input.state.pendingMeleeHitRetaliatoryDamage.filter(
           retaliatesBetweenRemaining,
         ),
-      legendaryActionWindow:
-        input.state.legendaryActionWindow === null ||
-        removeIds.has(input.state.legendaryActionWindow.afterTurnActorId)
-          ? null
-          : input.state.legendaryActionWindow,
+      legendaryActionWindow: legendaryActionWindowAfterRemoval(
+        input.state,
+        removeIds,
+      ),
     }),
   );
 }
@@ -296,6 +295,25 @@ function activeEffectsAfterRemoval(
     if (lostSource || lostLastTurn) return [];
     return [effectWithoutRemovedMembers(effect, removeIds)];
   });
+}
+
+/**
+ * A creature that leaves on its own turn ends that turn, and a Legendary Action can
+ * follow it. One that leaves before its turn has started leaves the turn before it as
+ * the last.
+ */
+function legendaryActionWindowAfterRemoval(
+  state: BattleState,
+  removeIds: ReadonlySet<CombatantId>,
+): BattleState["legendaryActionWindow"] {
+  const actorId = currentActorId(state);
+  if (state.currentTurnStart === "started" && removeIds.has(actorId))
+    return { afterTurnActorId: actorId, consumed: false };
+  const { legendaryActionWindow } = state;
+  return legendaryActionWindow === null ||
+    removeIds.has(legendaryActionWindow.afterTurnActorId)
+    ? null
+    : legendaryActionWindow;
 }
 
 /** The turn goes on, or it is over when the creature that had it leaves. */

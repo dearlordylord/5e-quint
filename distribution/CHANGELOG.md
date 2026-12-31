@@ -42,7 +42,9 @@
   waits for Start Turn, as after a death. Its Reaction and movement come back,
   effects that last until the start or end of a turn end on time, and a round
   that ended counts down. That turn used to go on without having started, so
-  Haste, for example, lasted a round too long. In the SDK, the
+  Haste, for example, lasted a round too long. A Legendary Action can follow the
+  turn of a creature that dies or leaves on it, once the next turn has started. In
+  the SDK, the
   `BattleTurnStartStatus` kind `pendingAfterDeath` is now
   `pendingAfterPassedTurn` (ASSUMPTIONS A33).
 - An effect that nothing in the battle names any more, such as a potion's whose
