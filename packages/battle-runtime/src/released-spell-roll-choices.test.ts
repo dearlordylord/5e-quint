@@ -7,7 +7,8 @@
 // classes.md:274, Reckless Attack: "When you make your first attack roll on your turn,
 // you can decide to attack recklessly." A caster releases its spell on its own turn
 // when an Opportunity Attack hits it, for example.
-// The battle is saved and opened again before each answer.
+// The battle is saved and opened again while the roll is asked again, in the window at
+// its hit, and after it. `released-spell-window.test.ts` opens it at every question.
 import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
 import { DieRollResult, classLevel, movementFeet } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
@@ -403,6 +404,7 @@ function played(
   let isReleased = way !== "released by a Reaction window";
   let attacks = 0;
   let windows = 0;
+  let isRolled = false;
   const targetOf = (
     hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
   ): BattleFill => {
@@ -443,14 +445,16 @@ function played(
         ],
       });
     if (hole.kind === "targetChoice") return targetOf(hole);
+    if (hole.kind === "attackRoll" && isReleased) {
+      isRolled ||= attacks === rolls;
+      return castersRoll(hole);
+    }
     if (hole.kind === "attackRoll")
-      return isReleased
-        ? castersRoll(hole)
-        : attackRollFill(hole, {
-            total: 18,
-            naturalD20: 14,
-            rollMode: hole.rollMode ?? "normal",
-          });
+      return attackRollFill(hole, {
+        total: 18,
+        naturalD20: 14,
+        rollMode: hole.rollMode ?? "normal",
+      });
     if (hole.kind === "damageTypeChoice")
       return damageTypeChoiceFill(hole, "fire");
     if (hole.kind === "rolledDice" && "duplicateHitInterceptionRoll" in hole)
@@ -507,17 +511,33 @@ function played(
       ? cutsWords(state)
       : nobodyReacts(responderId);
   };
+  /** Where the chosen roll stands, or null before it is made. */
+  const stageOf = (state: BattleState) => {
+    if (!isReleased || attacks !== rolls || !isRolled) return null;
+    if (battleFrontierInterruptDecisionForState(state) !== null)
+      return "window";
+    return windows === 0 ? "asked again" : "after the window";
+  };
+  const saved = new Set<string>();
   const { outcome, state } = castThroughReactions({
     session,
     subject,
     answer,
     decide,
-    reopen: reopenedCast,
+    reopen: (pending) => {
+      const stage = stageOf(pending.session.state);
+      if (stage === null || saved.has(stage)) return pending;
+      saved.add(stage);
+      return reopenedCast(pending);
+    },
   });
   return {
     outcome,
     lost: HIT_POINTS - Number(state.combatants.get(strikerId)?.hp),
     windowsOpened: windows > 0,
+    savedInAndAfterTheWindow:
+      saved.has("window") &&
+      (saved.has("after the window") || reaction !== "nobody reacts"),
     isMade: choice.isMade(state),
     stack: state.interruptStack,
     held: [...state.readiedSpells.keys()],
@@ -565,6 +585,7 @@ describe("what the caster chose for a spell's attack roll", () => {
               : 2 * 3
             : 0,
         windowsOpened: true,
+        savedInAndAfterTheWindow: true,
         isMade: true,
         stack: [],
         held: [],
@@ -595,6 +616,7 @@ describe("a die added once Shield turned a hit past Mirror Image into a miss", (
       outcome: "settled",
       lost: attack === "Fire Bolt" ? 2 : 1 + 2 + 3,
       windowsOpened: true,
+      savedInAndAfterTheWindow: true,
       isMade: true,
       stack: [],
       held: [],
