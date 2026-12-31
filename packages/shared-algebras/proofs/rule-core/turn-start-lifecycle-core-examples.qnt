@@ -55,15 +55,27 @@ module turnStartLifecycleCoreExamples {
     }
   }
 
-  run test_death_passes_the_rest_of_the_turn_and_reaches_the_shared_start = {
-    val steps = turnBoundarySteps(AfterActorDeath({ endingActor: "goblin", roundWraps: true }))
-    assert(steps == [
-      ExpireDeadActorsEndTurnTimings,
+  run test_death_and_leaving_pass_the_rest_of_the_turn_and_reach_the_shared_start = {
+    val ending = { endingActor: "goblin", roundWraps: true }
+    val steps = [
+      ExpirePassedTurnsEndTimings,
       AdvanceToNextParticipant,
       PrepareStartingTurn,
       ResolveStartTurnOccurrences,
       TickRoundDurations,
-    ])
+    ]
+    all {
+      assert(turnBoundarySteps(AfterActorDeath(ending)) == steps),
+      assert(turnBoundarySteps(AfterActorLeft(ending)) == steps),
+    }
+  }
+
+  run test_a_turn_that_passes_before_it_starts_leaves_its_round_to_count = {
+    all {
+      assert(passedTurnCountsRound(true, false)),
+      assert(passedTurnCountsRound(false, true)),
+      assert(not(passedTurnCountsRound(false, false))),
+    }
   }
 
   run test_a_pending_turn_start_admits_only_start_turn = {

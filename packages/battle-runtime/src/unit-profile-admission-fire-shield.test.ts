@@ -52,6 +52,7 @@ import {
   testMovementPath,
   opportunityAttackProcedureSelectionForTest,
   targetFill,
+  turnStarted,
 } from "./battle-runtime.test-support.ts";
 import {
   ELEMENTAL_AFFINITY_CLASS_LEVELS,
@@ -1380,7 +1381,9 @@ describe("Fire Shield", () => {
       else expectNoRetaliation(after);
       requireResolvedState(
         endTurn({
-          state: stays ? requireResolvedState(retaliate(after).result) : after,
+          state: stays
+            ? requireResolvedState(retaliate(after).result)
+            : turnStarted(after),
           actorId: currentActorId(after),
         }),
       );

@@ -26,6 +26,7 @@ import {
   Table,
   casts,
   hitPointsOf,
+  nextTurnStarts,
 } from "./damage-reaction-table.test-support.ts";
 import {
   WIZARD,
@@ -112,10 +113,6 @@ const SPELLS: readonly Spell[] = [
 
 const casterWithOneHitPoint = (caster: Spell["caster"]) =>
   withHitPoints(casterAgainst(caster, [OGRE, WIZARD]), CASTER, 1);
-
-/** The turn of a creature that died in it is over, and the next one's starts. */
-const nextTurnStarts = (table: Table) =>
-  table.act(({ label }) => label === "Start Turn", []);
 
 const lostBetween = (before: Played, after: Played, id: string) =>
   (hitPointsOf(before, id) ?? 0) - (hitPointsOf(after, id) ?? 0);

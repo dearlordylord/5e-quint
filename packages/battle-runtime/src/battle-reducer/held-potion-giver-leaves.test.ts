@@ -9,6 +9,7 @@ import {
   removeBattleCombatantsRight,
   savingThrowOutcomeFill,
   snapshotBattle,
+  turnStarted,
 } from "../battle-runtime.test-support.ts";
 import { battleDeparture } from "../battle-departure.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
@@ -136,7 +137,7 @@ describe("a potion whose giver leaves the battle", () => {
       throw new Error("Expected Speed to add an action.");
 
     expect(granted(battle.state)).toEqual([]);
-    expect(granted(giverLeft(battle))).toEqual([
+    expect(granted(turnStarted(giverLeft(battle)))).toEqual([
       expect.objectContaining({
         sourceEffectRef: spellActiveEffectExecutionRef(actionEffect),
       }),

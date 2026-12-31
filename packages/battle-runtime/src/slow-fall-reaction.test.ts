@@ -2,6 +2,7 @@ import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.reaction-roll-or-damage-reduction
 import { describe, expect, test } from "vitest";
 import { classLevel } from "@dnd/shared/types";
@@ -35,6 +36,7 @@ import {
   reactionModifierUnitRefWithProfile,
   startBattleSessionRight,
   statBlockCreatureInit,
+  turnStarted,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import { REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE } from "./unit-feature-support.ts";
@@ -136,7 +138,7 @@ describe("Slow Fall Reaction", () => {
   });
 
   test("a creature that leaves while Slow Fall is offered closes the offer, not the fall", () => {
-    const session = battleWithSlowFallMonk({ level: 4, besideGoblin: true });
+    const session = battleWithSlowFallMonk({ level: 4, goblinInitiative: 5 });
     const { resolution } = fallingInSight(session, monkId);
     const without = (id: CombatantId) =>
       openedPlay(
@@ -155,6 +157,26 @@ describe("Slow Fall Reaction", () => {
     });
     expect(without(monkId).session.state.interruptStack).toEqual([]);
   });
+
+  test("a creature that leaves on its own turn leaves the fall to land before the next turn starts", () => {
+    const session = battleWithSlowFallMonk({ level: 4, goblinInitiative: 15 });
+    expect(currentActorId(session.state)).toBe(goblinId);
+    const { resolution } = fallingInSight(session, monkId);
+    const left = openedPlay(
+      Result.getOrThrow(
+        removeBattleRuntimeCombatants({
+          session: resolution.session,
+          combatantIds: [goblinId],
+        }),
+      ),
+    );
+    const after = landed(left, 7);
+    expect(requireCombatant(after, monkId).hp).toBe(
+      Number(requireCombatant(session.state, monkId).hp) - 7,
+    );
+    expect(currentActorId(after)).toBe(monkId);
+    expect(turnStarted(after).currentTurnStart).toBe("started");
+  });
 });
 
 function isProne(state: BattleState): boolean {
@@ -166,7 +188,7 @@ function isProne(state: BattleState): boolean {
 
 function battleWithSlowFallMonk(input: {
   readonly level: number;
-  readonly besideGoblin?: boolean;
+  readonly goblinInitiative?: number;
 }): BattleRuntimeSession {
   const unit = unitLibrary.requireUnit(slowFallUnitId);
   return startBattleSessionRight({
@@ -190,9 +212,9 @@ function battleWithSlowFallMonk(input: {
           ),
         ],
       }),
-      ...(input.besideGoblin === true
-        ? [statBlockCreatureInit({ initiative: 5 })]
-        : []),
+      ...(input.goblinInitiative === undefined
+        ? []
+        : [statBlockCreatureInit({ initiative: input.goblinInitiative })]),
     ],
   });
 }

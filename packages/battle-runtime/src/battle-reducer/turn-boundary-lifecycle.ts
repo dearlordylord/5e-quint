@@ -65,6 +65,13 @@ import { battleWithCreature } from "./battle-with-creature.ts";
 import { battleAfterTurnSuffocating } from "./suffocation.ts";
 import { BURNING_TURN_START_DAMAGE, isBurningEffect } from "./burning.ts";
 import { applySpellHpHealing, woundEffects } from "./wounds.ts";
+import {
+  isTickingDurationActiveEffect,
+  pendingRoundDurationCohort,
+  roundDurationCohort,
+  startsNewRound,
+  turnStartAfterPassedTurn,
+} from "./round-duration-cohort.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
 import { saveDcForQuestion } from "./spell-save-dc.ts";
 import { savingThrowLineOfSightIssue } from "./saving-throw-outcome-check.ts";
@@ -1873,8 +1880,7 @@ export function advancePastActorWithoutTurns(state: BattleState): BattleState {
       ? expireParticipantEndOfTurn(state, turn)
       : passParticipantTurn(state, turn);
   const pendingCohort = pendingRoundDurationCohort(state);
-  const wraps = nextTurn.initiative.round !== state.initiative.round;
-  const afterPreviousRoundTick = wraps
+  const afterPreviousRoundTick = startsNewRound(state, nextTurn.initiative)
     ? applyRoundDurationTickAfterStartTurnOccurrences(
         afterPassedTurn,
         pendingCohort,
@@ -1885,33 +1891,9 @@ export function advancePastActorWithoutTurns(state: BattleState): BattleState {
     currentTurnResources: resetBattleTurnResources(
       afterPreviousRoundTick.currentTurnResources,
     ),
-    currentTurnStart: {
-      kind: "pendingAfterDeath",
-      roundDurationCohort: wraps
-        ? roundDurationCohort(afterPreviousRoundTick, nextTurn)
-        : pendingCohort,
-    },
-  };
-}
-
-function roundDurationCohort(
-  state: BattleState,
-  nextTurn: LivingTurnAdvance,
-): BattleStartTurnOccurrenceSequenceCheckpoint["roundDurationCohort"] {
-  const wrapsRound =
-    Number(nextTurn.initiative.round) > Number(state.initiative.round);
-  if (!wrapsRound) return { activeEffectRefs: [], lightEmitterRefs: [] };
-  return {
-    activeEffectRefs: [...state.combatants].flatMap(([, combatant]) =>
-      combatant.activeEffects
-        .filter(isTickingDurationActiveEffect)
-        .map((effect) => effect.effectRef),
-    ),
-    lightEmitterRefs: state.lightEmitters.flatMap((emitter) =>
-      emitter.kind !== "objectInvisibleRevealLightEmitter" &&
-      emitter.expiresAt.kind === "duration"
-        ? [emitter.effectRef]
-        : [],
+    currentTurnStart: turnStartAfterPassedTurn(
+      afterPreviousRoundTick,
+      nextTurn.initiative,
     ),
   };
 }
@@ -2752,26 +2734,6 @@ type AbilityD20TestRollModeEndTurnSaveEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "abilityD20TestRollModeEndTurnSave" }
 >;
-
-type DurationActiveEffect = Extract<
-  Exclude<
-    BattleActiveEffect,
-    | Extract<
-        BattleActiveEffect,
-        { readonly kind: "spellBonusActionStandardAction" }
-      >
-    | Extract<
-        BattleActiveEffect,
-        { readonly kind: "compelledNextTurnBehavior" }
-      >
-  >,
-  { readonly expiresAt: BattleActiveEffectExpiration }
-> & {
-  readonly expiresAt: Extract<
-    BattleActiveEffectExpiration,
-    { readonly kind: "duration" }
-  >;
-};
 
 function activeEffectsMatching<Effect extends BattleActiveEffect>(
   combatant: BattleCreatureState | undefined,
@@ -6066,38 +6028,6 @@ type ConcentrationEffectSource = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
 };
 
-function activeEffectDurationTicks(
-  effect: BattleActiveEffect,
-): DurationActiveEffect["expiresAt"]["durationTicks"] | null {
-  if (!("expiresAt" in effect)) {
-    return null;
-  }
-  if (effect.expiresAt.kind === "duration") {
-    return effect.expiresAt.durationTicks;
-  }
-  return effect.expiresAt.kind === "concentration" &&
-    effect.expiresAt.durationTicks !== undefined
-    ? effect.expiresAt.durationTicks
-    : null;
-}
-
-type TickingDurationActiveEffect = BattleActiveEffect & {
-  readonly expiresAt:
-    | DurationActiveEffect["expiresAt"]
-    | (Extract<
-        BattleActiveEffectExpiration,
-        { readonly kind: "concentration" }
-      > & {
-        readonly durationTicks: DurationActiveEffect["expiresAt"]["durationTicks"];
-      });
-};
-
-function isTickingDurationActiveEffect(
-  effect: BattleActiveEffect,
-): effect is TickingDurationActiveEffect {
-  return activeEffectDurationTicks(effect) !== null;
-}
-
 function expireConcentrationDurationSourcesWithFlySpeedGrantEndFallCleanupFrames(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
   sources: readonly ConcentrationEffectSource[],
@@ -8969,7 +8899,7 @@ function startNextTurnAfterEndTurn(
   if (rechargeError !== undefined) return rechargeError;
   const boundaryRoundDurationCohort = roundDurationCohort(
     input.state,
-    settledNextTurn,
+    settledNextTurn.initiative,
   );
   const advancedTurnState = prepareStartingTurn(advanced);
   const startTurnCohort = startTurnOccurrenceCohort({
@@ -9118,10 +9048,6 @@ function resolveStartTurnOccurrences(input: {
   };
 }
 
-/** The opening turn ticks no durations: no round ends before it. */
-const OPENING_TURN_ROUND_DURATION_COHORT: BattleStartTurnOccurrenceSequenceCheckpoint["roundDurationCohort"] =
-  { activeEffectRefs: [], lightEmitterRefs: [] };
-
 type StartTurnResolutionInput = BattleResolutionInput & {
   readonly subject: Extract<
     BattleSubject,
@@ -9228,12 +9154,6 @@ function pendingStartTurnMatches(
     input.subject.actorId === actorId &&
     !participantTakesNoTurns(input.state, actorId)
   );
-}
-
-function pendingRoundDurationCohort(state: BattleState) {
-  return typeof state.currentTurnStart === "object"
-    ? state.currentTurnStart.roundDurationCohort
-    : OPENING_TURN_ROUND_DURATION_COHORT;
 }
 
 const END_TURN_FILL_KINDS = [
