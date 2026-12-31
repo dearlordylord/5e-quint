@@ -39,7 +39,15 @@ const QUESTION_LIMIT = 24;
  * `reopen` can save and restore the battle
  * before each answer.
  */
-export function castThroughReactions({
+export function castThroughReactions(
+  input: Parameters<typeof playThroughReactions>[0],
+) {
+  const { outcome, windows, state } = playThroughReactions(input);
+  return { outcome, windows, state };
+}
+
+/** Plays any act that way, and also tells whom its settled result pushed. */
+export function playThroughReactions({
   session,
   subject,
   firstFills = [],
@@ -101,6 +109,10 @@ export function castThroughReactions({
     outcome: latest.tag,
     windows,
     state: latest.resolution.session.state,
+    shovePushes:
+      latest.tag === "settled" && latest.resolution.tag === "resolved"
+        ? (latest.resolution.shovePushes ?? [])
+        : [],
   };
 }
 

@@ -1,4 +1,5 @@
 import type {
+  BattleAttackHitOrderProgress,
   BattleHitOrderResumePoint,
   BattleHitSpellCastResumePoint,
   BattleInterruptedProcedure,
@@ -19,33 +20,77 @@ export function attackHitSpellCastCounteredReplay(
   sourceProcedureRef: BattleProcedureExecutionRef,
 ): BattleInterruptedProcedure | null {
   if (continuation.kind === "afterDamageSequenceWithPrimaryAttackFollowUp") {
-    const work = continuation.hitUsesAfterDamage;
-    return work !== undefined &&
-      isCastWindowClosedAt(work.resumeAfter, sourceProcedureRef)
+    return afterDamageWorkCounteredReplay(continuation, sourceProcedureRef);
+  }
+  if (continuation.kind === "huntersPreyHordeBreaker") {
+    const progress = counteredProgress(
+      continuation.followUpHitOrderProgress,
+      sourceProcedureRef,
+    );
+    return progress === null
+      ? null
+      : { ...continuation, followUpHitOrderProgress: progress };
+  }
+  if (
+    continuation.kind !== "replay" ||
+    continuation.attackHitOrderProgress === undefined
+  )
+    return null;
+  const progress = counteredProgress(
+    continuation.attackHitOrderProgress,
+    sourceProcedureRef,
+  );
+  return progress === null
+    ? null
+    : { ...continuation, attackHitOrderProgress: progress };
+}
+
+/**
+ * The work after a hit's damage, gone on from the countered step: the primary
+ * attack's, or Horde Breaker's for a use its own order put after its damage.
+ */
+function afterDamageWorkCounteredReplay(
+  continuation: Extract<
+    BattleInterruptedProcedure,
+    { readonly kind: "afterDamageSequenceWithPrimaryAttackFollowUp" }
+  >,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+): BattleInterruptedProcedure | null {
+  const hordeBreaker = continuation.hordeBreakerDamage;
+  if (hordeBreaker !== undefined) {
+    return hordeBreaker.resumeAfter !== undefined &&
+      isCastWindowClosedAt(hordeBreaker.resumeAfter, sourceProcedureRef)
       ? {
           ...continuation,
-          hitUsesAfterDamage: {
-            ...work,
-            resumeAfter: countered(work.resumeAfter),
+          hordeBreakerDamage: {
+            ...hordeBreaker,
+            resumeAfter: countered(hordeBreaker.resumeAfter),
           },
         }
       : null;
   }
-  if (continuation.kind !== "replay") return null;
-  const progress = continuation.attackHitOrderProgress;
-  if (
-    progress === undefined ||
-    !isCastWindowClosedAt(progress.resumeAfter, sourceProcedureRef)
-  ) {
-    return null;
-  }
-  return {
-    ...continuation,
-    attackHitOrderProgress: {
-      ...progress,
-      resumeAfter: countered(progress.resumeAfter),
-    },
-  };
+  const work = continuation.hitUsesAfterDamage;
+  return work !== undefined &&
+    isCastWindowClosedAt(work.resumeAfter, sourceProcedureRef)
+    ? {
+        ...continuation,
+        hitUsesAfterDamage: {
+          ...work,
+          resumeAfter: countered(work.resumeAfter),
+        },
+      }
+    : null;
+}
+
+/** The hit's order progress gone on from the countered step, if it waits there. */
+function counteredProgress(
+  progress: BattleAttackHitOrderProgress | undefined,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+): BattleAttackHitOrderProgress | null {
+  return progress !== undefined &&
+    isCastWindowClosedAt(progress.resumeAfter, sourceProcedureRef)
+    ? { ...progress, resumeAfter: countered(progress.resumeAfter) }
+    : null;
 }
 
 /** Whether the work resumes where the window on `useRef`'s casting closed. */
