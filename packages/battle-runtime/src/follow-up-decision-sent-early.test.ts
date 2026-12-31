@@ -20,7 +20,7 @@ type Table = ReturnType<typeof followUpTable>;
 
 const FIRST_DAMAGE = "weapon_greataxe damage (1d12+3-slashing)";
 const FIRST_DIE = `Resistance die of ${FIRST}`;
-const RAY = "Source damage roll penalty (1d8)";
+const RAY = "Ray die of the first attack";
 
 const NOT_ASKED = {
   tag: "refused",
@@ -69,8 +69,10 @@ describe.each(USES)("%s's decision sent early", (use) => {
         table.playTo(asked);
         const die = table.answer();
         expect(table.send(early)).toEqual(NOT_ASKED);
-        // In one message, the die after the decision is still ahead of its turn.
-        expect(table.send(early, die)).toEqual(NOT_ASKED);
+        // In one message too. The Ray's die names its hit, so with it the act
+        // can end, and nothing is kept.
+        if (asked === FIRST_DIE)
+          expect(table.send(early, die)).toEqual(NOT_ASKED);
         expect(table.asks()).toBe(asked);
         table.playTo();
         expect(lossesOf(table)).toEqual(lossesOf(calm));
@@ -81,11 +83,18 @@ describe.each(USES)("%s's decision sent early", (use) => {
 
 const WARDS = { wards: [FIRST, SECOND, THIRD] };
 describe.each([
-  { uses: ["Cleave"], dice: [{ ray: true }, { ray: true, ...WARDS }] },
-  { uses: ["Horde Breaker"], dice: [{ ray: true }, { ray: true, ...WARDS }] },
-  { uses: ["Cleave", "Horde Breaker"], dice: [] },
-] as const)("the decisions of $uses in their turn", ({ uses, dice }) => {
-  test.each([{}, WARDS, { concentrating: FIRST }, ...dice])(
+  { uses: ["Cleave"] },
+  { uses: ["Horde Breaker"] },
+  { uses: ["Cleave", "Horde Breaker"] },
+] as const)("the decisions of $uses in their turn", ({ uses }) => {
+  test.each([
+    {},
+    WARDS,
+    { ray: true },
+    { ray: true, ...WARDS },
+    { concentrating: [FIRST] },
+    { concentrating: [FIRST, SECOND, THIRD] },
+  ] as const)(
     "are taken with every other answer in one message (%o)",
     (effects) => {
       const session = followUpBattle({ uses, ...effects });
@@ -106,7 +115,7 @@ describe.each([false, true])(
     const answersAround = (spell: "shield" | "hellish_rebuke") => {
       const session = followUpBattle({
         uses: ["Cleave"],
-        reactor: { id: FIRST, spell },
+        reactor: { id: FIRST, reaction: spell },
         wards: [FIRST, SECOND],
       });
       const calm = followUpTable(session);

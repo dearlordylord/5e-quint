@@ -7,6 +7,8 @@
 // .references/srd-5.2.1/spells.md, "Resistance": "the creature reduces the total
 // damage taken by 1d4. A creature can benefit from this spell only once per
 // turn." The Goblin and Cleave's second creature are both under it.
+// .references/srd-5.2.1/spells.md, "Ray of Enfeeblement": "it also subtracts 1d8
+// from all its damage rolls." The Fighter is under it, and each hit is its own roll.
 import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,
@@ -69,12 +71,14 @@ import {
   retaliationSession,
 } from "./reaction-attack.test-support.ts";
 import { castThroughReactions } from "./spell-cast-reactions.test-support.ts";
+import { withRayOfEnfeeblementEffect } from "./follow-up-attack-table.test-support.ts";
 import { withResistanceEffect } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const HIT_POINTS = 200;
 /** What the die of every damage roll shows. */
 const DAMAGE_DIE = 4;
-const RESISTANCE_DIE = 2;
+const RESISTANCE_DIE = 1;
+const RAY_DIE = 2;
 
 const NAMES = new Map<CombatantId, string>([
   [goblinId, "goblin"],
@@ -106,10 +110,11 @@ function cleaveTurnBattle(): BattleRuntimeSession {
     (state, id) => withResistanceEffect(state, id, "slashing", false),
     session.state,
   );
+  const enfeebled = withRayOfEnfeeblementEffect(warded, fighterId, skeletonId);
   return battleRuntimeSessionWithState(session, {
-    ...warded,
+    ...enfeebled,
     combatants: new Map(
-      [...warded.combatants].map(([id, creature]) => [
+      [...enfeebled.combatants].map(([id, creature]) => [
         id,
         {
           ...creature,
@@ -238,7 +243,11 @@ function played(
         rolledDice: (hole): BattleFill =>
           damageRollFill(
             hole,
-            "spellDamageReduction" in hole ? RESISTANCE_DIE : DAMAGE_DIE,
+            "spellDamageReduction" in hole
+              ? RESISTANCE_DIE
+              : "sourceDamageRollPenalty" in hole
+                ? RAY_DIE
+                : DAMAGE_DIE,
           ),
         targetSpatialFacts: (hole): BattleFill => ({
           kind: "targetSpatialFacts",

@@ -44,6 +44,7 @@ import {
   isSpellDamageReductionRollFill,
   LOWERING_DIE_MISMATCH,
 } from "./damage-helpers.ts";
+import { withoutFollowUpAttackReductionDice } from "./attack-hit-answers.ts";
 import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID,
@@ -106,30 +107,6 @@ function hordeBreakerTacticalMasterFillIssue(
         "Horde Breaker Tactical Master requires a creature attack that can host Horde Breaker.",
       )
     : null;
-}
-
-/** Whether to use Cleave or Horde Breaker: the first attack's answers end here. */
-export const isFollowUpAttackDecisionFill = (fill: BattleFill): boolean =>
-  fill.kind === "unitFeatureDecision" &&
-  (fill.holeId === WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID ||
-    fill.holeId === HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID);
-
-/**
- * The fills without the Resistance dice answered after Cleave's or Horde
- * Breaker's decision: they are the second target's, whose attack takes them.
- */
-function withoutFollowUpAttackReductionDice(
-  fills: readonly BattleFill[],
-): readonly BattleFill[] {
-  const followUpStart = fills.findIndex(isFollowUpAttackDecisionFill);
-  return followUpStart === -1
-    ? fills
-    : fills.filter(
-        (fill, index) =>
-          index < followUpStart ||
-          fill.kind !== "rolledDice" ||
-          !isSpellDamageReductionRollFill(fill),
-      );
 }
 
 export function selectedAttackFillSet(
