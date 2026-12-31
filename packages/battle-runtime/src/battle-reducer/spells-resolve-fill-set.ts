@@ -1,3 +1,8 @@
+import {
+  admitAttackDamageRedirectFill,
+  emptyAttackDamageRedirectFills,
+  type AttackDamageRedirectFills,
+} from "./attack-damage-redirect-fills.ts";
 import { isMovementNotTaken } from "./movement-holes.ts";
 import { spellSaveProtectedCreaturesHoleId } from "./spell-save-protected-creatures.ts";
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
@@ -256,7 +261,7 @@ type TeleportationFill = Extract<
 >;
 
 export type SpellFillSet =
-  | {
+  | (AttackDamageRedirectFills & {
       readonly tag: "ok";
       readonly targetId: CombatantId | undefined;
       readonly objectTarget:
@@ -399,7 +404,7 @@ export type SpellFillSet =
       readonly healingRoll:
         | Extract<BattleFill, { readonly kind: "rolledDice" }>
         | undefined;
-    }
+    })
   | { readonly tag: "invalid"; readonly message: string };
 
 function targetSpatialFactsFromFill(
@@ -686,6 +691,7 @@ export function spellFillSet(
       actorId,
       "enemySavingThrow",
     );
+  const redirectFills = emptyAttackDamageRedirectFills();
   let targetId: CombatantId | undefined;
   let objectTarget:
     | {
@@ -837,6 +843,13 @@ export function spellFillSet(
   const { ordinaryFills, temporaryHitPointChoices } =
     partitionSpellTemporaryHitPointChoices(castFills, invocation);
   for (const fill of ordinaryFills) {
+    if (invocation.procedure === "spellAttackDamage") {
+      const redirect = admitAttackDamageRedirectFill(fill, redirectFills);
+      if (redirect !== undefined) {
+        if (redirect !== null) return redirect;
+        continue;
+      }
+    }
     const enemyProximity = qualifySpellSpatialFill({
       fill,
       invocation,
@@ -2360,6 +2373,7 @@ export function spellFillSet(
       [
         damageRoll,
         attackBurstDamageRoll,
+        redirectFills.attackDamageReductionRedirectDamage,
         ...attackSequencePartFills.map((part) => part.damageRoll),
       ].flatMap((fill) => (fill === undefined ? [] : [fill.holeId])),
     ),
@@ -2377,6 +2391,7 @@ export function spellFillSet(
 
   return {
     tag: "ok",
+    ...redirectFills,
     targetId,
     objectTarget,
     objectContactTargets,

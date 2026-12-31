@@ -1,3 +1,7 @@
+import {
+  admitAttackDamageRedirectFill,
+  emptyAttackDamageRedirectFills,
+} from "./attack-damage-redirect-fills.ts";
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
@@ -46,11 +50,7 @@ import {
 } from "./damage-helpers.ts";
 import { withoutFollowUpAttackReductionDice } from "./attack-hit-answers.ts";
 import {
-  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID,
-  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
-  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID,
-  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_ID,
   SMOTHERING_DECISION_HOLE_ID,
   TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,
@@ -342,6 +342,7 @@ type SelectedAttackFillProcessingResult =
 
 function createSelectedAttackFillContext(): SelectedAttackFillContext {
   return {
+    ...emptyAttackDamageRedirectFills(),
     targetId: undefined,
     objectTarget: undefined,
     targetSpatialFacts: [],
@@ -365,11 +366,6 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     spellDamageReductionRoll: undefined,
     attackDamageReductionRedirectReductionRoll: undefined,
     sourceDamageRollPenaltyRolls: [],
-    attackDamageReductionRedirectDamageType: undefined,
-    attackDamageReductionRedirectDecision: undefined,
-    attackDamageReductionRedirectTarget: undefined,
-    attackDamageReductionRedirectSave: undefined,
-    attackDamageReductionRedirectDamage: undefined,
     tacticalMasterReplacementDecision: undefined,
     hordeBreakerTacticalMasterReplacementDecision: undefined,
     brutalStrikeDecision: undefined,
@@ -556,6 +552,8 @@ function processSelectedAttackFill(input: {
   readonly attackRollRelationshipFactsAllowed: boolean;
 }): SelectedAttackFillProcessingResult {
   const { fill } = input;
+  const redirect = admitAttackDamageRedirectFill(fill, input.context);
+  if (redirect !== undefined) return redirect;
   const result = Match.value(fill).pipe(
     Match.when(isSelectedAttackSupportedFill, (supportedFill) =>
       processSelectedAttackSupportedFill({
@@ -718,12 +716,10 @@ function unsupportedAttackFill(fill: BattleFill): SelectedAttackFillError {
 type UseWithTargetQuestion = {
   readonly decision:
     | "weaponMasteryCleaveDecision"
-    | "huntersPreyHordeBreakerDecision"
-    | "attackDamageReductionRedirectDecision";
+    | "huntersPreyHordeBreakerDecision";
   readonly target:
     | "weaponMasteryCleaveTarget"
-    | "huntersPreyHordeBreakerTarget"
-    | "attackDamageReductionRedirectTarget";
+    | "huntersPreyHordeBreakerTarget";
 };
 
 /** The uses whose target question takes a decline, by that question. */
@@ -743,13 +739,6 @@ const USE_DECLINED_AT_TARGET_HOLE: ReadonlyMap<
     {
       decision: "huntersPreyHordeBreakerDecision",
       target: "huntersPreyHordeBreakerTarget",
-    },
-  ],
-  [
-    ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
-    {
-      decision: "attackDamageReductionRedirectDecision",
-      target: "attackDamageReductionRedirectTarget",
     },
   ],
 ]);
@@ -782,19 +771,6 @@ function processUnitFeatureDecisionFill(
 ): SelectedAttackFillProcessingResult {
   const use = USE_DECLINED_AT_TARGET_HOLE.get(fill.holeId);
   if (use !== undefined) return declineUseWithoutTarget(fill, use, context);
-  if (
-    fill.holeId ===
-    ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID
-  ) {
-    return rememberSelectedAttackFill(
-      context.attackDamageReductionRedirectDecision,
-      fill,
-      "Attack damage reduction redirect decision was filled twice.",
-      (value) => {
-        context.attackDamageReductionRedirectDecision = value;
-      },
-    );
-  }
   const first = processUnitFeatureDecisionGroupA(fill, context);
   return first === undefined
     ? processUnitFeatureDecisionGroupB(fill, context)
@@ -925,7 +901,7 @@ function processTargetChoiceFill(input: {
   readonly attackerId: CombatantId;
   readonly attackRelationshipDecisionRequired: boolean;
 }): SelectedAttackFillProcessingResult {
-  const { fill, context } = input;
+  const { fill } = input;
   if (fill.holeId === HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_ID) {
     return processHuntersPreyHordeBreakerTargetFill(input);
   }
@@ -934,11 +910,6 @@ function processTargetChoiceFill(input: {
   }
   if (fill.holeId === ATTACK_TARGET_HOLE_ID) {
     return processPrimaryAttackTargetChoiceFill(input);
-  }
-  if (
-    fill.holeId === ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID
-  ) {
-    return processAttackDamageReductionRedirectTargetFill(fill, context);
   }
   return selectedAttackFillError(
     "Target choice fill uses an unexpected Attack hole.",
@@ -1014,27 +985,6 @@ function processPrimaryAttackTargetChoiceFill(input: {
   return spatialFactValidation === null
     ? null
     : selectedAttackFillError(spatialFactValidation);
-}
-
-function processAttackDamageReductionRedirectTargetFill(
-  fill: TargetChoiceFill,
-  context: SelectedAttackFillContext,
-): SelectedAttackFillProcessingResult {
-  return (
-    rememberSelectedAttackFill(
-      context.attackDamageReductionRedirectTarget,
-      fill,
-      "Attack damage reduction redirect target was filled twice.",
-      (value) => {
-        context.attackDamageReductionRedirectTarget = value;
-      },
-    ) ??
-    (fill.relationshipFacts !== undefined
-      ? selectedAttackFillError(
-          "Attack damage redirect target relationship facts do not match a requested target decision.",
-        )
-      : null)
-  );
 }
 
 function processObjectTargetChoiceFill(
@@ -1181,18 +1131,6 @@ function processSavingThrowOutcomeFill(
   fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
-  if (
-    fill.holeId === ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID
-  ) {
-    return rememberSelectedAttackFill(
-      context.attackDamageReductionRedirectSave,
-      fill,
-      "Attack damage reduction redirect save was filled twice.",
-      (value) => {
-        context.attackDamageReductionRedirectSave = value;
-      },
-    );
-  }
   if (fill.holeId === CUNNING_STRIKE_SAVE_HOLE_ID) {
     return rememberSelectedAttackFill(
       context.cunningStrikeSavingThrow,
@@ -1269,18 +1207,6 @@ function processRolledDiceFill(
     }
     context.sourceDamageRollPenaltyRolls.push(fill);
     return null;
-  }
-  if (
-    fill.holeId === ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID
-  ) {
-    return rememberSelectedAttackFill(
-      context.attackDamageReductionRedirectDamage,
-      fill,
-      "Attack damage reduction redirect damage was filled twice.",
-      (value) => {
-        context.attackDamageReductionRedirectDamage = value;
-      },
-    );
   }
   if (fill.holeId === WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID) {
     return rememberSelectedAttackFill(
@@ -1386,19 +1312,6 @@ function processDamageTypeChoiceFill(
 ): SelectedAttackFillProcessingResult {
   // A spell Emanation's extra damage type: the hit reads it from the fills.
   if (isSpellEmanationTargetDamageTypeHoleId(fill.holeId)) return null;
-  if (
-    fill.holeId ===
-    ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID
-  ) {
-    return rememberSelectedAttackFill(
-      context.attackDamageReductionRedirectDamageType,
-      fill,
-      "Attack damage reduction redirect damage type was filled twice.",
-      (value) => {
-        context.attackDamageReductionRedirectDamageType = value;
-      },
-    );
-  }
   if (fill.holeId !== FRENZY_DAMAGE_TYPE_HOLE_ID) {
     return selectedAttackFillError(
       "Damage type choice fill uses an unexpected Attack hole.",

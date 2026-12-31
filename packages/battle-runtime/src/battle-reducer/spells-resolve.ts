@@ -1,3 +1,9 @@
+import {
+  redirectRejectionReasons,
+  redirectSourceDamageRollPenaltyRolls,
+  resolveAttackDamageReductionZeroDamageRedirectAfterReduction,
+} from "./attack-damage-redirect.ts";
+import { attackDamageEventAmountBeforeTargetAdjustments } from "./attack-damage-events.ts";
 import { spellAttackDamageAfterLoweringDice } from "./spell-attack-damage.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import {
@@ -178,6 +184,7 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
+  damageAmountByTypeMapEntries,
   damageTakenWithLinkedAmount,
   damageTakenByTarget,
 } from "./damage-helpers.ts";
@@ -4021,6 +4028,12 @@ function resolveSpellActInternal(
     spellAttackHit && critical,
   );
   const damageSource = spellDamageBaseState.combatants.get(subject.actorId);
+  const redirectPenaltyRolls = redirectSourceDamageRollPenaltyRolls(
+    fillSet.sourceDamageRollPenaltyRolls,
+  );
+  const primaryPenaltyRolls = fillSet.sourceDamageRollPenaltyRolls.filter(
+    (roll) => !redirectPenaltyRolls.includes(roll),
+  );
   const expectedSourcePenaltyHole =
     sourceDamageRollPenaltyRollHoleForDamageRoll(
       damageSource,
@@ -4030,7 +4043,7 @@ function resolveSpellActInternal(
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     unexpectedSourceDamageRollPenaltyRoll(
-      fillSet.sourceDamageRollPenaltyRolls,
+      primaryPenaltyRolls,
       expectedSourcePenaltyHole === null ? [] : [expectedSourcePenaltyHole],
     ) !== undefined
   ) {
@@ -4043,7 +4056,7 @@ function resolveSpellActInternal(
   }
   /* v8 ignore stop -- @preserve */
   const sourceDamageRollPenaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
-    fillSet.sourceDamageRollPenaltyRolls,
+    primaryPenaltyRolls,
     damageSource,
     spellDamageByType,
     effectiveDamageRoll.holeId,
@@ -4068,12 +4081,80 @@ function resolveSpellActInternal(
       ...spellReduction.holes,
     ]);
   }
+  const pendingReductions =
+    invocationForResolution.procedure === "spellAttackDamage" && spellAttackHit
+      ? (input.pendingAttackDamageReductions ?? []).filter(
+          (reduction) =>
+            reduction.attackRollHoleId === ATTACK_ROLL_HOLE_ID &&
+            reduction.targetId === target.combatantId,
+        )
+      : [];
+  const redirectReductionRolls = fillSet.spellDamageReductionRolls.filter(
+    (roll) => roll !== spellReduction.roll,
+  );
+  if (redirectReductionRolls.length > 1)
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Spell damage reduction roll does not match a damage question.",
+    );
+  const redirect = resolveAttackDamageReductionZeroDamageRedirectAfterReduction(
+    {
+      state: spellDamageBaseState,
+      reductions: pendingReductions,
+      originalDamageEvent: {
+        kind: "rolledDamage",
+        damageRollByType: damageAmountByTypeMapEntries(
+          spellReduction.sourcePenaltyDamageByType,
+        ),
+      },
+      reducedDamageBeforeTargetAdjustments:
+        attackDamageEventAmountBeforeTargetAdjustments({
+          kind: "rolledDamage",
+          damageRollByType: damageAmountByTypeMapEntries(
+            spellReduction.damageByType,
+          ),
+        }),
+      redirectDamageType:
+        fillSet.attackDamageReductionRedirectDamageType?.value,
+      redirectDecision: fillSet.attackDamageReductionRedirectDecision,
+      redirectTarget: fillSet.attackDamageReductionRedirectTarget,
+      redirectSave: fillSet.attackDamageReductionRedirectSave,
+      redirectDamage: fillSet.attackDamageReductionRedirectDamage,
+      redirectLoweringDice: {
+        penalty: redirectPenaltyRolls,
+        reduction: redirectReductionRolls[0],
+      },
+      saveGatedConditionWithRepeatDamageRepeatSaves:
+        fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+      damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
+      battleObserverSenses: input.battleObserverSenses,
+    },
+  );
+  if ("message" in redirect)
+    return invalidResult(
+      input.state,
+      redirectRejectionReasons[redirect.tag],
+      redirect.message,
+    );
+  if (redirect.tag === "needsHoles")
+    return needsHolesResult(
+      spellDamageBaseState,
+      input.subject,
+      redirect.holes,
+    );
+  const redirectedDamageState = redirect.state;
+  const redirectRepeatSaveHoleIds = new Set(redirect.damageRepeatSaveHoleIds);
+  const primaryRepeatSaves =
+    fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.filter(
+      (fill) => !redirectRepeatSaveHoleIds.has(fill.holeId),
+    );
   const linkedDamageType = siphoningLinkedDamageType(damageInvocation);
   const linkedDamage =
     linkedDamageType === undefined
       ? undefined
       : damageTakenWithLinkedAmount(
-          spellDamageBaseState,
+          redirectedDamageState,
           spellReduction.target,
           spellReduction.damageByType,
           linkedDamageType,
@@ -4081,13 +4162,13 @@ function resolveSpellActInternal(
   const preparedDamage =
     linkedDamage?.taken ??
     damageTakenByTarget(
-      spellDamageBaseState,
+      redirectedDamageState,
       spellReduction.target,
       spellReduction.damageByType,
     );
   const spellDamageAmount = preparedDamage.damageAmount;
   const concentrationSave = concentrationSavingThrowHole(
-    spellDamageBaseState,
+    redirectedDamageState,
     spellReduction.target,
     spellDamageAmount,
   );
@@ -4100,7 +4181,7 @@ function resolveSpellActInternal(
         );
   const concentrationSaveCheck =
     damageLifecycleConcentrationSavingThrowFillCheck({
-      state: spellDamageBaseState,
+      state: redirectedDamageState,
       target: spellReduction.target,
       damageAmount: spellDamageAmount,
       fills: fillSet.concentrationSavingThrows,
@@ -4121,7 +4202,7 @@ function resolveSpellActInternal(
   }
   /* v8 ignore stop -- @preserve */
   const damageDispositionHole = zeroHitPointReplacementDispositionHole({
-    state: spellDamageBaseState,
+    state: redirectedDamageState,
     damageSourceId: subject.actorId,
     target: spellReduction.target,
     damageAmount: spellDamageAmount,
@@ -4153,10 +4234,10 @@ function resolveSpellActInternal(
   }
   const stagedConditionSaveCheck =
     damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
-      state: spellDamageBaseState,
+      state: redirectedDamageState,
       target: spellReduction.target,
       damageAmount: spellDamageAmount,
-      fills: fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+      fills: primaryRepeatSaves,
       damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
         damageRoll.holeId,
       ),
@@ -4188,7 +4269,7 @@ function resolveSpellActInternal(
     damageDisposition,
     saveGatedConditionDamageRepeatSave: {
       kind: "repeatSave",
-      fills: fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+      fills: primaryRepeatSaves,
       occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
         damageRoll.holeId,
       ),
@@ -4200,9 +4281,9 @@ function resolveSpellActInternal(
     options.kind === "sharedSpellAttackDamage"
       ? options.settleMarkedDamage
       : undefined;
-  const application = spellDamageBaseState.combatants.has(target.combatantId)
+  const application = redirectedDamageState.combatants.has(target.combatantId)
     ? resolvedSpellDamageApplication(
-        spellDamageBaseState,
+        redirectedDamageState,
         {
           targetId: target.combatantId,
           ...preparedDamage,
@@ -4214,7 +4295,7 @@ function resolveSpellActInternal(
     : undefined;
   const applied = ((): ReturnType<typeof settleAttributedCreatureDamage> => {
     if (application === undefined) {
-      return { tag: "settled", state: spellDamageBaseState, consumed: 0 };
+      return { tag: "settled", state: redirectedDamageState, consumed: 0 };
     }
     if (settleMarkedDamage !== undefined) {
       return settleMarkedDamage(
