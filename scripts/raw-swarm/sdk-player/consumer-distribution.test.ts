@@ -1879,3 +1879,199 @@ export const continueBattle: PlayerContinuation = (context) => {
     CONSUMER_DISTRIBUTION_TEST_TIMEOUT_MILLISECONDS,
   );
 });
+
+test(
+  "continues a chosen Brutal roll through the documented SDK ordinary replay",
+  async () => {
+    const destination = mkdtempSync(join(tmpdir(), "dnd-brutal-sdk-player-"));
+    const trustedDestination = mkdtempSync(
+      join(tmpdir(), "dnd-brutal-sdk-owner-"),
+    );
+    try {
+      await copyPristineCanonicalPlayerDistribution(
+        destination,
+        trustedDestination,
+      );
+      mkdirSync(join(trustedDestination, "evidence"), { recursive: true });
+      let characters = readFileSync(
+        resolve(
+          repoRoot,
+          "scripts/raw-swarm/sdk-player/test-fixtures/ready-fighter.characters.ts",
+        ),
+        "utf8",
+      )
+        .replaceAll("class_fighter", "class_barbarian")
+        .replace("pass < 8", "pass < 40")
+        .replace("throughClassLevel >= 1", "throughClassLevel >= 9")
+        .replace(
+          "classPath: [classId] as const",
+          "classPath: [classId, classId, classId, classId, classId, classId, classId, classId, classId] as const",
+        );
+      const choiceStart = characters.indexOf(
+        "      const optionIds = requested.map",
+      );
+      const choiceEnd = characters.indexOf(
+        '      return { kind: "choice"',
+        choiceStart,
+      );
+      expect(choiceStart).toBeGreaterThan(0);
+      expect(choiceEnd).toBeGreaterThan(choiceStart);
+      characters =
+        characters.slice(0, choiceStart) +
+        `      const count = hole.cardinality.tag === "exactly"
+        ? hole.cardinality.count : hole.cardinality.min;
+      const preferred = requested.flatMap((id) => hole.options.filter((option) => option.optionId === id));
+      const ranked = [...preferred, ...hole.options.filter((option) => !preferred.includes(option))];
+      const optionIds = ranked.slice(0, count).map((option) => option.optionId);
+` +
+        characters.slice(choiceEnd);
+      writeFileSync(
+        join(trustedDestination, "evidence/characters.ts"),
+        characters,
+      );
+      copyFileSync(
+        resolve(
+          repoRoot,
+          "scripts/raw-swarm/sdk-player/test-fixtures/ready-mixed.setup.ts",
+        ),
+        join(trustedDestination, "evidence/setup.ts"),
+      );
+      writeFileSync(
+        join(destination, "attempt.ts"),
+        attemptSource(`
+  const act = context.sdk.discoverBattleActs(context.session).find(({ subject }) =>
+    subject.tag === "action" && subject.action === "attack" && subject.actorId === "external-fighter");
+  if (act === undefined) throw new Error("Expected the admitted Barbarian attack.");
+  const fills: Parameters<typeof context.sdk.resolveBattleRuntimeSubject>[0]["fills"][number][] = [];
+  let session = context.session;
+  let acceptedRoll = false;
+  let choseBrutal = false;
+  for (let step = 0; step < 12; step += 1) {
+    const result = context.sdk.resolveBattleRuntimeSubject({ session, subject: act.subject, fills });
+    if (result.tag !== "needsHoles" || result.envelope.frontier.kind !== "holes")
+      throw new Error("Expected a legal ordinary attack continuation: " + result.tag);
+    session = result.session;
+    if (acceptedRoll) return {
+      kind: "continue", session,
+      tacticalNote: "The documented current session and accepted prefix continued the chosen Brutal roll.",
+    };
+    const holes = result.envelope.frontier.holes;
+    const target = holes.find((hole) => hole.kind === "targetChoice");
+    if (target?.kind === "targetChoice") {
+      const value = target.choices.find((id) => id === "external-skeleton");
+      if (value === undefined) throw new Error("Expected the offered target.");
+      fills.push({ kind: "targetChoice", holeId: target.holeId, value });
+      continue;
+    }
+    const brutal = holes.find((hole) => hole.kind === "unitFeatureDecision" && hole.label === "Use Brutal Strike");
+    if (brutal?.kind === "unitFeatureDecision") {
+      fills.push({ kind: "unitFeatureDecision", holeId: brutal.holeId, value: "use" });
+      choseBrutal = true;
+      continue;
+    }
+    const roll = holes.find((hole) => hole.kind === "attackRoll");
+    if (roll?.kind === "attackRoll") {
+      if (!choseBrutal) throw new Error("Expected Brutal Strike chosen before the roll.");
+      const activation = roll.ongoingFeatureActivations?.[0];
+      if (activation === undefined) throw new Error("Expected offered Reckless activation.");
+      fills.push({ kind: "attackRoll", holeId: roll.holeId, value: {
+        total: 15 + roll.attackBonus, d20TestRoll: { tag: "single", naturalD20: 15 },
+        activatedOngoingFeatureProcedureRef: activation.procedureRef,
+      }});
+      const afterRoll = context.sdk.resolveBattleRuntimeSubject({ session, subject: act.subject, fills });
+      if (afterRoll.tag !== "needsHoles" || afterRoll.envelope.frontier.kind !== "holes")
+        throw new Error("Expected an accepted roll and an ordinary effect question.");
+      session = afterRoll.session;
+      const order = afterRoll.envelope.frontier.holes.find((hole) => hole.kind === "simultaneousEffectOrder");
+      if (order?.kind === "simultaneousEffectOrder")
+        fills.push({ kind: "simultaneousEffectOrder", holeId: order.holeId, value: { effects: order.effects.map((effect) => ({ kind: effect.kind, ...("useRef" in effect ? { useRef: effect.useRef } : {}) })) } });
+      else {
+        const effect = afterRoll.envelope.frontier.holes.find((hole) => hole.kind === "triggeredUseDecision");
+        if (effect?.kind !== "triggeredUseDecision") throw new Error("Expected the offered Brutal effect.");
+        const choice = effect.choices.find((choice) => choice === "hamstring_blow");
+        if (choice === undefined) throw new Error("Expected offered Hamstring Blow.");
+        fills.push({ kind: "triggeredUseDecision", holeId: effect.holeId, value: choice });
+      }
+      acceptedRoll = true;
+      continue;
+    }
+    throw new Error("Unexpected attack frontier: " + holes.map((hole) => hole.kind).join(","));
+  }
+  throw new Error("Expected a bounded ordinary continuation.");`),
+      );
+      const supervisor = join(trustedDestination, "supervisor.mjs");
+      const options = {
+        cwd: trustedDestination,
+        env: { ...process.env, RAW_SWARM_PLAYER_ROOT: destination },
+        encoding: "utf8" as const,
+      };
+      execFileSync(
+        process.execPath,
+        [
+          supervisor,
+          "init",
+          "brutal-sdk-ordinary",
+          "a".repeat(40),
+          "instructionalFallback",
+          SUPERVISOR_HANDOFF_STARTED_AT,
+          "b".repeat(64),
+          "c".repeat(64),
+          "d".repeat(64),
+        ],
+        options,
+      );
+      const attempted = spawnSync(
+        process.execPath,
+        [supervisor, "attempt", join(destination, "attempt.ts")],
+        options,
+      );
+      const transcript = readFileSync(
+        join(trustedDestination, "evidence/sdk-calls.jsonl"),
+        "utf8",
+      );
+      const receipt = process.env.BEDR_SDK_RECEIPT;
+      if (receipt !== undefined) writeFileSync(receipt, transcript);
+      console.log(
+        "brutal-sdk-attempt",
+        attempted.status,
+        attempted.stderr.slice(-1500),
+      );
+      expect(attempted.status, attempted.stderr).toBe(0);
+      const records = transcript
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      const calls = records.filter(
+        (record) =>
+          record.type === "sdk-call" &&
+          record.operation === "resolveBattleRuntimeSubject",
+      );
+      expect(calls.length).toBeGreaterThanOrEqual(4);
+      const accepted = calls.at(-2);
+      const returned = calls.at(-1);
+      expect(accepted).toMatchObject({
+        result: { tag: "needsHoles" },
+        outputSession: {
+          battle: {
+            state: { currentTurnResources: { attackRollMadeThisTurn: true } },
+          },
+        },
+      });
+      expect(returned).toMatchObject({
+        result: { tag: "needsHoles" },
+        outputSession: {
+          battle: {
+            state: { currentTurnResources: { attackRollMadeThisTurn: true } },
+          },
+        },
+      });
+      expect(returned.outputSession.battle.state.currentTurnResources).toEqual(
+        accepted.outputSession.battle.state.currentTurnResources,
+      );
+    } finally {
+      rmSync(destination, { recursive: true, force: true });
+      rmSync(trustedDestination, { recursive: true, force: true });
+    }
+  },
+  CONSUMER_DISTRIBUTION_TEST_TIMEOUT_MILLISECONDS,
+);
