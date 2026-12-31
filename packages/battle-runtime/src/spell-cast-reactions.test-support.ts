@@ -42,15 +42,15 @@ const QUESTION_LIMIT = 24;
 export function castThroughReactions({
   session,
   subject,
-  firstFills = [],
+  firstAnswer = null,
   answer,
   decide,
   reopen = (pending) => pending,
 }: {
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
-  /** Fills the cast starts with, before it asks for any. */
-  readonly firstFills?: readonly BattleFill[];
+  /** One answer with which the cast starts, or null to discover its question. */
+  readonly firstAnswer?: BattleFill | null;
   readonly answer: (hole: BattleHole) => BattleFill;
   readonly decide: (
     responderId: CombatantId,
@@ -62,7 +62,7 @@ export function castThroughReactions({
   let latest: BattleRuntimeTransactionResult = settleBattleRuntimeTransaction({
     session,
     transaction: null,
-    operation: { kind: "ordinarySubject", subject, fills: firstFills },
+    operation: { kind: "ordinarySubject", subject, answer: firstAnswer },
   });
   for (
     let asked = 0;
@@ -92,7 +92,7 @@ export function castThroughReactions({
         : {
             kind: "ordinarySubject",
             subject: frontier.replaySubject,
-            fills: [answer(frontier.holes[0])],
+            answer: answer(frontier.holes[0]),
           };
     latest = settleBattleRuntimeTransaction({ ...pending, operation });
   }

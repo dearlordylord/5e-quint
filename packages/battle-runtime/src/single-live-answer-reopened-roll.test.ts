@@ -23,8 +23,6 @@ import {
 } from "./battle-state-execution.ts";
 import type { BattleRuntimeSession, BattleSubject } from "./index.ts";
 
-const inspiredId = combatantId("inspired-ally");
-
 function pending(result: BattleRuntimeTransactionResult) {
   if (result.tag !== "needsHoles")
     throw new Error(`Expected a question, got ${result.tag}.`);
