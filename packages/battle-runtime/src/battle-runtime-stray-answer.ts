@@ -1,8 +1,8 @@
 // The one owner of the refusal of a stray answer, which no question asks for. For a
 // Reaction that is any answer, sent with its choice or later. For any other act it is
 // a die that lowers damage (Resistance's d4, Ray of Enfeeblement's d8) or the roll for
-// Mirror Image's duplicates. In every act it is also a decision to use Cleave or Horde Breaker sent before the attack ahead
-// of it has all its dice.
+// Mirror Image's duplicates. In every act it is also a decision to use Cleave or Horde
+// Breaker sent before the attack ahead of it has all its dice.
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { isFollowUpAttackDecisionFill } from "./battle-reducer/attack-hit-answers.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
