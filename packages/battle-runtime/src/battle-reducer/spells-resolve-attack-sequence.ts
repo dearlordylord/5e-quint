@@ -86,7 +86,6 @@ import {
   consumeSelfAttackRollEffects,
   recordAttackRollOngoingFeatures,
   recordCurrentTurnAttackRoll,
-  replayingFirstAttackRollOfSequence,
   requiredSpellObjectTargetAttackRollMode,
   requiredSpellAttackRollMode,
 } from "./attack-roll.ts";
@@ -1001,10 +1000,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   /* v8 ignore stop -- @preserve */
   const targetArmorClass = armorClassAgainstAttack(input.state, target, cover);
   const afterRoll = spellAttackRollAfterRollDecisions({
-    replayingAcceptedOpeningRoll: replayingFirstAttackRollOfSequence(
-      input.partIndex,
-      input.input.handledInterruptTrigger,
-    ),
+    judgedRoll,
     state: input.state,
     subject: input.input.subject,
     attackerId: input.actorId,
@@ -1012,8 +1008,6 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       input.invocation,
       input.partIndex,
     ),
-    attackRoll: input.partFill.attackRoll,
-    requiredRollMode,
     misses: (roll) => !spellAttackRollHits(target, roll, targetArmorClass),
   });
   if (afterRoll.tag === "decisionsRequired") {
@@ -1791,12 +1785,13 @@ function resolveSpellAttackSequenceObjectPart(input: {
   });
   if (rollInput.tag === "result") return rollInput.result;
   const { requiredRollMode, attackRoll } = rollInput;
-  const attackRollError = validateSpellAttackSequencePartAttackRoll({
+  const judgedRoll = {
     roll: attackRoll,
     requiredMode: requiredRollMode,
     // Nobody reacts to a hit on an object.
     hitReactionsAreDone: false,
-  });
+  };
+  const attackRollError = validateSpellAttackSequencePartAttackRoll(judgedRoll);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (attackRollError !== null) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -1808,10 +1803,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     objectFact.cover,
   );
   const afterRoll = spellAttackRollAfterRollDecisions({
-    replayingAcceptedOpeningRoll: replayingFirstAttackRollOfSequence(
-      input.partIndex,
-      input.input.handledInterruptTrigger,
-    ),
+    judgedRoll,
     state: input.state,
     subject: input.input.subject,
     attackerId: input.actorId,
@@ -1819,8 +1811,6 @@ function resolveSpellAttackSequenceObjectPart(input: {
       input.invocation,
       input.partIndex,
     ),
-    attackRoll: attackRoll,
-    requiredRollMode,
     misses: (roll) => !attackRollHits(roll, objectArmorClass),
   });
   if (afterRoll.tag === "decisionsRequired") {

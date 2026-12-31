@@ -72,7 +72,6 @@ import {
   attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
-  replayingFirstAttackRollOfSequence,
   ongoingFeatureEnemyRelationshipDecisionRequired,
   requiredSpellAttackRollMode,
 } from "./attack-roll.ts";
@@ -882,10 +881,7 @@ export function resolveChainedSpellAttackDamageAct(
       targetAdmission.cover,
     );
     const afterRoll = spellAttackRollAfterRollDecisions({
-      replayingAcceptedOpeningRoll: replayingFirstAttackRollOfSequence(
-        stepIndex,
-        input.input.handledInterruptTrigger,
-      ),
+      judgedRoll,
       state: replayState,
       subject: input.input.subject,
       attackerId: input.actorId,
@@ -893,8 +889,6 @@ export function resolveChainedSpellAttackDamageAct(
         input.invocation,
         stepIndex,
       ),
-      attackRoll: attackRoll.value,
-      requiredRollMode,
       misses: (roll) => !spellAttackRollHits(target, roll, targetArmorClass),
     });
     if (afterRoll.tag === "decisionsRequired") {

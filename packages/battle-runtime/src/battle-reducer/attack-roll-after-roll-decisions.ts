@@ -1,4 +1,8 @@
-import { attackRollOngoingFeatureActivationProfile } from "./attack-roll.ts";
+import {
+  attackRollOngoingFeatureActivationProfile,
+  attackRollRerollMode,
+  type JudgedAttackRoll,
+} from "./attack-roll.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bardic-inspiration-failed-d20-test
 // Every decision an attack roll takes after its roll: its rerolls
@@ -91,18 +95,26 @@ export function attackRollAfterRollDecisions(
   );
 }
 
-export function spellAttackRollAfterRollDecisions(
-  input: Parameters<typeof attackRollAfterRollDecisions>[0] & {
-    readonly replayingAcceptedOpeningRoll?: boolean;
-  },
-) {
-  const procedureRef = input.attackRoll.activatedOngoingFeatureProcedureRef;
+/**
+ * The after-roll decisions of a spell's attack roll, and the feature that its
+ * roller activated with it (Reckless Attack). A roll that was judged before the
+ * Reactions to its hit finds that feature already active.
+ */
+export function spellAttackRollAfterRollDecisions({
+  judgedRoll,
+  ...input
+}: Omit<
+  Parameters<typeof attackRollAfterRollDecisions>[0],
+  "attackRoll" | "requiredRollMode"
+> & { readonly judgedRoll: JudgedAttackRoll }) {
+  const attackRoll = judgedRoll.roll;
+  const procedureRef = attackRoll.activatedOngoingFeatureProcedureRef;
   const activation = attackRollOngoingFeatureActivationProfile(
     input.state,
     input.attackerId,
     "spellAttack",
     procedureRef,
-    input.replayingAcceptedOpeningRoll === true,
+    judgedRoll.hitReactionsAreDone,
   );
   if (procedureRef !== undefined && activation === null) {
     return {
@@ -110,7 +122,11 @@ export function spellAttackRollAfterRollDecisions(
       issue: "The selected first-attack-roll feature is unavailable.",
     };
   }
-  const result = attackRollAfterRollDecisions(input);
+  const result = attackRollAfterRollDecisions({
+    ...input,
+    attackRoll,
+    requiredRollMode: attackRollRerollMode(judgedRoll),
+  });
   return result.tag === "invalid" || result.tag === "decisionsRequired"
     ? result
     : { ...result, activation };

@@ -42,6 +42,8 @@ import {
 } from "./index.ts";
 import { spellLeapTargetFact } from "./spell-leap-target.test-support.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
+import { senseFeature } from "./conjure-woodland-beings-caster-sight.test-support.ts";
+import { SENSE_RANGE_FEET } from "./weapon-attack-routes.test-support.ts";
 import {
   castReactionSpell,
   castThroughReactions,
@@ -103,6 +105,7 @@ const cuttingWords = cuttingWordsAttackOnlyUnit();
 
 type BattleWith = {
   readonly casterHp?: number;
+  readonly casterMaxHp?: number;
   readonly strikerHp?: number;
   /** The striker has cast Mirror Image. */
   readonly duplicates?: true;
@@ -111,6 +114,8 @@ type BattleWith = {
   /** A Critical Hit lets the caster move (Remarkable Athlete). */
   readonly athlete?: true;
   readonly blinded?: true;
+  /** The caster has Truesight. */
+  readonly truesight?: true;
   /**
    * The caster has warded the striker with Sanctuary, and holds a Bardic
    * Inspiration die.
@@ -134,12 +139,22 @@ function heldBattle(spell: Spell, has: BattleWith): BattleRuntimeSession {
     ],
     ...(has.blinded ? { casterConditions: ["blinded"] as const } : {}),
     ...(has.athlete ? athlete() : {}),
+    ...(has.truesight
+      ? {
+          casterUnitRefs: [
+            {
+              unit: senseFeature("truesight", SENSE_RANGE_FEET),
+              supportProfiles: [],
+            },
+          ],
+        }
+      : {}),
     spellSlots: [
       { spellLevel: 1, count: 1 },
       { spellLevel: 2, count: 1 },
     ],
     casterHp: has.casterHp ?? HIT_POINTS,
-    casterMaxHp: HIT_POINTS,
+    casterMaxHp: has.casterMaxHp ?? HIT_POINTS,
     targetHp: HIT_POINTS,
     targetMaxHp: HIT_POINTS,
     targetSpellcasting: wizardSpellcasting({
@@ -322,6 +337,8 @@ type AtTheHit = {
    * the hit on the second.
    */
   readonly leaps?: readonly [CombatantId, CombatantId];
+  /** Otherwise the battle is saved only while creatures decide on a Reaction. */
+  readonly isSavedAtEachQuestion?: true;
 };
 const AT_THE_HIT: readonly AtTheHit[] = [
   { name: "nobody reacts" },
@@ -567,7 +584,7 @@ function played(way: (typeof WAYS)[number], spell: Spell, event: AtTheHit) {
       return answer(hole);
     },
     decide,
-    reopen: reopenedInWindow,
+    reopen: event.isSavedAtEachQuestion ? reopenedCast : reopenedInWindow,
   });
   return { session, outcome, state, offeredAgain, windowsAtTheLeap, asked };
 }
@@ -656,6 +673,39 @@ describe.each(WAYS)("the leap of an orb released by %s", (way) => {
       expect(damage).toBe("misses" in event ? 0 : 3 * 2);
     },
   );
+});
+
+// An orb can strike its own caster first. It leaps although the caster lost its
+// Concentration, dropped or died, and that Concentration stays lost
+// (ASSUMPTIONS.md A190, A230).
+describe.each(WAYS)("an orb at its own caster, released by %s", (way) => {
+  const casters = [
+    { name: "keeps Concentration" },
+    { name: "loses Concentration", keepsConcentration: false },
+    { name: "drops to 0 Hit Points", battle: { casterHp: 5 } },
+    { name: "dies", battle: { casterHp: 1, casterMaxHp: 5 } },
+  ] as const satisfies readonly AtTheHit[];
+  const reactions = [
+    { at: "nobody reacts to the leap" },
+    { at: "Shield stops the leap", takes: "Shield" },
+  ] as const;
+  it.each(
+    casters.flatMap((struck) =>
+      reactions.map(({ at, ...reaction }) => ({ at, ...struck, ...reaction })),
+    ),
+  )("leaps on when the caster $name, and $at", (event) => {
+    const { damage, windowsAtTheLeap } = expectReleaseEnds(
+      way,
+      "chromatic_orb",
+      {
+        ...event,
+        leaps: [casterId, strikerId],
+        isSavedAtEachQuestion: true,
+      },
+    );
+    expect(windowsAtTheLeap).toBeGreaterThan(0);
+    expect(damage).toBe("takes" in event ? 0 : 3 * 2);
+  });
 });
 
 // spells.md:4709, Sanctuary: "any creature who targets the warded creature with
@@ -816,14 +866,17 @@ describe.each(
 // spells.md:3917, Mirror Image: "A creature is unaffected by this spell if it has
 // the Blinded condition, Blindsight, or Truesight."
 describe("who and what the duplicates of Mirror Image turn aside", () => {
-  it("is no released spell of a Blinded caster", () => {
+  it.each([
+    { who: "a Blinded caster", unaffected: { blinded: true } },
+    { who: "a caster with Truesight", unaffected: { truesight: true } },
+  ] as const)("is no released spell of $who", ({ unaffected }) => {
     const { state, damage } = expectReleaseEnds(
       "the table's act",
       "fire_bolt",
       {
         name: "nobody reacts",
         duplicateDice: [6],
-        battle: { duplicates: true, blinded: true },
+        battle: { duplicates: true, ...unaffected },
       },
     );
     expect(damage).toBe(damageOf("fire_bolt"));

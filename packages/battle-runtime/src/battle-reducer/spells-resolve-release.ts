@@ -1357,12 +1357,11 @@ function prepareTargetedSpellAttackRoll(
     input.targetCover,
   );
   const afterRoll = spellAttackRollAfterRollDecisions({
+    judgedRoll,
     state: input.input.state,
     subject: input.input.subject,
     attackerId: input.input.subject.actorId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    attackRoll,
-    requiredRollMode,
     misses: (roll) =>
       !spellAttackRollHits(input.target, roll, targetArmorClass),
   });
@@ -1586,9 +1585,13 @@ function hitQuestionBeforeRelease(
 
 /**
  * What Mirror Image does to a readied spell's hit: it asks for the duplicates'
- * roll, or one of them takes the hit, and the target nothing. A Glyph of
- * Warding's stored spell is no creature's hit ("Each time a creature hits you",
- * spells.md, Mirror Image).
+ * roll, or one of them takes the hit, and the target nothing.
+ *
+ * Limit: a Glyph of Warding's stored single attack passes the duplicates here and
+ * opens no window at its hit, while a stored Ice Knife
+ * (spells-resolve-attack-burst.ts) does both. The SRD doesn't say whether a stored
+ * spell's attack is a creature's hit (spells.md, Mirror Image: "Each time a creature
+ * hits you"), so neither is a rule.
  */
 function releasedSpellDuplicateHit(
   input: SpellAttackReleaseInput,
@@ -1693,8 +1696,8 @@ function stateWithReleasedForce(
 }
 
 /**
- * The Reactions to a readied spell's hit. A Glyph of Warding's stored spell
- * opens no window here.
+ * The Reactions to a readied spell's hit. A Glyph of Warding's stored single attack
+ * opens no window here (the limit at `releasedSpellDuplicateHit`).
  */
 function openReleasedSpellHitWindow(
   input: SpellAttackReleaseInput & {

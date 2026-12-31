@@ -545,7 +545,8 @@ function spellAttackRollHoleAskedAfterRoll(input: {
 
 function resolveInitialSpellAttackRoll(input: {
   readonly battleObserverSenses?: BattleObserverSenses;
-  readonly replayingAcceptedOpeningRoll: boolean;
+  /** Whether the attack goes on after the Reactions to its hit. */
+  readonly hitReactionsAreDone: boolean;
   readonly castingState: BattleState;
   readonly errorState: BattleState;
   readonly subject: SpellActInternalInput["subject"];
@@ -588,7 +589,7 @@ function resolveInitialSpellAttackRoll(input: {
   const judgedRoll = {
     roll: attackRoll,
     requiredMode: rollInput.requiredRollMode,
-    hitReactionsAreDone: input.replayingAcceptedOpeningRoll,
+    hitReactionsAreDone: input.hitReactionsAreDone,
   };
   const requiredRollMode = attackRollRerollMode(judgedRoll);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -630,13 +631,11 @@ function resolveInitialSpellAttackRoll(input: {
           ...input.seekingSpell,
         });
   const afterRoll = spellAttackRollAfterRollDecisions({
-    replayingAcceptedOpeningRoll: input.replayingAcceptedOpeningRoll,
+    judgedRoll,
     state: input.castingState,
     subject: input.subject,
     attackerId: input.actorId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    attackRoll: attackRoll,
-    requiredRollMode,
     ...optionalProperty("missedSpellAttackReroll", missedSpellAttackReroll),
     misses: (roll) =>
       !spellAttackRollHits(input.target, roll, input.targetArmorClass),
@@ -3345,8 +3344,7 @@ function resolveSpellActInternal(
     );
     const initialAttackRoll = resolveInitialSpellAttackRoll({
       ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
-      replayingAcceptedOpeningRoll:
-        input.handledInterruptTrigger === "attackHit",
+      hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
       castingState: spellAttackCastingState,
       errorState: input.state,
       subject: input.subject,

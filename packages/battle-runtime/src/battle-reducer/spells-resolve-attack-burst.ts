@@ -906,13 +906,11 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     targetAdmission.cover,
   );
   const afterRoll = spellAttackRollAfterRollDecisions({
-    replayingAcceptedOpeningRoll: hitReactionsAreDone,
+    judgedRoll,
     state: input.input.state,
     subject: input.input.subject,
     attackerId: input.actorId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    attackRoll: attackRoll,
-    requiredRollMode,
     misses: (roll) => !spellAttackRollHits(target, roll, targetArmorClass),
   });
   if (afterRoll.tag === "decisionsRequired") {

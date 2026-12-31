@@ -26,7 +26,6 @@ import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-a
 import { Match } from "effect";
 import type { AdmittedSpellObjectTargetFact } from "./spells-targeting.ts";
 import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
-import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import { ammunitionForAttackIsReady } from "../battle-ammunition.ts";
 import { attackMovementFactIssue } from "./attack-forced-movement-fact.ts";
 import { attackFiresLoadingWeapon } from "./loading-weapon.ts";
@@ -544,13 +543,6 @@ function supportsFirstAttackRollActivation(
     attack.kind === "weapon" ||
     attack.kind === "unarmedStrike"
   );
-}
-
-export function replayingFirstAttackRollOfSequence(
-  index: number,
-  handledInterruptTrigger: BattleInterruptTrigger | undefined,
-): boolean {
-  return index === 0 && handledInterruptTrigger === "attackHit";
 }
 
 export function attackRollOngoingFeatureActivations(
@@ -2033,8 +2025,12 @@ export function attackRollModeMatches(
   );
 }
 
-/** A roll, and what decides which mode it has to have. */
-type JudgedAttackRoll = {
+/**
+ * An attack roll, and whether it is judged now or was judged before. Once the
+ * Reactions to its hit are done, the roll is made, and nothing about making it is
+ * judged again: not its mode, nor what its roller chose for it.
+ */
+export type JudgedAttackRoll = {
   readonly roll: BattleAttackRollResult;
   /** The mode that the battle as it is now gives a roll. */
   readonly requiredMode: AttackRollMode | undefined;

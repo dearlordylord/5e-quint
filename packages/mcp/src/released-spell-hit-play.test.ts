@@ -8,7 +8,20 @@
 // An Ogre's damage to a Bard sets off a Cleric's readied Guiding Bolt, which hits
 // the Ogre or a Wizard. The game is saved and opened again at the hit's window,
 // and goes on to its end.
+import { unitId } from "@dnd/shared/game-facts";
 import { describe, expect, it } from "vitest";
+import {
+  classUnitId,
+  creationChoiceOptionId,
+  finalizeCharacterDraft,
+} from "../../character-creation-runtime/src/index.ts";
+import { CLASS_CANTRIP_CHOICE_KEY } from "../../character-creation-runtime/src/phase1-manifest.ts";
+import { fixedProgressionForClassPath } from "../../character-creation-runtime/src/support-gates.ts";
+import {
+  completeSupportedProgressionDraft,
+  manifestFixtureOptionIds,
+  testUnitChoiceSourceKey,
+} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard-level-path-scenario.test-support.ts";
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { clericLevelPathScenario } from "../../character-creation-runtime/src/cleric-level-path-scenario.test-support.ts";
@@ -18,6 +31,7 @@ import {
   attacksFrom,
   castsAt,
   hits,
+  hitsRecklessly,
   rolls,
   rollsSpellDamage,
   rollsTwos,
@@ -40,6 +54,7 @@ import {
 } from "./sanctuary-second-target-battle.test-support.ts";
 
 const BARD = "bard";
+const SAVAGE = "savage";
 const RELEASE = "releaseReadiedSpell";
 const SHIELD = "castTriggeredReactionSpell";
 
@@ -65,6 +80,48 @@ const battle = () =>
     ],
     monsters: [ogre(OGRE, 10)],
   });
+
+/** A Sorcerer 1 / Barbarian 2 with Fire Bolt, a Bard and an Ogre. */
+function savageBattle() {
+  const [sorcerer, barbarian] = [
+    classUnitId(unitId("class_sorcerer")),
+    classUnitId(unitId("class_barbarian")),
+  ];
+  const finalized = finalizeCharacterDraft({
+    unitLibrary,
+    draft: completeSupportedProgressionDraft({
+      draftId: "draft:savage",
+      unitLibrary,
+      fixtureOptionIds: manifestFixtureOptionIds,
+      progression: fixedProgressionForClassPath([
+        sorcerer,
+        barbarian,
+        barbarian,
+      ]),
+      preferredOptionIdsBySource: {
+        [testUnitChoiceSourceKey(sorcerer, CLASS_CANTRIP_CHOICE_KEY)]: [
+          "fire_bolt",
+          "light",
+          "mage_hand",
+          "true_strike",
+        ].map(creationChoiceOptionId),
+      },
+    }),
+  });
+  if (finalized.tag !== "ready") throw new Error("Expected the savage.");
+  return battleOf({
+    battleIdText: "battle:released-spell-hit",
+    characters: [
+      sheet(SAVAGE, finalized.build, 20),
+      sheet(
+        BARD,
+        createClassLevelPathBuild(bardLevelPathScenario, unitLibrary, 9),
+        6,
+      ),
+    ],
+    monsters: [ogre(OGRE, 10)],
+  });
+}
 
 /** Nobody is near enough to react to the casting, if the battle asks. */
 const nobodyNear = ifAsked((hole) =>
@@ -101,7 +158,7 @@ async function releasesAt(table: Table, targetId: string, total: number) {
 }
 
 describe.each(SURFACES)(
-  "the hit of a released Guiding Bolt, on the %s surface",
+  "the hit of a released spell, on the %s surface",
   (surface) => {
     it(
       "misses the Ogre once a Bard lowers its roll",
@@ -151,6 +208,36 @@ describe.each(SURFACES)(
           ]);
           expect(Number(hitPointsOf(after, OGRE))).toBe(before - 8);
           expect(reactionIsAvailable(after, BARD)).toBe(true);
+          await table.goesOn();
+        });
+      },
+    );
+
+    // classes.md:274, Reckless Attack: "When you make your first attack roll on
+    // your turn, you can decide to attack recklessly." The roll is made before the
+    // Reactions to its hit, so it isn't judged again after them.
+    it(
+      "goes on after an attack roll made recklessly",
+      { timeout: 300_000 },
+      async () => {
+        await Table.playSaved(surface, savageBattle(), async (table) => {
+          await table.act(
+            ({ summary }) => summary.startsWith("Ready Fire Bolt for damage."),
+            [nobodyNear],
+          );
+          const window = await table.act(
+            ({ summary }) => summary.startsWith("Release Fire Bolt"),
+            [
+              castsAt(OGRE, undefined, { distanceFeet: 10 }),
+              hitsRecklessly("normal"),
+            ],
+          );
+          expect(respondersOffered(window)).toEqual([BARD]);
+          const before = Number(hitPointsOf(window, OGRE));
+          await table.reopen();
+          const after = await table.passesOnce(window, [rollsSpellDamage(2)]);
+          expect(Number(hitPointsOf(after, OGRE))).toBe(before - 2);
+          expect(reactionIsAvailable(after, SAVAGE)).toBe(false);
           await table.goesOn();
         });
       },

@@ -44,6 +44,7 @@ import type {
   BattleInterruptCheckpoint,
   BattleInterruptConsumerOptions,
   BattleOrdinaryHole,
+  BattleReadiedSpell,
   BattleResolutionInput,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
@@ -243,7 +244,7 @@ export function resolveReleaseReadiedSpellCommand(
     procedureRef: readied.procedureRef,
     mode: { tag: "cast" },
   };
-  const result = resolveSpellRelease(
+  const spellResult = resolveSpellRelease(
     {
       // The release is the caster's Reaction, whatever started it. It is spent
       // before the spell can open a window, which so can't offer it again.
@@ -263,6 +264,7 @@ export function resolveReleaseReadiedSpellCommand(
     },
     { kind: "readiedSpell", invocation },
   );
+  const result = releaseStillHolding(casterId, readied, spellResult);
   const released =
     result.tag === "invalid"
       ? result
@@ -375,6 +377,26 @@ const concentratesOnReadiedSpell = (
   casterId: CombatantId,
 ): boolean =>
   state.combatants.get(casterId)?.concentration?.effectKind === "readiedSpell";
+
+/**
+ * The release with its spell still held while it asks something. The spell can
+ * hurt its own caster in the middle, as an orb that leaps can, and that ends the
+ * Concentration on the hold. The release goes on without it (ASSUMPTIONS.md A190),
+ * so the next answer still has to find the spell.
+ */
+function releaseStillHolding(
+  casterId: CombatantId,
+  readied: BattleReadiedSpell,
+  release: BattleResolutionResult,
+): BattleResolutionResult {
+  if (release.tag !== "needsHoles" || release.state.readiedSpells.has(casterId))
+    return release;
+  const state = {
+    ...release.state,
+    readiedSpells: new Map(release.state.readiedSpells).set(casterId, readied),
+  };
+  return { ...release, state, snapshot: snapshotBattle(state) };
+}
 
 /** What the release reports beside its state: objects hit, and pushes. */
 function releasedReports(
