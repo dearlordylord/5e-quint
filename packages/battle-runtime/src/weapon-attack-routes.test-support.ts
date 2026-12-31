@@ -157,12 +157,15 @@ export function battleTable(initial: BattleRuntimeSession) {
 export function fighterBattle(input: {
   readonly sense: SpecialSense | undefined;
   readonly defenderId: CombatantId;
-  readonly defense: "blur" | "mirrorImage";
+  readonly defense: "blur" | "mirrorImage" | "none";
   readonly fighterInitiative?: number;
+  readonly goblinInitiative?: number;
   /** The extra attack the Fighter can make after a hit. */
   readonly followUp?: FollowUpAttack;
   /** A Wizard with these spells prepared joins, on a turn after an initiative 20 Fighter. */
   readonly wizardSpells?: readonly SpellRecord[];
+  /** What else the Wizard has. */
+  readonly wizard?: Partial<Parameters<typeof characterSeed>[0]>;
 }): BattleRuntimeSession {
   const session = startBattleSessionRight({
     battleId: battleId("battle:weapon-attack-routes"),
@@ -190,7 +193,10 @@ export function fighterBattle(input: {
               ]),
         ],
       }),
-      statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
+      statBlockCreatureInit({
+        combatantId: goblinId,
+        initiative: input.goblinInitiative ?? 10,
+      }),
       statBlockCreatureInit({
         combatantId: skeletonId,
         statBlockName: "Second Target",
@@ -206,6 +212,7 @@ export function fighterBattle(input: {
               spellcasting: wizardSpellcasting({
                 preparedSpells: input.wizardSpells,
               }),
+              ...input.wizard,
             }),
           ]
         : []),
@@ -213,7 +220,10 @@ export function fighterBattle(input: {
   });
   return battleRuntimeSessionForTest({
     ...session,
-    state: withDefense(session.state, input.defenderId, input.defense),
+    state:
+      input.defense === "none"
+        ? session.state
+        : withDefense(session.state, input.defenderId, input.defense),
   });
 }
 
@@ -285,6 +295,34 @@ export function opportunityAttackRoll(
   return { subject: choice.subject, roll };
 }
 
+/** Horde Breaker's or Cleave's second target, after a hit on the first. */
+export function followUpTargetFill(
+  target: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+  followUp: FollowUpAttack,
+  targetId: CombatantId,
+  selection: ReturnType<typeof attackExecutionSelectionForSubjectForTest>,
+  firstTargetId: CombatantId = goblinId,
+) {
+  return targetFill(target, targetId, [
+    attackTargetSpatialFact(fighterId, targetId, selection),
+    followUp === "Cleave"
+      ? {
+          kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
+          attackerId: fighterId,
+          firstTargetId,
+          secondTargetId: targetId,
+        }
+      : {
+          kind: "hordeBreakerSecondTargetEligible",
+          attackerId: fighterId,
+          sourceProcedureRef:
+            battleProcedureExecutionRefForSpellHoleForTest(target),
+          originalTargetId: firstTargetId,
+          secondTargetId: targetId,
+        },
+  ]);
+}
+
 /**
  * The Fighter's Horde Breaker or Cleave attack on `targetId` after a hit on
  * the Goblin, up to its attack roll. `firstHitDuplicateDice` rolls for the
@@ -339,24 +377,7 @@ export function followUpAttackRoll(
   const followUpRoll = table.hole(
     table.answer(
       subject,
-      targetFill(target, targetId, [
-        attackTargetSpatialFact(fighterId, targetId, selection),
-        cleaves
-          ? {
-              kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-              attackerId: fighterId,
-              firstTargetId: goblinId,
-              secondTargetId: targetId,
-            }
-          : {
-              kind: "hordeBreakerSecondTargetEligible",
-              attackerId: fighterId,
-              sourceProcedureRef:
-                battleProcedureExecutionRefForSpellHoleForTest(target),
-              originalTargetId: goblinId,
-              secondTargetId: targetId,
-            },
-      ]),
+      followUpTargetFill(target, followUp, targetId, selection),
     ),
     "attackRoll",
   );

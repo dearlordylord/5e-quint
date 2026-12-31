@@ -999,7 +999,12 @@
   battle.
 - Fixed: a creature under Ray of Enfeeblement can go on with Cleave or Horde
   Breaker after a Reaction, and use both on one hit. The battle asked for the 1d8 of
-  the second or third hit again after every right roll.
+  the second or third hit again after every right roll. Horde Breaker's hit also
+  takes its 1d8 when the first attack missed.
+- Fixed: a battle could get stuck when a weapon or an Unarmed Strike hit a creature
+  with Mirror Image, no duplicate took the hit, and a Reaction to it was offered,
+  such as Shield or Cutting Words, whether or not it was taken. The attack now deals
+  its damage.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target

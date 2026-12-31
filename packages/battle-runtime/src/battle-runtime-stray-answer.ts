@@ -106,7 +106,9 @@ function strayAnswer(
  * Whether the answers before a decision to use Cleave or Horde Breaker don't lead
  * to its question. The decision is where the answers of the attack ahead of it end,
  * so a die of that attack that comes after it would never be found. A Reaction to
- * the damage comes after all those dice, so the decision can wait behind it.
+ * the damage comes after all those dice, so the decision may wait behind it. That
+ * doesn't cover a message that begins with the damaged creature's Concentration
+ * save: its decision is accepted here, and refused once the Reaction is over.
  */
 function sendsFollowUpDecisionEarly({
   offered,
