@@ -313,3 +313,74 @@ test("first mixed refusal invents no accepted answer or payment and its returned
   expect(t.hole("unitFeatureDecision").kind).toBe("unitFeatureDecision");
   expect(t.prefix().map((fill) => fill.kind)).toEqual(["targetChoice"]);
 });
+
+for (const started of [false, true]) {
+  test(`single refused target-question answer after explicit start=${started}`, () => {
+    const t = table();
+    const offer = discoverBattleActs(t.session).find((act) =>
+      sameBattleSubject(act.subject, t.subject),
+    );
+    if (!offer) throw new Error("Expected attack offer");
+    const target = findHole(offer.initialHoles, "targetChoice");
+    if (started) expect(t.submit([]).tag).toBe("needsHoles");
+    const before = t.session.state;
+    const owner = t.transaction;
+    const result = t.submit([
+      {
+        kind: "concentrationSavingThrow",
+        holeId: target.holeId,
+        value: { succeeded: true, withoutRoll: true },
+      },
+    ]);
+    expect(result.tag).toBe("invalid");
+    if (result.tag !== "invalid")
+      throw new Error("Expected the same single refusal as W");
+    expect(result.resolution.envelope.frontier).toMatchObject(
+      started
+        ? {
+            kind: "holes",
+            holes: [
+              expect.objectContaining({
+                kind: "targetChoice",
+                holeId: target.holeId,
+              }),
+            ],
+          }
+        : { kind: "acts" },
+    );
+    expect(result.resolution.session.state).toEqual(before);
+    expect(result.transaction).toBe(owner);
+    expect(t.projection()).toEqual({ hp: 200, slot: 0, reaction: true });
+    const endTurn = settleBattleRuntimeTransaction({
+      session: result.resolution.session,
+      transaction: result.transaction,
+      operation: {
+        kind: "ordinarySubject",
+        subject: {
+          tag: "runtimeCommand",
+          actorId: fighterId,
+          command: "endTurn",
+        },
+        fills: [],
+      },
+    });
+    expect(endTurn.tag).toBe(started ? "invalid" : "settled");
+    if (started) {
+      expect(endTurn.resolution.session.state).toEqual(before);
+      expect(
+        t.submit([attackTargetFill(target, fighterId, wizardId)]).tag,
+      ).toBe("needsHoles");
+      expect(t.hole("unitFeatureDecision").kind).toBe("unitFeatureDecision");
+    }
+    console.log(
+      "X_START",
+      JSON.stringify({
+        started,
+        rawFrontier: result.resolution.envelope.frontier.kind,
+        retainedOwner: result.transaction !== null,
+        endTurn: endTurn.tag,
+        costs: t.projection(),
+      }),
+    );
+  });
+}
