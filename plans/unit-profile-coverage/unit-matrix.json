@@ -60544,6 +60544,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/command-drop-end-turn-save-play.test.ts",
           "packages/mcp/src/command-move-end-turn-save-play.test.ts"
         ]
       },
@@ -61990,6 +61991,7 @@
         ],
         "status": "owed",
         "testPaths": [
+          "packages/mcp/src/command-drop-end-turn-save-play.test.ts",
           "packages/mcp/src/command-move-end-turn-save-play.test.ts"
         ]
       },
