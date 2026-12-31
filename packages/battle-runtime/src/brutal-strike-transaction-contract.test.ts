@@ -242,9 +242,12 @@ for (const saved of [false, true]) {
         const activation = roll.ongoingFeatureActivations?.[0];
         if (activation === undefined)
           throw new Error("Expected offered Reckless Attack.");
-        const natural = hit ? 10 : 2;
+        const total = hit ? 15 : 7;
+        const natural = total - Number(roll.attackBonus);
+        expect(natural).toBeGreaterThanOrEqual(1);
+        expect(natural).toBeLessThanOrEqual(20);
         const rollValue = {
-          total: natural + Number(roll.attackBonus),
+          total,
           naturalD20: natural,
           activatedOngoingFeatureProcedureRef: activation.procedureRef,
         };
@@ -312,6 +315,7 @@ for (const saved of [false, true]) {
                 ...fill,
                 value: {
                   ...fill.value,
+                  additionalSpeedSegments: [],
                   brutalStrikeForcefulBlow: {
                     kind: "brutalStrikeForcefulBlowStraightTowardTarget" as const,
                     targetId: goblinId,
