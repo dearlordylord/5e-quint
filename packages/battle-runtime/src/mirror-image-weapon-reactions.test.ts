@@ -67,6 +67,8 @@ import {
 } from "./weapon-attack-routes.test-support.ts";
 
 const RAY_OF_FROST = "ray_of_frost";
+const GUIDING_BOLT = "guiding_bolt";
+type ReadiedSpell = typeof RAY_OF_FROST | typeof GUIDING_BOLT;
 const bystanderId = combatantId("bystander");
 const ROUTES = [
   "a monster's attack",
@@ -211,8 +213,8 @@ type Play = {
   readonly grazes?: true;
   /** The Wizard has a Ray of Frost readied, so it concentrates. */
   readonly concentrates?: true;
-  /** A bystander releases its Ray of Frost at the Wizard, at the first hit. */
-  readonly bystanderReleases?: true;
+  /** A bystander releases this at the Wizard, at the first hit on it. */
+  readonly bystanderReleases?: ReadiedSpell;
   /** What each d6 shows, at each roll for the duplicates. */
   readonly duplicateDice?: readonly number[];
 };
@@ -235,16 +237,19 @@ function battleFor(play: Play): BattleRuntimeSession {
             preparedSpells: spells ?? [],
           }),
         }
-      : wizard,
+      : bystanderReleases === GUIDING_BOLT
+        ? // Enough to stay up after the bolt and the hit.
+          { ...wizard, currentHp: 40, maxHp: 40 }
+        : wizard,
     ...(grazes ? { fighter: grazeSeed } : {}),
     ...(route === "a monster's attack" ? { goblinInitiative: 25 } : {}),
     ...(route === "an Opportunity Attack" ? { fighterInitiative: 1 } : {}),
     ...(followUp === null ? {} : { followUp }),
     ...(bystanderReleases ? { others: [bystander()] } : {}),
   });
-  if (bystanderReleases) return holdsRay(session, bystanderId);
+  if (bystanderReleases) return holds(session, bystanderId, bystanderReleases);
   return reactor === "a readied spell" || concentrates
-    ? holdsRay(session, wizardId)
+    ? holds(session, wizardId, RAY_OF_FROST)
     : session;
 }
 
@@ -256,16 +261,18 @@ const bystander = () =>
     attack: null,
     spellcasting: wizardSpellcasting({
       cantrips: [spellRecord(RAY_OF_FROST)],
-      preparedSpells: [],
+      preparedSpells: [spellRecord(GUIDING_BOLT)],
+      spellSlots: [{ spellLevel: 1, count: 1 }],
     }),
   });
 
-/** The holder readies Ray of Frost for an attack's hit, and ends its turn. */
-function holdsRay(
+/** The holder readies the spell for an attack's hit, and ends its turn. */
+function holds(
   session: BattleRuntimeSession,
   holderId: CombatantId,
+  spellId: ReadiedSpell,
 ): BattleRuntimeSession {
-  const { subject } = spellAct({ session, spellId: RAY_OF_FROST });
+  const { subject } = spellAct({ session, spellId });
   const held = requireResolved(
     resolveReadySpellForTest({
       state: session.state,
@@ -427,6 +434,10 @@ function played(play: Play) {
         ? [effect.remainingDuplicates]
         : [],
     ),
+    nextRollHasAdvantage:
+      wizard?.activeEffects.some(
+        ({ kind }) => kind === "nextAttackRollAgainstSelf",
+      ) === true,
     wizardReacted: wizard?.reactionAvailable === false,
     attackerReacted:
       state.combatants.get(fighterId)?.reactionAvailable === false,
@@ -498,13 +509,34 @@ describe("a weapon's hit during which another spell strikes a duplicate", () => 
     const play = { route, reactor: "Shield", takes: false } as const;
     const { lost, duplicateRolls } = played(play);
     expect(
-      played({ ...play, bystanderReleases: true, duplicateDice: [1, 6] }),
+      played({
+        ...play,
+        bystanderReleases: RAY_OF_FROST,
+        duplicateDice: [1, 6],
+      }),
     ).toMatchObject({
       outcome: "settled",
       lost,
       duplicateRolls: duplicateRolls + 1,
       duplicates: [2],
     });
+  });
+});
+
+// spells.md:2993, Guiding Bolt: "the next attack roll made against it before the end
+// of your next turn has Advantage." The attack at whose hit the bolt strikes has made
+// its roll, so it doesn't use that up.
+describe("a weapon's hit during which a Guiding Bolt strikes the same creature", () => {
+  it.each(ROUTES)("%s leaves the bolt's Advantage", (route) => {
+    expect(
+      played({
+        route,
+        reactor: "Shield",
+        takes: false,
+        defense: "none",
+        bystanderReleases: GUIDING_BOLT,
+      }),
+    ).toMatchObject({ outcome: "settled", nextRollHasAdvantage: true });
   });
 });
 

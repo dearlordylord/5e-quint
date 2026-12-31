@@ -1026,6 +1026,8 @@
 - Fixed: what a Reaction to an attack's hit gives the next attack roll, such as a
   readied Guiding Bolt's Advantage, stays for the next roll. The attack that was
   reacted to used it up, although its roll was already made.
+- Fixed: a hit of Chromatic Orb uses up the Advantage that was there for the next
+  attack against its target, such as Guiding Bolt's, also when nobody can react to it.
 - Fixed: Cutting Words can be used on a hit that the Boon of Combat Prowess made of
   a miss. It was offered and then refused.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so

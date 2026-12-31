@@ -54,6 +54,8 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  damageTypeChoiceFill,
+  savingThrowOutcomeFill,
   spellAct,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -69,13 +71,32 @@ const ATTACKS = [
   "a released Fire Bolt",
   "an own Fire Bolt",
   "an own Scorching Ray",
+  "an own Ice Knife",
+  "an own Chromatic Orb",
   "a Longsword",
 ] as const;
 type Attack = (typeof ATTACKS)[number];
-type Reaction = "nobody" | "Shield" | "Cutting Words" | "Guiding Bolt";
+type Reaction =
+  | "nobody"
+  /** No window opens: nobody has a Reaction left. */
+  | "no window"
+  | "Shield"
+  | "Cutting Words"
+  | "Guiding Bolt";
 
-const spellOf = (attack: Attack) =>
-  attack === "an own Scorching Ray" ? "scorching_ray" : "fire_bolt";
+const SPELLS = {
+  "a released Fire Bolt": "fire_bolt",
+  "an own Fire Bolt": "fire_bolt",
+  "an own Scorching Ray": "scorching_ray",
+  "an own Ice Knife": "ice_knife",
+  "an own Chromatic Orb": "chromatic_orb",
+} as const;
+/** What a hit deals. The dice of the orb differ, so it doesn't leap. */
+const DAMAGE: Readonly<Partial<Record<Attack, number>>> = {
+  // The knife, and then its burst.
+  "an own Ice Knife": 1 + 2,
+  "an own Chromatic Orb": 1 + 2 + 3,
+};
 
 const next = (session: BattleRuntimeSession, state: BattleState) =>
   battleRuntimeSessionForTest({ ...session, state });
@@ -110,8 +131,13 @@ const passes = (session: BattleRuntimeSession, actorId: CombatantId) =>
 function battle(peerlessAim: boolean): BattleRuntimeSession {
   const session = spellBattle({
     cantrips: [spellRecord("fire_bolt")],
-    preparedSpells: [spellRecord("scorching_ray")],
-    spellSlots: [{ spellLevel: 2, count: 1 }],
+    preparedSpells: ["scorching_ray", "ice_knife", "chromatic_orb"].map((id) =>
+      spellRecord(id),
+    ),
+    spellSlots: [
+      { spellLevel: 1, count: 1 },
+      { spellLevel: 2, count: 1 },
+    ],
     attack: zeroAbilityWeaponAttack("weapon_longsword"),
     ...(peerlessAim
       ? {
@@ -150,6 +176,19 @@ function battle(peerlessAim: boolean): BattleRuntimeSession {
   return [bardId, targetId].reduce(passes, held);
 }
 
+const withoutReactions = (session: BattleRuntimeSession) =>
+  next(session, {
+    ...session.state,
+    combatants: new Map(
+      [...session.state.combatants].map(([id, creature]) => [
+        id,
+        id === attackerId
+          ? creature
+          : { ...creature, reactionAvailable: false },
+      ]),
+    ),
+  });
+
 /** Advantage on the next attack roll against the target, from before the attack. */
 const withEarlierAdvantage = (session: BattleRuntimeSession) =>
   next(
@@ -171,7 +210,7 @@ function subjectOf(session: BattleRuntimeSession, attack: Attack) {
   if (attack === "a Longsword")
     return weaponAttackSubject(session, "Longsword");
   if (attack !== "a released Fire Bolt")
-    return spellAct({ session, spellId: spellOf(attack) }).subject;
+    return spellAct({ session, spellId: SPELLS[attack] }).subject;
   const act = discoverBattleActs(session).find(
     ({ subject }) =>
       subject.tag === "runtimeCommand" &&
@@ -225,13 +264,28 @@ const releasesGuidingBolt = (
     : undefined;
 };
 
+/** Ice Knife's burst around the target, who alone is in it and fails. */
+const burstSaveFill = (
+  hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
+): BattleFill => {
+  const fill = savingThrowOutcomeFill(hole, [{ targetId, succeeded: false }]);
+  return {
+    ...fill,
+    value: {
+      ...fill.value,
+      area: { originAnchorId: targetId, affectedTargetIds: [targetId] },
+    },
+  };
+};
+
 /** Plays the attack. The Reaction, if any, is to its first hit. */
 function played(
   attack: Attack,
   reaction: Reaction,
   has: { readonly earlierAdvantage?: true; readonly peerlessAim?: true } = {},
 ) {
-  const start = battle(has.peerlessAim === true);
+  const ready = battle(has.peerlessAim === true);
+  const start = reaction === "no window" ? withoutReactions(ready) : ready;
   const advantaged =
     has.earlierAdvantage === true ? withEarlierAdvantage(start) : start;
   const session =
@@ -241,7 +295,8 @@ function played(
   const subject: BattleSubject = subjectOf(session, attack);
   /** The mode that each roll of the attacker is asked in. */
   const modes: string[] = [];
-  let reacted = reaction === "nobody";
+  let windows = 0;
+  let reacted = reaction === "nobody" || reaction === "no window";
   let boltIsOut = false;
   const target = (
     hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
@@ -250,7 +305,7 @@ function played(
       return spellTargetFill(hole, "guiding_bolt", bardId, targetId);
     return attack === "a Longsword"
       ? attackTargetFill(hole, attackerId, targetId)
-      : spellTargetFill(hole, spellOf(attack), attackerId, targetId);
+      : spellTargetFill(hole, SPELLS[attack], attackerId, targetId);
   };
   const roll = (
     hole: Extract<BattleHole, { readonly kind: "attackRoll" }>,
@@ -279,17 +334,23 @@ function played(
     answer: (hole) => {
       if (hole.kind === "targetChoice") return target(hole);
       if (hole.kind === "attackRoll") return roll(hole);
+      if (hole.kind === "damageTypeChoice")
+        return damageTypeChoiceFill(hole, "fire");
+      if (hole.kind === "savingThrowOutcome") return burstSaveFill(hole);
       if (hole.kind !== "rolledDice")
         throw new Error(`Nobody answers ${hole.kind}.`);
       boltIsOut = false;
       return damageRollFillWithGroups(
         hole,
         [...hole.label.matchAll(/(\d+)d\d+/g)].map(([, count]) =>
-          Array.from({ length: Number(count) }, () => DieRollResult(1)),
+          Array.from({ length: Number(count) }, (_, die) =>
+            DieRollResult(hole.label.includes("3d8") ? die + 1 : 1),
+          ),
         ),
       );
     },
     decide: (responderId, at) => {
+      windows++;
       if (reacted) return nobodyReacts(responderId);
       const decision =
         reaction === "Shield"
@@ -311,6 +372,7 @@ function played(
   const struck = state.combatants.get(targetId);
   return {
     outcome,
+    windowOpened: windows > 0,
     reacted,
     modes,
     lost: HIT_POINTS - Number(struck?.hp),
@@ -327,9 +389,10 @@ describe("a Guiding Bolt that hits in the window at an attack's hit", () => {
   test.each(ONE_ROLL)("leaves its Advantage after %s", (attack) => {
     expect(played(attack, "Guiding Bolt")).toEqual({
       outcome: "settled",
+      windowOpened: true,
       reacted: true,
       modes: ["normal"],
-      lost: 1 + 4,
+      lost: (DAMAGE[attack] ?? 1) + 4,
       nextRollHasAdvantage: true,
     });
   });
@@ -337,6 +400,7 @@ describe("a Guiding Bolt that hits in the window at an attack's hit", () => {
   test("gives its Advantage to the second ray of Scorching Ray, and to no other", () => {
     expect(played("an own Scorching Ray", "Guiding Bolt")).toEqual({
       outcome: "settled",
+      windowOpened: true,
       reacted: true,
       modes: ["normal", "advantage", "normal"],
       lost: 3 * 2 + 4,
@@ -348,20 +412,25 @@ describe("a Guiding Bolt that hits in the window at an attack's hit", () => {
 describe("an Advantage from before the attack", () => {
   test.each(
     ATTACKS.flatMap((attack) =>
-      (["nobody", "Shield", "Guiding Bolt"] as const).map((reaction) => ({
-        attack,
-        reaction,
-      })),
+      (["no window", "nobody", "Shield", "Guiding Bolt"] as const).map(
+        (reaction) => ({
+          attack,
+          reaction,
+        }),
+      ),
     ),
   )("is spent by the first roll of $attack ($reaction)", (play) => {
     const { attack, reaction } = play;
-    const { outcome, modes, nextRollHasAdvantage } = played(attack, reaction, {
-      earlierAdvantage: true,
-    });
+    const { outcome, windowOpened, modes, nextRollHasAdvantage } = played(
+      attack,
+      reaction,
+      { earlierAdvantage: true },
+    );
     const isRays = attack === "an own Scorching Ray";
     const isBolt = reaction === "Guiding Bolt";
-    expect({ outcome, modes, nextRollHasAdvantage }).toEqual({
+    expect({ outcome, windowOpened, modes, nextRollHasAdvantage }).toEqual({
       outcome: "settled",
+      windowOpened: reaction !== "no window",
       modes: [
         "advantage",
         ...(isRays ? [isBolt ? "advantage" : "normal", "normal"] : []),
@@ -376,6 +445,10 @@ test.each(ONE_ROLL)(
   (attack) => {
     expect(
       played(attack, "Cutting Words", { peerlessAim: true }),
-    ).toMatchObject({ outcome: "settled", reacted: true, lost: 1 });
+    ).toMatchObject({
+      outcome: "settled",
+      reacted: true,
+      lost: DAMAGE[attack] ?? 1,
+    });
   },
 );

@@ -1099,6 +1099,7 @@ export function resolveChainedSpellAttackDamageAct(
     });
     if (hitUses.tag === "result") return pendingStep(hitUses.result);
     replayState = hitUses.state;
+    const struck = targetAfterHit(replayState, target);
 
     const damageRollInput = {
       caster: replayState.combatants.get(input.actorId),
@@ -1150,12 +1151,12 @@ export function resolveChainedSpellAttackDamageAct(
     const damageSource = replayState.combatants.get(input.actorId);
     const targetDice = spellDamageReductionRollsForTarget(
       fillSet.spellDamageReductionRolls,
-      target,
+      struck,
     );
     targetDice.forEach((die) => checkedReductionRolls.add(die.holeId));
     const lowered = spellDamageAfterLoweringDice({
       damageSource,
-      target,
+      target: struck,
       spellDamageByType: damageByType,
       damageRollHoleId: step.damageRoll.holeId,
       sourceDamageRollPenaltyRoll: sourceDamageRollPenaltyRollForDamageRoll(
@@ -1194,7 +1195,7 @@ export function resolveChainedSpellAttackDamageAct(
     const concentrationLifecycleHoles =
       damageLifecycleConcentrationSavingThrowHoles({
         state: replayState,
-        target,
+        target: struck,
         damageAmount,
       });
     concentrationHoles.push(...concentrationLifecycleHoles);
@@ -1205,7 +1206,7 @@ export function resolveChainedSpellAttackDamageAct(
     const concentrationSaveCheck =
       damageLifecycleConcentrationSavingThrowFillCheck({
         state: replayState,
-        target,
+        target: struck,
         damageAmount,
         fills: concentrationLifecycleFills,
       });
@@ -1228,7 +1229,7 @@ export function resolveChainedSpellAttackDamageAct(
     /* v8 ignore stop -- @preserve */
     const concentrationSave = concentrationSavingThrowHole(
       replayState,
-      target,
+      struck,
       damageAmount,
     );
     const concentrationFill =
@@ -1241,7 +1242,7 @@ export function resolveChainedSpellAttackDamageAct(
     const dispositionHole = zeroHitPointReplacementDispositionHole({
       state: replayState,
       damageSourceId: input.actorId,
-      target,
+      target: struck,
       damageAmount,
     });
     if (dispositionHole !== null) {
@@ -1260,7 +1261,7 @@ export function resolveChainedSpellAttackDamageAct(
     const stagedConditionLifecycleHoles =
       damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
         state: replayState,
-        target,
+        target: struck,
         damageAmount,
         damageOccurrenceKey: damageOccurrenceKey,
       });
@@ -1271,7 +1272,7 @@ export function resolveChainedSpellAttackDamageAct(
     const stagedConditionSaveCheck =
       damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
         state: replayState,
-        target,
+        target: struck,
         damageAmount,
         fills: stagedConditionLifecycleFills,
         damageOccurrenceKey: damageOccurrenceKey,
@@ -1366,6 +1367,16 @@ export function resolveChainedSpellAttackDamageAct(
   );
   /* v8 ignore stop -- @preserve */
 }
+
+/**
+ * The target as the hit leaves it. The roll used up what was there for the next
+ * attack against it, such as Guiding Bolt's Advantage, so the damage isn't dealt to
+ * the creature as it was before the roll.
+ */
+const targetAfterHit = (
+  state: BattleState,
+  target: BattleCreatureState,
+): BattleCreatureState => state.combatants.get(target.combatantId) ?? target;
 
 type ChainedSpellTargetQuestion =
   | {
