@@ -268,9 +268,11 @@ function recordedRollAnswer(
 
 /**
  * The submitted fills beyond the recorded ones, which arrive again in the order
- * recorded. Only a targeting save's outcome can be recorded out of its order:
- * the one that moved a target isn't recorded with the moved target, so it joins
- * the recorded fills with a later answer.
+ * recorded. Only two can arrive out of that order. The targeting save's outcome
+ * that moved a target isn't recorded with the moved target, so it joins the
+ * recorded fills with a later answer. An attack roll that is asked again arrives
+ * after what was answered since it was made: Mirror Image's duplicates are rolled
+ * for, Shield turns the hit into a miss, and the roller then adds a die.
  */
 function replayContinuationSuffixFills(
   recordedFills: readonly BattleFill[],
@@ -278,7 +280,10 @@ function replayContinuationSuffixFills(
 ): readonly BattleFill[] {
   let recordedSearchStart = 0;
   return submittedFills.filter((submittedFill) => {
-    if (submittedFill.kind === "targetingSaveInterdictionOutcome") {
+    if (
+      submittedFill.kind === "targetingSaveInterdictionOutcome" ||
+      submittedFill.kind === "attackRoll"
+    ) {
       return !recordedFills.some((recordedFill) =>
         replayContinuationRecordedFillMatches(recordedFill, submittedFill),
       );

@@ -1016,8 +1016,12 @@
   with Mirror Image, no duplicate took the hit, and a Reaction to it was offered,
   such as Shield or Cutting Words, whether or not it was taken. The attack now goes
   on.
+- Fixed: a battle could get stuck when Shield or Cutting Words turned a spell's hit
+  past Mirror Image into a miss, such as Chromatic Orb's, and the caster added a die to
+  the roll, such as Bardic Inspiration's.
 - Breaking: a roll for Mirror Image's duplicates that an SDK host sends before a hit
-  asks for it is refused at once, with what to do. Sent before Cleave's or Horde
+  asks for it is refused at once, with what to do, also when only a Reaction window
+  comes before that hit. Sent before Cleave's or Horde
   Breaker's attack on a creature without duplicates, it used to block the battle.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
