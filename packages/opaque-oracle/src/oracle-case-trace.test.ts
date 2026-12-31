@@ -11,7 +11,8 @@ import { admitWeaponDefinition } from "@dnd/battle-runtime/weapon-definition-adm
 import { DieRollResult, movementFeet } from "@dnd/shared/types";
 import { Result, Option, Schema } from "effect";
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as BattleRuntime from "@dnd/battle-runtime";
 
 import {
   characterDraftId,
@@ -978,6 +979,24 @@ describe("Opaque Oracle Case and Trace contract", () => {
   it(
     "drives Move through an Opportunity Attack interrupt and retries after rejection",
     () => {
+      const settlement = vi.spyOn(
+        BattleRuntime,
+        "settleBattleRuntimeTransaction",
+      );
+      const settledResources = () => {
+        const last = settlement.mock.results.at(-1);
+        if (last?.type !== "return" || last.value.tag === "defect") {
+          throw new Error("Expected an actual Oracle transaction result");
+        }
+        return [...last.value.resolution.session.state.combatants].map(
+          ([id, creature]) => ({
+            id,
+            hp: Number(creature.hp),
+            reactionAvailable: creature.reactionAvailable,
+            movementSpentFeet: Number(creature.movementSpentFeet),
+          }),
+        );
+      };
       const initial = evaluateDecodedCase({
         case: {
           creation: { fillBatches: completeCreationFillBatches() },
@@ -1086,6 +1105,12 @@ describe("Opaque Oracle Case and Trace contract", () => {
         combatantId("oracle:skeleton-b"),
       );
       expect(opportunityAttack.initialHoles).toEqual([]);
+      const beforeReactionResources = settledResources();
+      expect(
+        beforeReactionResources.find(
+          (creature) => creature.id === combatantId("oracle:skeleton-b"),
+        )?.reactionAvailable,
+      ).toBe(true);
 
       const interruptFill = Schema.decodeUnknownResult(
         OracleBattleInterruptDecisionFillSchema,
@@ -1266,6 +1291,71 @@ describe("Opaque Oracle Case and Trace contract", () => {
         command: "startTurn",
       });
       expect(Result.isSuccess(decodeOracleTrace(resolved))).toBe(true);
+
+      const batchResources = settledResources();
+      const splitAttempts: OracleBattleAttempt[] = [
+        moveAttempt,
+        interruptAttempt,
+      ];
+      const splitInputs = [attackRoll, rolledDice, damageDisposition];
+      const splitKinds = ["rolledDice", "attackDamageDisposition", "acts"];
+      let splitFinal: OracleBattleContinuation | undefined;
+      for (const [index, fill] of splitInputs.entries()) {
+        splitAttempts.push({
+          kind: "ordinarySubject",
+          subject: afterInterruptStep.frontier.replaySubject,
+          fills: [fill],
+        });
+        const splitTrace = evaluateDecodedCase({
+          case: {
+            creation: { fillBatches: completeCreationFillBatches() },
+            sheet: { tag: "ordinary" },
+            battle: { ...twoStatBlockBattle, attempts: splitAttempts },
+          },
+          unitLibrary,
+          statBlockCatalog,
+        });
+        expect(Result.isSuccess(decodeOracleTrace(splitTrace))).toBe(true);
+        splitFinal = requireBattleContinuation(
+          requireBattleEntered(splitTrace),
+          index + 2,
+        );
+        expect(splitFinal.segment.rejections).toEqual([]);
+        if (index < 2) {
+          expect(splitFinal.frontier.kind).toBe("ordinaryHoles");
+          if (splitFinal.frontier.kind !== "ordinaryHoles")
+            throw new Error("Expected next question");
+          expect(splitFinal.frontier.holes.map((hole) => hole.kind)).toEqual([
+            splitKinds[index],
+          ]);
+          expect(splitFinal.frontier.acceptedFills).toEqual(
+            splitInputs.slice(0, index + 1),
+          );
+        }
+      }
+      expect(splitFinal).toBeDefined();
+      expect(resolvedStep.segment.outcome.tag).toBe("awaitingInput");
+      expect(splitFinal?.segment.outcome.tag).toBe("awaitingInput");
+      expect(splitFinal?.checkpoint).toEqual(resolvedStep.checkpoint);
+      expect(splitFinal?.frontier).toEqual(resolvedStep.frontier);
+      const splitResources = settledResources();
+      expect(splitResources).toEqual(batchResources);
+      expect(
+        batchResources.find(
+          (creature) => creature.id === combatantId("oracle:skeleton-b"),
+        )?.reactionAvailable,
+      ).toBe(false);
+      console.log(
+        "T_ORACLE_CONTRAST",
+        JSON.stringify({
+          beforeReactionResources,
+          batchTransitions: 3,
+          splitTransitions: 5,
+          batchResources,
+          splitResources,
+        }),
+      );
+      settlement.mockRestore();
 
       const retry = evaluateDecodedCase({
         case: {

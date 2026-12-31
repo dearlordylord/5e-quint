@@ -3099,108 +3099,21 @@ function settleValidatedBattleRuntimeResolution(input: {
 }
 
 function invalidTransactionWithRetryOwner(
-  input: {
-    readonly session: BattleRuntimeSession;
-    readonly transaction: BattlePendingTransaction | null;
-    readonly pendingData: BattlePendingTransactionData | null;
-    readonly operation: BattleRuntimeTransactionOperation;
-    readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-  },
+  input: OperationToResolve,
   resolution: InvalidResolution,
 ): BattleRuntimeTransactionResult {
-  const acceptedOperation = acceptedOperationBeforeInvalid(input);
-  if (
-    acceptedOperation === null ||
-    resolution.envelope.frontier.kind !== "holes" ||
-    !sameBattleSubject(
-      acceptedOperation.subject,
-      resolution.envelope.frontier.replaySubject,
-    )
-  ) {
-    return transactionInvalidResult(
-      input.transaction === null
-        ? resolution
-        : {
-            ...resolution,
-            ...invalidTransactionRetryResolution(
-              input.session,
-              input.transaction,
-              resolution,
-            ),
-          },
-      input.transaction,
-    );
-  }
-  if (input.transaction !== null && acceptedOperation.fills.length === 0) {
-    return transactionInvalidResult(
-      invalidTransactionRetryResolution(
-        input.session,
-        input.transaction,
-        resolution,
-      ),
-      input.transaction,
-    );
-  }
-  const frontier = resolution.envelope.frontier;
-  const retryResolution: NeedsHolesResolution = {
-    tag: "needsHoles",
-    session: resolution.session,
-    envelope: { ...resolution.envelope, frontier },
-  };
-  const transaction = transactionForNeedsHoles(
-    { ...input, operation: acceptedOperation },
-    retryResolution,
-    frontier.replaySubject,
+  const retry =
+    input.operation.kind === "ordinarySubject" || input.transaction !== null;
+  return transactionInvalidResult(
+    retry
+      ? invalidTransactionRetryResolution(
+          input.session,
+          input.transaction,
+          resolution,
+        )
+      : resolution,
+    input.transaction,
   );
-  return Result.isFailure(transaction)
-    ? transactionDefectResult(resolution, transaction.failure)
-    : rememberPendingTransactionStep(
-        input,
-        acceptedOperation,
-        transactionInvalidResult(resolution, transaction.success.transaction),
-      );
-}
-
-function acceptedOperationBeforeInvalid(
-  input: OperationToResolve,
-): Extract<
-  BattleRuntimeTransactionOperation,
-  { readonly kind: "ordinarySubject" }
-> | null {
-  if (
-    input.operation.kind !== "ordinarySubject" ||
-    input.operation.fills.length === 0
-  ) {
-    return null;
-  }
-  for (
-    let fillCount = 0;
-    fillCount < input.operation.fills.length;
-    fillCount += 1
-  ) {
-    const operation = {
-      ...input.operation,
-      fills: input.operation.fills.slice(0, fillCount),
-    };
-    const prefix = rebaseResolutionToSession(
-      resolveOperation({ ...input, operation }),
-      input.session,
-    );
-    if (prefix.tag === "invalid") return null;
-    if (prefix.tag === "resolved") continue;
-    const next = rebaseResolutionToSession(
-      resolveOperation({
-        ...input,
-        operation: {
-          ...input.operation,
-          fills: input.operation.fills.slice(0, fillCount + 1),
-        },
-      }),
-      input.session,
-    );
-    if (next.tag === "invalid") return operation;
-  }
-  return null;
 }
 
 type OperationToResolve = {
