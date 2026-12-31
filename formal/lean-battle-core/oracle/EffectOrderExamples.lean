@@ -1,16 +1,18 @@
-import Dnd.Features.Basic
+import oracle.EffectOrderLaw
 
 /-!
 Visibly synthetic authoring data. Two alternative Reactions apply the same two
-AC changes, +3 and -3, in opposite orders. Both cost one Reaction and one slot.
+AC changes, +3 and -3, in opposite orders. Both are mundane and have a
+synthetic price of one Reaction and one first-level slot.
 The second history declines the first offer before accepting the second.
 Neither body asks a question between its two supported effect applications.
 The observation is after both applications, never between them.
 
-The counterexample changes only the second effect's same-spell name. Its
+The counterexample changes only the second effect's shared name. Its
 declared potency stays 3. This synthetic ranking differs from A81, which ranks
 AC bonuses by signed amount. The data is accepted by this Lean model, not a
-production A81 tie or an SRD spell identity.
+production A81 tie or an SRD spell identity. A slot-powered mundane Reaction
+is synthetic supported data, not a claim about a shipped SRD feature.
 -/
 
 namespace Dnd.EffectOrderExamples
@@ -32,7 +34,7 @@ def lowered (sharedName : Bool) : EffectKind :=
 
 def forward (sharedName : Bool) : ReactionSpec where
   id := ⟨911⟩
-  magic := .spell 1
+  magic := .mundane
   trigger := .attackHit
   role := .target
   requires := [.hasFeature feature]
@@ -62,6 +64,8 @@ def attacker : Creature :=
 
 def defender : Creature := Creature.learn feature (some (.spellSlot1, 2))
   { attacker with team := .foes }
+
+def paid : Creature := Creature.pay (forward false).price defender
 
 def initial : State := { roster := [attacker, defender], order := [0, 1], turn := 0 }
 def attack : Input := .command (.use Basic.attack.id [1] {})
@@ -163,9 +167,44 @@ theorem actual_application_orders (b : Bool) :
       (target (reverseApplied b)).effects.map (·.kind.id) = [raised.id, (lowered b).id] := by
   cases b <;> exact ⟨by decide, by decide⟩
 
+theorem actual_targets (b : Bool) :
+    target (forwardApplied b) = (paid.gainEffect raised 1 1).gainEffect (lowered b) 1 1 ∧
+      target (reverseApplied b) = (paid.gainEffect (lowered b) 1 1).gainEffect raised 1 1 := by
+  cases b <;> exact ⟨by decide, by decide⟩
+
 /-! Different names preserve both numerical contributions after either order. -/
 
 theorem distinct_names : raised.name ≠ (lowered false).name := by decide
+
+theorem positive_premises : EffectOrderLaw.Independent (rules false) paid raised (lowered false) := by
+  constructor
+  · constructor <;> simp [paid, Creature.pay, defender, Creature.learn, attacker, raised]
+  · constructor <;> simp [paid, Creature.pay, defender, Creature.learn, attacker, lowered, raised]
+  · decide
+  · exact distinct_names
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · intro e he
+    simp [paid, Creature.pay, defender, Creature.learn, attacker] at he
+  · intro p hp
+    change p ∈ ([] : List Passive) at hp
+    cases hp
+  · intro e he
+    simp [paid, Creature.pay, defender, Creature.learn, attacker] at he
+  · exact ⟨rfl, rfl⟩
+  · exact ⟨rfl, rfl⟩
+
+theorem law_derives_actual_ac :
+    (rules false).ac (target (forwardApplied false)) = 10 ∧
+      (rules false).ac (target (reverseApplied false)) = 10 := by
+  have h := EffectOrderLaw.independent_ac_orders positive_premises 1 1 1 1
+  rw [← (actual_targets false).1, ← (actual_targets false).2] at h
+  have base : (rules false).ac paid = 10 := by decide
+  simpa only [base, show raised.contribution.acBonus = 3 from rfl,
+    show (lowered false).contribution.acBonus = -3 from rfl,
+    show (10 : Int) + 3 + -3 = 10 from by decide] using h
 
 theorem independent_effects_both_count :
     (target (forwardApplied false)).counting.map (·.kind.id) = [⟨912⟩, ⟨911⟩] ∧
@@ -199,6 +238,11 @@ theorem only_name_changes :
       raised.name = (lowered true).name ∧ raised.potency = (lowered true).potency ∧
       (lowered true).potency = 3 := by decide
 
+theorem shared_name_breaks_one_premise :
+    ¬ EffectOrderLaw.Independent (rules true) paid raised (lowered true) := by
+  intro h
+  exact h.differentName (by decide)
+
 theorem newest_casting_counts :
     (target (forwardApplied true)).counting.map (·.kind.id) = [⟨912⟩] ∧
       (target (reverseApplied true)).counting.map (·.kind.id) = [⟨911⟩] := by
@@ -229,9 +273,13 @@ theorem shared_name_final_hp_differs :
 #print axioms forward_reached
 #print axioms reverse_reached
 #print axioms actual_application_orders
+#print axioms actual_targets
+#print axioms positive_premises
+#print axioms law_derives_actual_ac
 #print axioms independent_pending_decision_agrees
 #print axioms independent_damage_agrees
 #print axioms only_name_changes
+#print axioms shared_name_breaks_one_premise
 #print axioms newest_casting_counts
 #print axioms shared_name_changes_pending_decision
 #print axioms shared_name_final_hp_differs
