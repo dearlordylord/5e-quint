@@ -1,3 +1,7 @@
+import {
+  executeCompelledBehavior,
+  type OwnedCompelledMovementCaller,
+} from "./compelled-movement-execution.ts";
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
@@ -261,7 +265,6 @@ import { isCompelledBehaviorFollowUpSubject } from "./compelled-behavior-follow-
 import {
   pendingCompelledBehaviorObligationIssue,
   resolveCompelledHaltEndTurn,
-  resolveCompelledBehaviorFollowUp,
 } from "./compelled-behavior-procedures.ts";
 import { turnSuppressionIssue } from "./compelled-behavior-halt.ts";
 import {
@@ -367,6 +370,7 @@ type ResolveBattleSubjectInternalOptions = {
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
   readonly readiedActionActorId?: CombatantId;
   readonly settledAttackHitContinuation?: AdmittedReplayContinuationSubject;
+  readonly movementCaller?: OwnedCompelledMovementCaller;
 };
 
 type OwnEffectEndingCommandSubject =
@@ -635,11 +639,13 @@ export function resolveAdmittedBattleSubject(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   interruptRouteOptions: BattleInterruptRouteOptions = {},
+  movementCaller?: OwnedCompelledMovementCaller,
 ): BattleResolutionResult {
   return resolveBattleSubjectInternal(input, {
     executionRegistry,
     attackResolvers,
     interruptRouteOptions,
+    ...optionalProperty("movementCaller", movementCaller),
   });
 }
 
@@ -670,6 +676,7 @@ export function resolveAdmittedReplayContinuationSubject(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  movementCaller?: OwnedCompelledMovementCaller,
 ): BattleResolutionResult {
   return withoutConcentrationOfIncapacitated(
     admitted.input.state,
@@ -682,6 +689,7 @@ export function resolveAdmittedReplayContinuationSubject(
         executionRegistry,
         attackResolvers,
         interruptRouteOptions: admitted.interruptRouteOptions,
+        ...optionalProperty("movementCaller", movementCaller),
         ...optionalProperty(
           "settledAttackHitContinuation",
           admitted.interruptRouteOptions.attackHitOrderProgress === undefined
@@ -738,6 +746,7 @@ function resolveAdmittedActiveInterruptSubject(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  movementCaller?: OwnedCompelledMovementCaller,
 ): BattleResolutionResult {
   return resolveBattleSubjectInternal(
     {
@@ -748,6 +757,7 @@ function resolveAdmittedActiveInterruptSubject(
       executionRegistry,
       attackResolvers,
       interruptRouteOptions: admitted.interruptRouteOptions,
+      ...optionalProperty("movementCaller", movementCaller),
     },
   );
 }
@@ -756,6 +766,7 @@ function interruptLifecycleExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  movementCaller?: OwnedCompelledMovementCaller,
 ): InterruptLifecycleExecution {
   return InterruptLifecycleExecution.fromResolvers(
     (admitted) =>
@@ -764,6 +775,7 @@ function interruptLifecycleExecution(
         executionRegistry,
         attackResolvers,
         battleObserverSenses,
+        movementCaller,
       ),
     ({ state, continuation, handledInterruptOccurrence }) =>
       resolveInterruptContinuation({
@@ -774,6 +786,7 @@ function interruptLifecycleExecution(
           executionRegistry,
           attackResolvers,
           battleObserverSenses,
+          movementCaller,
         ),
       }),
     battleObserverSenses,
@@ -784,12 +797,14 @@ function interruptContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  movementCaller?: OwnedCompelledMovementCaller,
 ): InterruptContinuationExecution {
   return InterruptContinuationExecution.fromExecution(
     replayContinuationExecution(
       executionRegistry,
       attackResolvers,
       battleObserverSenses,
+      movementCaller,
     ),
     { resolvers: attackResolvers, battleObserverSenses },
   );
@@ -799,6 +814,7 @@ function replayContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  movementCaller?: OwnedCompelledMovementCaller,
 ): ReplayContinuationExecution {
   return ReplayContinuationExecution.fromExecutionRegistry(
     executionRegistry,
@@ -808,6 +824,7 @@ function replayContinuationExecution(
         boundExecutionRegistry,
         attackResolvers,
         battleObserverSenses,
+        movementCaller,
       ),
   );
 }
@@ -1125,6 +1142,7 @@ function resolvePendingInterruptSubject(input: {
         input.options.executionRegistry,
         input.options.attackResolvers,
         input.input.battleObserverSenses,
+        input.options.movementCaller,
       ),
     });
     if (activeContinuation.tag === "resolved") {
@@ -1134,6 +1152,7 @@ function resolvePendingInterruptSubject(input: {
           input.options.executionRegistry,
           input.options.attackResolvers,
           input.input.battleObserverSenses,
+          input.options.movementCaller,
         ),
         input.input.subject,
       );
@@ -1152,6 +1171,7 @@ function resolvePendingInterruptSubject(input: {
           input.options.executionRegistry,
           input.options.attackResolvers,
           input.input.battleObserverSenses,
+          input.options.movementCaller,
         ),
       });
     }
@@ -2139,7 +2159,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
       });
     }
     if (isCompelledBehaviorFollowUpSubject(subject)) {
-      return resolveCompelledBehaviorFollowUp(
+      return executeCompelledBehavior(
         {
           ...input,
           subject,
@@ -2165,6 +2185,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
               fills,
             },
           ),
+        options.movementCaller,
       );
     }
     if (isMovementSubject(subject)) {
@@ -2646,6 +2667,7 @@ function isReleaseGrappleSubject(
 export function resolveBattleInterrupt(
   input: {
     readonly state: BattleState;
+    readonly movementCaller?: OwnedCompelledMovementCaller;
     readonly battleObserverSenses?: BattleObserverSenses;
     readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
   },
@@ -2658,6 +2680,7 @@ export function resolveBattleInterrupt(
       executionRegistry,
       attackResolvers,
       input.battleObserverSenses,
+      input.movementCaller,
     ),
   });
   return outcome.tag === "withoutInterruptRoute"

@@ -1,3 +1,4 @@
+import type { OwnedCompelledMovementCaller } from "./battle-reducer/compelled-movement-execution.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
@@ -99,6 +100,7 @@ const BATTLE_ATTACK_ROUTE_RESOLVERS = {
 export function resolveAdmittedBattleSubject(
   input: AdmittedBattleResolutionInput,
   options: BattleInterruptRouteOptions = {},
+  movementCaller?: OwnedCompelledMovementCaller,
 ): BattleResolutionResult {
   const executionRegistry = spellProcedureExecutionRegistry();
   return battleResolutionWithExecutionSnapshot(
@@ -108,6 +110,7 @@ export function resolveAdmittedBattleSubject(
       executionRegistry,
       BATTLE_ATTACK_ROUTE_RESOLVERS,
       options,
+      movementCaller,
     ),
     "handledInterruptTrigger" in options
       ? options.handledInterruptTrigger
@@ -150,10 +153,12 @@ export function resolveBattleInterrupt({
 export function resolveBattleInterruptForRuntimeSession(
   session: import("./battle-runtime-context.ts").BattleRuntimeSession,
   fill: BattleInterruptDecisionFill,
+  movementCaller?: OwnedCompelledMovementCaller,
 ): BattleResolutionResult {
   return resolveComposedBattleInterrupt({
     state: session.state,
     fill,
+    ...optionalProperty("movementCaller", movementCaller),
     battleObserverSenses: battleObserverSensesForContext(session.context),
   });
 }

@@ -1,3 +1,4 @@
+import type { OwnedCompelledMovementCaller } from "./battle-reducer/compelled-movement-execution.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
@@ -468,6 +469,7 @@ export function resolveBattleRuntimeSubject(
 /** Resolve the accepted prefix and new fills owned by a transaction layer. */
 export function resolveBattleRuntimeSubjectForReplay(input: {
   readonly session: BattleRuntimeSession;
+  readonly movementCaller?: OwnedCompelledMovementCaller;
   readonly subject: BattleSubject;
   readonly fills: BattleResolutionInput["fills"];
   readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
@@ -478,6 +480,7 @@ export function resolveBattleRuntimeSubjectForReplay(input: {
 
 function resolveBattleRuntimeSubjectWithInterruptRoute(
   input: BattleRuntimeResolutionInput & {
+    readonly movementCaller?: OwnedCompelledMovementCaller;
     readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
   },
 ): BattleRuntimeResolutionResult {
@@ -527,6 +530,7 @@ function resolveBattleRuntimeSubjectWithInterruptRoute(
         ),
       },
       input.handledInterruptOccurrence,
+      input.movementCaller,
     ),
     "ordinary",
     input,
@@ -851,11 +855,16 @@ const asksIfLinkedDefenseEnds = (
 
 export function resolveBattleRuntimeInterrupt(input: {
   readonly session: BattleRuntimeSession;
+  readonly movementCaller?: OwnedCompelledMovementCaller;
   readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
 }): BattleRuntimeResolutionResult {
   return battleRuntimeResolutionFromMechanical(
     input.session,
-    resolveBattleInterruptForRuntimeSession(input.session, input.fill),
+    resolveBattleInterruptForRuntimeSession(
+      input.session,
+      input.fill,
+      input.movementCaller,
+    ),
     "interrupt",
   );
 }
@@ -1026,6 +1035,7 @@ export function resolveBattleSubject({
 function resolveBattleSubjectWithInterruptRoute(
   input: BattleResolutionInput,
   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
+  movementCaller?: OwnedCompelledMovementCaller,
 ): BattleResolutionResult {
   return resolveWithSavingThrowOutcomeCheck({
     fills: input.fills,
@@ -1033,6 +1043,7 @@ function resolveBattleSubjectWithInterruptRoute(
       resolveBattleSubjectFillsWithInterruptRoute(
         { ...input, fills },
         handledInterruptOccurrence,
+        movementCaller,
       ),
     invalid: (message) => ({
       tag: "invalid",
@@ -1046,6 +1057,7 @@ function resolveBattleSubjectWithInterruptRoute(
 function resolveBattleSubjectFillsWithInterruptRoute(
   input: BattleResolutionInput,
   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
+  movementCaller?: OwnedCompelledMovementCaller,
 ): BattleResolutionResult {
   const phase = input.state.subjectResolutionPhase;
   const reportsReadyTrigger = isBattleReadyTriggerReportSubject(input.subject);
@@ -1074,6 +1086,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
     input: admission.input,
     phase,
     reportsReadyTrigger,
+    ...optionalProperty("movementCaller", movementCaller),
     routeOptions: interruptRouteOptionsForSubjectResolution({
       phase,
       reportsReadyTrigger,
@@ -1100,6 +1113,7 @@ function resolveSubjectMechanicalContinuation(input: {
   readonly phase: BattleState["subjectResolutionPhase"];
   readonly reportsReadyTrigger: boolean;
   readonly routeOptions: BattleInterruptRouteOptions;
+  readonly movementCaller?: OwnedCompelledMovementCaller;
 }): BattleResolutionResult {
   const phase = input.phase;
   if (
@@ -1107,7 +1121,11 @@ function resolveSubjectMechanicalContinuation(input: {
     phase.admittedMovement === undefined ||
     input.reportsReadyTrigger
   )
-    return resolveAdmittedBattleSubject(input.input, input.routeOptions);
+    return resolveAdmittedBattleSubject(
+      input.input,
+      input.routeOptions,
+      input.movementCaller,
+    );
   const movement = phase.admittedMovement;
   // A transaction gives all the answers of its subject again, also those up to
   // the movement, which are used up: only the later ones belong to its effects.

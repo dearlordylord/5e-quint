@@ -1,3 +1,5 @@
+import { OwnedCompelledMovementCaller } from "./battle-reducer/compelled-movement-execution.ts";
+import { battleFillPrefixAccumulated } from "./battle-reducer/battle-fill-equality.ts";
 import { trueFormOrigin } from "./active-effect/assumed-form.ts";
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
@@ -2132,6 +2134,7 @@ export function restoreBattleRuntimeContinuation(
       retained: RetainedTransactionLayer,
       baseSession: BattleRuntimeSession,
       currentSession: BattleRuntimeSession,
+      completion: BattlePendingTransactionCompletion,
     ): Result.Result<BattlePendingTransactionFrontier, string> {
       const envelope = currentBattleCheckpointFrontierEnvelope(currentSession);
       const resolved =
@@ -2148,6 +2151,29 @@ export function restoreBattleRuntimeContinuation(
             : null
           : resolvePendingTransactionSubject({
               transaction: { baseSession, currentSession },
+              ...optionalProperty(
+                "movementCaller",
+                ownedCompelledMovementCaller({
+                  baseSession,
+                  currentSession,
+                  subject: retained.subject,
+                  fills: retained.fills,
+                  completion,
+                  checkpointOwnership:
+                    retained.checkpointOwnership.tag === "ordinaryFrontier"
+                      ? retained.checkpointOwnership
+                      : {
+                          tag: "interruptFrontier",
+                          checkpoint: identity(
+                            retained.checkpointOwnership.checkpoint,
+                          ),
+                          ancestors:
+                            retained.checkpointOwnership.ancestors.map(
+                              identity,
+                            ),
+                        },
+                }),
+              ),
               subject: retained.subject,
               acceptedFills: retained.fills,
               ...optionalProperty("statBlockCatalog", statBlockCatalog),
@@ -2258,6 +2284,7 @@ export function restoreBattleRuntimeContinuation(
           retained,
           baseSession,
           currentSession,
+          completion,
         );
         return yield* restoreLayerOwnership(
           retained,
@@ -3649,12 +3676,72 @@ function answersGivenTo(
     : NO_ANSWERS;
 }
 
+function ownedCompelledMovementCaller(
+  pending: Pick<
+    BattlePendingTransactionData,
+    | "baseSession"
+    | "currentSession"
+    | "subject"
+    | "fills"
+    | "checkpointOwnership"
+    | "completion"
+  > | null,
+): OwnedCompelledMovementCaller | undefined {
+  if (pending === null) return undefined;
+  let root = pending;
+  while (root.completion.parent !== null) root = root.completion.parent;
+  const subject = root.subject;
+  if (
+    subject.tag !== "runtimeCommand" ||
+    (subject.command !== "executeCompelledApproach" &&
+      subject.command !== "executeCompelledFlee") ||
+    root.baseSession.state.interruptStack.length !== 0
+  )
+    return undefined;
+  const ownsContinuation = (
+    continuation: import("./battle-state-execution.ts").BattleInterruptedProcedure,
+  ) =>
+    continuation.kind === "replay" &&
+    sameBattleSubject(continuation.subject, subject) &&
+    continuation.fills.some((fill) => fill.kind === "movement") &&
+    battleFillPrefixAccumulated(continuation.fills, root.fills);
+  const ownership = root.checkpointOwnership;
+  const owned =
+    ownership.tag === "interruptFrontier"
+      ? pending.currentSession.state.interruptStack.some(
+          (entry) =>
+            entry.kind === "interruptCheckpoint" &&
+            interruptCheckpointIdentity(entry.frame) === ownership.checkpoint &&
+            ownsContinuation(entry.frame.continuation),
+        )
+      : pending === root &&
+        pending.currentSession.state.interruptStack.some(
+          (entry) =>
+            entry.kind === "replayContinuation" &&
+            ownsContinuation(entry.continuation),
+        );
+  return owned
+    ? OwnedCompelledMovementCaller.fromValidatedOwner({
+        state: root.baseSession.state,
+        subject,
+        fills: root.fills,
+      })
+    : undefined;
+}
+
 function resolveOperationAnswers(
   input: OperationToResolve,
 ): BattleRuntimeResolutionResult {
   return Match.value(input.operation).pipe(
     Match.when({ kind: "interruptDecision" }, ({ fill }) =>
-      resolveBattleRuntimeInterrupt({ session: input.session, fill }),
+      resolveBattleRuntimeInterrupt({
+        session: input.session,
+        fill,
+        ...optionalProperty(
+          "movementCaller",
+          ownedCompelledMovementCaller(input.pendingData),
+        ),
+      }),
     ),
     Match.when({ kind: "ordinarySubject" }, ({ subject, fills }) => {
       if (input.transaction === null) {
@@ -3690,6 +3777,10 @@ function resolveOperationAnswers(
             }
             return resolvePendingTransactionSubject({
               transaction: pending,
+              ...optionalProperty(
+                "movementCaller",
+                ownedCompelledMovementCaller(pending),
+              ),
               subject: pending.subject,
               acceptedFills: pending.fills,
               answer: { submitted: fills, frontier: pending.frontier },
@@ -3717,6 +3808,7 @@ function resolvePendingTransactionSubject(input: {
     BattlePendingTransactionData,
     "baseSession" | "currentSession"
   >;
+  readonly movementCaller?: OwnedCompelledMovementCaller;
   readonly subject: BattleSubject;
   readonly acceptedFills: readonly BattleFill[];
   readonly answer?: {
@@ -3738,6 +3830,7 @@ function resolvePendingTransactionSubject(input: {
   return resolveBattleRuntimeSubjectForReplay({
     session,
     subject: input.subject,
+    ...optionalProperty("movementCaller", input.movementCaller),
     fills: preparePendingSubjectFills({
       session,
       accepted,

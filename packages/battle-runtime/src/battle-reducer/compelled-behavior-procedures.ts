@@ -36,7 +36,7 @@ import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { isMovementNotTaken } from "./movement-holes.ts";
 import {
   parseBattleMovement,
-  resolveMovementEffectsAfterMovement,
+  type resolveMovementEffectsAfterMovement,
   settledMoveResult,
 } from "./movement-procedures.ts";
 import {
@@ -108,7 +108,6 @@ type CompelledEndTurn = (
 ) => BattleResolutionResult;
 
 type CompelledMovementExecution = {
-  readonly handledInterruptTrigger?: BattleInterruptTrigger;
   readonly endTurn: CompelledEndTurn;
 };
 
@@ -119,6 +118,30 @@ type CompelledApproachInput =
 type CompelledFleeInput =
   BattleResolutionInputForSubject<CompelledFleeSubject> &
     CompelledMovementExecution;
+
+export type CompelledMovementCall = {
+  readonly fill: Extract<BattleFill, { readonly kind: "movement" }>;
+  readonly state: BattleState;
+  readonly subject: CompelledApproachSubject | CompelledFleeSubject;
+  readonly movement: BattleResolvedMovement;
+  readonly fills: readonly BattleFill[];
+};
+
+export type CompelledMovementReturn =
+  | { readonly tag: "unavailable"; readonly state: BattleState }
+  | (Extract<
+      ReturnType<typeof resolveMovementEffectsAfterMovement>,
+      { readonly tag: "resolved" }
+    > & {
+      readonly beforeState: BattleState;
+      readonly movement: BattleResolvedMovement;
+    });
+
+export type CompelledBehaviorProcedure = Generator<
+  CompelledMovementCall,
+  BattleResolutionResult,
+  CompelledMovementReturn
+>;
 
 type CompelledMovementFill = Extract<BattleFill, { readonly kind: "movement" }>;
 type NonEmptyCompelledMovementFills = readonly [
@@ -196,8 +219,7 @@ function admitCompelledApproachMovement(
     {
       kind: "compelledApproach",
       frightenedLimit: {
-        kind:
-          input.handledInterruptTrigger === undefined ? "check" : "answered",
+        kind: "check",
       },
     },
   );
@@ -233,8 +255,7 @@ type CompelledFleeMovementAdmission =
  * move-away condition (Turn Undead, Fear) moves as far from its source as it
  * can, which the table's route may show is less. A
  * creature under both follows Command's Flee only as far as its Frightened
- * condition lets it (ASSUMPTIONS.md A96), and an interrupted route replays as
- * it was admitted.
+ * condition lets it (ASSUMPTIONS.md A96).
  */
 type CompelledFleeRouteLength = "remainingMovement" | "asFarAsItCan";
 
@@ -243,7 +264,6 @@ function compelledFleeRouteLength(
   fleeEffect: CompelledFleeEffect | null,
 ): CompelledFleeRouteLength {
   return fleeEffect?.kind === "nextTurnFlee" &&
-    input.handledInterruptTrigger === undefined &&
     !frightenedLimitsCompelledRoute(input.state, input.subject.actorId)
     ? "remainingMovement"
     : "asFarAsItCan";
@@ -263,16 +283,6 @@ function frightenedLimitsCompelledRoute(
       givesCondition(effect, "frightened"),
     ) || frightenedSourceIds(state, actorId).length > 0
   );
-}
-
-/** An interrupted route replays as it was admitted, whatever is feared now. */
-function compelledFleeFrightenedLimit(
-  input: CompelledFleeInput,
-  fleeEffect: CompelledFleeEffect | null,
-): FrightenedRouteLimit {
-  return fleeEffect === null || input.handledInterruptTrigger !== undefined
-    ? { kind: "answered" }
-    : { kind: "check", fleesFromId: fleeEffect.effect.sourceCombatantId };
 }
 
 function admitCompelledFleeMovement(
@@ -379,12 +389,12 @@ export function compelledMovementOpportunityReactionWindow(
   });
 }
 
-export function resolveCompelledBehaviorFollowUp(
+export function* resolveCompelledBehaviorFollowUp(
   input: AdmittedBattleResolutionInput & {
     readonly subject: CompelledBehaviorFollowUpSubject;
   } & CompelledBehaviorReplayRoute,
   endTurn: CompelledEndTurn,
-): BattleResolutionResult {
+): CompelledBehaviorProcedure {
   if (input.replayParentPosition !== undefined) {
     return resolveDelegatedEndTurnCommand(input, {
       state: input.state,
@@ -397,31 +407,33 @@ export function resolveCompelledBehaviorFollowUp(
     });
   }
   const delegatingInput = {
-    ...(input.battleObserverSenses === undefined
-      ? {}
-      : { battleObserverSenses: input.battleObserverSenses }),
     state: input.state,
     fills: input.fills,
     endTurn,
-    ...(input.handledInterruptTrigger === undefined
+    ...(input.battleObserverSenses === undefined
       ? {}
-      : { handledInterruptTrigger: input.handledInterruptTrigger }),
+      : { battleObserverSenses: input.battleObserverSenses }),
   };
-  return Match.value(input.subject).pipe(
-    Match.when({ command: "executeCompelledGrovel" }, (subject) =>
-      resolveExecuteCompelledGrovelCommand({ ...input, subject }),
-    ),
-    Match.when({ command: "executeCompelledDrop" }, (subject) =>
-      resolveExecuteCompelledDropCommand({ ...delegatingInput, subject }),
-    ),
-    Match.when({ command: "executeCompelledApproach" }, (subject) =>
-      resolveCompelledApproachCommand({ ...delegatingInput, subject }),
-    ),
-    Match.when({ command: "executeCompelledFlee" }, (subject) =>
-      resolveCompelledFleeCommand({ ...delegatingInput, subject }),
-    ),
-    Match.exhaustive,
-  );
+  const subject = input.subject;
+  switch (subject.command) {
+    case "executeCompelledGrovel":
+      return resolveExecuteCompelledGrovelCommand({ ...input, subject });
+    case "executeCompelledDrop":
+      return resolveExecuteCompelledDropCommand({
+        ...delegatingInput,
+        subject,
+      });
+    case "executeCompelledApproach":
+      return yield* resolveCompelledApproachCommand({
+        ...delegatingInput,
+        subject,
+      });
+    case "executeCompelledFlee":
+      return yield* resolveCompelledFleeCommand({
+        ...delegatingInput,
+        subject,
+      });
+  }
 }
 
 export function pendingCompelledBehaviorObligationIssue(
@@ -952,9 +964,9 @@ function resolveCompelledApproachWithoutRoute(
       );
 }
 
-function resolveCompelledApproachCommand(
+function* resolveCompelledApproachCommand(
   input: CompelledApproachInput,
-): BattleResolutionResult {
+): CompelledBehaviorProcedure {
   const effect = compelledNextTurnBehaviorEffectForSubject(
     input.state,
     input.subject,
@@ -982,20 +994,23 @@ function resolveCompelledApproachCommand(
     nonEmptyMovementFills,
   );
   if (movementAdmission.tag === "invalid") {
-    return compelledMovementWithUnfitRoute(input, movementAdmission.result);
+    return movementAdmission.result;
   }
   const extraFills = input.fills.filter((fill) => fill.kind !== "movement");
-  const reactionWindow = compelledMovementOpportunityReactionWindow(
-    input,
-    movementAdmission.movement,
-  );
-  if (reactionWindow !== null) return reactionWindow;
-  return resolveCompelledApproachAfterMovement({
+  const moved = yield {
+    fill: nonEmptyMovementFills[0],
     state: input.state,
     subject: input.subject,
     movement: movementAdmission.movement,
+    fills: extraFills,
+  };
+  if (moved.tag === "unavailable") return resolvedResult(moved.state);
+  return resolveCompelledApproachAfterMovement({
+    state: moved.beforeState,
+    subject: input.subject,
+    movement: moved.movement,
     movedWithinFiveFeetOfSource: movementAdmission.movedWithinFiveFeetOfSource,
-    endTurnFills: extraFills,
+    movementEffects: moved,
     endTurn: input.endTurn,
   });
 }
@@ -1011,7 +1026,10 @@ function resolveCompelledApproachAfterMovement(input: {
   >;
   readonly movement: BattleResolvedMovement;
   readonly movedWithinFiveFeetOfSource: boolean;
-  readonly endTurnFills: readonly BattleFill[];
+  readonly movementEffects: Exclude<
+    CompelledMovementReturn,
+    { readonly tag: "unavailable" }
+  >;
   readonly endTurn: CompelledEndTurn;
 }): BattleResolutionResult {
   const effect = compelledNextTurnBehaviorEffectForSubject(
@@ -1028,15 +1046,7 @@ function resolveCompelledApproachAfterMovement(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const movementEffects = resolveMovementEffectsAfterMovement({
-    state: input.state,
-    subject: input.subject,
-    movement: input.movement,
-    extraFills: input.endTurnFills,
-  });
-  if (movementEffects.tag !== "resolved") {
-    return movementEffects;
-  }
+  const movementEffects = input.movementEffects;
   const withoutPending = stateWithoutCompelledNextTurnBehaviorEffect(
     movementEffects.state,
     input.subject.actorId,
@@ -1086,9 +1096,9 @@ function resolveCompelledFleeWithoutRoute(
   );
 }
 
-function resolveCompelledFleeCommand(
+function* resolveCompelledFleeCommand(
   input: CompelledFleeInput,
-): BattleResolutionResult {
+): CompelledBehaviorProcedure {
   const fleeEffect = compelledFleeEffectForSubject(input.state, input.subject);
   const movementFills = input.fills.filter(
     (fill): fill is Extract<BattleFill, { readonly kind: "movement" }> =>
@@ -1098,60 +1108,37 @@ function resolveCompelledFleeCommand(
   if (nonEmptyMovementFills === null) {
     return resolveCompelledFleeWithoutRoute(input, fleeEffect);
   }
-  const stopped =
-    fleeEffect === null ? compelledFleeWithNothingPending(input) : null;
-  if (stopped !== null) return stopped;
+  if (fleeEffect === null) return staleCompelledFleeResult(input.state);
   const fleeing = compelledFleeInputWithDash(
     input,
     fleeEffect,
     nonEmptyMovementFills[0].value.speedKind,
   );
-  // An Opportunity Attack's damage can end a move-away condition before the
-  // interrupted route replays: the declared route still completes if the
-  // creature can still follow it.
   const movementAdmission = admitCompelledFleeMovement(
     fleeing,
     nonEmptyMovementFills,
     compelledFleeRouteLength(input, fleeEffect),
-    compelledFleeFrightenedLimit(input, fleeEffect),
+    { kind: "check", fleesFromId: fleeEffect.effect.sourceCombatantId },
   );
   if (movementAdmission.tag === "invalid") {
-    return compelledFleeWithUnfitRoute(
-      input,
-      fleeEffect,
-      movementAdmission.result,
-    );
+    return movementAdmission.result;
   }
   const extraFills = input.fills.filter((fill) => fill.kind !== "movement");
-  const reactionWindow = compelledMovementOpportunityReactionWindow(
-    fleeing,
-    movementAdmission.movement,
-  );
-  if (reactionWindow !== null) return reactionWindow;
-  return resolveCompelledFleeAfterMovement({
+  const moved = yield {
+    fill: nonEmptyMovementFills[0],
     state: fleeing.state,
     subject: input.subject,
     movement: movementAdmission.movement,
-    endTurnFills: extraFills,
+    fills: extraFills,
+  };
+  if (moved.tag === "unavailable") return resolvedResult(moved.state);
+  return resolveCompelledFleeAfterMovement({
+    state: moved.beforeState,
+    subject: input.subject,
+    movement: moved.movement,
+    movementEffects: moved,
     endTurn: input.endTurn,
   });
-}
-
-/**
- * How a route ends when nothing on the creature makes it flee, or null when the
- * route goes on because the effect ended during an Opportunity Attack. Fear
- * still on the creature then means that the attack left it unable to move, so
- * it stays where it is.
- */
-function compelledFleeWithNothingPending(
-  input: CompelledFleeInput,
-): BattleResolutionResult | null {
-  if (input.handledInterruptTrigger === undefined) {
-    return staleCompelledFleeResult(input.state);
-  }
-  return subjectAnswersDashAwayCondition(input.state, input.subject)
-    ? resolvedResult(input.state)
-    : null;
 }
 
 /**
@@ -1173,37 +1160,6 @@ function compelledFleeInputWithDash(
         ),
       }
     : input;
-}
-
-/**
- * A route the creature can't take. When an Opportunity Attack left a creature
- * unable to follow the route it had declared, it stays where it is, and is
- * asked again where it approaches or flees.
- */
-function compelledMovementWithUnfitRoute(
-  input: CompelledApproachInput | CompelledFleeInput,
-  refusal: BattleResolutionResult,
-): BattleResolutionResult {
-  return input.handledInterruptTrigger !== undefined
-    ? resolvedResult(input.state)
-    : refusal;
-}
-
-/**
- * When what made it flee has ended too, an answer beyond the route shows that
- * the creature has fled already.
- */
-function compelledFleeWithUnfitRoute(
-  input: CompelledFleeInput,
-  fleeEffect: CompelledFleeEffect | null,
-  { reason, message }: Extract<BattleResolutionResult, { tag: "invalid" }>,
-): BattleResolutionResult {
-  if (fleeEffect === null && input.fills.length > 1)
-    return staleCompelledFleeResult(input.state);
-  return compelledMovementWithUnfitRoute(
-    input,
-    invalidResult(input.state, reason, message),
-  );
 }
 
 /**
@@ -1232,18 +1188,13 @@ function resolveCompelledFleeAfterMovement(input: {
     { readonly tag: "runtimeCommand"; readonly command: "executeCompelledFlee" }
   >;
   readonly movement: BattleResolvedMovement;
-  readonly endTurnFills: readonly BattleFill[];
+  readonly movementEffects: Exclude<
+    CompelledMovementReturn,
+    { readonly tag: "unavailable" }
+  >;
   readonly endTurn: CompelledEndTurn;
 }): BattleResolutionResult {
-  const movementEffects = resolveMovementEffectsAfterMovement({
-    state: input.state,
-    subject: input.subject,
-    movement: input.movement,
-    extraFills: input.endTurnFills,
-  });
-  if (movementEffects.tag !== "resolved") {
-    return movementEffects;
-  }
+  const movementEffects = input.movementEffects;
   if (subjectAnswersDashAwayCondition(input.state, input.subject)) {
     return settledMoveResult({
       state: input.state,

@@ -18,6 +18,11 @@ import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
+import {
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
 import { battleActUnitPresentation } from "./battle-act-composition.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import { applyBattleHitPointDamage } from "./battle-reducer/damage-apply.ts";
@@ -856,6 +861,164 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
       movementFeet(30),
     );
   });
+
+  test.each(["decline", "take"] as const)(
+    "public flight retains its original movement call through %s and restore",
+    (response) => {
+      const initial = turnUndeadBattle();
+      const state = recordResolvedState(
+        endTurn({
+          state: turnUndead(initial, [failed(zombieId)]),
+          actorId: spellCasterId,
+        }),
+      );
+      const session = battleRuntimeSessionForTest({
+        state,
+        context: initial.context,
+      });
+      const flee = requireFleeAct(state);
+      const movement = requireHole(flee.initialHoles, "movement");
+      const fill = withApproaches(
+        executeCompelledFleeMovementFill(movement, {
+          distanceFeet: 30,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: allyId,
+              distanceFeet: movementFeet(5),
+              ...attackExecutionSelectionForSubjectForTest(
+                characterAttackSubjectForTest(state, allyId, "Unarmed Strike"),
+              ),
+            },
+          ],
+        }),
+        ...(movement.frightenedSourceIds ?? []).map((sourceId) => ({
+          sourceId,
+          movesCloser: false,
+        })),
+      );
+      const begun = settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: {
+          kind: "ordinarySubject",
+          subject: flee.subject,
+          fills: [fill],
+        },
+      });
+      if (begun.tag !== "needsHoles")
+        throw new Error("Expected the public movement's OA owner.");
+      const archive = retainBattleRuntimeContinuation(
+        begun.resolution.session,
+        begun.transaction,
+      );
+      if (Result.isFailure(archive)) throw new Error(archive.failure);
+      const parent = archive.success.pending;
+      if (parent === null)
+        throw new Error("Expected the retained movement caller.");
+      expect(parent.subject).toEqual(flee.subject);
+      expect(parent.fills).toEqual([fill]);
+      const original = archive.success.sessions[parent.baseSession];
+      if (original === undefined)
+        throw new Error("Expected the original caller checkpoint.");
+      expect(turned(original.state, zombieId)).toBe(true);
+      expect(requireCombatant(original.state, zombieId).movementSpentFeet).toBe(
+        0,
+      );
+      expect(parent.checkpointOwnership.tag).toBe("interruptFrontier");
+      const restored = restoreBattleRuntimeContinuation(
+        structuredClone(archive.success),
+      );
+      if (Result.isFailure(restored)) throw new Error(restored.failure);
+      const begunFrontier = begun.resolution.envelope.frontier;
+      if (begunFrontier.kind !== "interruptDecision")
+        throw new Error("Expected the public OA question.");
+      const decision = begunFrontier.decisionHole;
+      const window = battleFrontierInterruptDecisionForState(
+        restored.success.session.state,
+      );
+      if (window === null)
+        throw new Error("Expected the restored OA checkpoint.");
+      const choice = reactionChoiceWithSubject(window.choices);
+      const answered = settleBattleRuntimeTransaction({
+        ...restored.success,
+        operation: {
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(
+            decision,
+            response === "decline"
+              ? { kind: "decline", responderId: allyId }
+              : {
+                  kind: "resolve",
+                  responderId: allyId,
+                  choice: opportunityAttackProcedureSelectionForTest(choice),
+                },
+          ),
+        },
+      });
+      if (response === "decline") {
+        if (answered.tag !== "settled")
+          throw new Error("Expected the retained effect to end the turn.");
+        expect(turned(answered.resolution.session.state, zombieId)).toBe(true);
+        expect(
+          snapshotBattle(answered.resolution.session.state).currentActorId,
+        ).toBe(unseenGhoulId);
+        return;
+      }
+      if (answered.tag !== "needsHoles")
+        throw new Error("Expected the selected attack roll.");
+      const nested = retainBattleRuntimeContinuation(
+        answered.resolution.session,
+        answered.transaction,
+      );
+      if (Result.isFailure(nested)) throw new Error(nested.failure);
+      const child = nested.success.pending;
+      const ancestor = child?.completion.parent;
+      if (ancestor === null || ancestor === undefined)
+        throw new Error("Expected the movement's canonical parent.");
+      expect(ancestor.subject).toEqual(flee.subject);
+      expect(ancestor.fills).toEqual([fill]);
+      const nestedOriginal = nested.success.sessions[ancestor.baseSession];
+      if (nestedOriginal === undefined)
+        throw new Error("Expected the nested original checkpoint.");
+      expect(turned(nestedOriginal.state, zombieId)).toBe(true);
+      const loaded = restoreBattleRuntimeContinuation(
+        structuredClone(nested.success),
+      );
+      if (Result.isFailure(loaded)) throw new Error(loaded.failure);
+      const attackFrontier = answered.resolution.envelope.frontier;
+      if (attackFrontier.kind !== "holes")
+        throw new Error("Expected the attack's ordinary frontier.");
+      const hit = settleBattleRuntimeTransaction({
+        ...loaded.success,
+        operation: {
+          kind: "ordinarySubject",
+          subject: choice.subject,
+          fills: [
+            attackRollFill(requireHole(attackFrontier.holes, "attackRoll"), {
+              total: 20,
+              naturalD20: 15,
+            }),
+          ],
+        },
+      });
+      if (hit.tag !== "settled")
+        throw new Error(
+          "Expected the restored public attack and flight to settle.",
+        );
+      expect(turned(hit.resolution.session.state, zombieId)).toBe(false);
+      expect(
+        requireCombatant(hit.resolution.session.state, allyId)
+          .reactionAvailable,
+      ).toBe(false);
+      expect(snapshotBattle(hit.resolution.session.state).currentActorId).toBe(
+        zombieId,
+      );
+      expect(
+        requireCombatant(hit.resolution.session.state, zombieId)
+          .movementSpentFeet,
+      ).toBe(movementFeet(30));
+    },
+  );
 
   test("lets an Undead that the Opportunity Attack leaves too slow stay and keep its turn", () => {
     const afterHit = fleeIntoOpportunityAttackHit(

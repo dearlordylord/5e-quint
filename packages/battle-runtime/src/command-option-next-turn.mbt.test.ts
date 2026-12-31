@@ -1,3 +1,5 @@
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.COMMAND.OPTION_AND_NEXT_TURN
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-command-halt-grovel spell.invocation-command-drop-held-object spell.invocation-command-approach-route spell.invocation-command-flee-route
 
@@ -63,7 +65,6 @@ import {
   battleReducerStartRouteEvent,
   discoverBattleActCandidates,
   endTurn,
-  resolveBattleInterrupt,
   snapshotBattle,
   type BattleActiveEffect,
   type BattleFill,
@@ -939,73 +940,87 @@ function executeCompelledFleeNoMovementScenario(): CommandOptionNextTurnProjecti
 function executeCompelledFleeOpportunityAttackScenario(): CommandOptionNextTurnProjection {
   const fled = executeCompelledFleeOpportunityAttackWindow();
   return projectState({
-    state: fled.state,
+    state: fled.result.resolution.session.state,
     scenario: "flee-opportunity-attack-window",
     targetId: spellTargetId,
-    result: fled,
+    result: { tag: "needsHoles" },
     route: fled.route,
   });
 }
 
 function executeCompelledFleeOpportunityAttackDeclinedScenario(): CommandOptionNextTurnProjection {
   const fled = executeCompelledFleeOpportunityAttackWindow();
-  const reaction = requireResultHole(fled, "interruptDecision");
-  const declined = requireResolved(
-    resolveBattleInterrupt({
-      state: fled.state,
-      fill: interruptDecisionFill(reaction, {
+  const frontier = fled.result.resolution.envelope.frontier;
+  if (frontier.kind !== "interruptDecision")
+    throw new Error("Expected the public OA question.");
+  const declined = settleBattleRuntimeTransaction({
+    session: fled.result.resolution.session,
+    transaction: fled.result.transaction,
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(frontier.decisionHole, {
         kind: "decline",
         responderId: spellCasterId,
       }),
-    }),
-  );
+    },
+  });
+  if (declined.tag !== "settled")
+    throw new Error(`Expected Command Flee to settle, got ${declined.tag}.`);
   return projectState({
-    state: declined.state,
+    state: declined.resolution.session.state,
     scenario: "flee-opportunity-attack-declined-continuation",
     targetId: spellTargetId,
-    result: declined,
-    route: routeEventsOf(declined, "Command Flee interrupt decline"),
+    result: { tag: "resolved" },
+    route: routeEventsOf(declined.resolution, "Command Flee interrupt decline"),
   });
 }
 
-function executeCompelledFleeOpportunityAttackWindow(): Extract<
-  BattleResolutionResult,
-  { readonly tag: "needsHoles" }
-> & { readonly route: readonly ReducerRouteEvent[] } {
-  const targetTurn = commandTargetTurn("flee");
+function executeCompelledFleeOpportunityAttackWindow() {
+  const session = commandTargetTurnSession("flee");
+  const targetTurn = session.state;
   const command = requireRuntimeCommand(targetTurn, "executeCompelledFlee");
   const movement = requireHole(command.initialHoles, "movement");
-  const fled = resolveBattleSubject({
-    state: targetTurn,
-    subject: command.subject,
-    fills: [
-      executeCompelledFleeMovementFill(movement, {
-        distanceFeet: 30,
-        provokedOpportunityAttacks: [
-          {
-            reactorId: spellCasterId,
-            distanceFeet: movementFeet(5),
-            ...attackExecutionSelectionForSubjectForTest(
-              characterAttackSubjectForTest(
-                targetTurn,
-                spellCasterId,
-                "Unarmed Strike",
+  const fled = settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: command.subject,
+      fills: [
+        executeCompelledFleeMovementFill(movement, {
+          distanceFeet: 30,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: spellCasterId,
+              distanceFeet: movementFeet(5),
+              ...attackExecutionSelectionForSubjectForTest(
+                characterAttackSubjectForTest(
+                  targetTurn,
+                  spellCasterId,
+                  "Unarmed Strike",
+                ),
               ),
-            ),
-          },
-        ],
-      }),
-    ],
+            },
+          ],
+        }),
+      ],
+    },
   });
-  const reaction = requireResultHole(fled, "interruptDecision");
-  if (reaction.trigger !== "opportunityAttack" || fled.tag !== "needsHoles") {
-    throw new Error("Expected Command Flee to open an opportunity attack.");
-  }
+  if (
+    fled.tag !== "needsHoles" ||
+    fled.resolution.envelope.frontier.kind !== "interruptDecision" ||
+    fled.resolution.envelope.frontier.decisionHole.trigger !==
+      "opportunityAttack"
+  )
+    throw new Error("Expected Command Flee to open a public OA.");
   return {
-    ...fled,
+    result: fled,
     route: [
       ...routeEventsOf(command, "Command Flee discovery"),
-      ...routeEventsOf(fled, "Command Flee opportunity attack window"),
+      ...routeEventsOf(
+        fled.resolution,
+        "Command Flee opportunity attack window",
+      ),
     ],
   };
 }
@@ -1019,10 +1034,20 @@ function commandTargetTurn(
   option: CommandOptionFillValue,
   battleInput: Partial<Parameters<typeof spellBattle>[0]> = {},
 ): BattleState {
+  return commandTargetTurnSession(option, battleInput).state;
+}
+
+function commandTargetTurnSession(
+  option: CommandOptionFillValue,
+  battleInput: Partial<Parameters<typeof spellBattle>[0]> = {},
+) {
   const cast = castCommand(option, battleInput);
-  return requireResolved(
-    endTurn({ state: cast.result.state, actorId: spellCasterId }),
-  ).state;
+  return battleRuntimeSessionForTest({
+    state: requireResolved(
+      endTurn({ state: cast.result.state, actorId: spellCasterId }),
+    ).state,
+    context: cast.context,
+  });
 }
 
 function compelledHaltTargetTurn(): {
@@ -1057,6 +1082,7 @@ function castCommand(
     { readonly tag: "resolved" }
   >;
   readonly route: readonly ReducerRouteEvent[];
+  readonly context: ReturnType<typeof spellBattle>["context"];
 } {
   const state = spellBattle({
     ...battleInput,
@@ -1112,6 +1138,7 @@ function castCommand(
   );
   return {
     result: resolved,
+    context: state.context,
     route: [
       ...routeEventsOf(act, "Command spell discovery"),
       ...routeEventsOf(awaitingSave, "Command option selection"),
