@@ -30,6 +30,8 @@ Compare an uninterrupted legal answer with a wrong responder followed by the sam
 
 The acting creature, target and source can change independently. Preserve already paid costs, reconsider the remaining work and cancel only what the rules invalidate. [Mounted interruption](oracle/reports/2026-12-30-wave10-mounted-interruption.md) contrasts a disappearing mount with a fading one. The separate Polymorph and riding combination is an optional extreme stress test. Reopen it only if a specific architectural hypothesis needs that combination.
 
+[Wave 17](oracle/reports/2026-12-31-wave17-reactive-armor.md) connects effective AC to the retained Basic weapon damage tail. The scoped law includes cover/aura and starts fresh-effect arithmetic from the paid creature. Public execution with a synthetic +3 defensive spell and no Shield record skips damage at total 12 and asks for it at 13. Decline preserves payment and allows damage. A weaker same-spell +1 Reaction leaves an existing +3 unchanged, refuting unconditional addition. This is bounded Lean authoring evidence, not arbitrary Reaction preservation or TypeScript portability. Existing Quint and production checks remain separate.
+
 ## 5. Automatic work reaches an actionable question or outcome
 
 State the domain, progress measure, allowed changes to initiative and terminal precedence. A timeout alone proves no termination property. [Stable turn advancement](oracle/reports/2026-12-30-wave9-stable-public.md) separates taking a turn, voluntary action and Death Save eligibility in Lean. It also checks Heroism against production. This result does not establish termination of arbitrary recursive Reactions.
