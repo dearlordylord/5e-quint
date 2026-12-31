@@ -978,6 +978,15 @@
   damage asked for used to block the battle. A host that sends all answers at
   once must now hold back Resistance's 1d4 and Ray of Enfeeblement's 1d8 until
   they are asked, if a Reaction can come before them.
+- Breaking: End Turn refuses a wrong answer, an answer sent twice and an answer
+  that it didn't ask for when they are sent, and says why. It used to keep some of
+  them and then refuse the last right answer.
+- Fixed: when the first answer to a casting is refused, the act is offered again
+  with its first questions, so the table is still asked who could react with
+  Counterspell.
+- Fixed: a refusal shows the question that the battle asks next. After a request
+  with a right and a wrong answer it used to show a question that was already
+  answered.
 - Breaking: Horde Breaker's hit offers the spells that a weapon's hit offers, a
   smite or Ensnaring Strike, and their casting opens its Reaction window. Cleave's
   hit doesn't yet (ASSUMPTIONS A90).
