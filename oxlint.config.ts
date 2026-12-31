@@ -54,6 +54,8 @@ export default defineConfig({
     ".worktrees/**",
     "_apalache-out/**",
     "formal/lean-battle-core/**",
+    // Recorded experiments with the prototypes they ran, not product code.
+    "docs/design/battle-execution/experiments/**",
   ],
   rules: {},
   overrides: [
