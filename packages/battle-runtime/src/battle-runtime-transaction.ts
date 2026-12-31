@@ -3108,60 +3108,61 @@ function invalidTransactionWithRetryOwner(
   },
   resolution: InvalidResolution,
 ): BattleRuntimeTransactionResult {
-  const acceptedOperation = acceptedOperationBeforeInvalid(input);
-  if (
-    acceptedOperation === null ||
-    resolution.envelope.frontier.kind !== "holes" ||
-    !sameBattleSubject(
-      acceptedOperation.subject,
-      resolution.envelope.frontier.replaySubject,
-    )
-  ) {
-    return transactionInvalidResult(
-      input.transaction === null
-        ? resolution
-        : {
-            ...resolution,
-            ...invalidTransactionRetryResolution(
-              input.session,
-              input.transaction,
-              resolution,
-            ),
-          },
-      input.transaction,
-    );
-  }
-  const frontier = resolution.envelope.frontier;
-  if (keepsTheActAsBefore(input, acceptedOperation, frontier.holes)) {
-    return transactionInvalidResult(
-      {
-        ...resolution,
-        ...invalidTransactionRetryResolution(
-          input.session,
-          input.transaction,
-          resolution,
-        ),
-      },
-      input.transaction,
-    );
-  }
-  const retryResolution: NeedsHolesResolution = {
-    tag: "needsHoles",
-    session: resolution.session,
-    envelope: { ...resolution.envelope, frontier },
-  };
+  const answers = answersKeptBeforeInvalid(input, resolution.envelope.frontier);
+  if (answers === null) return refusedWithTheActAsBefore(input, resolution);
+  const { operation, resolution: kept, subject } = answers;
   const transaction = transactionForNeedsHoles(
-    { ...input, operation: acceptedOperation },
-    retryResolution,
-    frontier.replaySubject,
+    { ...input, operation },
+    kept,
+    subject,
   );
   return Result.isFailure(transaction)
     ? transactionDefectResult(resolution, transaction.failure)
     : rememberPendingTransactionStep(
         input,
-        acceptedOperation,
-        transactionInvalidResult(resolution, transaction.success.transaction),
+        operation,
+        transactionInvalidResult(
+          { ...resolution, session: kept.session, envelope: kept.envelope },
+          transaction.success.transaction,
+        ),
       );
+}
+
+/**
+ * The answers before the refused one that the act keeps, and where it stands
+ * after them: the refusal shows the questions that come then, not those that
+ * they answered. Null if the act stays as it was before the message.
+ */
+function answersKeptBeforeInvalid(
+  input: OperationToResolve,
+  refusedAt: InvalidResolution["envelope"]["frontier"],
+) {
+  if (refusedAt.kind !== "holes") return null;
+  const accepted = acceptedBeforeInvalid(input);
+  if (
+    accepted === null ||
+    !sameBattleSubject(accepted.operation.subject, refusedAt.replaySubject)
+  )
+    return null;
+  const { frontier } = accepted.resolution.envelope;
+  return frontier.kind !== "holes" ||
+    keepsTheActAsBefore(input, accepted.operation, frontier.holes)
+    ? null
+    : { ...accepted, subject: frontier.replaySubject };
+}
+
+/** The refusal, with the battle where it stood before the refused message. */
+function refusedWithTheActAsBefore(
+  { session, transaction }: Pick<OperationToResolve, "session" | "transaction">,
+  resolution: InvalidResolution,
+): BattleRuntimeTransactionResult {
+  return transactionInvalidResult(
+    {
+      ...resolution,
+      ...invalidTransactionRetryResolution(session, transaction, resolution),
+    },
+    transaction,
+  );
 }
 
 type AcceptedOrdinaryOperation = Extract<
@@ -3199,9 +3200,11 @@ function dropsOfferedQuestion(
   );
 }
 
-function acceptedOperationBeforeInvalid(
-  input: OperationToResolve,
-): AcceptedOrdinaryOperation | null {
+/** The answers before the refused one, and where the battle stands after them. */
+function acceptedBeforeInvalid(input: OperationToResolve): {
+  readonly operation: AcceptedOrdinaryOperation;
+  readonly resolution: NeedsHolesResolution;
+} | null {
   if (
     input.operation.kind !== "ordinarySubject" ||
     input.operation.fills.length === 0
@@ -3233,7 +3236,7 @@ function acceptedOperationBeforeInvalid(
       }),
       input.session,
     );
-    if (next.tag === "invalid") return operation;
+    if (next.tag === "invalid") return { operation, resolution: prefix };
   }
   return null;
 }

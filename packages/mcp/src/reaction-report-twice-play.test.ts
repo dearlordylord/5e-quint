@@ -49,28 +49,39 @@ const TWICE = "Reaction spatial facts must contain at most one witness";
 // A ChatGPT host begins an act with no answers, and the begun act doesn't ask
 // who sees the cast (#1277). So only the regular surface offers Counterspell
 // against a cast that is an act.
-describe("a Counterspell report sent twice on the regular surface", () => {
-  it.each([
-    ["alone", [seesTheCastingTwice]],
-    ["after the damage type", [fire, seesTheCastingTwice]],
-  ])(
-    "is refused %s, and sent once Counterspell is offered",
-    async (_how, firstAnswers) => {
-      await Table.play("regular", twoSorcerers(), async (table) => {
-        await expect(table.act(orb, firstAnswers)).rejects.toThrow(TWICE);
-        const offered = await table.act(orb, [
-          seesTheCasting,
-          fire,
-          castsAt(SECOND_CASTER, undefined, { distanceFeet: 30 }),
-        ]);
-        expect(offeredCommands(offered)).toContain(
-          "castTriggeredReactionSpell",
-        );
-        await table.passes(offered, [misses]);
-        await table.goesOn();
-      });
-    },
-  );
+describe("a Counterspell report on the regular surface", () => {
+  const isOfferedAfter = async (
+    table: Table,
+    refusedFirst: readonly Answer[],
+    refusal: string,
+  ) => {
+    await expect(table.act(orb, refusedFirst)).rejects.toThrow(refusal);
+    const offered = await table.act(orb, [
+      seesTheCasting,
+      fire,
+      castsAt(SECOND_CASTER, undefined, { distanceFeet: 30 }),
+    ]);
+    expect(offeredCommands(offered)).toContain("castTriggeredReactionSpell");
+    await table.passes(offered, [misses]);
+    await table.goesOn();
+  };
+
+  it("is refused twice, and sent once Counterspell is offered", async () => {
+    await Table.play("regular", twoSorcerers(), (table) =>
+      isOfferedAfter(table, [seesTheCastingTwice], TWICE),
+    );
+  });
+
+  // The host answers one question at a time, and answers this one first.
+  it("is asked for again after a wrong damage type sent first", async () => {
+    await Table.play("regular", twoSorcerers(), (table) =>
+      isOfferedAfter(
+        table,
+        [says("damageTypeChoice", "force")],
+        "Chained spell damage type must be one of the selected spell's choices.",
+      ),
+    );
+  });
 });
 
 // A spell that a hit casts asks who sees the cast on both surfaces.
