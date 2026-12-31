@@ -157,7 +157,7 @@ import type {
 import type { BattleRuntimeSession } from "./index.ts";
 import {
   BattleCheckpointFrontierEnvelopeSchema,
-  resolveBattleRuntimeSubject,
+  resolveBattleRuntimeSubject as publishBattleSubject,
 } from "./index.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
@@ -4088,7 +4088,7 @@ describe("battle runtime: class action features", () => {
     if (atOrder.tag !== "needsHoles")
       throw new Error("Expected the order question.");
     const assertQuestionBinding = (fills: readonly BattleFill[]) => {
-      const published = resolveBattleRuntimeSubject({
+      const published = publishBattleSubject({
         session,
         subject: attackSubject,
         fills,
