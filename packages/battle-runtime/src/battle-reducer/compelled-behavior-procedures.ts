@@ -396,7 +396,9 @@ export function resolveCompelledBehaviorFollowUp(
     });
   }
   const movementInput = {
-    battleObserverSenses: input.battleObserverSenses,
+    ...(input.battleObserverSenses === undefined
+      ? {}
+      : { battleObserverSenses: input.battleObserverSenses }),
     state: input.state,
     fills: input.fills,
     endTurn,
