@@ -72,7 +72,6 @@ import {
   attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
-  replayingFirstAttackRollOfSequence,
   ongoingFeatureEnemyRelationshipDecisionRequired,
   requiredSpellAttackRollMode,
 } from "./attack-roll.ts";
@@ -374,8 +373,8 @@ type PendingChainedSpellStep = {
  * A cast inside a Reaction or after one keeps the battle its question returns,
  * and the answer resolves from there again. So after a Reaction to this cast
  * its question waits on the battle from before the step, with the progress up
- * to it. Without progress (a Readied or stored spell's release) the cast starts
- * from the first attack each time, so it waits on the battle it began from.
+ * to it. Without progress (a stored spell's release) the cast starts from the first
+ * attack each time, so it waits on the battle it began from.
  */
 function retainPendingChainedSpellStep<Result extends BattleResolutionResult>(
   result: Result,
@@ -882,10 +881,7 @@ export function resolveChainedSpellAttackDamageAct(
       targetAdmission.cover,
     );
     const afterRoll = spellAttackRollAfterRollDecisions({
-      replayingAcceptedOpeningRoll: replayingFirstAttackRollOfSequence(
-        stepIndex,
-        input.input.handledInterruptTrigger,
-      ),
+      judgedRoll,
       state: replayState,
       subject: input.input.subject,
       attackerId: input.actorId,
@@ -893,8 +889,6 @@ export function resolveChainedSpellAttackDamageAct(
         input.invocation,
         stepIndex,
       ),
-      attackRoll: attackRoll.value,
-      requiredRollMode,
       misses: (roll) => !spellAttackRollHits(target, roll, targetArmorClass),
     });
     if (afterRoll.tag === "decisionsRequired") {
@@ -933,6 +927,7 @@ export function resolveChainedSpellAttackDamageAct(
       targetId: target.combatantId,
       attackRoll: effectiveAttackRoll,
       ordinaryHit,
+      hitReactionsAreDone: judgedRoll.hitReactionsAreDone,
     });
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
@@ -964,6 +959,7 @@ export function resolveChainedSpellAttackDamageAct(
         ),
         input.actorId,
         target.combatantId,
+        judgedRoll,
       ),
       input.actorId,
       missToHitReplacement,
@@ -999,7 +995,10 @@ export function resolveChainedSpellAttackDamageAct(
       ),
       hit,
       critical,
-      hitReactionsAreDone,
+      rollWasJudged: spellAttackSequencePartRollWasJudged({
+        input: input.input,
+        beforePart: beforeStep,
+      }),
       step,
       triggeredUseFills: fillSet.triggeredUseFills,
     });
@@ -1100,6 +1099,7 @@ export function resolveChainedSpellAttackDamageAct(
     });
     if (hitUses.tag === "result") return pendingStep(hitUses.result);
     replayState = hitUses.state;
+    const struck = targetAfterHit(replayState, target);
 
     const damageRollInput = {
       caster: replayState.combatants.get(input.actorId),
@@ -1151,12 +1151,12 @@ export function resolveChainedSpellAttackDamageAct(
     const damageSource = replayState.combatants.get(input.actorId);
     const targetDice = spellDamageReductionRollsForTarget(
       fillSet.spellDamageReductionRolls,
-      target,
+      struck,
     );
     targetDice.forEach((die) => checkedReductionRolls.add(die.holeId));
     const lowered = spellDamageAfterLoweringDice({
       damageSource,
-      target,
+      target: struck,
       spellDamageByType: damageByType,
       damageRollHoleId: step.damageRoll.holeId,
       sourceDamageRollPenaltyRoll: sourceDamageRollPenaltyRollForDamageRoll(
@@ -1195,7 +1195,7 @@ export function resolveChainedSpellAttackDamageAct(
     const concentrationLifecycleHoles =
       damageLifecycleConcentrationSavingThrowHoles({
         state: replayState,
-        target,
+        target: struck,
         damageAmount,
       });
     concentrationHoles.push(...concentrationLifecycleHoles);
@@ -1206,7 +1206,7 @@ export function resolveChainedSpellAttackDamageAct(
     const concentrationSaveCheck =
       damageLifecycleConcentrationSavingThrowFillCheck({
         state: replayState,
-        target,
+        target: struck,
         damageAmount,
         fills: concentrationLifecycleFills,
       });
@@ -1229,7 +1229,7 @@ export function resolveChainedSpellAttackDamageAct(
     /* v8 ignore stop -- @preserve */
     const concentrationSave = concentrationSavingThrowHole(
       replayState,
-      target,
+      struck,
       damageAmount,
     );
     const concentrationFill =
@@ -1242,7 +1242,7 @@ export function resolveChainedSpellAttackDamageAct(
     const dispositionHole = zeroHitPointReplacementDispositionHole({
       state: replayState,
       damageSourceId: input.actorId,
-      target,
+      target: struck,
       damageAmount,
     });
     if (dispositionHole !== null) {
@@ -1261,7 +1261,7 @@ export function resolveChainedSpellAttackDamageAct(
     const stagedConditionLifecycleHoles =
       damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
         state: replayState,
-        target,
+        target: struck,
         damageAmount,
         damageOccurrenceKey: damageOccurrenceKey,
       });
@@ -1272,7 +1272,7 @@ export function resolveChainedSpellAttackDamageAct(
     const stagedConditionSaveCheck =
       damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
         state: replayState,
-        target,
+        target: struck,
         damageAmount,
         fills: stagedConditionLifecycleFills,
         damageOccurrenceKey: damageOccurrenceKey,
@@ -1367,6 +1367,16 @@ export function resolveChainedSpellAttackDamageAct(
   );
   /* v8 ignore stop -- @preserve */
 }
+
+/**
+ * The target as the hit leaves it. The roll used up what was there for the next
+ * attack against it, such as Guiding Bolt's Advantage, so the damage isn't dealt to
+ * the creature as it was before the roll.
+ */
+const targetAfterHit = (
+  state: BattleState,
+  target: BattleCreatureState,
+): BattleCreatureState => state.combatants.get(target.combatantId) ?? target;
 
 type ChainedSpellTargetQuestion =
   | {
@@ -1476,7 +1486,8 @@ type ChainedSpellStepAttack = {
   readonly attackRollHoleId: BattleHoleId;
   readonly hit: boolean;
   readonly critical: boolean;
-  readonly hitReactionsAreDone: boolean;
+  /** Whether the attack goes on after the Reactions to its hit. */
+  readonly rollWasJudged: boolean;
   readonly step: Pick<
     ChainedSpellStepFills,
     "duplicateHitInterceptionRoll" | "damageRoll"
@@ -1530,7 +1541,7 @@ function chainedSpellStepMissOutcome(
 ): ChainedSpellStepAttackOutcome {
   return duplicateHitInterceptionRollIsUnasked({
     hit: attack.hit,
-    hitReactionsAreDone: attack.hitReactionsAreDone,
+    hitReactionsAreDone: attack.rollWasJudged,
     roll: attack.step.duplicateHitInterceptionRoll,
   })
     ? invalidChainedSpellStepAttack(
@@ -1540,10 +1551,14 @@ function chainedSpellStepMissOutcome(
     : { tag: "targetNotHit", state: attack.state };
 }
 
-/** The target's duplicates are rolled for before the Reactions to the hit. */
+/**
+ * The target's duplicates are rolled for before the Reactions to the hit, and
+ * that roll is settled after them.
+ */
 function chainedSpellStepHitOutcome(
   attack: ChainedSpellStepAttack,
 ): ChainedSpellStepAttackOutcome {
+  if (attack.rollWasJudged) return { tag: "targetHit" };
   const attacker = attack.state.combatants.get(attack.actorId);
   /* v8 ignore start -- @preserve -- Internal replay invariant: recording an attack roll preserves the already-resolved spell attacker in the combatant map. */
   if (attacker === undefined) {

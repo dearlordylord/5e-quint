@@ -268,9 +268,11 @@ function recordedRollAnswer(
 
 /**
  * The submitted fills beyond the recorded ones, which arrive again in the order
- * recorded. Only a targeting save's outcome can be recorded out of its order:
- * the one that moved a target isn't recorded with the moved target, so it joins
- * the recorded fills with a later answer.
+ * recorded. Only two can arrive out of that order. The targeting save's outcome
+ * that moved a target isn't recorded with the moved target, so it joins the
+ * recorded fills with a later answer. An attack roll that is asked again arrives
+ * after what was answered since it was made: Mirror Image's duplicates are rolled
+ * for, Shield turns the hit into a miss, and the roller then adds a die.
  */
 function replayContinuationSuffixFills(
   recordedFills: readonly BattleFill[],
@@ -278,7 +280,10 @@ function replayContinuationSuffixFills(
 ): readonly BattleFill[] {
   let recordedSearchStart = 0;
   return submittedFills.filter((submittedFill) => {
-    if (submittedFill.kind === "targetingSaveInterdictionOutcome") {
+    if (
+      submittedFill.kind === "targetingSaveInterdictionOutcome" ||
+      submittedFill.kind === "attackRoll"
+    ) {
       return !recordedFills.some((recordedFill) =>
         replayContinuationRecordedFillMatches(recordedFill, submittedFill),
       );
@@ -336,13 +341,7 @@ export function resolveReplayContinuationFromState(
       ? mergeObjectOutcomeResult(result, input.continuation.objectOutcomes)
       : result;
   }
-  const activeInterrupt = currentInterruptCheckpoint(
-    result.state,
-  )?.activeInterrupt;
-  if (
-    activeInterrupt !== undefined &&
-    sameBattleSubject(activeInterrupt.subject, input.continuation.subject)
-  ) {
+  if (waitsOnItsReaction(result, input.continuation.subject)) {
     const { attackDamageReductions } = input.continuation;
     const pendingState =
       attackDamageReductions === undefined
@@ -376,6 +375,23 @@ export function resolveReplayContinuationFromState(
     state: pendingState,
     snapshot: snapshotBattle(pendingState),
   };
+}
+
+/**
+ * Whether the checkpoint of the Reaction that the subject is waits for the
+ * answer. A readied spell with several attacks waits in a frame of its own
+ * instead, which keeps how far they got, as its cast does.
+ */
+function waitsOnItsReaction(
+  result: Extract<BattleResolutionResult, { tag: "needsHoles" }>,
+  subject: BattleSubject,
+): boolean {
+  const reaction = currentInterruptCheckpoint(result.state)?.activeInterrupt;
+  return (
+    reaction !== undefined &&
+    result.spellAttackSequenceProgress === undefined &&
+    sameBattleSubject(reaction.subject, subject)
+  );
 }
 
 function resolveReplayedSubject(

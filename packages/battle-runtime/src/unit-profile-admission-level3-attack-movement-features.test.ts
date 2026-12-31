@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+import { spendReaction } from "./battle-reducer/interrupt-execution.ts";
 import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import {
   battleResolutionHolesForTest,
@@ -1149,8 +1150,10 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
     if (awaitingDecision.tag !== "needsHoles") {
       throw new Error("Expected a Remarkable Athlete decision hole.");
     }
+    // The release is the caster's Reaction, spent before its spell asks anything.
+    const releasing = spendReaction(targetTurn.state, spellCasterId);
     expect(awaitingDecision.state).toEqual({
-      ...targetTurn.state,
+      ...releasing,
       subjectResolutionPhase: {
         kind: "subjectContinuation",
         subject: releaseSubject,
@@ -1176,7 +1179,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       throw new Error("Expected a Remarkable Athlete movement hole.");
     }
     expect(awaitingMovement.state).toEqual({
-      ...targetTurn.state,
+      ...releasing,
       subjectResolutionPhase: {
         kind: "subjectContinuation",
         subject: releaseSubject,

@@ -34,6 +34,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
+import { readiedSpellIsBeingReleased } from "./readied-spell-hold.ts";
 import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type { DamageType } from "@dnd/surface/surface/types";
 import {
@@ -361,22 +362,12 @@ export function breakBattleConcentrationAfterDamage(input: {
  * once it is done.
  */
 function readiedSpellsAfterConcentrationBreak(
-  { interruptStack, readiedSpells }: BattleState,
+  state: BattleState,
   casterId: CombatantId,
 ): ReadonlyMap<CombatantId, BattleReadiedSpell> {
-  const isReleased = interruptStack.some((frame) => {
-    const subject =
-      frame.kind === "interruptCheckpoint"
-        ? frame.frame.activeInterrupt?.subject
-        : undefined;
-    return (
-      subject?.command === "releaseReadiedSpell" &&
-      subject.readiedSpellCasterId === casterId
-    );
-  });
-  return isReleased
-    ? readiedSpells
-    : new Map([...readiedSpells].filter(([id]) => id !== casterId));
+  return readiedSpellIsBeingReleased(state, casterId)
+    ? state.readiedSpells
+    : new Map([...state.readiedSpells].filter(([id]) => id !== casterId));
 }
 
 type BreakCombatantConcentrationResult = {
