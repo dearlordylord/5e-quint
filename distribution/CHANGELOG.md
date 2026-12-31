@@ -2,6 +2,10 @@
 
 ## 0.2.0 — unreleased
 
+- A released readied Mind Spike or Phantasmal Killer keeps its caster's
+  Concentration on the spell when the target fails its save, as when it is cast
+  on the caster's turn. Damage to the caster asks for the Concentration save, and
+  a failed save ends the spell.
 - Breaking: character creation asks one loadout question for each slot, `armor`,
   `shield` and `weapon`, for every owned item that fits it. The hole id
   `cc:loadout-source:e:<n>:<unit>:s:<slot>` is now `cc:loadout-source:s:<slot>`,

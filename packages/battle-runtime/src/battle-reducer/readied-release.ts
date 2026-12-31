@@ -323,7 +323,8 @@ function releaseWindow(
 
 /**
  * Once released, nothing is left of the readied spell (ASSUMPTIONS.md A190):
- * the caster no longer holds it, and its Concentration on it ends.
+ * the caster no longer holds it, and the Concentration that held it ends. A
+ * spell with its own Concentration, such as Mind Spike, has started it instead.
  */
 function stateAfterReadiedSpellRelease(
   state: BattleState,
@@ -331,7 +332,11 @@ function stateAfterReadiedSpellRelease(
 ): BattleState {
   const readiedSpells = new Map(state.readiedSpells);
   readiedSpells.delete(casterId);
-  return breakBattleConcentration({ ...state, readiedSpells }, casterId);
+  const released = { ...state, readiedSpells };
+  return state.combatants.get(casterId)?.concentration?.effectKind ===
+    "readiedSpell"
+    ? breakBattleConcentration(released, casterId)
+    : released;
 }
 
 /** What the release reports beside its state: objects hit, and pushes. */
