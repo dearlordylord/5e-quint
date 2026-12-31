@@ -8910,14 +8910,9 @@ function resolveStartTurnAfterEndTurn(
     input.fills.some(isStartTurnAreaFill)
   )
     return result;
-  const { holes } = result.frontier;
   const asked = canonicalStructuralKey(result.frontier);
   const isStray = (fill: BattleFill, index: number) => {
-    if (
-      outgoingFills.some(acceptsEndTurnFill(fill)) ||
-      holes.some(({ holeId }) => holeId === fill.holeId)
-    )
-      return false;
+    if (outgoingFills.some(acceptsEndTurnFill(fill))) return false;
     const without = start(input.fills.filter((_, other) => other !== index));
     return (
       without.tag === "needsHoles" &&

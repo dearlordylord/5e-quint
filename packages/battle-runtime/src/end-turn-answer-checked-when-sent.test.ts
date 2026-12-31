@@ -792,6 +792,12 @@ describe("a foreign answer sent with the last right one", () => {
       const [hole] = holesOf(next);
       if (hole === undefined) throw new Error("Expected a question.");
       expect(hole.label).toContain(label);
+      // An answer of another kind under that question's own id is foreign too.
+      const otherKind: BattleFill =
+        hole.kind === "rolledDice"
+          ? { kind: "deathSavingThrow", holeId: hole.holeId, value: 12 }
+          : { ...roll, holeId: hole.holeId };
+      expect(submit(asked, roll, otherKind).tag).toBe("invalid");
       expect(submit(next, answerTo(hole)).tag).toBe("settled");
     },
   );
