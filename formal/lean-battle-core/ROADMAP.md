@@ -34,6 +34,9 @@ The planner’s independent review compared source and existing evidence against
 
 ## Completed campaigns
 
+[Wave 18](oracle/reports/2026-12-31-wave18-effect-order.md) proves when two separated effect applications preserve whether a retained ordinary attack owes damage after both. Selection is derived rather than equal final AC assumed. Four legal public Lean paths include a checked law instance and an explicit synthetic shared-name counterexample. Complete message equality and intermediate observations are excluded. Two existing production Guidance tests and battle-runtime typecheck pass; fixture insertion does not establish a legal overlapping-cast pair. No production defect is confirmed. Next investigate legality revalidation after an accepted effect, not more arithmetic variants.
+
+
 [Wave 17](oracle/reports/2026-12-31-wave17-reactive-armor.md) connects the effective AC after a defensive Reaction to the next question in a pending ordinary weapon attack. With no Shield in the Lean ruleset, a synthetic +3 Reaction changes a total of 12 from a hit to a miss against AC 10. A total of 13 still asks for damage. A weaker +1 from the same spell leaves the effective AC at 13. The law assumes the roll survives the interruption. The public examples establish that for these paths in Lean only.
 
 [Wave 14](oracle/reports/2026-12-30-wave14-cost-audit.md) is a static stopping decision, with zero new runtime or proof executions. Three independent audits found a small unexecuted payer-control shape; the existing exact B debit assertion already detects its replacement error. Higher-level Rebuke after LR remains unqualified and native upcasting unsupported. The Wave 13 runtime fixture used `spellcasting`, so its report now avoids a Pact Magic parity claim.

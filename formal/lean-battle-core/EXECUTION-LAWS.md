@@ -36,6 +36,10 @@ The acting creature, target and source can change independently. Preserve alread
 
 State the domain, progress measure, allowed changes to initiative and terminal precedence. A timeout alone proves no termination property. [Stable turn advancement](oracle/reports/2026-12-30-wave9-stable-public.md) separates taking a turn, voluntary action and Death Save eligibility in Lean. It also checks Heroism against production. This result does not establish termination of arbitrary recursive Reactions.
 
+## 6. Observe only after both independent applications
+
+[Wave 18](oracle/reports/2026-12-31-wave18-effect-order.md) derives selection, effective AC and whether a retained Basic attack owes damage from structural separation and fixed eligibility. It observes after both applications, excluding intermediate revalidation and full question/provenance equality. A checked public synthetic pair instantiates the law. Sharing the selection name alone makes chronology change damage versus miss at equal HP and payment. Production Guidance tests separately confirm intended skill-modifier suppression, with effects inserted by fixtures rather than public casts. Next investigate revalidation when the first effect changes a later choice's legality. Existing Quint/MBT bridges remain separate.
+
 ## Shield pilot
 
 [ShieldBoundary.lean](oracle/ShieldBoundary.lean) checks the [Shield model](Dnd/Features/Shield.lean) against [the spell](../../.references/srd-5.2.1/spells.md#shield). For natural faces 2 through 19 with an ordinary attack roll, the theorem gives a hit exactly when the total reaches the previous AC plus five. Natural 1 and 20 are outside the claim.
