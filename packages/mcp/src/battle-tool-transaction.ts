@@ -235,7 +235,7 @@ function battleRuntimeTransactionOperationForFill(input: {
     : {
         kind: "ordinarySubject",
         subject: input.subject,
-        fills: [input.fill],
+        answer: input.fill,
       };
 }
 
@@ -245,7 +245,7 @@ export function battleRuntimeTransactionOperationForSubject(
   return {
     kind: "ordinarySubject",
     subject,
-    fills: [],
+    answer: null,
   };
 }
 

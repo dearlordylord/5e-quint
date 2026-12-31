@@ -328,10 +328,10 @@ function appendBattleAttempts(
   for (const attempt of attempts) {
     const operation = Match.value(attempt).pipe(
       Match.discriminatorsExhaustive("kind")({
-        ordinarySubject: ({ subject, fills }) => ({
+        ordinarySubject: ({ subject, answer }) => ({
           kind: "ordinarySubject" as const,
           subject,
-          fills,
+          answer,
         }),
         interruptDecision: ({ fill }) => ({
           kind: "interruptDecision" as const,

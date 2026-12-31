@@ -168,7 +168,7 @@ export type OracleBattleInterruptDecisionFill =
 export const OracleBattleOrdinaryAttemptSchema = Schema.Struct({
   kind: Schema.Literal("ordinarySubject"),
   subject: BattleSubjectSchema,
-  fills: Schema.Array(OracleBattleFillSchema),
+  answer: Schema.NullOr(OracleBattleFillSchema),
 }).annotate({
   identifier: "OracleBattleOrdinaryAttempt",
 });

@@ -402,7 +402,7 @@ type CreatureFallsTransactionInput = {
 };
 
 type PendingTransactionOperation =
-  | BattleRuntimeTransactionOperation
+  | RecordedBattleOperation
   | ({ readonly kind: "creatureFalls" } & CreatureFallsTransactionInput);
 
 type PendingTransactionReplay<Session> = {
@@ -2293,6 +2293,50 @@ export type BattleRuntimeTransactionOperation =
   | {
       readonly kind: "ordinarySubject";
       readonly subject: BattleSubject;
+      /** Null begins the subject; a value answers one current question. */
+      readonly answer: BattleFill | null;
+    }
+  | Extract<RecordedBattleOperation, { readonly kind: "interruptDecision" }>;
+
+export type BattleRuntimeTransactionOperationAdmission =
+  | {
+      readonly tag: "admitted";
+      readonly operation: BattleRuntimeTransactionOperation;
+    }
+  | {
+      readonly tag: "rejected";
+      readonly issue: BattleRuntimeTransactionOperationAdmissionIssue;
+    };
+
+function recordedOperation(
+  operation: BattleRuntimeTransactionOperation,
+): RecordedBattleOperation {
+  return operation.kind === "interruptDecision"
+    ? operation
+    : {
+        kind: "ordinarySubject",
+        subject: operation.subject,
+        fills: operation.answer === null ? [] : [operation.answer],
+      };
+}
+
+export function admitBattleRuntimeTransactionOperation(input: {
+  readonly transaction: BattlePendingTransaction | null;
+  readonly operation: BattleRuntimeTransactionOperation;
+}): BattleRuntimeTransactionOperationAdmission {
+  const admitted = admitRecordedBattleOperation({
+    ...input,
+    operation: recordedOperation(input.operation),
+  });
+  return admitted.tag === "rejected"
+    ? admitted
+    : { tag: "admitted", operation: input.operation };
+}
+
+type RecordedBattleOperation =
+  | {
+      readonly kind: "ordinarySubject";
+      readonly subject: BattleSubject;
       /** Only fills submitted by this operation; prior fills stay in the transaction. */
       readonly fills: readonly BattleFill[];
     }
@@ -2332,10 +2376,10 @@ export type BattleRuntimeTransactionOperationAdmissionIssue =
       readonly requestedSubject: BattleSubject;
     };
 
-export type BattleRuntimeTransactionOperationAdmission =
+type RecordedOperationAdmission =
   | {
       readonly tag: "admitted";
-      readonly operation: BattleRuntimeTransactionOperation;
+      readonly operation: RecordedBattleOperation;
     }
   | {
       readonly tag: "rejected";
@@ -2347,10 +2391,10 @@ export type BattleRuntimeTransactionOperationAdmission =
  * other callers use this result for diagnostics; settlement repeats the same
  * pure admission before executing the operation.
  */
-export function admitBattleRuntimeTransactionOperation(input: {
+function admitRecordedBattleOperation(input: {
   readonly transaction: BattlePendingTransaction | null;
-  readonly operation: BattleRuntimeTransactionOperation;
-}): BattleRuntimeTransactionOperationAdmission {
+  readonly operation: RecordedBattleOperation;
+}): RecordedOperationAdmission {
   if (input.transaction === null) {
     return input.operation.kind === "interruptDecision"
       ? {
@@ -2371,7 +2415,7 @@ export function admitBattleRuntimeTransactionOperation(input: {
   return Match.value(input.operation).pipe(
     Match.when(
       { kind: "interruptDecision" },
-      (operation): BattleRuntimeTransactionOperationAdmission =>
+      (operation): RecordedOperationAdmission =>
         interruptFrontier
           ? { tag: "admitted", operation }
           : {
@@ -2384,7 +2428,7 @@ export function admitBattleRuntimeTransactionOperation(input: {
     ),
     Match.when(
       { kind: "ordinarySubject" },
-      (operation): BattleRuntimeTransactionOperationAdmission => {
+      (operation): RecordedOperationAdmission => {
         if (sameBattleSubject(pending.subject, operation.subject)) {
           return isBattleReadyTriggerReportSubject(operation.subject)
             ? {
@@ -2929,7 +2973,10 @@ export function settleBattleRuntimeTransaction(input: {
   readonly operation: BattleRuntimeTransactionOperation;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): BattleRuntimeTransactionResult {
-  return settleTransactionOperation(input);
+  return settleTransactionOperation({
+    ...input,
+    operation: recordedOperation(input.operation),
+  });
 }
 
 function settleTransactionOperation(
@@ -2945,7 +2992,7 @@ function settleTransactionOperation(
       transactionValidation.failure,
     );
   }
-  const operationAdmission = admitBattleRuntimeTransactionOperation(input);
+  const operationAdmission = admitRecordedBattleOperation(input);
   if (operationAdmission.tag === "rejected") {
     return transactionInvalidResult(
       invalidTransactionRetryResolution(input.session, input.transaction, {
@@ -3032,7 +3079,7 @@ export function settleCreatureFallsRuntimeTransaction(
 function settleBoundBattleRuntimeResolution(input: {
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
-  readonly operation: BattleRuntimeTransactionOperation;
+  readonly operation: RecordedBattleOperation;
   readonly resolution: BattleRuntimeResolutionResult;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): BattleRuntimeTransactionResult {
@@ -3052,12 +3099,12 @@ function settleBoundBattleRuntimeResolution(input: {
 function settleValidatedBattleRuntimeResolution(input: {
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
-  readonly operation: BattleRuntimeTransactionOperation;
+  readonly operation: RecordedBattleOperation;
   readonly resolution: BattleRuntimeResolutionResult;
   readonly pendingData: BattlePendingTransactionData | null;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): BattleRuntimeTransactionResult {
-  const operationAdmission = admitBattleRuntimeTransactionOperation(input);
+  const operationAdmission = admitRecordedBattleOperation(input);
   if (operationAdmission.tag === "rejected") {
     return transactionInvalidResult(
       invalidTransactionRetryResolution(input.session, input.transaction, {
@@ -3099,39 +3146,10 @@ function settleValidatedBattleRuntimeResolution(input: {
 }
 
 function invalidTransactionWithRetryOwner(
-  input: {
-    readonly session: BattleRuntimeSession;
-    readonly transaction: BattlePendingTransaction | null;
-    readonly pendingData: BattlePendingTransactionData | null;
-    readonly operation: BattleRuntimeTransactionOperation;
-    readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-  },
+  input: OperationToResolve,
   resolution: InvalidResolution,
 ): BattleRuntimeTransactionResult {
-  const acceptedOperation = acceptedOperationBeforeInvalid(input);
-  if (
-    acceptedOperation === null ||
-    resolution.envelope.frontier.kind !== "holes" ||
-    !sameBattleSubject(
-      acceptedOperation.subject,
-      resolution.envelope.frontier.replaySubject,
-    )
-  ) {
-    return transactionInvalidResult(
-      input.transaction === null
-        ? resolution
-        : {
-            ...resolution,
-            ...invalidTransactionRetryResolution(
-              input.session,
-              input.transaction,
-              resolution,
-            ),
-          },
-      input.transaction,
-    );
-  }
-  if (input.transaction !== null && acceptedOperation.fills.length === 0) {
+  if (input.transaction !== null) {
     return transactionInvalidResult(
       invalidTransactionRetryResolution(
         input.session,
@@ -3141,73 +3159,47 @@ function invalidTransactionWithRetryOwner(
       input.transaction,
     );
   }
+  const operation = input.operation;
   const frontier = resolution.envelope.frontier;
-  const retryResolution: NeedsHolesResolution = {
+  if (
+    operation.kind !== "ordinarySubject" ||
+    operation.fills.length === 0 ||
+    frontier.kind !== "holes" ||
+    !sameBattleSubject(operation.subject, frontier.replaySubject)
+  )
+    return transactionInvalidResult(resolution, null);
+  // A first refused answer may still need an owner for the subject's initial question.
+  const start = { ...operation, fills: [] };
+  const begun = rebaseResolutionToSession(
+    resolveOperation({ ...input, operation: start }),
+    input.session,
+  );
+  if (begun.tag !== "needsHoles")
+    return transactionInvalidResult(resolution, null);
+  const retry: NeedsHolesResolution = {
     tag: "needsHoles",
     session: resolution.session,
     envelope: { ...resolution.envelope, frontier },
   };
   const transaction = transactionForNeedsHoles(
-    { ...input, operation: acceptedOperation },
-    retryResolution,
+    { ...input, operation: start },
+    retry,
     frontier.replaySubject,
   );
   return Result.isFailure(transaction)
     ? transactionDefectResult(resolution, transaction.failure)
     : rememberPendingTransactionStep(
         input,
-        acceptedOperation,
+        start,
         transactionInvalidResult(resolution, transaction.success.transaction),
       );
-}
-
-function acceptedOperationBeforeInvalid(
-  input: OperationToResolve,
-): Extract<
-  BattleRuntimeTransactionOperation,
-  { readonly kind: "ordinarySubject" }
-> | null {
-  if (
-    input.operation.kind !== "ordinarySubject" ||
-    input.operation.fills.length === 0
-  ) {
-    return null;
-  }
-  for (
-    let fillCount = 0;
-    fillCount < input.operation.fills.length;
-    fillCount += 1
-  ) {
-    const operation = {
-      ...input.operation,
-      fills: input.operation.fills.slice(0, fillCount),
-    };
-    const prefix = rebaseResolutionToSession(
-      resolveOperation({ ...input, operation }),
-      input.session,
-    );
-    if (prefix.tag === "invalid") return null;
-    if (prefix.tag === "resolved") continue;
-    const next = rebaseResolutionToSession(
-      resolveOperation({
-        ...input,
-        operation: {
-          ...input.operation,
-          fills: input.operation.fills.slice(0, fillCount + 1),
-        },
-      }),
-      input.session,
-    );
-    if (next.tag === "invalid") return operation;
-  }
-  return null;
 }
 
 type OperationToResolve = {
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
   readonly pendingData: BattlePendingTransactionData | null;
-  readonly operation: BattleRuntimeTransactionOperation;
+  readonly operation: RecordedBattleOperation;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
   /** The operation was taken before, and a saved game is opened with it. */
   readonly isReplay?: true;
@@ -3446,22 +3438,22 @@ const questionsOfReaction = (
     : [];
 
 const answersOf = (
-  operation: BattleRuntimeTransactionOperation,
+  operation: RecordedBattleOperation,
 ): readonly BattleFill[] =>
   operation.kind === "interruptDecision"
     ? acceptedFillsForInterrupt(operation.fill)
     : operation.fills;
 
 const operationUpToAnswer = (
-  operation: BattleRuntimeTransactionOperation,
+  operation: RecordedBattleOperation,
   index: number,
-): BattleRuntimeTransactionOperation =>
+): RecordedBattleOperation =>
   operationWithAnswers(operation, answersOf(operation).slice(0, index));
 
 function operationWithAnswers(
-  operation: BattleRuntimeTransactionOperation,
+  operation: RecordedBattleOperation,
   fills: readonly BattleFill[],
-): BattleRuntimeTransactionOperation {
+): RecordedBattleOperation {
   if (operation.kind === "ordinarySubject") return { ...operation, fills };
   const { value } = operation.fill;
   return value.kind === "decline"
@@ -3706,7 +3698,7 @@ function rebaseResolutionToSession(
 
 function unchangedOrdinaryFrontier(
   pending: BattlePendingTransactionData,
-  operation: BattleRuntimeTransactionOperation,
+  operation: RecordedBattleOperation,
   resolution: NeedsHolesResolution,
 ): boolean {
   if (
@@ -3783,7 +3775,7 @@ function transactionNeedsHolesResult(
     readonly session: BattleRuntimeSession;
     readonly transaction: BattlePendingTransaction | null;
     readonly pendingData: BattlePendingTransactionData | null;
-    readonly operation: BattleRuntimeTransactionOperation;
+    readonly operation: RecordedBattleOperation;
     readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
   },
   resolution: NeedsHolesResolution,
@@ -3845,7 +3837,7 @@ function transactionForNeedsHoles(
     readonly session: BattleRuntimeSession;
     readonly transaction: BattlePendingTransaction | null;
     readonly pendingData: BattlePendingTransactionData | null;
-    readonly operation: BattleRuntimeTransactionOperation;
+    readonly operation: RecordedBattleOperation;
   },
   resolution: NeedsHolesResolution,
   subject: BattleSubject,
@@ -4074,7 +4066,7 @@ function ancestorTransactionForSubject(
 function initialCompletionCursor(input: {
   readonly transaction: BattlePendingTransaction | null;
   readonly pendingData: BattlePendingTransactionData | null;
-  readonly operation: BattleRuntimeTransactionOperation;
+  readonly operation: RecordedBattleOperation;
 }): BattlePendingTransactionData | null {
   if (input.transaction === null) return null;
   return Option.match(Option.fromNullishOr(input.pendingData), {
@@ -4279,7 +4271,7 @@ function settleResolvedTransaction(input: {
   readonly resolution: ResolvedResolution;
   readonly transaction: BattlePendingTransaction | null;
   readonly pendingData: BattlePendingTransactionData | null;
-  readonly operation: BattleRuntimeTransactionOperation;
+  readonly operation: RecordedBattleOperation;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): BattleRuntimeTransactionResult {
   let resolution = input.resolution;

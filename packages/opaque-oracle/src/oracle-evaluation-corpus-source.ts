@@ -268,7 +268,7 @@ function buildTransitionSourceCases(
         {
           kind: "ordinarySubject",
           subject: sourceBattle.moveSubject,
-          fills: [],
+          answer: null,
         },
       ],
     },
@@ -288,12 +288,12 @@ function buildTransitionSourceCases(
             ...sourceBattle.moveSubject,
             actorId: combatantId("corpus:wrong-actor"),
           },
-          fills: [],
+          answer: null,
         },
         {
           kind: "ordinarySubject",
           subject: sourceBattle.moveSubject,
-          fills: [],
+          answer: null,
         },
       ],
     },
@@ -309,7 +309,7 @@ function buildTransitionSourceCases(
         {
           kind: "ordinarySubject",
           subject: sourceBattle.moveSubject,
-          fills: [sourceBattle.movementWithoutOpportunityAttack],
+          answer: sourceBattle.movementWithoutOpportunityAttack,
         },
       ],
     },
@@ -327,7 +327,7 @@ function buildTransitionSourceCases(
         {
           kind: "ordinarySubject",
           subject: sourceBattle.moveSubject,
-          fills: [sourceBattle.movementWithOpportunityAttack],
+          answer: sourceBattle.movementWithOpportunityAttack,
         },
         sourceBattle.interruptDecisionDecline,
       ],
@@ -678,7 +678,7 @@ function discoverBattleMovementHole(
     operation: {
       kind: "ordinarySubject",
       subject: moveSubject,
-      fills: [],
+      answer: null,
     },
   });
   if (
@@ -710,7 +710,7 @@ function buildInterruptDecisionDecline(
     operation: {
       kind: "ordinarySubject",
       subject: movement.moveSubject,
-      fills: [movement.movementWithOpportunityAttack],
+      answer: movement.movementWithOpportunityAttack,
     },
   });
   if (
