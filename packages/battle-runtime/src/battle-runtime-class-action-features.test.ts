@@ -5007,7 +5007,14 @@ describe("battle runtime: class action features", () => {
       zeroSpeedResolution.state.currentTurnResources.attackRollMadeThisTurn,
     ).toBe(true);
     expect(zeroSpeedResolution.shovePushes).toEqual([
-      expect.objectContaining({ targetId: goblinId }),
+      {
+        targetId: goblinId,
+        disposition: expect.objectContaining({
+          kind: "pushed",
+          distanceFeet: movementFeet(15),
+          provokesOpportunityAttacks: false,
+        }),
+      },
     ]);
     expect(
       zeroSpeedResolution.state.combatants.get(fighterId)?.movementSpentFeet,
