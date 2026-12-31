@@ -101,14 +101,15 @@ type CompelledFleeSubject = Extract<
   }
 >;
 
-type CompelledMovementEndTurn = (
+type CompelledEndTurn = (
   state: BattleState,
   fills: readonly BattleFill[],
+  outcomes?: BattleObjectOutcomeAccumulation,
 ) => BattleResolutionResult;
 
 type CompelledMovementExecution = {
   readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  readonly endTurn: CompelledMovementEndTurn;
+  readonly endTurn: CompelledEndTurn;
 };
 
 type CompelledApproachInput =
@@ -382,7 +383,7 @@ export function resolveCompelledBehaviorFollowUp(
   input: AdmittedBattleResolutionInput & {
     readonly subject: CompelledBehaviorFollowUpSubject;
   } & CompelledBehaviorReplayRoute,
-  endTurn: CompelledMovementEndTurn,
+  endTurn: CompelledEndTurn,
 ): BattleResolutionResult {
   if (input.replayParentPosition !== undefined) {
     return resolveDelegatedEndTurnCommand(input, {
@@ -395,7 +396,7 @@ export function resolveCompelledBehaviorFollowUp(
       fills: input.fills.filter((fill) => isEndTurnFillKind(fill.kind)),
     });
   }
-  const movementInput = {
+  const delegatingInput = {
     ...(input.battleObserverSenses === undefined
       ? {}
       : { battleObserverSenses: input.battleObserverSenses }),
@@ -411,13 +412,13 @@ export function resolveCompelledBehaviorFollowUp(
       resolveExecuteCompelledGrovelCommand({ ...input, subject }),
     ),
     Match.when({ command: "executeCompelledDrop" }, (subject) =>
-      resolveExecuteCompelledDropCommand({ ...input, subject }),
+      resolveExecuteCompelledDropCommand({ ...delegatingInput, subject }),
     ),
     Match.when({ command: "executeCompelledApproach" }, (subject) =>
-      resolveCompelledApproachCommand({ ...movementInput, subject }),
+      resolveCompelledApproachCommand({ ...delegatingInput, subject }),
     ),
     Match.when({ command: "executeCompelledFlee" }, (subject) =>
-      resolveCompelledFleeCommand({ ...movementInput, subject }),
+      resolveCompelledFleeCommand({ ...delegatingInput, subject }),
     ),
     Match.exhaustive,
   );
@@ -708,8 +709,7 @@ type CompelledDropInput = BattleResolutionInputForSubject<
       readonly command: "executeCompelledDrop";
     }
   >
-> &
-  CompelledBehaviorReplayRoute;
+> & { readonly endTurn: CompelledEndTurn };
 
 function resolveExecuteCompelledDropCommand(
   input: CompelledDropInput,
@@ -833,37 +833,15 @@ function finishCompelledDrop(
       source,
     }),
   );
-  const replayObjectOutcomes: BattleObjectOutcomeAccumulation = {
-    droppedObjects,
-  };
-
   const withoutPending = stateWithoutCompelledNextTurnBehaviorEffect(
     placed.state,
     input.subject.actorId,
     effect,
   );
-  const endTurnResult = resolveDelegatedEndTurnCommand(
-    {
-      ...input,
-      replayObjectOutcomes,
-    },
-    {
-      state: withoutPending,
-      subject: {
-        tag: "runtimeCommand",
-        actorId: input.subject.actorId,
-        command: "endTurn",
-      },
-      fills: input.fills.filter((fill) => isEndTurnFillKind(fill.kind)),
-    },
-  );
-  return Match.value(endTurnResult).pipe(
-    Match.when({ tag: "needsHoles" }, (result) => result),
-    Match.when({ tag: "invalid" }, (result) => result),
-    Match.when({ tag: "resolved" }, (result) =>
-      droppedObjects.length === 0 ? { ...result, droppedObjects } : result,
-    ),
-    Match.exhaustive,
+  return input.endTurn(
+    withoutPending,
+    input.fills.filter((fill) => isEndTurnFillKind(fill.kind)),
+    { droppedObjects },
   );
 }
 
@@ -1034,7 +1012,7 @@ function resolveCompelledApproachAfterMovement(input: {
   readonly movement: BattleResolvedMovement;
   readonly movedWithinFiveFeetOfSource: boolean;
   readonly endTurnFills: readonly BattleFill[];
-  readonly endTurn: CompelledMovementEndTurn;
+  readonly endTurn: CompelledEndTurn;
 }): BattleResolutionResult {
   const effect = compelledNextTurnBehaviorEffectForSubject(
     input.state,
@@ -1255,7 +1233,7 @@ function resolveCompelledFleeAfterMovement(input: {
   >;
   readonly movement: BattleResolvedMovement;
   readonly endTurnFills: readonly BattleFill[];
-  readonly endTurn: CompelledMovementEndTurn;
+  readonly endTurn: CompelledEndTurn;
 }): BattleResolutionResult {
   const movementEffects = resolveMovementEffectsAfterMovement({
     state: input.state,

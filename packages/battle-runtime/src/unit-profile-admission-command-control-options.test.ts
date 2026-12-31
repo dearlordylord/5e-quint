@@ -1707,11 +1707,29 @@ describe("QMBT14 deterministic Command control option admission", () => {
           sessions: [...pending.success.sessions, beforeDropArchive],
           pending: { ...layer, baseSession: archiveIndex },
         };
-        expect(
-          Result.isSuccess(
-            restoreBattleRuntimeContinuation(structuredClone(pending.success)),
-          ),
-        ).toBe(true);
+        const restoredDrop = restoreBattleRuntimeContinuation(
+          structuredClone(pending.success),
+        );
+        if (Result.isFailure(restoredDrop))
+          throw new Error(restoredDrop.failure);
+        const restoredRetry = settleBattleRuntimeTransaction({
+          session: restoredDrop.success.session,
+          transaction: restoredDrop.success.transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject: dropSubject,
+            fills: [duplicateSave],
+          },
+        });
+        if (restoredRetry.tag !== "settled")
+          throw new Error("Expected restored Drop to settle after its save.");
+        expect(restoredRetry.resolution.droppedObjects).toEqual(
+          retriedDrop.resolution.droppedObjects,
+        );
+        expect(restoredRetry.resolution.droppedObjects).toHaveLength(1);
+        expect(restoredRetry.resolution.session.state).toEqual(
+          retriedDrop.resolution.session.state,
+        );
         const duplicateBase =
           restoreBattleRuntimeContinuation(withDuplicateBase);
         expect(
@@ -1953,6 +1971,74 @@ describe("QMBT14 deterministic Command control option admission", () => {
       droppedObjects: [],
       snapshot: { currentActorId: spellTargetId },
     });
+
+    const emptyWithSave = battleStateWithSyntheticWeakeningEndTurnSave(
+      targetTurn.state,
+      spellCasterId,
+      statBlockTargetId,
+      act.subject.procedureRef,
+    );
+    const pendingEmpty = settleBattleRuntimeTransaction({
+      session: battleRuntimeSessionForTest({
+        state: emptyWithSave,
+        context: session.context,
+      }),
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: dropAct.subject,
+        fills: [
+          {
+            kind: "heldObjectFacts",
+            holeId: heldObjectFacts.holeId,
+            value: { objectIds: [] },
+          },
+        ],
+      },
+    });
+    if (pendingEmpty.tag !== "needsHoles")
+      throw new Error("Expected empty Drop's End Turn save.");
+    expect(pendingEmpty.resolution).not.toHaveProperty("droppedObjects");
+    if (pendingEmpty.resolution.envelope.frontier.kind !== "holes")
+      throw new Error("Expected empty Drop's save frontier.");
+    const emptySave = savingThrowOutcomeFill(
+      requireHole(
+        pendingEmpty.resolution.envelope.frontier.holes,
+        "savingThrowOutcome",
+      ),
+      [{ targetId: statBlockTargetId, succeeded: true, withoutRoll: true }],
+    );
+    const retainedEmpty = retainBattleRuntimeContinuation(
+      pendingEmpty.resolution.session,
+      pendingEmpty.transaction,
+    );
+    if (Result.isFailure(retainedEmpty)) throw new Error(retainedEmpty.failure);
+    const restoredEmpty = restoreBattleRuntimeContinuation(
+      structuredClone(retainedEmpty.success),
+    );
+    if (Result.isFailure(restoredEmpty)) throw new Error(restoredEmpty.failure);
+    for (const continuation of [
+      {
+        session: pendingEmpty.resolution.session,
+        transaction: pendingEmpty.transaction,
+      },
+      restoredEmpty.success,
+    ]) {
+      const completedEmpty = settleBattleRuntimeTransaction({
+        ...continuation,
+        operation: {
+          kind: "ordinarySubject",
+          subject: dropAct.subject,
+          fills: [emptySave],
+        },
+      });
+      if (completedEmpty.tag !== "settled")
+        throw new Error("Expected empty Drop to settle with its save.");
+      expect(completedEmpty.resolution.droppedObjects).toEqual([]);
+      expect(completedEmpty.resolution.envelope.checkpoint.currentActorId).toBe(
+        spellTargetId,
+      );
+    }
 
     const knownHeld = resolveBattleSubject({
       state: targetTurn.state,

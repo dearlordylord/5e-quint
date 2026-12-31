@@ -2147,9 +2147,14 @@ function resolveBattleSubjectAfterD20TestRerolls(
           ...replayParentRouteOption,
           ...replayObjectOutcomesOption,
         },
-        (state, fills) =>
+        (state, fills, outcomes) =>
           resolveDelegatedEndTurnCommand(
-            { ...input, subject, ...replayParentRouteOption },
+            {
+              ...input,
+              subject,
+              ...replayParentRouteOption,
+              ...optionalProperty("replayObjectOutcomes", outcomes),
+            },
             {
               state,
               subject: {
