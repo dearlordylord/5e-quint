@@ -927,6 +927,7 @@ export function resolveChainedSpellAttackDamageAct(
       targetId: target.combatantId,
       attackRoll: effectiveAttackRoll,
       ordinaryHit,
+      hitReactionsAreDone: judgedRoll.hitReactionsAreDone,
     });
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
@@ -958,6 +959,7 @@ export function resolveChainedSpellAttackDamageAct(
         ),
         input.actorId,
         target.combatantId,
+        judgedRoll,
       ),
       input.actorId,
       missToHitReplacement,

@@ -3342,9 +3342,10 @@ function resolveSpellActInternal(
       target,
       targetAdmission.cover,
     );
+    const hitReactionsAreDone = input.handledInterruptTrigger === "attackHit";
     const initialAttackRoll = resolveInitialSpellAttackRoll({
       ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
-      hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
+      hitReactionsAreDone,
       castingState: spellAttackCastingState,
       errorState: input.state,
       subject: input.subject,
@@ -3385,6 +3386,7 @@ function resolveSpellActInternal(
       targetId: target.combatantId,
       attackRoll: effectiveAttackRoll,
       ordinaryHit,
+      hitReactionsAreDone,
     });
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     const missToHitReplacementIssue = spellMissToHitReplacementIssue(
@@ -3438,6 +3440,7 @@ function resolveSpellActInternal(
         ),
         subject.actorId,
         target.combatantId,
+        { hitReactionsAreDone },
       ),
       subject.actorId,
       missToHitReplacement,

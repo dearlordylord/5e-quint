@@ -1561,6 +1561,7 @@ function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
     targetId: target.combatantId,
     attackRoll: effectiveAttackRoll,
     ordinaryHit,
+    hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
@@ -1635,6 +1636,7 @@ function attackRolledStateAfterRoll<
         ),
         attackerId,
         target.combatantId,
+        { hitReactionsAreDone: input.handledInterruptTrigger === "attackHit" },
       ),
       attackerId,
       missToHitReplacement,
@@ -6633,6 +6635,7 @@ function followUpAttackRolled(
     targetId: secondTargetId,
     attackRoll: attackRoll.attackRoll,
     ordinaryHit: attackRoll.hits,
+    hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
   });
   /* v8 ignore start -- @preserve -- Malformed fill: a miss-to-hit replacement ref is accepted only when the current missed roll exposes that exact replacement. */
   if (
@@ -6670,6 +6673,7 @@ function followUpAttackRolled(
       ),
       attackerId,
       secondTargetId,
+      { hitReactionsAreDone: input.handledInterruptTrigger === "attackHit" },
     ),
     attackerId,
     missToHitReplacement,

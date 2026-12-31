@@ -1021,8 +1021,13 @@
   the roll, such as Bardic Inspiration's.
 - Breaking: a roll for Mirror Image's duplicates that an SDK host sends before a hit
   asks for it is refused at once, with what to do, also when only a Reaction window
-  comes before that hit. Sent before Cleave's or Horde
-  Breaker's attack on a creature without duplicates, it used to block the battle.
+  comes before that hit. Sent before Cleave's or Horde Breaker's attack on a
+  creature without duplicates, it used to block the battle.
+- Fixed: what a Reaction to an attack's hit gives the next attack roll, such as a
+  readied Guiding Bolt's Advantage, stays for the next roll. The attack that was
+  reacted to used it up, although its roll was already made.
+- Fixed: Cutting Words can be used on a hit that the Boon of Combat Prowess made of
+  a miss. It was offered and then refused.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target

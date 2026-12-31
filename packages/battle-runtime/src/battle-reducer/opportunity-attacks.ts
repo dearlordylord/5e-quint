@@ -1370,6 +1370,7 @@ function resolveReactionAttackRolled(
         ),
         subject.reactorId,
         subject.targetId,
+        { hitReactionsAreDone: input.handledInterruptTrigger === "attackHit" },
       ),
       brutalStrikePending,
     ),

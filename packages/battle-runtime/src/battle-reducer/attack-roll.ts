@@ -642,11 +642,18 @@ export function attackRollOngoingFeatureActivationProfile(
   return rollMode === undefined ? null : { procedureRef, execution, rollMode };
 }
 
+/**
+ * The battle once an attack roll has used up what changes the next one: Help, Vex,
+ * Guiding Bolt's Advantage. A roll that was made before the Reactions to its hit did
+ * that then, and leaves what they gave for the next roll.
+ */
 export function consumeHelpAttackForAttackRoll(
   state: BattleState,
   attackerId: CombatantId,
   targetId: CombatantId,
+  { hitReactionsAreDone }: Pick<JudgedAttackRoll, "hitReactionsAreDone">,
 ): BattleState {
+  if (hitReactionsAreDone) return state;
   const helpIndex = state.helpAttacks.findIndex(
     (help) => help.allyId === attackerId && help.targetEnemyId === targetId,
   );
@@ -2028,7 +2035,7 @@ export function attackRollModeMatches(
 /**
  * An attack roll, and whether it is judged now or was judged before. Once the
  * Reactions to its hit are done, the roll is made, and nothing about making it is
- * judged again: not its mode, nor what its roller chose for it.
+ * judged again: not its mode, nor what its roller chose for it, nor what it used up.
  */
 export type JudgedAttackRoll = {
   readonly roll: BattleAttackRollResult;

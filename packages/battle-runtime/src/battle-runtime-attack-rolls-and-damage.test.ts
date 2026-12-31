@@ -645,6 +645,7 @@ describe("battle runtime: attack rolls and damage", () => {
           missToHitReplacementProcedureRef: replacement.procedureRef,
         },
         ordinaryHit: true,
+        hitReactionsAreDone: false,
       }),
     ).toBeNull();
     expect(
@@ -671,6 +672,7 @@ describe("battle runtime: attack rolls and damage", () => {
         targetId: goblinId,
         attackRoll,
         ordinaryHit: false,
+        hitReactionsAreDone: false,
       }),
     ).toEqual(replacement);
 

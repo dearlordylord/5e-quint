@@ -1400,6 +1400,7 @@ function prepareTargetedSpellAttackRoll(
     targetId: input.target.combatantId,
     attackRoll: effectiveAttackRoll,
     ordinaryHit,
+    hitReactionsAreDone: judgedRoll.hitReactionsAreDone,
   });
   if (
     attackRoll.missToHitReplacementProcedureRef !== undefined &&
@@ -1434,6 +1435,7 @@ function prepareTargetedSpellAttackRoll(
       ),
       input.input.subject.actorId,
       input.target.combatantId,
+      judgedRoll,
     ),
     input.input.subject.actorId,
     missToHitReplacement,
