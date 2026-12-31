@@ -101,7 +101,9 @@ export function fireBoltDeflect(
   type Operation = Parameters<
     typeof settleBattleRuntimeTransaction
   >[0]["operation"];
-  let finishedOwner: typeof owner = null;
+  let finishedOwner: Parameters<
+    typeof settleBattleRuntimeTransaction
+  >[0]["transaction"] = null;
   let finalOperation: Operation | undefined;
   const send = (operation: Operation) => {
     const result = settleBattleRuntimeTransaction({

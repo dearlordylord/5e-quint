@@ -50,7 +50,6 @@ import {
 } from "./damage-helpers.ts";
 import { withoutFollowUpAttackReductionDice } from "./attack-hit-answers.ts";
 import {
-  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_ID,
   SMOTHERING_DECISION_HOLE_ID,
   TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,

@@ -4028,9 +4028,12 @@ function resolveSpellActInternal(
     spellAttackHit && critical,
   );
   const damageSource = spellDamageBaseState.combatants.get(subject.actorId);
-  const redirectPenaltyRolls = redirectSourceDamageRollPenaltyRolls(
-    fillSet.sourceDamageRollPenaltyRolls,
-  );
+  const redirectPenaltyRolls =
+    invocation.procedure === "spellAttackDamage"
+      ? redirectSourceDamageRollPenaltyRolls(
+          fillSet.sourceDamageRollPenaltyRolls,
+        )
+      : [];
   const primaryPenaltyRolls = fillSet.sourceDamageRollPenaltyRolls.filter(
     (roll) => !redirectPenaltyRolls.includes(roll),
   );
@@ -4081,25 +4084,30 @@ function resolveSpellActInternal(
       ...spellReduction.holes,
     ]);
   }
-  const pendingReductions =
-    invocationForResolution.procedure === "spellAttackDamage" && spellAttackHit
+  const redirect = (() => {
+    if (invocation.procedure !== "spellAttackDamage")
+      return {
+        tag: "ok" as const,
+        state: spellDamageBaseState,
+        damageRepeatSaveHoleIds: [],
+      };
+    const pendingReductions = spellAttackHit
       ? (input.pendingAttackDamageReductions ?? []).filter(
           (reduction) =>
             reduction.attackRollHoleId === ATTACK_ROLL_HOLE_ID &&
             reduction.targetId === target.combatantId,
         )
       : [];
-  const redirectReductionRolls = fillSet.spellDamageReductionRolls.filter(
-    (roll) => roll !== spellReduction.roll,
-  );
-  if (redirectReductionRolls.length > 1)
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Spell damage reduction roll does not match a damage question.",
+    const redirectReductionRolls = fillSet.spellDamageReductionRolls.filter(
+      (roll) => roll !== spellReduction.roll,
     );
-  const redirect = resolveAttackDamageReductionZeroDamageRedirectAfterReduction(
-    {
+    if (redirectReductionRolls.length > 1)
+      return {
+        tag: "invalid" as const,
+        message:
+          "Spell damage reduction roll does not match a damage question.",
+      };
+    return resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
       state: spellDamageBaseState,
       reductions: pendingReductions,
       originalDamageEvent: {
@@ -4129,8 +4137,8 @@ function resolveSpellActInternal(
         fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
       damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
       battleObserverSenses: input.battleObserverSenses,
-    },
-  );
+    });
+  })();
   if ("message" in redirect)
     return invalidResult(
       input.state,
