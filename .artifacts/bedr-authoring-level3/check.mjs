@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { writeFileSync, readFileSync } from "node:fs";
+import { format } from "prettier";
 import * as first from "./first.mts";
 import { second } from "./second.mts";
 import { prepare, play } from "./core.mjs";
@@ -68,7 +69,10 @@ for (const [name, value] of [
   ["ts", { ...first, second }],
 ]) {
   const file = new URL(name + ".json", dir);
-  writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
+  writeFileSync(
+    file,
+    await format(JSON.stringify(value, null, 2), { parser: "json" }),
+  );
   const published = JSON.parse(readFileSync(file));
   if (previous) assert.deepEqual(published, previous);
   previous = published;
