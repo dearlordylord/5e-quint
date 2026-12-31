@@ -1949,17 +1949,37 @@ test(
   const fills: Parameters<typeof context.sdk.resolveBattleRuntimeSubject>[0]["fills"][number][] = [];
   let session = context.session;
   let acceptedRoll = false;
+  let continuedRoll = false;
   let choseBrutal = false;
   for (let step = 0; step < 12; step += 1) {
     const result = context.sdk.resolveBattleRuntimeSubject({ session, subject: act.subject, fills });
+    if (result.tag === "resolved") {
+      if (!acceptedRoll || !continuedRoll) throw new Error("Expected the accepted roll's continuation.");
+      return { kind: "continue", session: result.session,
+        tacticalNote: "The documented current session and accepted prefix completed the chosen Brutal attack." };
+    }
     if (result.tag !== "needsHoles" || result.envelope.frontier.kind !== "holes")
       throw new Error("Expected a legal ordinary attack continuation: " + result.tag);
     session = result.session;
-    if (acceptedRoll) return {
-      kind: "continue", session,
-      tacticalNote: "The documented current session and accepted prefix continued the chosen Brutal roll.",
-    };
+    if (acceptedRoll) continuedRoll = true;
     const holes = result.envelope.frontier.holes;
+    const effect = holes.find((hole) => hole.kind === "triggeredUseDecision");
+    if (effect?.kind === "triggeredUseDecision") {
+      const choice = effect.choices.find((choice) => choice === "hamstring_blow")
+        ?? effect.choices.find((choice) => choice === "decline");
+      if (choice === undefined) throw new Error("Expected an offered hit decision.");
+      fills.push({ kind: "triggeredUseDecision", holeId: effect.holeId, value: choice });
+      continue;
+    }
+    const damage = holes.find((hole) => hole.kind === "rolledDice" && "damageDice" in hole);
+    if (damage?.kind === "rolledDice" && "damageDice" in damage) {
+      const groups = damage.damageDice.groups.map((group) => ({ results: Array.from({ length: group.dice }, () =>
+        1 as Extract<(typeof fills)[number], { kind: "rolledDice" }>["value"][number]["results"][number]) }));
+      const [first, ...remaining] = groups;
+      if (first === undefined) throw new Error("Expected offered damage dice.");
+      fills.push({ kind: "rolledDice", holeId: damage.holeId, value: [first, ...remaining] });
+      continue;
+    }
     const target = holes.find((hole) => hole.kind === "targetChoice");
     if (target?.kind === "targetChoice") {
       const value = target.choices.find((id) => id === "external-skeleton");
@@ -2056,27 +2076,52 @@ test(
           record.operation === "resolveBattleRuntimeSubject",
       );
       expect(calls.length).toBeGreaterThanOrEqual(4);
-      const accepted = calls.at(-2);
-      const returned = calls.at(-1);
-      expect(accepted).toMatchObject({
-        result: { tag: "needsHoles" },
-        outputSession: {
-          battle: {
-            state: { currentTurnResources: { attackRollMadeThisTurn: true } },
-          },
-        },
-      });
-      expect(returned).toMatchObject({
-        result: { tag: "needsHoles" },
-        outputSession: {
-          battle: {
-            state: { currentTurnResources: { attackRollMadeThisTurn: true } },
-          },
-        },
-      });
-      expect(returned.outputSession.battle.state.currentTurnResources).toEqual(
-        accepted.outputSession.battle.state.currentTurnResources,
+      const acceptedIndex = calls.findIndex((call) =>
+        call.input.fills.some(
+          (fill: { kind: string }) => fill.kind === "attackRoll",
+        ),
       );
+      const accepted = calls[acceptedIndex];
+      const returned = calls[acceptedIndex + 1];
+      const completed = calls.at(-1);
+      expect(accepted.result.tag).toBe("needsHoles");
+      expect(returned.result.tag).toBe("needsHoles");
+      expect(
+        accepted.result.envelope.frontier.holes.map(
+          (hole: { kind: string }) => hole.kind,
+        ),
+      ).toContain("simultaneousEffectOrder");
+      expect(
+        returned.result.envelope.frontier.holes.map(
+          (hole: { kind: string }) => hole.kind,
+        ),
+      ).toContain("triggeredUseDecision");
+      // Ordinary replay returns the original checkpoint, not the reducer's partial state.
+      expect(returned.outputSession).toEqual(accepted.outputSession);
+      expect(
+        accepted.outputSession.battle.state.currentTurnResources
+          .attackRollMadeThisTurn,
+      ).toBe(false);
+      expect(completed.result.tag).toBe("resolved");
+      expect(
+        completed.outputSession.battle.state.currentTurnResources,
+      ).toMatchObject({
+        actionTakenThisTurn: true,
+        attackRollMadeThisTurn: true,
+        brutalStrike: { kind: "spent" },
+        actionResources: [{ remainingAttacks: 1 }],
+      });
+      const creatures = new Map(
+        completed.outputSession.battle.state.combatants.$map,
+      );
+      expect(creatures.get("external-skeleton")).toMatchObject({
+        hp: 8,
+        reactionAvailable: true,
+      });
+      expect(creatures.get("external-fighter")).toMatchObject({
+        hp: 104,
+        reactionAvailable: true,
+      });
     } finally {
       rmSync(destination, { recursive: true, force: true });
       rmSync(trustedDestination, { recursive: true, force: true });

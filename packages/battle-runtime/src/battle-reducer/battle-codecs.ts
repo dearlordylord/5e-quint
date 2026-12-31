@@ -11424,7 +11424,7 @@ function serializedBattleHoleExecutionReferences(
       turnStartHeroicInspirationChoice: (value) => [
         source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
-      triggeredUseDecision: (value) => [source(value.useRef, value.actorId)],
+      triggeredUseDecision: (value) => [owned(value.useRef, value.actorId)],
       cunningStrikeOption: (value) =>
         value.options.flatMap((option) => [
           owned(option.procedureRef, value.actorId),
@@ -11434,7 +11434,7 @@ function serializedBattleHoleExecutionReferences(
         value.effects.flatMap((effect) =>
           Match.value(effect).pipe(
             Match.discriminatorsExhaustive("kind")({
-              triggeredUse: (use) => [source(use.useRef, use.actorId)],
+              triggeredUse: (use) => [owned(use.useRef, use.actorId)],
               attackDamage: () => [],
             }),
           ),

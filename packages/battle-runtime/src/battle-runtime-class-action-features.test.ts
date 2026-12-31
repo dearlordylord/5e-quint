@@ -106,7 +106,7 @@ import {
   characterBattleResourceUsage,
   characterBattleFeatureInitForTest,
   difficultyClass,
-  battleCheckpointFrontierEnvelope,
+  resolveBattleRuntimeSubject,
   discoverBattleActCandidates,
   discoverBattleActs,
   endTurn,
@@ -155,6 +155,11 @@ import type {
   BattleSubject,
 } from "./battle-runtime.test-support.ts";
 import type { BattleRuntimeSession } from "./index.ts";
+import {
+  BattleCheckpointFrontierEnvelopeSchema,
+  resolveBattleRuntimeSubject,
+} from "./index.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
 import { describe, expect, test } from "vitest";
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
@@ -4065,24 +4070,89 @@ describe("battle runtime: class action features", () => {
     });
     expect(roll).not.toHaveProperty("rollMode");
 
+    const rollFills = [
+      targetFill(target, goblinId),
+      unitFeatureDecisionFill(decision, "use"),
+      attackRollFill(roll, {
+        total: 15,
+        naturalD20: 10,
+        activatedOngoingFeatureProcedureRef:
+          requireRecklessAttackProcedureRef(state),
+      }),
+    ] satisfies readonly BattleFill[];
+    const atOrder = resolveBattleSubject({
+      state,
+      subject: attackSubject,
+      fills: rollFills,
+    });
+    if (atOrder.tag !== "needsHoles")
+      throw new Error("Expected the order question.");
+    const assertQuestionBinding = (fills: readonly BattleFill[]) => {
+      const published = resolveBattleRuntimeSubject({
+        session,
+        subject: attackSubject,
+        fills,
+      });
+      if (published.tag !== "needsHoles")
+        throw new Error("Expected the published question.");
+      const envelope = published.envelope;
+      const encoded = Schema.encodeSync(BattleCheckpointFrontierEnvelopeSchema)(
+        envelope,
+      );
+      expect(
+        Schema.decodeUnknownSync(BattleCheckpointFrontierEnvelopeSchema)(
+          encoded,
+        ),
+      ).toEqual(envelope);
+      if (encoded.frontier.kind !== "holes")
+        throw new Error("Expected ordinary questions.");
+      const foreignRef = goblinAttackSubject(state, "Scimitar").procedureRef;
+      if (foreignRef === undefined)
+        throw new Error("Expected the other combatant's bound procedure.");
+      const withUseRef = (ref: typeof foreignRef) => ({
+        ...encoded,
+        frontier: {
+          ...encoded.frontier,
+          holes:
+            encoded.frontier.kind === "holes"
+              ? encoded.frontier.holes.map((hole) =>
+                  hole.kind === "triggeredUseDecision"
+                    ? { ...hole, useRef: ref }
+                    : hole.kind === "simultaneousEffectOrder"
+                      ? {
+                          ...hole,
+                          effects: hole.effects.map((effect) =>
+                            effect.kind === "triggeredUse"
+                              ? { ...effect, useRef: ref }
+                              : effect,
+                          ),
+                        }
+                      : hole,
+                )
+              : [],
+        },
+      });
+      expect(
+        Result.isFailure(
+          Schema.decodeUnknownResult(BattleCheckpointFrontierEnvelopeSchema)(
+            withUseRef(foreignRef),
+          ),
+        ),
+      ).toBe(true);
+      if (attackSubject.procedureRef === undefined)
+        throw new Error("Expected a bound weapon procedure.");
+      // Ownership is checked here; admission of an actually offered use is checked by the procedure.
+      expect(
+        Result.isSuccess(
+          Schema.decodeUnknownResult(BattleCheckpointFrontierEnvelopeSchema)(
+            withUseRef(attackSubject.procedureRef),
+          ),
+        ),
+      ).toBe(true);
+    };
+    assertQuestionBinding(rollFills);
     const order = simultaneousEffectOrderFill(
-      requireHole(
-        resolveBattleSubject({
-          state: state,
-          subject: attackSubject,
-          fills: [
-            targetFill(target, goblinId),
-            unitFeatureDecisionFill(decision, "use"),
-            attackRollFill(roll, {
-              total: 15,
-              naturalD20: 10,
-              activatedOngoingFeatureProcedureRef:
-                requireRecklessAttackProcedureRef(state),
-            }),
-          ],
-        }),
-        "simultaneousEffectOrder",
-      ),
+      requireHole(atOrder, "simultaneousEffectOrder"),
     );
     const afterRoll = resolveBattleSubject({
       state,
@@ -4102,10 +4172,39 @@ describe("battle runtime: class action features", () => {
     if (afterRoll.tag !== "needsHoles") {
       throw new Error("Expected Brutal Strike hit to need an effect choice.");
     }
+    assertQuestionBinding([...rollFills, order]);
     const effectDecision = findHole(
       battleResolutionHolesForTest(afterRoll),
       "triggeredUseDecision",
     );
+    if (attackSubject.procedureRef === undefined)
+      throw new Error("Expected the weapon's procedure.");
+    const otherUse = {
+      ...effectDecision,
+      useRef: attackSubject.procedureRef,
+      holeId: triggeredUseDecisionHoleId(
+        effectDecision.point,
+        attackSubject.procedureRef,
+      ),
+    };
+    expect(
+      resolveBattleSubject({
+        state,
+        subject: attackSubject,
+        fills: [
+          targetFill(target, goblinId),
+          unitFeatureDecisionFill(decision, "use"),
+          attackRollFill(roll, {
+            total: 15,
+            naturalD20: 10,
+            activatedOngoingFeatureProcedureRef:
+              requireRecklessAttackProcedureRef(state),
+          }),
+          order,
+          triggeredUseDecisionFill(otherUse, "decline"),
+        ],
+      }).tag,
+    ).toBe("invalid");
     expect(effectDecision).toMatchObject({
       label: "Brutal Strike",
       choices: ["forceful_blow", "hamstring_blow", "decline"],
