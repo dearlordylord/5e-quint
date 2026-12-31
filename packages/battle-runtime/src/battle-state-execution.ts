@@ -1496,6 +1496,8 @@ export type BattleAfterDamageEvent = {
   readonly reactionSpellTargetFacts: readonly BattleTargetSpatialFact[];
 };
 export type BattlePendingAttackDamageReduction = {
+  readonly attackRollHoleId: BattleHoleId;
+  readonly targetId: CombatantId;
   readonly reactorId: CombatantId;
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly reduction: Extract<

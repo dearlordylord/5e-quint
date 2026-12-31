@@ -1,7 +1,4 @@
-import {
-  attackDamageEventAfterPendingReductions,
-  attackDamageEventEntries,
-} from "./attack-damage-events.ts";
+import { spellAttackDamageAfterLoweringDice } from "./spell-attack-damage.ts";
 import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
@@ -100,13 +97,10 @@ import {
   isSourceDamageRollPenaltyRollFill,
   isSpellDamageReductionRollFill,
   SPELL_DAMAGE_REDUCTION_MISMATCH,
-  spellDamageAfterLoweringDice,
   spellDamageReductionRollsForTarget,
   sourceDamageRollPenaltyRollForDamageRoll,
   damageByTypeWithCurseDamage,
   damageTakenByTarget,
-  damageAmountByTypeMapEntries,
-  damageAmountByTypeEntriesToMap,
   type DamageTaken,
 } from "./damage-helpers.ts";
 import {
@@ -1160,7 +1154,13 @@ export function resolveChainedSpellAttackDamageAct(
       target,
     );
     targetDice.forEach((die) => checkedReductionRolls.add(die.holeId));
-    const lowered = spellDamageAfterLoweringDice({
+    const lowered = spellAttackDamageAfterLoweringDice({
+      attackRollHoleId: chainedSpellAttackRollHoleId(
+        input.invocation,
+        stepIndex,
+      ),
+      hit: true,
+      pendingAttackDamageReductions: input.input.pendingAttackDamageReductions,
       damageSource,
       target,
       spellDamageByType: damageByType,
@@ -1172,27 +1172,12 @@ export function resolveChainedSpellAttackDamageAct(
         step.damageRoll.holeId,
       ),
       spellDamageReductionRolls: targetDice,
-      afterPenalty: (penalized) => {
-        const damageEvent = {
-          kind: "rolledDamage" as const,
-          damageRollByType: damageAmountByTypeMapEntries(
-            damageByTypeWithCurseDamage(
-              replayState,
-              penalized,
-              damageRollResolution.curseDamage,
-            ),
-          ),
-        };
-        const reduced = attackDamageEventAfterPendingReductions(
-          damageEvent,
-          (input.input.pendingAttackDamageReductions ?? []).filter(
-            ({ reactorId }) => reactorId === target.combatantId,
-          ),
-        );
-        return damageAmountByTypeEntriesToMap(
-          attackDamageEventEntries(reduced),
-        );
-      },
+      afterPenalty: (penalized) =>
+        damageByTypeWithCurseDamage(
+          replayState,
+          penalized,
+          damageRollResolution.curseDamage,
+        ),
     });
     if (lowered.tag === "invalid")
       return invalidResult(input.input.state, "invalidFill", lowered.message);

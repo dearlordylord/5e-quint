@@ -1,3 +1,4 @@
+import { spellAttackDamageAfterLoweringDice } from "./spell-attack-damage.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import {
   paidAttackBurstCast,
@@ -83,8 +84,6 @@ import {
 import {
   applyLinkedSpellSelfHealing,
   resolvedSpellDamageApplication,
-  spellDamageApplication,
-  type SpellDamageApplicationResult,
 } from "./spells-damage-fills.ts";
 import {
   cantripDamageTemporaryHitPointsFillsReceived,
@@ -177,14 +176,12 @@ import {
 } from "./damage-relationship-decisions.ts";
 import {
   damageRollAdjustmentRefusal,
-  applyAvailableSpellDamageReduction,
-  applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
-  spellDamageReductionRollForTarget,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
   damageTakenWithLinkedAmount,
+  damageTakenByTarget,
 } from "./damage-helpers.ts";
 import type { MissedSpellAttackRerollSource } from "./attack-roll-d20-test-rerolls.ts";
 import {
@@ -4025,11 +4022,6 @@ function resolveSpellActInternal(
     spellTargetDamageRiders,
     spellAttackHit && critical,
   );
-  const spellReductionRoll = spellDamageReductionRollForTarget(
-    fillSet.spellDamageReductionRolls,
-    target,
-    spellDamageByType,
-  );
   const damageSource = spellDamageBaseState.combatants.get(subject.actorId);
   const expectedSourcePenaltyHole =
     sourceDamageRollPenaltyRollHoleForDamageRoll(
@@ -4058,48 +4050,21 @@ function resolveSpellActInternal(
     spellDamageByType,
     effectiveDamageRoll.holeId,
   );
-  const sourcePenalty = applyAvailableSourceDamageRollPenalty(
+  const spellReduction = spellAttackDamageAfterLoweringDice({
     damageSource,
+    target: targetBeforeDamage,
     spellDamageByType,
-    effectiveDamageRoll.holeId,
+    damageRollHoleId: effectiveDamageRoll.holeId,
     sourceDamageRollPenaltyRoll,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (sourcePenalty.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      damageRollAdjustmentRefusal(
-        sourcePenalty,
-        "Source damage roll penalty does not match an active source-side damage penalty.",
-      ),
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (sourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(spellDamageBaseState, input.subject, [
-      ...sourcePenalty.holes,
-    ]);
-  }
-  const spellReduction = applyAvailableSpellDamageReduction(
-    targetBeforeDamage,
-    sourcePenalty.damageByType,
-    spellReductionRoll,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    spellDamageReductionRolls: fillSet.spellDamageReductionRolls,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit: spellAttackHit,
+    pendingAttackDamageReductions: input.pendingAttackDamageReductions,
+    laterDamageChecksTheRest: true,
+  });
   if (spellReduction.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      damageRollAdjustmentRefusal(
-        spellReduction,
-        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
-      ),
-    );
+    return invalidResult(input.state, "invalidFill", spellReduction.message);
   }
-  /* v8 ignore stop -- @preserve */
   if (spellReduction.tag === "needsHoles") {
     return needsHolesResult(spellDamageBaseState, input.subject, [
       ...spellReduction.holes,
@@ -4222,9 +4187,6 @@ function resolveSpellActInternal(
     linkedDefenseResistanceDamageShareConcentrationSavingThrows:
       fillSet.concentrationSavingThrows,
     damageDisposition,
-    spellTargetDamageRiders,
-    sourceDamageRollPenaltyRoll,
-    spellDamageReductionRoll: spellReductionRoll,
     saveGatedConditionDamageRepeatSave: {
       kind: "repeatSave",
       fills: fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
@@ -4233,48 +4195,36 @@ function resolveSpellActInternal(
       ),
     },
     damageSourceId: subject.actorId,
-    saveDamageResult: spellDamageResult,
     spatialFacts: fillSet.targetSpatialFacts,
-  } satisfies Parameters<typeof spellDamageApplication>[5];
+  } satisfies Parameters<typeof resolvedSpellDamageApplication>[3];
   const settleMarkedDamage =
     options.kind === "sharedSpellAttackDamage"
       ? options.settleMarkedDamage
       : undefined;
-  const result: SpellDamageApplicationResult =
-    linkedDamage === undefined
-      ? spellDamageApplication(
+  const application = resolvedSpellDamageApplication(
+    spellDamageBaseState,
+    {
+      targetId: target.combatantId,
+      ...(linkedDamage?.taken ??
+        damageTakenByTarget(
           spellDamageBaseState,
-          target.combatantId,
-          modifiedDamageInvocation,
-          effectiveDamageRoll,
-          spellAttackHit && critical,
-          damageContext,
-        )
-      : {
-          tag: "ok",
-          application: resolvedSpellDamageApplication(
-            spellDamageBaseState,
-            {
-              targetId: target.combatantId,
-              ...linkedDamage.taken,
-              spellDamageReductionConsumption: spellReduction.consumption,
-            },
-            critical,
-            damageContext,
-          ),
-        };
+          spellReduction.target,
+          spellReduction.damageByType,
+        )),
+      spellDamageReductionConsumption: spellReduction.consumption,
+    },
+    spellAttackHit && critical,
+    damageContext,
+  );
   const applied = ((): ReturnType<typeof settleAttributedCreatureDamage> => {
-    if (result.tag === "needsHoles" || result.tag === "invalid") return result;
-    if (result.tag === "noTarget") {
-      return { tag: "settled", state: spellDamageBaseState, consumed: 0 };
-    } else if (settleMarkedDamage !== undefined) {
+    if (settleMarkedDamage !== undefined) {
       return settleMarkedDamage(
-        { ...result.application, damageSourceId: subject.actorId },
+        { ...application, damageSourceId: subject.actorId },
         damageRoll.holeId,
       );
     } else {
       const damage = resolveDamageRelationshipApplication({
-        application: result.application,
+        application,
         damageEventHoleId: damageRoll.holeId,
         fills: input.fills,
       });

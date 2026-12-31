@@ -1333,6 +1333,8 @@ const frameAfterAttackDamageReduction: ReactionModifierFrameChange<
           attackDamageReductions: [
             ...(frame.continuation.attackDamageReductions ?? []),
             {
+              attackRollHoleId: frame.attackRollHoleId,
+              targetId: frame.targetId,
               reactorId,
               procedureRef: choice.procedureRef,
               reduction: choice.reduction,

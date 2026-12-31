@@ -1,3 +1,4 @@
+import { restoredAttackDamageCheckpointForTest } from "./attack-damage-checkpoint.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CHAINED_ATTACK_SEQUENCE
 import {
   MBT_TEST_TIMEOUT_MS,
@@ -65,7 +66,7 @@ import type {
 // playing-the-game.md:1191 does not order them relative to one another.
 // For damage 13 and d4=3, either order yields 3 or 5; omitting either
 // yields 10 or 6. The model accepts both orders without inventing a ruling.
-function hit(useDodge: boolean) {
+function hit(useDodge: boolean, restore: boolean) {
   const groups = [[4, 4, 5]];
   const session = spellBattle({
     casterClassLevels: [{ className: "wizard", level: 1 }],
@@ -244,7 +245,10 @@ function hit(useDodge: boolean) {
   });
   if (frontier.tag !== "needsHoles")
     throw new Error(`Expected damage after Dodge choice: ${frontier.tag}`);
-  state = frontier.state;
+  state = restore
+    ? restoredAttackDamageCheckpointForTest(session, frontier.state)
+    : frontier.state;
+  expect(state).toEqual(frontier.state);
   expect(requireCombatant(state, spellTargetId).reactionAvailable).toBe(
     !useDodge,
   );
@@ -358,64 +362,66 @@ function hit(useDodge: boolean) {
   return observed;
 }
 
-const driver = defineDriver({ init: {}, doDecline: {}, doDodge: {} }, () => {
-  let observed = { damage: 0, nextDamage: 0, reaction: true, leap: false };
-  return {
-    init: () => {
-      observed = { damage: 0, nextDamage: 0, reaction: true, leap: false };
-    },
-    doDecline: () => {
-      observed = hit(false);
-    },
-    doDodge: () => {
-      observed = hit(true);
-    },
-    getState: () => ({
-      minDamage: observed.damage,
-      nextDamage: observed.nextDamage,
-      maxDamage: observed.damage,
-      reaction: observed.reaction,
-      leap: observed.leap,
-    }),
-  };
-});
-const check = stateCheck(
-  (raw) => {
-    const s = quintRecordField(quintStateRecord(raw), "s");
+for (const restore of [false, true]) {
+  const driver = defineDriver({ init: {}, doDecline: {}, doDodge: {} }, () => {
+    let observed = { damage: 0, nextDamage: 0, reaction: true, leap: false };
     return {
-      minDamage: numberFromQuintInt(s["minDamage"], "minDamage"),
-      nextDamage: numberFromQuintInt(s["nextDamage"], "nextDamage"),
-      maxDamage: numberFromQuintInt(s["maxDamage"], "maxDamage"),
-      reaction: booleanField(s, "reaction"),
-      leap: booleanField(s, "leap"),
+      init: () => {
+        observed = { damage: 0, nextDamage: 0, reaction: true, leap: false };
+      },
+      doDecline: () => {
+        observed = hit(false, restore);
+      },
+      doDodge: () => {
+        observed = hit(true, restore);
+      },
+      getState: () => ({
+        minDamage: observed.damage,
+        nextDamage: observed.nextDamage,
+        maxDamage: observed.damage,
+        reaction: observed.reaction,
+        leap: observed.leap,
+      }),
     };
-  },
-  (expected, actual) => {
-    console.info("L Quint / runtime", { expected, actual });
-    expect([expected.minDamage, expected.maxDamage]).toContain(
-      actual.minDamage,
-    );
-    expect(actual.nextDamage).toBe(expected.nextDamage);
-    expect(actual.reaction).toBe(expected.reaction);
-    expect(actual.leap).toBe(expected.leap);
-    return true;
-  },
-);
-test(
-  "M the next Orb hit does not inherit the first recipient defense",
-  async () => {
-    await runMbt({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-orb-dodge-resistance.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver,
-      stateCheck: check,
-      maxSteps: 2,
-      needsAllSteps: true,
-    });
-  },
-  MBT_TEST_TIMEOUT_MS,
-);
+  });
+  const check = stateCheck(
+    (raw) => {
+      const s = quintRecordField(quintStateRecord(raw), "s");
+      return {
+        minDamage: numberFromQuintInt(s["minDamage"], "minDamage"),
+        nextDamage: numberFromQuintInt(s["nextDamage"], "nextDamage"),
+        maxDamage: numberFromQuintInt(s["maxDamage"], "maxDamage"),
+        reaction: booleanField(s, "reaction"),
+        leap: booleanField(s, "leap"),
+      };
+    },
+    (expected, actual) => {
+      console.info("L Quint / runtime", { expected, actual });
+      expect([expected.minDamage, expected.maxDamage]).toContain(
+        actual.minDamage,
+      );
+      expect(actual.nextDamage).toBe(expected.nextDamage);
+      expect(actual.reaction).toBe(expected.reaction);
+      expect(actual.leap).toBe(expected.leap);
+      return true;
+    },
+  );
+  test(
+    `M the next Orb hit does not inherit the first recipient defense (${restore ? "restored" : "live"})`,
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-orb-dodge-resistance.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver,
+        stateCheck: check,
+        maxSteps: 2,
+        needsAllSteps: true,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+}
