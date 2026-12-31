@@ -577,7 +577,8 @@
         "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
         "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt",
         "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-uncanny-dodge-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -2733,6 +2734,13 @@
           "ownerPath": "packages/battle-runtime/src/chained-attack-sequence.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-chained-attack-sequence.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-runtime histories accept or decline Uncanny Dodge on an ordinary Cold Chromatic Orb hit, answer the Resistance cantrip's d4 and Concentration question, then complete a second legal hit. The independent owner permits either modifier order (damage 3 or 5), distinguishes omissions (10 or 6), and requires the unprotected second recipient to take its own 13 damage. Reaction, once-per-turn spell use and one slot are checked on the completed cast. Repeated fixed walks do not claim random interleaving coverage or general hit identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/orb-dodge-resistance.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-orb-dodge-resistance.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-chained-attack-damage"],
@@ -2741,7 +2749,8 @@
         "packages/battle-runtime/battle-runtime-spell-chained-attack-bridge.qnt",
         "packages/battle-runtime/battle-runtime-spell-attack-facts.qnt",
         "packages/battle-runtime/battle-runtime-spell-cast-resources.qnt",
-        "packages/shared-algebras/proofs/rule-core/spell-chained-attack-damage-projection-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-chained-attack-damage-projection-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-uncanny-dodge-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -21717,6 +21726,15 @@
       "obligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-cleave-turn.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Owns the existing Uncanny Dodge visibility/hit facts and nonnegative rounded halving. Both the original reaction-reduction owner and the closed chained-attack witness import this single rule.",
+      "obligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.SPELL.CHAINED_ATTACK_SEQUENCE"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-uncanny-dodge-core.qnt",
+      "role": "semantic-core"
     }
   ],
   "qntRegistry": [
@@ -25210,6 +25228,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-uncanny-dodge-core.qnt",
       "role": "semantic-core"
     },
     {

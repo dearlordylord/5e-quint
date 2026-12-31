@@ -1541,6 +1541,13 @@
           "ownerPath": "packages/battle-runtime/src/chained-attack-sequence.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-chained-attack-sequence.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-runtime histories accept or decline Uncanny Dodge on an ordinary Cold Chromatic Orb hit, answer the Resistance cantrip's d4 and Concentration question, then complete a second legal hit. The independent owner permits either modifier order (damage 3 or 5), distinguishes omissions (10 or 6), and requires the unprotected second recipient to take its own 13 damage. Reaction, once-per-turn spell use and one slot are checked on the completed cast. Repeated fixed walks do not claim random interleaving coverage or general hit identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/orb-dodge-resistance.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-orb-dodge-resistance.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1565,6 +1572,10 @@
         },
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-chained-attack-damage-projection-core.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-uncanny-dodge-core.qnt",
           "role": "semantic-core"
         }
       ],
