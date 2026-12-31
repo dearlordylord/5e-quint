@@ -1,0 +1,81 @@
+7fc59f8a472dbdc073966425f451ebede7e06e96
+v24.22.3
+Production
+missing $.units[0].mechanics.phases[0].effects[1].spellId
+base supported [ 'magic_missile', 'synthetic_spark' ]
+magic_missile decline { offer: true, hp: 24, armorClass: 10, reactionAvailable: true }
+magic_missile accept { offer: true, hp: 30, armorClass: 15, reactionAvailable: false }
+magic_missile active { offer: false, hp: 30, armorClass: 15, reactionAvailable: false }
+magic_missile accept { offer: true, hp: 30, armorClass: 15, reactionAvailable: false }
+synthetic_spark active { offer: false, hp: 30, armorClass: 15, reactionAvailable: false }
+synthetic_spark decline { offer: true, hp: 24, armorClass: 10, reactionAvailable: true }
+synthetic_spark accept { offer: true, hp: 30, armorClass: 15, reactionAvailable: false }
+magic_missile active { offer: false, hp: 30, armorClass: 15, reactionAvailable: false }
+synthetic_spark accept { offer: true, hp: 30, armorClass: 15, reactionAvailable: false }
+synthetic_spark active { offer: false, hp: 30, armorClass: 15, reactionAvailable: false }
+rename unsupported [ 'synthetic_spark' ]
+split unsupported [ 'magic_missile', 'synthetic_spark' ]
+dangling trigger unsupported [ 'magic_missile' ]
+wrong role supported []
+redirect unsupported [ 'magic_missile', 'synthetic_spark' ]
+(node:40459) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ catalog and profile (4.745125ms)
+✔ base (187.873458ms)
+✔ rename (1.688083ms)
+✔ split (0.91725ms)
+✔ dangling trigger (0.73625ms)
+✔ wrong role (0.958875ms)
+✔ redirect (0.92825ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2480.376292
+Candidate
+missing $.units[0].mechanics.phases[0].effects[1].spellId
+base supported [ 'magic_missile', 'synthetic_spark' ]
+magic_missile decline { offer: true, hp: 24, armorClass: 10, reactionAvailable: true }
+magic_missile accept { offer: true, hp: 30, armorClass: 15, reactionAvailable: false }
+magic_missile active { offer: false, hp: 30, armorClass: 15, reactionAvailable: false }
+magic_missile accept { offer: true, hp: 30, armorClass: 15, reactionAvailable: false }
+synthetic_spark pierce { offer: false, hp: 24, armorClass: 15, reactionAvailable: false }
+synthetic_spark absent { offer: false, hp: 24, armorClass: 10, reactionAvailable: true }
+rename supported [ 'synthetic_spark' ]
+synthetic_spark decline { offer: true, hp: 24, armorClass: 10, reactionAvailable: true }
+synthetic_spark accept { offer: true, hp: 30, armorClass: 15, reactionAvailable: false }
+synthetic_spark active { offer: false, hp: 30, armorClass: 15, reactionAvailable: false }
+split unsupported [ 'magic_missile', 'synthetic_spark' ]
+dangling trigger unsupported [ 'magic_missile' ]
+wrong role unsupported []
+redirect supported [ 'magic_missile', 'synthetic_spark' ]
+magic_missile absent { offer: false, hp: 24, armorClass: 10, reactionAvailable: true }
+synthetic_spark decline { offer: true, hp: 24, armorClass: 10, reactionAvailable: true }
+synthetic_spark accept { offer: true, hp: 30, armorClass: 15, reactionAvailable: false }
+magic_missile pierce { offer: false, hp: 24, armorClass: 15, reactionAvailable: false }
+synthetic_spark accept { offer: true, hp: 30, armorClass: 15, reactionAvailable: false }
+synthetic_spark active { offer: false, hp: 30, armorClass: 15, reactionAvailable: false }
+(node:40470) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ catalog and profile (3.621917ms)
+✔ base (145.049834ms)
+✔ rename (34.1325ms)
+✔ split (1.466958ms)
+✔ dangling trigger (0.82ms)
+✔ wrong role (1.039042ms)
+✔ redirect (63.780041ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2049.363584
+Omit trigger
+  AssertionError [ERR_ASSERTION]: offer synthetic_spark absent
+Omit damage
+  AssertionError [ERR_ASSERTION]: outcome synthetic_spark pierce
