@@ -4,7 +4,7 @@
 // it is also a decision to use Cleave or Horde Breaker sent before the first attack
 // has all its dice.
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
-import { isFollowUpAttackDecisionFill } from "./battle-reducer/attack-fill-set.ts";
+import { isFollowUpAttackDecisionFill } from "./battle-reducer/attack-hit-answers.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { isLoweringDieRollFill } from "./battle-reducer/damage-helpers.ts";
 import { battleHoleAcceptsFill } from "./battle-reducer/hole-helpers.ts";

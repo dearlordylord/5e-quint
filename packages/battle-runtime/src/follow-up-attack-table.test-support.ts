@@ -3,10 +3,15 @@
 // under Resistance against Slashing, whose d4 its question asks for
 // (spells.md:4632), and the Fighter under Ray of Enfeeblement, whose d8 comes
 // before it (spells.md:4499).
-import { movementFeet } from "@dnd/shared/types";
+import { classLevel, movementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
-import { submitToBattle } from "./battle-play.test-support.ts";
+import {
+  begun,
+  openedPlay,
+  submitToBattle,
+  turnEnded,
+} from "./battle-play.test-support.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
@@ -14,6 +19,7 @@ import {
   attackTargetSpatialFact,
   battleId,
   battleProcedureExecutionRefForTest,
+  characterBattleFeatureInitForTest,
   characterSeed,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
@@ -26,28 +32,34 @@ import {
   masteryCleaveUnitRefs,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
+  reactionModifierUnitRef,
+  savingThrowOutcomeFill,
   simultaneousEffectOrderFill,
   skeletonId,
   startBattleSessionRight,
   targetFill,
   testGreataxeAttack,
+  uncannyDodgeUnit,
   unitFeatureDecisionFill,
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
-import type {
-  BattleFill,
-  BattleHole,
-  BattleInterruptDecision,
-  BattleRuntimeSession,
-  BattleSubject,
-  CombatantId,
+import {
+  discoverBattleActs,
+  type BattleFill,
+  type BattleHole,
+  type BattleInterruptDecision,
+  type BattleRuntimeSession,
+  type BattleState,
+  type BattleSubject,
+  type CombatantId,
 } from "./index.ts";
 import { secondTargetFact } from "./sanctuary-follow-up-attacks.test-support.ts";
 import { reopenedCast } from "./spell-cast-reactions.test-support.ts";
 import {
+  spellTargetFill,
   withResistanceEffect,
   withSyntheticConcentration,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -71,12 +83,14 @@ type FollowUpBattle = {
   readonly uses: readonly FollowUpUse[];
   readonly wards?: readonly CombatantId[];
   readonly ray?: true;
-  readonly concentrating?: CombatantId;
-  /** The creature that has this Reaction spell. */
+  readonly concentrating?: readonly CombatantId[];
+  /** The creature that has this Reaction, on its own to be hit or hurt. */
   readonly reactor?: {
     readonly id: CombatantId;
-    readonly spell: "shield" | "hellish_rebuke";
+    readonly reaction: "shield" | "hellish_rebuke" | "uncanny_dodge";
   };
+  /** The third creature Readied a Fire Bolt at the Fighter, for a hit. */
+  readonly readiedFireBolt?: true;
   readonly secondHitPoints?: number;
   /** A flat weapon's damage, like the Blowgun's, takes no damage roll. */
   readonly flatDamage?: number;
@@ -101,6 +115,39 @@ function greataxe(flatDamage: number | undefined) {
       };
 }
 
+const withReaction = (
+  reaction: NonNullable<FollowUpBattle["reactor"]>["reaction"],
+): Partial<Parameters<typeof characterSeed>[0]> =>
+  reaction === "uncanny_dodge"
+    ? {
+        classLevels: [{ className: "rogue", level: 5 }],
+        unitFeatures: [
+          characterBattleFeatureInitForTest(uncannyDodgeUnit(), [
+            { className: "rogue", level: classLevel(5) },
+          ]),
+        ],
+        characterUnitRefs: [reactionModifierUnitRef("rogue_uncanny_dodge")],
+      }
+    : {
+        classLevels: [{ className: "wizard", level: 3 }],
+        spellcasting: wizardSpellcasting({
+          preparedSpells: [spellRecord(reaction)],
+          spellSlots: [{ spellLevel: 1, count: 1 }],
+        }),
+      };
+
+/** The third creature Readies Fire Bolt for a hit, and ends its turn. */
+function fireBoltReadied(session: BattleRuntimeSession): BattleRuntimeSession {
+  const ready = discoverBattleActs(session).find(
+    ({ subject }) =>
+      subject.tag === "actionSpell" &&
+      subject.mode.tag === "ready" &&
+      subject.mode.trigger === "attackHit",
+  );
+  if (ready === undefined) throw new Error("Expected to Ready Fire Bolt.");
+  return turnEnded(begun(openedPlay(session), ready)).session;
+}
+
 export function followUpBattle(input: FollowUpBattle): BattleRuntimeSession {
   const { uses, wards = [], reactor } = input;
   const beside = (id: CombatantId, initiative: number, hp = HIT_POINTS) =>
@@ -111,17 +158,17 @@ export function followUpBattle(input: FollowUpBattle): BattleRuntimeSession {
       currentHp: hp,
       maxHp: HIT_POINTS,
       attack: null,
-      ...(reactor?.id === id
+      ...(reactor?.id === id ? withReaction(reactor.reaction) : {}),
+      ...(input.readiedFireBolt === true && id === THIRD
         ? {
-            classLevels: [{ className: "wizard" as const, level: 3 }],
             spellcasting: wizardSpellcasting({
-              preparedSpells: [spellRecord(reactor.spell)],
-              spellSlots: [{ spellLevel: 1, count: 1 }],
+              cantrips: [spellRecord("fire_bolt")],
+              preparedSpells: [],
             }),
           }
         : {}),
     });
-  const session = startBattleSessionRight({
+  const started = startBattleSessionRight({
     battleId: battleId("follow-up-attack-table"),
     combatants: [
       characterSeed({
@@ -141,35 +188,45 @@ export function followUpBattle(input: FollowUpBattle): BattleRuntimeSession {
       }),
       beside(FIRST, input.provokes === true ? 25 : 10),
       beside(SECOND, 9, input.secondHitPoints),
-      beside(THIRD, 8),
+      beside(THIRD, input.readiedFireBolt === true ? 30 : 8),
     ],
   });
+  const session =
+    input.readiedFireBolt === true ? fireBoltReadied(started) : started;
   const warded = wards.reduce(
     (state, id) => withResistanceEffect(state, id, "slashing", false),
     session.state,
   );
-  const concentrating =
-    input.concentrating === undefined
-      ? warded
-      : withSyntheticConcentration(warded, input.concentrating);
+  const concentrating = (input.concentrating ?? []).reduce(
+    withSyntheticConcentration,
+    warded,
+  );
   return battleRuntimeSessionForTest({
     ...session,
     state:
       input.ray === true
-        ? battleStateWithAllocatedEffectForTest({
-            state: concentrating,
-            ownerId: fighterId,
-            effect: {
-              kind: "sourceDamageRollPenalty",
-              sourceProcedureRef: battleProcedureExecutionRefForTest("ray"),
-              sourceCombatantId: THIRD,
-              amount: { dice: 1, dieSize: 8 },
-              expiresAt: { kind: "concentration", combatantId: THIRD },
-            },
-          })
+        ? withRayOfEnfeeblementEffect(concentrating, fighterId, SECOND)
         : concentrating,
   });
 }
+
+/** The state with this creature under this caster's Ray of Enfeeblement. */
+export const withRayOfEnfeeblementEffect = (
+  state: BattleState,
+  enfeebledId: CombatantId,
+  casterId: CombatantId,
+): BattleState =>
+  battleStateWithAllocatedEffectForTest({
+    state,
+    ownerId: enfeebledId,
+    effect: {
+      kind: "sourceDamageRollPenalty",
+      sourceProcedureRef: battleProcedureExecutionRefForTest("ray"),
+      sourceCombatantId: casterId,
+      amount: { dice: 1, dieSize: 8 },
+      expiresAt: { kind: "concentration", combatantId: casterId },
+    },
+  });
 
 type Script = {
   /** The attack rolls in order; all others hit. */
@@ -184,10 +241,33 @@ type Script = {
 
 const usePhrase = (use: FollowUpUse) => `Use ${use}`;
 
-const questionName = (hole: BattleHole) =>
-  "spellDamageReduction" in hole && hole.spellDamageReduction !== undefined
-    ? `Resistance die of ${hole.spellDamageReduction.targetId}`
+const questionName = (hole: BattleHole) => {
+  if ("spellDamageReduction" in hole && hole.spellDamageReduction !== undefined)
+    return `Resistance die of ${hole.spellDamageReduction.targetId}`;
+  // The die's own hole names the damage roll that it lowers.
+  return "sourceDamageRollPenalty" in hole &&
+    hole.sourceDamageRollPenalty !== undefined
+    ? `Ray die of ${rayDieHit(hole.sourceDamageRollPenalty.damageRollHoleId)}`
     : hole.label;
+};
+const rayDieHit = (damageRollHoleId: string) =>
+  damageRollHoleId.includes("cleave")
+    ? "Cleave"
+    : damageRollHoleId.includes("horde-breaker")
+      ? "Horde Breaker"
+      : "the first attack";
+
+/** The faces that this question's dice show: a Reaction's spell rolls ones. */
+function facesOf(
+  hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
+): readonly number[] {
+  if ("spellDamageReduction" in hole) return [RESISTANCE_DIE];
+  if ("sourceDamageRollPenalty" in hole) return [RAY_DIE];
+  const spellDice = /^Spell damage \((\d+)d/.exec(hole.label)?.[1];
+  return spellDice === undefined
+    ? [WEAPON_DIE]
+    : Array.from({ length: Number(spellDice) }, () => 1);
+}
 
 /** The table's true answers, each made for the question that asks it. */
 function answersOf(session: BattleRuntimeSession, script: Script) {
@@ -211,6 +291,8 @@ function answersOf(session: BattleRuntimeSession, script: Script) {
     Match.value(question).pipe(
       Match.discriminators("kind")({
         targetChoice: (hole): BattleFill => {
+          if (hole.attack === undefined)
+            return spellTargetFill(hole, "fire_bolt", THIRD, fighterId);
           const request = hole.targetSpatialFactRequest;
           if (request === undefined)
             return attackTargetFill(
@@ -231,14 +313,10 @@ function answersOf(session: BattleRuntimeSession, script: Script) {
         attackRoll: (hole): BattleFill =>
           attackRollFill(hole, rolls.shift() ?? HIT),
         rolledDice: (hole): BattleFill =>
-          damageRollFillWithGroups(hole, [
-            [
-              "spellDamageReduction" in hole
-                ? RESISTANCE_DIE
-                : "sourceDamageRollPenalty" in hole
-                  ? RAY_DIE
-                  : WEAPON_DIE,
-            ],
+          damageRollFillWithGroups(hole, [facesOf(hole)]),
+        savingThrowOutcome: (hole): BattleFill =>
+          savingThrowOutcomeFill(hole, [
+            { targetId: fighterId, succeeded: false, withoutRoll: true },
           ]),
         unitFeatureDecision: (hole): BattleFill =>
           unitFeatureDecisionFill(
@@ -372,6 +450,40 @@ export function followUpTable(
     /** Nobody takes the Reaction. */
     declines: () =>
       decide((_, responderId) => ({ kind: "decline", responderId })),
+    /** The one creature that can react does, whatever its Reaction is. */
+    takes: () =>
+      decide(([choice], responderId) => {
+        if (choice?.kind === "reactionModifier") {
+          const { procedureRef, kind: modifierKind } = choice.modifier;
+          return {
+            kind: "resolve",
+            responderId,
+            choice: {
+              kind: "reactionRollOrDamageReduction",
+              procedureRef,
+              modifierKind,
+              fills: [],
+            },
+          };
+        }
+        if (choice?.kind !== "nestedProcedure")
+          throw new Error("Expected a Reaction.");
+        const { subject: taken } = choice;
+        if (
+          taken.command !== "castTriggeredReactionSpell" &&
+          taken.command !== "releaseReadiedSpell"
+        )
+          throw new Error(`Unexpected Reaction ${taken.command}.`);
+        return {
+          kind: "resolve",
+          responderId,
+          choice: {
+            kind: taken.command,
+            procedureRef: taken.procedureRef,
+            fills: [],
+          },
+        };
+      }),
     /** The Fighter takes the Opportunity Attack. */
     takesOpportunityAttack: () =>
       decide((choices, responderId) => {

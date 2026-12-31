@@ -119,7 +119,6 @@ import {
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
 import {
-  FOLLOW_UP_ATTACK_PROCEDURES,
   NO_REACTION_WINDOWS,
   resolveTriggeredUseBodiesAfterAttackDamage,
   resolveTriggeredUsesAfterAttackDamage,
@@ -159,7 +158,6 @@ import {
   damageAmountByTypeEntriesToMap,
   damageAmountByTypeMapEntries,
   fixedAttackDamageByTypeEntries,
-  isSourceDamageRollPenaltyRollFill,
   ongoingFeatureDamageModifier,
   prospectiveAttackDamageTypes,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -236,17 +234,21 @@ import {
   attackDamageReductionRedirectDamageTypeValue,
   attackFillSet,
   attackTriggeredUseFills,
-  isFollowUpAttackDecisionFill,
   selectedAttackFillSet,
 } from "./attack-fill-set.ts";
 import {
+  answersAfterFirstAttackDamage,
+  answersForFollowUpAttack,
+  diceInFollowUpAttack,
+  firstAttackConcentrationSaves,
+  firstAttackPenaltyDice,
+} from "./attack-hit-answers.ts";
+import {
   WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
-  WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_INSTANCE,
   HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
-  HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_INSTANCE,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
@@ -2761,8 +2763,9 @@ function resolveSelectedAttackBeforeDamage<
         ]);
       }
     }
-    const primaryConcentrationSavingThrows =
-      primaryAttackConcentrationSavingThrows(input.fills);
+    const primaryConcentrationSavingThrows = firstAttackConcentrationSaves(
+      input.fills,
+    );
     const concentrationSave = concentrationSavingThrowHole(
       sapRedirectState,
       spellReduction.target,
@@ -2804,7 +2807,7 @@ function resolveSelectedAttackBeforeDamage<
               damageDisposition: primaryAttackDamageDisposition(fillSet),
               attackDamageRiders: [],
               attack,
-              fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+              fills: answersAfterFirstAttackDamage(input.fills),
               ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
               hitAfterDamage: attackHitAfterDamage({
                 afterDamage: hitUses.afterDamage,
@@ -3304,8 +3307,9 @@ function resolveSelectedAttackBeforeDamage<
         ]);
       }
     }
-    const primaryConcentrationSavingThrows =
-      primaryAttackConcentrationSavingThrows(input.fills);
+    const primaryConcentrationSavingThrows = firstAttackConcentrationSaves(
+      input.fills,
+    );
     const attackDamageReactionWindow = maybeOpenSightReactionWindow(
       sapRedirectState,
       {
@@ -3325,7 +3329,7 @@ function resolveSelectedAttackBeforeDamage<
             damageDisposition: primaryAttackDamageDisposition(fillSet),
             attackDamageRiders: hitDamageRiders,
             attack,
-            fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+            fills: answersAfterFirstAttackDamage(input.fills),
             ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
             hitAfterDamage: attackHitAfterDamage({
               afterDamage: hitUses.afterDamage,
@@ -3407,7 +3411,7 @@ function resolveSelectedAttackBeforeDamage<
               damageDisposition: primaryAttackDamageDisposition(fillSet),
               attackDamageRiders: hitDamageRiders,
               attack,
-              fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+              fills: answersAfterFirstAttackDamage(input.fills),
               ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
               hitAfterDamage: attackHitAfterDamage({
                 afterDamage: hitUses.afterDamage,
@@ -3603,7 +3607,7 @@ function resolveSelectedAttackBeforeDamage<
     subject: input.subject,
     firstTargetId: target.combatantId,
     attack,
-    fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+    fills: answersAfterFirstAttackDamage(input.fills),
   };
   return withOpenHandTechniqueShovePushes(
     withPrimaryAttackFollowUpFrameAfterHandledWindow(
@@ -3731,7 +3735,7 @@ function resolvePrimaryAttackAfterDamage(input: {
     targetSpatialFacts: input.fillSet.targetSpatialFacts,
     hitEffectSpellUses: input.hitEffectSpellUses,
   });
-  const followUpFills = attackFollowUpFillsAfterPrimaryDamage(input.fills);
+  const followUpFills = answersAfterFirstAttackDamage(input.fills);
   const afterDamageSequence = {
     state,
     subject: input.subject,
@@ -4445,54 +4449,13 @@ function resolveFollowUpAttackTurn(
   },
 ): FollowUpAttackOutcome {
   const { procedure, then, ...attack } = input;
-  const made = {
-    ...attack,
-    handledInterruptTrigger: undefined,
-    hitUsesAfterDamage: then,
-  };
   return makeFollowUpAttack(
     {
-      ...made,
-      fills: fillsWithoutOtherFollowUpAttackPenaltyRolls(
-        input.fills,
-        procedure,
-      ),
+      ...attack,
+      handledInterruptTrigger: undefined,
+      hitUsesAfterDamage: then,
     },
     procedure,
-  );
-}
-
-/**
- * The fills without the source damage roll penalty rolls of every other
- * follow-up attack's damage roll: each follow-up attack takes only its own.
- */
-function fillsWithoutOtherFollowUpAttackPenaltyRolls(
-  fills: readonly BattleFill[],
-  procedure: FollowUpAttackProcedure,
-): readonly BattleFill[] {
-  return FOLLOW_UP_ATTACK_PROCEDURES.filter(
-    (other) => other !== procedure,
-  ).reduce(
-    (kept, other) =>
-      fillsWithoutDamageRollPenaltyRollsOf(
-        kept,
-        followUpAttackDamageHoleIdentity(other).holeId,
-      ),
-    fills,
-  );
-}
-
-/** The fills without the source damage roll penalty rolls of one damage roll. */
-function fillsWithoutDamageRollPenaltyRollsOf(
-  fills: readonly BattleFill[],
-  damageRollHoleId:
-    | typeof WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID
-    | typeof HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
-): readonly BattleFill[] {
-  return fills.filter(
-    (fill) =>
-      fill.kind !== "rolledDice" ||
-      !sourceDamageRollPenaltyRollFillMatchesDamageRoll(fill, damageRollHoleId),
   );
 }
 
@@ -4513,7 +4476,7 @@ function primaryAttackAfterDamageContinuation(input: {
     subject: input.subject,
     firstTargetId: input.firstTargetId,
     attack: input.attack,
-    fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+    fills: answersAfterFirstAttackDamage(input.fills),
     ...nonEmptyArrayProperty("shovePushesBeforeDamage", input.shovePushes),
     ...optionalProperty("hitUsesAfterDamage", input.hitUsesAfterDamage),
   });
@@ -4796,12 +4759,9 @@ function startHordeBreakerCleave(
       subject: work.subject,
       firstTargetId: damage.targetId,
       attack: damage.attack,
-      fills: fillsWithoutOtherFollowUpAttackPenaltyRolls(
-        work.fills.filter(
-          (fill) =>
-            fill.holeId !== HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID,
-        ),
-        "weaponMasteryCleave",
+      fills: work.fills.filter(
+        (fill) =>
+          fill.holeId !== HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID,
       ),
       handledInterruptTrigger: undefined,
       battleObserverSenses,
@@ -4919,7 +4879,7 @@ function resumeFromKeptFrame(
     { ...input.state, interruptStack: input.state.interruptStack.slice(0, -1) },
     battleKeptAnswersWithSubmitted(
       input.accepted,
-      attackFollowUpFillsAfterPrimaryDamage(input.fills),
+      answersAfterFirstAttackDamage(input.fills, input.accepted),
     ),
   );
   return result.tag === "invalid"
@@ -6311,7 +6271,7 @@ function makeFollowUpAttack(
   procedure: FollowUpAttackProcedure,
 ): FollowUpAttackOutcome {
   const fillSet = attackFillSet(
-    input.fills,
+    answersForFollowUpAttack(input.fills, procedure),
     battleAttackHostParticipantId(input.subject),
     input.state,
     // A Reaction attack's own roll says whether its target is an enemy, for
@@ -7723,7 +7683,7 @@ function followUpAttackDamageAfterReductionDie(
       attackDamageEventEntries(damageSource.event),
     ),
     spellDamageReductionRollsForTarget(
-      rolledDiceAfterFollowUpDecision(input.fills, stage.procedure),
+      diceInFollowUpAttack(input.fills, stage.procedure),
       target,
     ),
   );
@@ -7754,29 +7714,6 @@ function followUpAttackDamageAfterReductionDie(
       damageAmountByTypeMapEntries(reduction.damageByType),
     ),
   };
-}
-
-/**
- * The dice answered after this follow-up attack's decision. A die from before
- * it, such as the one a redirect of the first damage used, isn't this attack's.
- */
-function rolledDiceAfterFollowUpDecision(
-  fills: readonly BattleFill[],
-  procedure: FollowUpAttackProcedure,
-): readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[] {
-  const decisionHoleId =
-    procedure === "weaponMasteryCleave"
-      ? WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID
-      : HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID;
-  const decisionIndex = fills.findIndex(
-    (fill) =>
-      fill.kind === "unitFeatureDecision" && fill.holeId === decisionHoleId,
-  );
-  return decisionIndex === -1
-    ? []
-    : fills
-        .slice(decisionIndex + 1)
-        .filter((fill) => fill.kind === "rolledDice");
 }
 
 function followUpAttackDamageSourceWithEntries(
@@ -7999,63 +7936,13 @@ function primaryAttackDamageDisposition(
     : ({ kind: "ordinaryDamage" } as const);
 }
 
-export function attackFollowUpFillsAfterPrimaryDamage(
-  fills: readonly BattleFill[],
-): readonly BattleFill[] {
-  const primaryConcentrationSavingThrows =
-    primaryAttackConcentrationSavingThrows(fills);
-  const primarySourceDamageRollPenaltyRolls =
-    primaryAttackStagePenaltyRolls(fills);
-  return fills.filter(
-    (fill) =>
-      !isHeroicInspirationDamageFill(fill) &&
-      (fill.kind !== "concentrationSavingThrow" ||
-        !primaryConcentrationSavingThrows.includes(fill)) &&
-      (fill.kind !== "rolledDice" ||
-        !primarySourceDamageRollPenaltyRolls.includes(fill)),
-  );
-}
-
 /** The penalty dice of the attack's own damage, not of a redirect of it. */
 function primaryAttackSourceDamageRollPenaltyRolls(
   fills: readonly BattleFill[],
 ): readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[] {
-  const rolls = primaryAttackStagePenaltyRolls(fills);
+  const rolls = firstAttackPenaltyDice(fills);
   const redirected = redirectSourceDamageRollPenaltyRolls(rolls);
   return rolls.filter((roll) => !redirected.includes(roll));
-}
-
-/** The penalty dice of the attack's damage and of a redirect of it. */
-function primaryAttackStagePenaltyRolls(
-  fills: readonly BattleFill[],
-): readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[] {
-  return primaryAttackFills(fills).filter(
-    (fill): fill is Extract<BattleFill, { readonly kind: "rolledDice" }> =>
-      fill.kind === "rolledDice" && isSourceDamageRollPenaltyRollFill(fill),
-  );
-}
-
-function primaryAttackConcentrationSavingThrows(
-  fills: readonly BattleFill[],
-): readonly Extract<
-  BattleFill,
-  { readonly kind: "concentrationSavingThrow" }
->[] {
-  return primaryAttackFills(fills).filter(
-    (
-      fill,
-    ): fill is Extract<
-      BattleFill,
-      { readonly kind: "concentrationSavingThrow" }
-    > => fill.kind === "concentrationSavingThrow",
-  );
-}
-
-export function primaryAttackFills(
-  fills: readonly BattleFill[],
-): readonly BattleFill[] {
-  const followUpStart = fills.findIndex(isFollowUpAttackDecisionFill);
-  return followUpStart === -1 ? fills : fills.slice(0, followUpStart);
 }
 
 /**

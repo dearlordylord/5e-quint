@@ -996,6 +996,9 @@
 - Breaking: Cleave's and Horde Breaker's hits ask for the Resistance die of the
   second creature, and a decision to use either that an SDK host sends before the
   first attack has all its dice is refused at once; it could block the battle.
+- Fixed: a creature under Ray of Enfeeblement can go on with Cleave or Horde
+  Breaker after a Reaction, and use both on one hit. The battle asked for the 1d8 of
+  the second or third hit again after every right roll.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target
