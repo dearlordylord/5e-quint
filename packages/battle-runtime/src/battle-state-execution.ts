@@ -475,7 +475,12 @@ import type {
 } from "./companion-state.ts";
 import type { BattleReducerRouteEvents } from "./battle-reducer/reducer-route-protocol.ts";
 import type { ZeroHpLifecycle } from "./zero-hp-lifecycle.ts";
-import type { BattleActiveEffectSource } from "./active-effect/source.ts";
+import type {
+  BattleActiveEffectName,
+  BattleActiveEffectSource,
+  EffectNamedByItself,
+  NoEffectSource,
+} from "./active-effect/source.ts";
 import type {
   BattleActiveEffect,
   BattleActiveEffectExpiration,
@@ -6109,9 +6114,7 @@ export type SpellWeaponDamageRider = Extract<
   BattleActiveEffect,
   { readonly kind: "spellWeaponDamageRider" }
 >;
-export type SpellAttackDamageComponent = {
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly sourceCombatantId: CombatantId;
+type SpellAttackDamageSource = BattleActiveEffectSource & {
   /**
    * The turn the spell was cast on, when this is the spell's own damage (a
    * smite's, Divine Favor's), so a modifier on "one damage roll of that
@@ -6119,6 +6122,8 @@ export type SpellAttackDamageComponent = {
    * damage instead (Enlarge/Reduce's 1d4).
    */
   readonly castOn: BattleTurnAnchor | null;
+};
+type SpellAttackDamageFacts = {
   readonly damage: {
     readonly expr: DiceExpr;
     readonly damageType: DamageType;
@@ -6126,6 +6131,12 @@ export type SpellAttackDamageComponent = {
   readonly operation?: "add" | "subtract";
   readonly minimumDamageTotal?: 1;
 };
+export type SpellAttackDamageComponent = SpellAttackDamageFacts &
+  (
+    | SpellAttackDamageSource
+    // A Potion of Growth's 1d4: no casting, and its giver may be gone.
+    | (EffectNamedByItself & { readonly castOn: null })
+  );
 /** The spell procedures whose damage joins the hit's damage roll. */
 export const ATTACK_SPELL_DAMAGE_ADDITION_SOURCE_PROCEDURES = [
   "afterHitDamage",
@@ -6133,10 +6144,11 @@ export const ATTACK_SPELL_DAMAGE_ADDITION_SOURCE_PROCEDURES = [
   "afterHitDamageAndIllumination",
   "spellHostedWeaponAttack",
 ] as const;
-export type AttackSpellDamageAddition = SpellAttackDamageComponent & {
-  readonly kind: "attackSpellDamageAddition";
-  readonly sourceProcedure: (typeof ATTACK_SPELL_DAMAGE_ADDITION_SOURCE_PROCEDURES)[number];
-};
+export type AttackSpellDamageAddition = SpellAttackDamageFacts &
+  SpellAttackDamageSource & {
+    readonly kind: "attackSpellDamageAddition";
+    readonly sourceProcedure: (typeof ATTACK_SPELL_DAMAGE_ADDITION_SOURCE_PROCEDURES)[number];
+  };
 export type {
   MarkedDamageRiderAbilityCheckBehavior,
   MarkedDamageRiderFindingAdvantage,
@@ -8911,11 +8923,6 @@ export type BattleDuplicateHitInterceptionRollHole = Extract<
     readonly successAtLeast: 3;
   };
 };
-/** A question about an effect that outlives its source names no source. */
-type NoEffectSource = {
-  readonly sourceProcedureRef?: never;
-  readonly sourceCombatantId?: never;
-};
 /** What sets off damage at the start of a turn, and who caused it. */
 export type SpellTurnStartDamageOrigin =
   | (BattleActiveEffectSource & {
@@ -9607,10 +9614,7 @@ export type BattleConditionEndTurnSavingThrowOutcomeHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "savingThrowOutcome";
   readonly label: string;
-  readonly conditionEndTurnSave: (
-    | BattleActiveEffectSource
-    | (NoEffectSource & { readonly effectRef: BattleEffectExecutionRef })
-  ) & {
+  readonly conditionEndTurnSave: BattleActiveEffectName & {
     readonly targetId: CombatantId;
     readonly conditions: ReadonlyNonEmptyArray<Condition>;
     readonly save: SpellConditionRepeatSave;
@@ -10183,7 +10187,7 @@ export type BattleSavingThrowRollModeProjection = {
  * The table rolls any dice and includes them in the total it supplies.
  */
 export type BattleD20RollModifierTerm =
-  | (BattleActiveEffectSource & {
+  | (BattleActiveEffectName & {
       readonly source: "rollModifierEffect";
       readonly delta: BattleD20RollModifierDelta;
     })
@@ -10224,7 +10228,7 @@ export type BattleD20RollModifierEmanationAuraTerm = {
   };
 };
 
-/** A term from a roll modifier effect, which names the effect's procedure. */
+/** A term from a roll modifier effect, which names the effect. */
 export type BattleD20RollModifierEffectTerm = Extract<
   BattleD20RollModifierTerm,
   { readonly source: "rollModifierEffect" }
@@ -10233,7 +10237,7 @@ export type BattleD20RollModifierEffectTerm = Extract<
  * The dice the roller rolled for one roll modifier term whose outcome the
  * engine judges (a Death Saving Throw): the term's effect and each face.
  */
-export type BattleD20RollModifierDiceRoll = BattleActiveEffectSource & {
+export type BattleD20RollModifierDiceRoll = BattleActiveEffectName & {
   readonly results: ReadonlyNonEmptyArray<DieRollResult>;
 };
 /**

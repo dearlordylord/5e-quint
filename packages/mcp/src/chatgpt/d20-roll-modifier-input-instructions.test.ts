@@ -7,6 +7,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { BattleHole } from "@dnd/battle-runtime";
 import {
+  battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
   fighterId,
   goblinId,
@@ -138,6 +139,30 @@ describe("roll modifier input guidance", () => {
             results: [3],
           },
         ],
+      }).valid,
+    ).toBe(true);
+  });
+
+  // A Potion of Heroism's Bless goes on after its giver has left (A123).
+  it("asks for the dice of an effect that outlives its source by its effectRef", () => {
+    const effectRef = battleEffectExecutionRefForTest("heroism-guidance");
+    const hole: BattleHole = {
+      ...fighterDeathSavingThrowHole(),
+      d20RollModifiers: [
+        { source: "rollModifierEffect", effectRef, delta: blessTerm.delta },
+      ],
+    };
+    const guidance = guidanceFor(hole);
+    expect(guidance.instructions.join(" ")).toContain("or its effectRef");
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "death save fill"),
+    );
+    expect(
+      validate({
+        kind: "deathSavingThrow",
+        holeId: hole.holeId,
+        value: 8,
+        d20RollModifierDice: [{ effectRef, results: [3] }],
       }).valid,
     ).toBe(true);
   });

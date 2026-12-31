@@ -25,6 +25,11 @@
   whoever administered it leaves the battle. It used to end at once, for every
   potion with a lasting effect and for the Potion of Poison's condition. These
   effects have `outlivesSource: true` (ASSUMPTIONS A123, A183).
+- Breaking: a question about an effect with `outlivesSource: true` names it by
+  `effectRef`, without `sourceCombatantId` and `sourceProcedureRef`. That holds for
+  a Potion of Heroism's d4 in `d20RollModifiers` and `targetBonuses`, and for the
+  d4 of a Potion of Growth or Diminution in `spellWeaponDamageRiders`. The
+  `d20RollModifierDice` of a Death Saving Throw then take the `effectRef` too.
 - Fixed: when the creature whose turn it is leaves, the creature that acts next
   has the action that Haste or a Potion of Speed adds to its turn.
 - An effect that nothing in the battle names any more, such as a potion's whose
@@ -932,11 +937,11 @@
   who is behind it, and the gases and flyers it stops.
 - An effect that by its own rule doesn't depend on the creature that caused it
   stays when that creature leaves the battle: an infernal wound, Burning, the
-  Wand of Paralysis's condition, and what a potion gives. Such an effect has
-  `outlivesSource: true`. The questions about it name no source:
-  `woundHitPointLoss`, a `spellTurnStartDamage` whose `trigger` is `burning`,
-  and the wand's `conditionEndTurnSave`, which has the `effectRef` instead.
-  Every other effect still ends with its source.
+  Wand of Paralysis's condition, a Phantom Steed's spell, and what a potion gives.
+  Such an effect has `outlivesSource: true`. The questions about it name no
+  source: `woundHitPointLoss`, a `spellTurnStartDamage` whose `trigger` is
+  `burning`, and the wand's `conditionEndTurnSave`, which has the `effectRef`
+  instead. Every other effect still ends with its source.
 - Fixed: a push, a pull or a straight move that the attack can't make is refused
   with the target, where it can be corrected. A wrong distance used to be
   accepted there and then refused every roll that hit, and a straight move

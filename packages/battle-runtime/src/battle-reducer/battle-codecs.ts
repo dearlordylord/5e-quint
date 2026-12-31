@@ -1828,6 +1828,12 @@ const BattleSavingThrowRollModeProjectionSchema = Schema.Struct({
   rollMode: Schema.Literals(ATTACK_ROLL_MODES),
 });
 
+// One that outlives its source, such as a Potion of Heroism's, names no source.
+const BattleD20RollModifierLastingEffectTermFields = {
+  source: Schema.Literal("rollModifierEffect"),
+  effectRef: BattleEffectExecutionRef,
+  delta: BattleD20RollModifierDeltaSchema,
+};
 const BattleD20RollModifierEffectTermFields = {
   source: Schema.Literal("rollModifierEffect"),
   sourceCombatantId: CombatantId,
@@ -1866,6 +1872,7 @@ const BattleD20RollModifierWornItemTermFields = {
 };
 const BattleD20RollModifierTermSchema = Schema.Union([
   Schema.Struct(BattleD20RollModifierEffectTermFields),
+  Schema.Struct(BattleD20RollModifierLastingEffectTermFields),
   Schema.Struct(BattleD20RollModifierExhaustionTermFields),
   Schema.Struct(BattleD20RollModifierEmanationAuraTermFields),
   Schema.Struct(BattleD20RollModifierWornItemTermFields),
@@ -1893,6 +1900,11 @@ const BattleSavingThrowBonusProjectionSchema = Schema.Union([
     kind: Schema.Literal("rollModifier"),
     targetId: CombatantId,
     ...BattleD20RollModifierEffectTermFields,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("rollModifier"),
+    targetId: CombatantId,
+    ...BattleD20RollModifierLastingEffectTermFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("rollModifier"),
@@ -2706,16 +2718,19 @@ const SpellDamageRerollHoleOptionsFields = (() => {
  * (Divine Favor's), one a spell cast at the hit adds (a smite's), or a change
  * to the attack's own damage (Enlarge/Reduce's).
  */
-const SpellAttackDamageComponentFields = {
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  sourceCombatantId: CombatantId,
-  castOn: Schema.NullOr(BattleTurnAnchorSchema),
+const SpellAttackDamageFields = {
   damage: Schema.Struct({
     expr: DiceExprSchema,
     damageType: DamageTypeSchema,
   }),
   operation: Schema.optionalKey(Schema.Literals(["add", "subtract"])),
   minimumDamageTotal: Schema.optionalKey(Schema.Literal(1)),
+};
+const SpellAttackDamageComponentFields = {
+  ...SpellAttackDamageFields,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  sourceCombatantId: CombatantId,
+  castOn: Schema.NullOr(BattleTurnAnchorSchema),
 };
 const SpellAttackDamageComponentSchema = Schema.Union([
   SpellWeaponDamageRiderSchema,
@@ -2730,6 +2745,12 @@ const SpellAttackDamageComponentSchema = Schema.Union([
   // the members above refuse fails rather than decoding as this.
   Schema.Struct({
     ...SpellAttackDamageComponentFields,
+    kind: Schema.optionalKey(Schema.Never),
+  }),
+  Schema.Struct({
+    ...SpellAttackDamageFields,
+    effectRef: BattleEffectExecutionRef,
+    castOn: Schema.Null,
     kind: Schema.optionalKey(Schema.Never),
   }),
 ]);
@@ -7923,11 +7944,17 @@ const battleFillUnionSchema = () =>
       value: D20Roll,
       d20RollModifierDice: Schema.optionalKey(
         Schema.NonEmptyArray(
-          Schema.Struct({
-            sourceCombatantId: CombatantId,
-            sourceProcedureRef: BattleProcedureExecutionRef,
-            results: Schema.NonEmptyArray(BattleDieRollResultSchema),
-          }),
+          Schema.Union([
+            Schema.Struct({
+              sourceCombatantId: CombatantId,
+              sourceProcedureRef: BattleProcedureExecutionRef,
+              results: Schema.NonEmptyArray(BattleDieRollResultSchema),
+            }),
+            Schema.Struct({
+              effectRef: BattleEffectExecutionRef,
+              results: Schema.NonEmptyArray(BattleDieRollResultSchema),
+            }),
+          ]),
         ),
       ),
       d20TestRerolls: Schema.optionalKey(
@@ -10324,8 +10351,8 @@ function savingThrowBonusReferences(
   );
 }
 
-// An effect's or an aura's term names the procedure its creature owns; an
-// Exhaustion or worn item term names none.
+// An effect's or an aura's term names the procedure its creature owns, or the
+// effect if it outlives its source; an Exhaustion or worn item term names none.
 function d20RollModifierTermReferences(
   terms:
     | readonly (
@@ -10333,6 +10360,10 @@ function d20RollModifierTermReferences(
             readonly source: "rollModifierEffect" | "emanationAura";
             readonly sourceProcedureRef: BattleProcedureExecutionRef;
             readonly sourceCombatantId: CombatantId;
+          }
+        | {
+            readonly source: "rollModifierEffect";
+            readonly effectRef: BattleEffectExecutionRef;
           }
         | { readonly source: "exhaustion" | "wornItem" }
       )[]
@@ -10346,7 +10377,19 @@ function d20RollModifierTermReferences(
             term.sourceCombatantId,
           ),
         ]
-      : [],
+      : "effectRef" in term
+        ? [
+            serializedEffectOccurrenceReference(
+              term.effectRef,
+              {
+                kind: "activeEffect",
+                activeEffectKinds: ["d20RollModifier"],
+                location: { kind: "identityOnly" },
+              },
+              undefined,
+            ),
+          ]
+        : [],
   );
 }
 
@@ -10937,9 +10980,16 @@ function serializedBattleHoleExecutionReferences(
           owned(rider.procedureRef, rider.attackerId),
         ),
         ...(hole.spellWeaponDamageRiders ?? []).flatMap((rider) =>
-          "effectRef" in rider
-            ? spellDamageRiderReferences([rider], "spellWeaponDamageRider")
-            : [owned(rider.sourceProcedureRef, rider.sourceCombatantId)],
+          !("sourceProcedureRef" in rider)
+            ? [
+                boundOccurrence(
+                  rider.effectRef,
+                  activeEffect("spellCreatureSizeChange"),
+                ),
+              ]
+            : "effectRef" in rider
+              ? spellDamageRiderReferences([rider], "spellWeaponDamageRider")
+              : [owned(rider.sourceProcedureRef, rider.sourceCombatantId)],
         ),
         ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
         ...(hole.weaponDamageDiceRollChoiceProcedureRefs ?? []).map((ref) =>

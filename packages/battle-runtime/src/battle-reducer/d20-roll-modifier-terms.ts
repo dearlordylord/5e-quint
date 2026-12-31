@@ -26,6 +26,10 @@ import type {
   BattleD20RollModifierEffectTerm,
   BattleD20RollModifierTerm,
 } from "../battle-state-execution.ts";
+import {
+  activeEffectName,
+  sameActiveEffectName,
+} from "../active-effect/source.ts";
 import type { BattleD20RollModifierKind } from "./domain-constants.ts";
 import {
   nonEmptyArrayProperty,
@@ -125,8 +129,7 @@ export function d20RollModifierEffectTerms(
     .filter((effect) => reachesRoll(effect, roll))
     .map((effect) => ({
       source: "rollModifierEffect",
-      sourceCombatantId: effect.sourceCombatantId,
-      sourceProcedureRef: effect.sourceProcedureRef,
+      ...activeEffectName(effect),
       delta: effect.delta,
     }));
 }
@@ -214,9 +217,7 @@ function sameTermSource(
   roll: BattleD20RollModifierDiceRoll,
 ): boolean {
   return (
-    term.source === "rollModifierEffect" &&
-    term.sourceCombatantId === roll.sourceCombatantId &&
-    term.sourceProcedureRef === roll.sourceProcedureRef
+    term.source === "rollModifierEffect" && sameActiveEffectName(term, roll)
   );
 }
 

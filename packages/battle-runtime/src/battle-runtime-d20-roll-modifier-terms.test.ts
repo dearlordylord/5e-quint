@@ -339,7 +339,12 @@ describe("D20 Test roll modifier terms", () => {
         ? {
             ...hole,
             d20RollModifiers: [
-              { ...hole.d20RollModifiers[0], sourceCombatantId: spellTargetId },
+              {
+                source: "rollModifierEffect",
+                sourceCombatantId: spellTargetId,
+                sourceProcedureRef: blessRef,
+                delta: bless.delta,
+              },
             ] as const,
           }
         : hole,

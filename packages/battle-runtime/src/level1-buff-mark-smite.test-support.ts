@@ -1870,13 +1870,15 @@ export function spellWeaponDamageRider(
   hole: BattleDamageRollHole,
   spellId: SpellWeaponDamageRiderSourceSpellId,
 ): NonNullable<BattleDamageRollHole["spellWeaponDamageRiders"]>[number] {
-  const rider = hole.spellWeaponDamageRiders?.find((candidate) =>
-    characterSpellProcedureRefMatchesSpellForTest(
-      session,
-      candidate.sourceCombatantId,
-      candidate.sourceProcedureRef,
-      spellId,
-    ),
+  const rider = hole.spellWeaponDamageRiders?.find(
+    (candidate) =>
+      candidate.sourceProcedureRef !== undefined &&
+      characterSpellProcedureRefMatchesSpellForTest(
+        session,
+        candidate.sourceCombatantId,
+        candidate.sourceProcedureRef,
+        spellId,
+      ),
   );
   if (rider === undefined) {
     throw new Error(`Expected ${spellId} spell weapon damage rider.`);

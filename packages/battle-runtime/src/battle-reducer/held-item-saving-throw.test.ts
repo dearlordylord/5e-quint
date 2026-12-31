@@ -8,7 +8,10 @@
 // on itself on a success." "If you expend the wand's last charge, roll 1d20. On
 // a 1, the wand crumbles into ashes and is destroyed."
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { ELAPSED_TIME_TICKS_PER_MINUTE } from "@dnd/shared-algebras/elapsed-time-algebra";
+import {
+  ELAPSED_TIME_TICKS_PER_MINUTE,
+  elapsedTimeTicks,
+} from "@dnd/shared-algebras/elapsed-time-algebra";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { DieRollResult, Hp, movementFeet } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -29,6 +32,7 @@ import {
   damageRollFillWithGroups,
   initiativeScore,
   rageResource,
+  removeBattleCombatantsRight,
   requireCharacterUnitProcedureRefForTest,
   requireNeedsHoles,
   resolveBattleSubject,
@@ -61,6 +65,7 @@ import {
 } from "../stat-block-attack-rider.test-support.ts";
 import { heldItemActivationOutcome } from "../held-item-activation-outcome.ts";
 import type { BattleRuntimeSession, CombatantId } from "../index.ts";
+import { SpellCombiningKeySchema } from "../procedure-execution/spell-combining-key.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { removeBattleRuntimeCombatants } from "./api-lifecycle.ts";
@@ -372,6 +377,63 @@ describe("a Wand of Paralysis", () => {
       return true;
     });
     expect(isParalyzed(freed, id)).toBe(false);
+  });
+
+  // spells.md, "Bless": "the target adds 1d4 to the attack roll or save". The
+  // holder gave the target a Potion of Heroism before it went (ASSUMPTIONS A123).
+  test("asks for the save of a creature whose Potion of Heroism outlasts its giver too", () => {
+    const session = wandSession();
+    const paralyzed = afterRay(session, false);
+    const heroic = battleStateWithAllocatedEffectForTest({
+      state: endTurn(session, paralyzed, holderId),
+      ownerId: targetId,
+      effect: {
+        kind: "d20RollModifier",
+        sourceCombatantId: holderId,
+        sourceProcedureRef: battleProcedureExecutionRefForTest("potion"),
+        spellCombiningKey: SpellCombiningKeySchema.make("bless"),
+        on: ["attack_roll", "saving_throw"],
+        delta: { dice: 1, dieSize: 4, sign: "+" },
+        skillFilter: { kind: "none" },
+        outlivesSource: true,
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
+      },
+    });
+    const state = removeBattleCombatantsRight({
+      state: heroic,
+      combatantIds: [holderId],
+    });
+    const pending = requireNeedsHoles(
+      resolveBattleSubject({
+        state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: targetId,
+          command: "endTurn",
+        },
+        fills: [],
+      }),
+    );
+    const effect = requireCombatant(state, targetId).activeEffects.find(
+      ({ kind }) => kind === "d20RollModifier",
+    );
+
+    expect(pendingHolesRoundTrip(pending)).toEqual(
+      battleResolutionHolesForTest(pending),
+    );
+    expect(battleResolutionHolesForTest(pending)).toEqual([
+      expect.objectContaining({
+        targetBonuses: [
+          {
+            kind: "rollModifier",
+            targetId,
+            source: "rollModifierEffect",
+            effectRef: effect?.effectRef,
+            delta: { dice: 1, dieSize: 4, sign: "+" },
+          },
+        ],
+      }),
+    ]);
   });
 
   // monsters-A-Z.md, "Rakshasa", Greater Magic Resistance: "The rakshasa

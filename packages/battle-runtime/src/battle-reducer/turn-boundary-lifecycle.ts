@@ -35,7 +35,7 @@ import {
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
 import { creatureWithOtherTemporaryHitPoints } from "../active-effect/assumed-form.ts";
-import { activeEffectOutlivesSource } from "../active-effect/source.ts";
+import { activeEffectName } from "../active-effect/source.ts";
 import {
   combatantAfterTransportsLastedFullDuration,
   combatantBackFromEtherealPlane,
@@ -2910,12 +2910,7 @@ function conditionEndTurnSavingThrowOutcomeHole(
     }),
     conditionEndTurnSave: {
       targetId,
-      ...(activeEffectOutlivesSource(effect)
-        ? { effectRef: effect.effectRef }
-        : {
-            sourceProcedureRef: effect.sourceProcedureRef,
-            sourceCombatantId: effect.sourceCombatantId,
-          }),
+      ...activeEffectName(effect),
       conditions: effect.conditions,
       save: effect.end.save,
       ...optionalProperty(

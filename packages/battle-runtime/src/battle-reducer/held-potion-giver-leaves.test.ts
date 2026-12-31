@@ -14,7 +14,10 @@ import { battleDeparture } from "../battle-departure.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import type { BattleState } from "../battle-state-execution.ts";
-import { snapshotRoundTrip } from "../stat-block-attack-rider.test-support.ts";
+import {
+  offeredActsRoundTrip,
+  snapshotRoundTrip,
+} from "../stat-block-attack-rider.test-support.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import {
   heldPotion,
@@ -100,6 +103,7 @@ describe("a potion whose giver leaves the battle", () => {
     expect(before).not.toEqual([]);
     expect(effectsOn(left, battle)).toEqual(before);
     expect(snapshotRoundTrip(left)).toEqual(snapshotBattle(left));
+    expect(offeredActsRoundTrip(left)).not.toEqual([]);
 
     const [effect] = before;
     if (effect?.expiresAt.kind !== "duration")
