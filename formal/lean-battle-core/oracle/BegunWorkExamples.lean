@@ -297,6 +297,70 @@ theorem later_trigger_reached (e two : Bool) :
       rfl
     _ = .ok (laterTrigger e two) := ht
 
+/-! Wave 21 keeps the historical defect witnesses above and adds bounded
+controls. An empty cast has no per-target damage work. An intact area can
+finish a later save; the ended one-target area accepts no invented save. -/
+
+def castEmpty : Input := .command (.use Moonbeam.castEmpty.id [] {})
+def emptyCast (e : Bool) := advance (rules e) initial castEmpty
+def passedSave : Input := .d20 ⟨20, by decide, by decide⟩
+def laterSaved (two : Bool) :=
+  advance (rules false) (laterTrigger false two) passedSave
+def laterDamaged (two : Bool) :=
+  advance (rules false) (laterSaved two) sharedDamage
+
+theorem empty_cast_accepted (e : Bool) :
+    step (rules e) initial castEmpty = .ok (emptyCast e) := by
+  cases e <;> rfl
+
+theorem empty_cast_only_sets_up (e : Bool) :
+    beamPresent (emptyCast e) = true ∧ (emptyCast e).stack = [] ∧
+      question (rules e) (emptyCast e) = none ∧
+      (source (emptyCast e)).budget.actions = 0 ∧
+      (source (emptyCast e)).uses .spellSlot2 = 1 ∧
+      (source (emptyCast e)).marks = [.slot] ∧
+      (first (emptyCast e)).hp = 40 ∧ (second (emptyCast e)).hp = 40 ∧
+      (first (emptyCast e)).marks = [] ∧ (second (emptyCast e)).marks = [] := by
+  cases e <;>
+    exact ⟨by decide, by decide, by decide, by decide, by decide,
+      by decide, by decide, by decide, by decide, by decide⟩
+
+theorem intact_later_successful_save_accepted (two : Bool) :
+    step (rules false) (laterTrigger false two) passedSave = .ok (laterSaved two) ∧
+      question (rules false) (laterSaved two) = some (.dice [{ count := 2, sides := 10 }]) := by
+  cases two <;> exact ⟨by rfl, by decide⟩
+
+theorem intact_later_damage_accepted (two : Bool) :
+    step (rules false) (laterSaved two) sharedDamage = .ok (laterDamaged two) ∧
+      (first (laterDamaged two)).hp = 22 ∧
+      beamPresent (laterDamaged two) = true ∧
+      (laterDamaged two).stack = [] ∧ (laterDamaged two).actorId? = some 2 := by
+  cases two <;> exact ⟨by rfl, by decide, by decide, by decide, by decide⟩
+
+theorem intact_later_damage_reached (two : Bool) :
+    run (rules false) initial
+      (throughCast two ++ [endTurnInput, endInsideBeam, passedSave, sharedDamage]) =
+      .ok (laterDamaged two) := by
+  have ht : run (rules false) (laterTrigger false two) [passedSave, sharedDamage] =
+      .ok (laterDamaged two) :=
+    run_cons_ok.mpr ⟨laterSaved two, (intact_later_successful_save_accepted two).1,
+      run_cons_ok.mpr ⟨laterDamaged two, (intact_later_damage_accepted two).1,
+        run_nil (rules false) (laterDamaged two)⟩⟩
+  calc
+    run (rules false) initial
+        (throughCast two ++ [endTurnInput, endInsideBeam, passedSave, sharedDamage]) =
+        run (rules false) (laterTrigger false two) [passedSave, sharedDamage] := by
+      rw [show throughCast two ++ [endTurnInput, endInsideBeam, passedSave, sharedDamage] =
+        (throughCast two ++ [endTurnInput, endInsideBeam]) ++ [passedSave, sharedDamage] by
+          simp only [List.append_assoc, List.cons_append, List.nil_append]]
+      rw [run_append, later_trigger_reached]
+      rfl
+    _ = .ok (laterDamaged two) := ht
+
+theorem ended_one_target_rejects_fresh_save :
+    step (rules true) (laterTrigger true false) passedSave = .error .unexpectedInput := by
+  rfl
+
 #print axioms response_reached
 #print axioms paid_response_preserves_owed_damage
 #print axioms response_ends_zone_before_damage
@@ -313,5 +377,11 @@ theorem later_trigger_reached (e two : Bool) :
 #print axioms ended_zone_cannot_start_another_save
 #print axioms recreated_zone_starts_another_save
 #print axioms later_trigger_reached
+#print axioms empty_cast_accepted
+#print axioms empty_cast_only_sets_up
+#print axioms intact_later_successful_save_accepted
+#print axioms intact_later_damage_accepted
+#print axioms intact_later_damage_reached
+#print axioms ended_one_target_rejects_fresh_save
 
 end Dnd.BegunWorkExamples
