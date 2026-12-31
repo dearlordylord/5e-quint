@@ -1,3 +1,7 @@
+import {
+  attackDamageEventAfterPendingReductions,
+  attackDamageEventEntries,
+} from "./attack-damage-events.ts";
 import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
@@ -101,6 +105,8 @@ import {
   sourceDamageRollPenaltyRollForDamageRoll,
   damageByTypeWithCurseDamage,
   damageTakenByTarget,
+  damageAmountByTypeMapEntries,
+  damageAmountByTypeEntriesToMap,
   type DamageTaken,
 } from "./damage-helpers.ts";
 import {
@@ -1166,12 +1172,27 @@ export function resolveChainedSpellAttackDamageAct(
         step.damageRoll.holeId,
       ),
       spellDamageReductionRolls: targetDice,
-      afterPenalty: (penalized) =>
-        damageByTypeWithCurseDamage(
-          replayState,
-          penalized,
-          damageRollResolution.curseDamage,
-        ),
+      afterPenalty: (penalized) => {
+        const damageEvent = {
+          kind: "rolledDamage" as const,
+          damageRollByType: damageAmountByTypeMapEntries(
+            damageByTypeWithCurseDamage(
+              replayState,
+              penalized,
+              damageRollResolution.curseDamage,
+            ),
+          ),
+        };
+        const reduced = attackDamageEventAfterPendingReductions(
+          damageEvent,
+          (input.input.pendingAttackDamageReductions ?? []).filter(
+            ({ reactorId }) => reactorId === target.combatantId,
+          ),
+        );
+        return damageAmountByTypeEntriesToMap(
+          attackDamageEventEntries(reduced),
+        );
+      },
     });
     if (lowered.tag === "invalid")
       return invalidResult(input.input.state, "invalidFill", lowered.message);
