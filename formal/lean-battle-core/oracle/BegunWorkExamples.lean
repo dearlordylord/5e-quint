@@ -297,10 +297,6 @@ theorem later_trigger_reached (e two : Bool) :
       rfl
     _ = .ok (laterTrigger e two) := ht
 
-/-! Wave 21 keeps the historical defect witnesses above and adds bounded
-controls. An empty cast has no per-target damage work. An intact area can
-finish a later save; the ended one-target area accepts no invented save. -/
-
 def castEmpty : Input := .command (.use Moonbeam.castEmpty.id [] {})
 def emptyCast (e : Bool) := advance (rules e) initial castEmpty
 def passedSave : Input := .d20 ⟨20, by decide, by decide⟩
@@ -361,6 +357,11 @@ theorem ended_one_target_rejects_fresh_save :
     step (rules true) (laterTrigger true false) passedSave = .error .unexpectedInput := by
   rfl
 
+theorem both_initial_recipient_marks (e : Bool) :
+    (first (completed e true)).marks = [responseMark, .slot, Moonbeam.zone.mark] ∧
+      (second (completed e true)).marks = [Moonbeam.zone.mark] := by
+  cases e <;> exact ⟨by decide, by decide⟩
+
 #print axioms response_reached
 #print axioms paid_response_preserves_owed_damage
 #print axioms response_ends_zone_before_damage
@@ -383,5 +384,6 @@ theorem ended_one_target_rejects_fresh_save :
 #print axioms intact_later_damage_accepted
 #print axioms intact_later_damage_reached
 #print axioms ended_one_target_rejects_fresh_save
+#print axioms both_initial_recipient_marks
 
 end Dnd.BegunWorkExamples
