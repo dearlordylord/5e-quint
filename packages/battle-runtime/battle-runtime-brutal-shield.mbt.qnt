@@ -4,6 +4,26 @@
 // Level 9, longsword die=3, Brutal d10=3, STR=3, AC10, HP200.
 // An invalid Advantage roll cannot spend the attack or activate Reckless.
 module battleRuntimeBrutalShieldMbt {
+  import unitFeatureBrutalStrikeCore.* from "../shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core"
+  import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
+  import damageComponentAdjustments.* from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
+  import triggeredArmorDefense.* from "../shared-algebras/proofs/rule-core/triggered-armor-defense"
+
+  pure val selection = chooseBrutalStrikeRoll(startTurnBrutalStrikeState, {
+    recklessAttackUsed: true, onOwnTurn: true, strengthBasedAttack: true,
+    forgoesAdvantage: true, preForfeitRollMode: AdvantageD20TestRoll,
+  })
+  // The fixture supplies a legal face of 3; the rule owner supplies its dice.
+  pure val selectedHitDamage = match resolveBrutalStrike(NoHamstring,
+    ChosenBrutalStrikeHit({ damageType: SlashingDamage,
+      effectChoice: HamstringBlowChoice({ source: 1 }) })) {
+    | HamstringBlowResolved(hit) =>
+        if (3 <= hit.damage.dieSize) hit.damage.dice * 3 else 0
+    | _ => 0
+  }
+  pure def hitsAfterShield(total: int): bool =
+    total >= 10 + triggeredArmorDefenseArmorClassBonus
+
   type Battle = { phase: str, hp: int, slot: int, reaction: bool,
     brutal: str, rolled: bool, actionSpent: bool, rejected: int, total: int }
   var battle: Battle
@@ -13,14 +33,16 @@ module battleRuntimeBrutalShieldMbt {
     battle' = { ...battle, rejected: 1 } }
   action doRoll(total: int): bool = all {
     battle.phase == "roll", battle.rejected == 1, total.in(Set(14, 15)),
+    selection == BrutalStrikeRollChosen,
+    brutalStrikeRollModeAfterSelection(selection) == NormalD20TestRoll,
     battle' = { ...battle, phase: "shield", brutal: "pending", rolled: true, total: total } }
   action doShield = all { battle.phase == "shield",
-    battle' = { ...battle, phase: if (battle.total >= 10 + 5) "damage" else "done",
+    battle' = { ...battle, phase: if (hitsAfterShield(battle.total)) "damage" else "done",
       slot: 1, reaction: false,
-      brutal: if (battle.total >= 15) "pending" else "spent",
-      actionSpent: battle.total < 15 } }
+      brutal: if (hitsAfterShield(battle.total)) "pending" else "spent",
+      actionSpent: not(hitsAfterShield(battle.total)) } }
   action doDamage = all { battle.phase == "damage",
-    battle' = { ...battle, phase: "done", hp: 200 - (3 + 3 + 3),
+    battle' = { ...battle, phase: "done", hp: 200 - (3 + 3 + selectedHitDamage),
       brutal: "spent", actionSpent: true } }
   action doHitRoll = doRoll(15)
   action doMissRoll = doRoll(14)
