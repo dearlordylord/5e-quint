@@ -488,8 +488,7 @@ export const casts =
     `${label} ${summary}`.includes(spell);
 
 /** The turn of a creature that died or left in it is over: the next one's starts. */
-export const nextTurnStarts = (table: Table) =>
-  table.act(({ label }) => label === "Start Turn", []);
+export const startsTurn = (table: Table) => table.act(casts("Start Turn"), []);
 
 /** Whether the creature still has its Reaction. */
 export const reactionIsAvailable = (played: Played, id: string) =>

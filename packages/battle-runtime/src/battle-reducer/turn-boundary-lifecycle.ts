@@ -141,7 +141,6 @@ import type {
   ActiveOngoingFeatureOccurrence,
   BattleAbilityD20TestRollModeEndTurnSavingThrowOutcomeHole,
   BattleActiveEffect,
-  BattleActiveEffectExpiration,
   BattleAttackDamageDispositionHole,
   BattleCreatureState,
   BattleConcentrationSavingThrowHole,

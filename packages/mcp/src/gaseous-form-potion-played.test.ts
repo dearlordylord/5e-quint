@@ -32,7 +32,7 @@ import {
   Table,
   casts,
   hitPointsOf,
-  nextTurnStarts,
+  startsTurn,
   offeredCommands,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
@@ -491,7 +491,7 @@ describe.each(SURFACES)(
           expect(speedOf(quick, OGRE)).toBe(80);
           expect(await leaves(surface, table, CASTER)).toEqual([]);
           await table.reopen();
-          await nextTurnStarts(table);
+          await startsTurn(table);
 
           const clubs = () =>
             table.act(casts("Greatclub"), [
@@ -543,7 +543,7 @@ describe.each(SURFACES)(
           await table.reopen();
 
           expect(await labels(table)).toEqual(["Start Turn"]);
-          const started = await nextTurnStarts(table);
+          const started = await startsTurn(table);
           expect(reactionIsAvailable(started, CASTER)).toBe(true);
           await table.endTurn();
           expect(await endsBattle(table)).toMatchObject([

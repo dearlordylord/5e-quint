@@ -26,7 +26,7 @@ import {
   Table,
   casts,
   hitPointsOf,
-  nextTurnStarts,
+  startsTurn,
 } from "./damage-reaction-table.test-support.ts";
 import {
   WIZARD,
@@ -244,7 +244,7 @@ describe.each(SURFACES)(
           );
           const cast = await table.passes(offered, [rollsDamage]);
           expect(lostBetween(offered, cast, WIZARD)).toBe(6);
-          await nextTurnStarts(table);
+          await startsTurn(table);
           await table.goesOn();
         },
       );
@@ -274,7 +274,7 @@ describe.each(SURFACES)(
           expect(hitPointsOf(released, OGRE)).toBe(0);
           // 2d8 + 4 with the Greatclub.
           expect(lostBetween(offered, released, CASTER)).toBe(8);
-          await nextTurnStarts(table);
+          await startsTurn(table);
           await table.goesOn();
         },
       );

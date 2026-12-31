@@ -24,7 +24,7 @@ import {
   Table,
   casts,
   hitPointsOf,
-  nextTurnStarts,
+  startsTurn,
 } from "./damage-reaction-table.test-support.ts";
 import {
   CLERIC,
@@ -640,7 +640,7 @@ describe.each(SURFACES)(
             effects: [],
             leftProne: [on(FIGHTER)],
           });
-          await nextTurnStarts(table);
+          await startsTurn(table);
           await table.goesOn();
         },
       );
