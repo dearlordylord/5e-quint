@@ -25,20 +25,36 @@ export function spellAttackDamageAfterLoweringDice(
     ...stage,
     afterPenalty: (penalized) => {
       const complete = stage.afterPenalty?.(penalized) ?? penalized;
-      const reduced = attackDamageEventAfterPendingReductions(
-        {
-          kind: "rolledDamage",
-          damageRollByType: damageAmountByTypeMapEntries(complete),
-        },
-        stage.hit
-          ? (stage.pendingAttackDamageReductions ?? []).filter(
-              (pending) =>
-                pending.attackRollHoleId === stage.attackRollHoleId &&
-                pending.targetId === stage.target.combatantId,
-            )
-          : [],
-      );
-      return damageAmountByTypeEntriesToMap(attackDamageEventEntries(reduced));
+      return spellAttackDamageByTypeAfterPendingReductions({
+        ...stage,
+        spellDamageByType: complete,
+      });
     },
   });
+}
+
+export function spellAttackDamageByTypeAfterPendingReductions(
+  stage: Pick<
+    Parameters<typeof spellAttackDamageAfterLoweringDice>[0],
+    | "target"
+    | "spellDamageByType"
+    | "hit"
+    | "attackRollHoleId"
+    | "pendingAttackDamageReductions"
+  >,
+): Parameters<typeof spellDamageAfterLoweringDice>[0]["spellDamageByType"] {
+  const reduced = attackDamageEventAfterPendingReductions(
+    {
+      kind: "rolledDamage",
+      damageRollByType: damageAmountByTypeMapEntries(stage.spellDamageByType),
+    },
+    stage.hit
+      ? (stage.pendingAttackDamageReductions ?? []).filter(
+          (pending) =>
+            pending.attackRollHoleId === stage.attackRollHoleId &&
+            pending.targetId === stage.target.combatantId,
+        )
+      : [],
+  );
+  return damageAmountByTypeEntriesToMap(attackDamageEventEntries(reduced));
 }
