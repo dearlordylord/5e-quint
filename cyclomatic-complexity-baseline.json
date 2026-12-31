@@ -349,7 +349,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,
-      "module/binding:resolveSpellAttackSequenceCreaturePart": 54,
+      "module/binding:resolveSpellAttackSequenceCreaturePart": 50,
       "module/binding:resolveSpellAttackSequenceObjectPart": 18
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
