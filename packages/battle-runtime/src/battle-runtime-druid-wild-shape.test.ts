@@ -1537,6 +1537,7 @@ test("a Potion of Giant Strength raises a Wild Shape form's Strength", () => {
         score: abilityScore(score),
         sourceCombatantId: druidId,
         sourceProcedureRef: battleProcedureExecutionRefForTest("potion"),
+        outlivesSource: true,
         expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
       },
     });

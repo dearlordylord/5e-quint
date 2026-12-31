@@ -16,6 +16,7 @@ import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import {
   battleResolutionHolesForTest,
   discoverBattleActs,
+  removeBattleCombatantsRight,
   resolveBattleSubject,
   spellRecord,
   wizardSpellcasting,
@@ -295,6 +296,41 @@ describe("Haste's minute ends with the tenth round", () => {
       12: HASTED,
       13: HASTED,
     });
+  });
+});
+
+// spells.md, "Haste": "gains an additional action on each of its turns".
+describe("the creature whose turn it is leaves the battle", () => {
+  const actorLeaves = (state: BattleState) =>
+    removeBattleCombatantsRight({
+      state,
+      combatantIds: [currentActorId(state)],
+    });
+
+  test("the next creature's turn has the action of a Haste that goes on", () => {
+    const battle = battleOfTwo();
+    const cast = wizardCasts(battle, nextTurn(battle, battle.state), HASTE, [
+      battle.recipientId,
+    ]);
+    const left = actorLeaves(nextTurn(battle, cast));
+
+    expect(currentActorId(left)).toBe(battle.recipientId);
+    expect(spellActions(left)).toBe(1);
+  });
+
+  test("the next creature's turn has none of a Haste that its caster took along", () => {
+    const battle = battleOfTwo();
+    const cast = wizardCasts(battle, nextTurn(battle, battle.state), HASTE, [
+      battle.actorId,
+    ]);
+    const left = actorLeaves(cast);
+
+    expect(currentActorId(left)).toBe(battle.actorId);
+    expect(spellActions(left)).toBe(0);
+  });
+
+  test("the next creature without Haste has no additional action", () => {
+    expect(spellActions(actorLeaves(battleOfTwo().state))).toBe(0);
   });
 });
 

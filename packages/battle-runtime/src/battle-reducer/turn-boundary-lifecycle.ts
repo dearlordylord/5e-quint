@@ -346,7 +346,7 @@ import { battleStateAfterDodgeAction } from "./dodge-action.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import {
   battleStateWithoutSpellGrantedActionsEndedSince,
-  spellGrantedActionResourceTurnResources,
+  startingTurnResources,
 } from "./spell-granted-action-resource.ts";
 import {
   combatantsWithoutEndedAreaRestraints,
@@ -1776,8 +1776,8 @@ function prepareStartingTurn(state: BattleState): BattleState {
   const stateAfterCompelledHalt = applyCompelledHaltAtTurnStart({
     ...stateAfterStartTimings,
     combatants: combatantsAfterDamageReductionReset,
-    currentTurnResources: spellGrantedActionResourceTurnResources(
-      resetBattleTurnResources(state.currentTurnResources),
+    currentTurnResources: startingTurnResources(
+      state.currentTurnResources,
       combatantsAfterDamageReductionReset.get(actorId),
     ),
   });
