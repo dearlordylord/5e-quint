@@ -52,10 +52,12 @@ The [Quint casting slice](../../../../packages/battle-runtime/battle-runtime-moo
 
 ## Reproduce and interpret the checks
 
-Use the repository's pinned Lean toolchain. For a fresh checkout, build the prerequisite imports under the normal resource guard, from `formal/lean-battle-core`.
+Use the repository's pinned Lean toolchain. For a fresh checkout, build the prerequisite imports from the repository root under the normal resource guard.
 
 ```sh
-lake build +Dnd.Laws:olean +Dnd.Features.Basic:olean +Dnd.Features.Moonbeam:olean +Dnd.Features.Fireball:olean
+. scripts/resource-lock-owner.sh
+export DND_VERIFICATION_NEED_GIB=15
+with_resource_lock_owner scripts/with-resource-lock.sh broad bash -c 'cd formal/lean-battle-core && lake build +Dnd.Laws:olean +Dnd.Features.Basic:olean +Dnd.Features.Moonbeam:olean +Dnd.Features.Fireball:olean'
 ```
 
 The focused wrapper rebuilds the three native feature modules privately, then checks the retained law, historical and extended examples, structural law and unaffected control. From the repository root, with those prerequisites available:
@@ -68,7 +70,11 @@ with_resource_lock_owner scripts/with-resource-lock.sh broad bash formal/lean-ba
 
 A qualified read-only library can instead be supplied through `LEAN_PATH`. The wrapper puts its freshly built private modules first. It uses ordinary `lean -j1 -DwarningAsError=true` and removes private artifacts on exit. No Dnd source dependency changes. Unchanged prerequisite sources, artifacts and toolchain still require qualification. This is a focused build, not a full cold library rebuild.
 
-Final frozen-run status and raw receipt paths are recorded after independent review.
+The independent ordinary-kernel run passes at frozen source `4a6bda71132c01dfd3b4185027fbeeafdccc03a0`, exit 0. Its complete command and log are `/tmp/lean-program30/wave21/review/kernel2-command.sh` and `kernel2.log`. The wrapper rebuilds three native roots and checks four oracle modules. Those compilation counts describe the check, not game-rule coverage. Selected axiom prints contain only `propext`, `Classical.choice` and `Quot.sound`. The Fireball control is kernel-checked without a separate axiom-print run.
+
+The first independent wrapper run failed at the Basic import because its partial private `Dnd` directory hid the qualified package. It reached no oracle check. `kernel1.log` and `kernel1.exit` preserve that failure. The correction supplies the complete package through immutable artifact links and unlinks replacement module sidecars before compiling, so outputs cannot write through those links. This source change justified one retry. Imported sources, artifacts and toolchain qualify before and after; the entire supplied library tree also remains byte-identical. No Dnd source changes or shared-cache writes occurred.
+
+`/tmp/lean-program30/wave21/review/final-review.md` and `final-freeze.json` bind the independently checked source and evidence. Author proof-construction and draft parse diagnostics remain in `repair/` and `risk/`. They were corrected without weaker assertions or higher limits. The report, roadmap and execution-law entries describe a decision awaiting a new phase contract, not an implemented repair. No full gate, scenario suite, oracle comparison, fuzzing or product check was run.
 
 ## Next decision
 
