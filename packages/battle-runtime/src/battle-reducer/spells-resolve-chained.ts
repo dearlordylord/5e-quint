@@ -1,3 +1,4 @@
+import { spellAttackDamageAfterLoweringDice } from "./spell-attack-damage.ts";
 import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
@@ -96,7 +97,6 @@ import {
   isSourceDamageRollPenaltyRollFill,
   isSpellDamageReductionRollFill,
   SPELL_DAMAGE_REDUCTION_MISMATCH,
-  spellDamageAfterLoweringDice,
   spellDamageReductionRollsForTarget,
   sourceDamageRollPenaltyRollForDamageRoll,
   damageByTypeWithCurseDamage,
@@ -1154,7 +1154,13 @@ export function resolveChainedSpellAttackDamageAct(
       target,
     );
     targetDice.forEach((die) => checkedReductionRolls.add(die.holeId));
-    const lowered = spellDamageAfterLoweringDice({
+    const lowered = spellAttackDamageAfterLoweringDice({
+      attackRollHoleId: chainedSpellAttackRollHoleId(
+        input.invocation,
+        stepIndex,
+      ),
+      hit: true,
+      pendingAttackDamageReductions: input.input.pendingAttackDamageReductions,
       damageSource,
       target,
       spellDamageByType: damageByType,

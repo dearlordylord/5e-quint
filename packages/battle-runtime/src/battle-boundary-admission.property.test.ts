@@ -1,3 +1,4 @@
+import { ATTACK_ROLL_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { statBlockMultiattackListedProcedureRefs } from "./stat-block-execution-state.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
@@ -2004,6 +2005,8 @@ describe("battle boundary admission owners", () => {
       state: monkSetup.result.state,
       reductions: [
         {
+          attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+          targetId: fighterId,
           reactorId: fighterId,
           procedureRef: monkChoice.modifier.procedureRef,
           reduction: monkChoice.modifier.reduction,

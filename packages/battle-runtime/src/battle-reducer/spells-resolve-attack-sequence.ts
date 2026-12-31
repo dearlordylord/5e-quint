@@ -2,7 +2,8 @@ import { spellTargetRefusal } from "./spells-targeting.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { spellHitTargetDamageRiders } from "./spell-emanation-target-damage.ts";
-import { spellDamageApplication } from "./spells-damage-fills.ts";
+import { resolvedSpellDamageApplication } from "./spells-damage-fills.ts";
+import { spellAttackDamageByTypeAfterPendingReductions } from "./spell-attack-damage.ts";
 import { fromNullishOr } from "effect/Array";
 import { Match, Result } from "effect";
 import {
@@ -115,7 +116,8 @@ import {
   damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
-  damageAmountByTypeAfterTargetAdjustments,
+  damageTakenByTarget,
+  spellDamageReductionRollForTarget,
   spellDamageReductionRollHole,
   sourceDamageRollPenaltyRollForDamageRoll,
 } from "./damage-helpers.ts";
@@ -1330,86 +1332,29 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     modifiedTargetDamageRiders,
     critical,
   );
-  const spellReductionRollHoleForPart = (reduction: SpellDamageReductionRoll) =>
-    spellAttackSequencePartDamageReductionRollHole(
-      input.invocation,
-      input.partIndex,
-      reduction,
-    );
-  const sourcePenalty = applyAvailableSourceDamageRollPenalty(
-    postAttackHitUsesState.combatants.get(input.actorId),
-    spellDamageByType,
-    input.partFill.damageRoll.holeId,
-    sourceDamageRollPenaltyRollForDamageRoll(
-      input.fillSet.sourceDamageRollPenaltyRolls,
-      postAttackHitUsesState.combatants.get(input.actorId),
-      spellDamageByType,
-      input.partFill.damageRoll.holeId,
-    ),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (sourcePenalty.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      damageRollAdjustmentRefusal(
-        sourcePenalty,
-        "Source damage roll penalty does not match an active source-side damage penalty.",
-      ),
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (sourcePenalty.tag === "needsHoles") {
-    return retainPendingAfterRoll(
-      needsHolesResult(postAttackHitUsesState, input.input.subject, [
-        ...sourcePenalty.holes,
-      ]),
-    );
-  }
-  const spellReductionCandidate = applyAvailableSpellDamageReduction(
-    target,
-    sourcePenalty.damageByType,
-    undefined,
-    spellReductionRollHoleForPart,
-  );
-  const spellReductionRoll =
-    spellReductionCandidate.tag === "needsHoles"
-      ? input.fillSet.spellDamageReductionRolls.find(
-          (roll) => roll.holeId === spellReductionCandidate.holes[0]?.holeId,
-        )
-      : undefined;
-  const spellReduction = applyAvailableSpellDamageReduction(
-    target,
-    sourcePenalty.damageByType,
-    spellReductionRoll,
-    spellReductionRollHoleForPart,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (spellReduction.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      damageRollAdjustmentRefusal(
-        spellReduction,
-        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
-      ),
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (spellReduction.tag === "needsHoles") {
-    return retainPendingAfterRoll(
-      needsHolesResult(postAttackHitUsesState, input.input.subject, [
-        ...spellReduction.holes,
-      ]),
-    );
-  }
-  const spellDamageAmount = damageAmountByTypeAfterTargetAdjustments(
+  const spellReduction = prepareSpellAttackSequencePartDamage(
+    input,
     postAttackHitUsesState,
-    spellReduction.target,
-    spellReduction.damageByType,
+    target,
+    hit,
+    spellDamageByType,
+    input.partFill.damageRoll,
   );
+  if (spellReduction.tag === "invalid")
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      spellReduction.message,
+    );
+  if (spellReduction.tag === "needsHoles")
+    return retainPendingAfterRoll(
+      needsHolesResult(
+        postAttackHitUsesState,
+        input.input.subject,
+        spellReduction.holes,
+      ),
+    );
+  const spellDamageAmount = spellReduction.prepared.damageAmount;
   const concentration = damageLifecycleConcentrationAnswers({
     state: postAttackHitUsesState,
     target: spellReduction.target,
@@ -1524,40 +1469,32 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const sourceDamageRollPenaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
-    input.fillSet.sourceDamageRollPenaltyRolls,
-    postAttackHitUsesState.combatants.get(input.actorId),
-    spellDamageByType,
-    input.partFill.damageRoll.holeId,
-  );
   const damageDisposition = damageDispositionForTarget(
     damageDispositionHole === null ? [] : [damageDispositionHole],
     relevantDamageDispositionFills,
     target.combatantId,
   );
-  const application = spellDamageApplication(
-    postAttackHitUsesState,
-    target.combatantId,
-    damageRollResolution.invocation,
-    input.partFill.damageRoll,
-    critical,
-    {
-      ...concentration.answers,
-      damageDisposition,
-      saveDamageResult: damageScale,
-      spellTargetDamageRiders: modifiedTargetDamageRiders,
-      spellDamageReductionRoll: spellReductionRoll,
-      spellDamageReductionRollHoleForReduction: spellReductionRollHoleForPart,
-      sourceDamageRollPenaltyRoll,
-      saveGatedConditionDamageRepeatSave: {
-        kind: "repeatSave",
-        fills: relevantStagedConditionDamageRepeatSaves,
-        occurrenceKey: damageOccurrenceKey,
-      },
-      damageSourceId: input.actorId,
-      spatialFacts: input.target.spatialFacts,
-    },
-  );
+  const application = postAttackHitUsesState.combatants.has(target.combatantId)
+    ? {
+        tag: "ok" as const,
+        application: resolvedSpellDamageApplication(
+          postAttackHitUsesState,
+          spellReduction.prepared,
+          critical,
+          {
+            ...concentration.answers,
+            damageDisposition,
+            saveGatedConditionDamageRepeatSave: {
+              kind: "repeatSave",
+              fills: relevantStagedConditionDamageRepeatSaves,
+              occurrenceKey: damageOccurrenceKey,
+            },
+            damageSourceId: input.actorId,
+            spatialFacts: input.target.spatialFacts,
+          },
+        ),
+      }
+    : { tag: "noTarget" as const };
   const damage = resolveSpellDamageApplication(application, {
     state: postAttackHitUsesState,
     damageEventHoleId: input.partFill.damageRoll.holeId,
@@ -1583,10 +1520,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   );
   const usedExtraFillHoleIds = [
     ...damage.consumedFills.map((fill) => fill.holeId),
-    ...(sourceDamageRollPenaltyRoll === undefined
-      ? []
-      : [sourceDamageRollPenaltyRoll.holeId]),
-    ...(spellReductionRoll === undefined ? [] : [spellReductionRoll.holeId]),
+    ...spellReduction.usedRollHoleIds,
     ...concentration.holeIds,
     ...relevantDamageDispositionFills.map((fill) => fill.holeId),
     ...relevantStagedConditionDamageRepeatSaves.map((fill) => fill.holeId),
@@ -1666,6 +1600,90 @@ function spellAttackSequencePartDamageHoleWithModifiers(
   const modifiers =
     spellAttackSequencePartDamageRollAbilityModifierOptions(input);
   return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
+}
+
+function prepareSpellAttackSequencePartDamage(
+  part: Parameters<typeof resolveSpellAttackSequenceCreaturePart>[0],
+  state: Parameters<typeof resolveSpellAttackSequenceCreaturePart>[0]["state"],
+  target: BattleCreatureState,
+  hit: boolean,
+  sourceDamage: Parameters<
+    typeof spellAttackDamageByTypeAfterPendingReductions
+  >[0]["spellDamageByType"],
+  damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+) {
+  const source = state.combatants.get(part.actorId);
+  const sourcePenaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
+    part.fillSet.sourceDamageRollPenaltyRolls,
+    source,
+    sourceDamage,
+    damageRoll.holeId,
+  );
+  const sourcePenalty = applyAvailableSourceDamageRollPenalty(
+    source,
+    sourceDamage,
+    damageRoll.holeId,
+    sourcePenaltyRoll,
+  );
+  if (sourcePenalty.tag === "needsHoles") return sourcePenalty;
+  if (sourcePenalty.tag === "invalid")
+    return {
+      tag: "invalid" as const,
+      message: damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
+    };
+  const damageByType = spellAttackDamageByTypeAfterPendingReductions({
+    target,
+    spellDamageByType: sourcePenalty.damageByType,
+    attackRollHoleId: spellAttackSequencePartAttackRollHoleId(
+      part.invocation,
+      part.partIndex,
+    ),
+    hit,
+    pendingAttackDamageReductions: part.input.pendingAttackDamageReductions,
+  });
+  const question = (reduction: SpellDamageReductionRoll) =>
+    spellAttackSequencePartDamageReductionRollHole(
+      part.invocation,
+      part.partIndex,
+      reduction,
+    );
+  const reductionRoll = spellDamageReductionRollForTarget(
+    part.fillSet.spellDamageReductionRolls,
+    target,
+    damageByType,
+    question,
+  );
+  const reduction = applyAvailableSpellDamageReduction(
+    target,
+    damageByType,
+    reductionRoll,
+    question,
+  );
+  if (reduction.tag === "needsHoles") return reduction;
+  if (reduction.tag === "invalid")
+    return {
+      tag: "invalid" as const,
+      message: damageRollAdjustmentRefusal(
+        reduction,
+        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      ),
+    };
+  return {
+    tag: "ok" as const,
+    target: reduction.target,
+    usedRollHoleIds: [
+      ...(sourcePenaltyRoll === undefined ? [] : [sourcePenaltyRoll.holeId]),
+      ...(reductionRoll === undefined ? [] : [reductionRoll.holeId]),
+    ],
+    prepared: {
+      ...damageTakenByTarget(state, reduction.target, reduction.damageByType),
+      targetId: target.combatantId,
+      spellDamageReductionConsumption: reduction.consumption,
+    },
+  };
 }
 
 /**

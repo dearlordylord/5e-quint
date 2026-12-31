@@ -8,6 +8,7 @@ import type {
   BattleAttackDamageEvent,
   BattlePendingAttackDamageReduction,
 } from "../battle-state-execution.ts";
+import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { attackDamageEventAfterPendingReduction } from "./attack-damage-events.ts";
 
 describe("attack damage events", () => {
@@ -19,6 +20,8 @@ describe("attack damage events", () => {
       ],
     } satisfies BattleAttackDamageEvent;
     const reduction = {
+      attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+      targetId: fighterId,
       reactorId: fighterId,
       procedureRef: battleProcedureExecutionRefForTest(
         "synthetic-aggregate-damage-reduction",
