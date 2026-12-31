@@ -7,18 +7,23 @@
 // the table starts it, and its own hit never offers the same spell again. What
 // another creature does in that window changes nothing of a roll that is made,
 // and the release goes on (ASSUMPTIONS.md A190).
-import { DieRollResult } from "@dnd/shared/types";
+import { classLevel, DieRollResult } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 import { battleTable } from "./battle-table.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   attackRollFill,
+  battleProcedureExecutionRefForSpellHoleForTest,
   battleFrontierInterruptDecisionForState,
   cuttingWordsAttackOnlyUnit,
   cuttingWordsResource,
   damageRollFillWithGroups,
   endTurn,
+  movementFill,
+  characterBattleFeatureInitForTest,
   reactionModifierChoice,
+  supportedBattleUnitRef,
+  triggeredUseDecisionFill,
   requireResolved,
   resolveReadySpellForTest,
   withBardicInspirationDie,
@@ -35,6 +40,7 @@ import {
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
+import { spellLeapTargetFact } from "./spell-leap-target.test-support.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
   castReactionSpell,
@@ -43,16 +49,28 @@ import {
   reopenedCast,
 } from "./spell-cast-reactions.test-support.ts";
 import {
+  fighterRemarkableAthleteUnitId,
   mirrorImageUnitId,
   rayOfFrostUnitId,
   spellCasterId as casterId,
   spellTargetId as bystanderId,
+  unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  catalogStatBlocks,
+  polymorphBattle,
+  polymorphed,
+  untilTurnOf,
+} from "./polymorph.test-support.ts";
 import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  endCasterTurnAndReadyTargetRayOfFrost,
+  spellBattle,
+} from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   bonusSpellAct,
   damageTypeChoiceFill,
+  savingThrowOutcomeFill,
   spellAct,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -88,6 +106,11 @@ type BattleWith = {
   readonly strikerHp?: number;
   /** The striker has cast Mirror Image. */
   readonly duplicates?: true;
+  /** The spells that the caster has prepared beside the one it holds. */
+  readonly prepared?: readonly string[];
+  /** A Critical Hit lets the caster move (Remarkable Athlete). */
+  readonly athlete?: true;
+  readonly blinded?: true;
   /**
    * The caster has warded the striker with Sanctuary, and holds a Bardic
    * Inspiration die.
@@ -107,7 +130,10 @@ function heldBattle(spell: Spell, has: BattleWith): BattleRuntimeSession {
     preparedSpells: [
       spellRecord("sanctuary"),
       ...(level === 0 ? [] : [spellRecord(spell)]),
+      ...(has.prepared ?? []).map((id) => spellRecord(id)),
     ],
+    ...(has.blinded ? { casterConditions: ["blinded"] as const } : {}),
+    ...(has.athlete ? athlete() : {}),
     spellSlots: [
       { spellLevel: 1, count: 1 },
       { spellLevel: 2, count: 1 },
@@ -174,6 +200,24 @@ function heldBattle(spell: Spell, has: BattleWith): BattleRuntimeSession {
     bystanderId,
     "guiding_bolt",
   );
+}
+
+/** The caster as a Champion too. */
+function athlete() {
+  const unit = unitLibrary.requireUnit(fighterRemarkableAthleteUnitId);
+  return {
+    casterSpellcastingSourceClassName: "wizard",
+    casterClassLevels: [
+      { className: "fighter", level: classLevel(3) },
+      { className: "wizard", level: classLevel(1) },
+    ],
+    casterUnitRefs: [supportedBattleUnitRef(unit)],
+    casterUnitFeatures: [
+      characterBattleFeatureInitForTest(unit, [
+        { className: "fighter", level: classLevel(3) },
+      ]),
+    ],
+  } as const satisfies Partial<Parameters<typeof spellBattle>[0]>;
 }
 
 /** The striker casts Mirror Image on its turn, and a round begins again. */
@@ -271,6 +315,13 @@ type AtTheHit = {
   readonly misses?: true;
   /** What each d6 shows, at each roll for the duplicates of Mirror Image. */
   readonly duplicateDice?: readonly number[];
+  /** The caster's attack rolls are natural 20s. */
+  readonly critical?: true;
+  /**
+   * The orb strikes the first and then leaps to the second. The Reaction is to
+   * the hit on the second.
+   */
+  readonly leaps?: readonly [CombatantId, CombatantId];
 };
 const AT_THE_HIT: readonly AtTheHit[] = [
   { name: "nobody reacts" },
@@ -332,6 +383,44 @@ const wardSaveFill = (
   },
 });
 
+/** The orb's target, and the one it leaps to from there. */
+function orbTargetFill(
+  hole: Extract<BattleHole, { kind: "targetChoice" }>,
+  [first, second]: readonly [CombatantId, CombatantId],
+): BattleFill {
+  const leap = hole.spellLeapTargetSpatialFactRequest;
+  if (leap === undefined)
+    return spellTargetFill(hole, "chromatic_orb", casterId, first);
+  const fill = spellTargetFill(hole, "chromatic_orb", casterId, second);
+  return {
+    ...fill,
+    spatialFacts: [
+      ...(fill.spatialFacts ?? []),
+      spellLeapTargetFact(
+        leap,
+        second,
+        battleProcedureExecutionRefForSpellHoleForTest(hole),
+      ),
+    ],
+  };
+}
+
+/** Ice Knife's burst around the striker, who alone is in it and fails. */
+const burstSaveFill = (
+  hole: Extract<BattleHole, { kind: "savingThrowOutcome" }>,
+): BattleFill => {
+  const fill = savingThrowOutcomeFill(hole, [
+    { targetId: strikerId, succeeded: false },
+  ]);
+  return {
+    ...fill,
+    value: {
+      ...fill.value,
+      area: { originAnchorId: strikerId, affectedTargetIds: [strikerId] },
+    },
+  };
+};
+
 /** The answers of the table, for whoever's spell asks. */
 const answersFor =
   (
@@ -340,22 +429,35 @@ const answersFor =
       boltAt = strikerId,
       keepsConcentration = true,
       duplicateDice = [],
+      critical,
+      leaps,
     }: AtTheHit,
     duplicateDiceLeft = [...duplicateDice],
   ) =>
   (hole: BattleHole): BattleFill => {
     if (hole.kind === "targetChoice") {
       const by = hole.spellTargetSpatialFactRequest?.casterId ?? strikerId;
+      if (by === casterId && leaps !== undefined)
+        return orbTargetFill(hole, leaps);
       const at =
         by === casterId ? strikerId : by === bystanderId ? boltAt : bystanderId;
       return spellTargetFill(hole, spell, by, at);
     }
     if (hole.kind === "attackRoll")
       return attackRollFill(hole, {
-        total: 12,
-        naturalD20: 9,
+        ...(critical
+          ? { total: 23, naturalD20: 20 }
+          : { total: 12, naturalD20: 9 }),
         rollMode: hole.rollMode ?? "normal",
       });
+    if (hole.kind === "triggeredUseDecision")
+      return triggeredUseDecisionFill(hole, "use");
+    if (hole.kind === "movement")
+      return movementFill(hole, {
+        distanceFeet: 5,
+        provokedOpportunityAttacks: [],
+      });
+    if (hole.kind === "savingThrowOutcome") return burstSaveFill(hole);
     if (hole.kind === "targetingSaveInterdictionOutcome")
       return wardSaveFill(hole);
     if (hole.kind === "damageTypeChoice")
@@ -368,7 +470,7 @@ const answersFor =
           : 2;
       return damageRollFillWithGroups(hole, [
         dieRolls(
-          hole.label.includes("3d8")
+          hole.label.includes("3d8") && leaps === undefined
             ? SPELLS.chromatic_orb.dice
             : Array.from({ length: count }, () => die),
         ),
@@ -412,6 +514,14 @@ const reopenedInWindow: typeof reopenedCast = (pending) =>
     ? pending
     : reopenedCast(pending);
 
+const hitTargetOf = ({ interruptStack }: BattleState) => {
+  const top = interruptStack.at(-1);
+  return top?.kind === "interruptCheckpoint" &&
+    top.frame.trigger === "attackHit"
+    ? top.frame.targetId
+    : undefined;
+};
+
 function played(way: (typeof WAYS)[number], spell: Spell, event: AtTheHit) {
   const session = heldBattle(spell, event.battle ?? {});
   const subject =
@@ -421,6 +531,9 @@ function played(way: (typeof WAYS)[number], spell: Spell, event: AtTheHit) {
   if (subject === undefined) throw new Error("Expected the release's act.");
   let isReleased = way === "the table's act";
   let offeredAgain = false;
+  let windowsAtTheLeap = 0;
+  const asked: BattleHole["kind"][] = [];
+  const answer = answersFor(spell, event);
   const decide = (
     responderId: CombatantId,
     state: BattleState,
@@ -432,6 +545,11 @@ function played(way: (typeof WAYS)[number], spell: Spell, event: AtTheHit) {
       return releases(casterId, state);
     }
     offeredAgain ||= releaseOf(state, casterId) !== undefined;
+    const second = event.leaps?.[1];
+    if (second !== undefined) {
+      if (hitTargetOf(state) !== second) return nobodyReacts(responderId);
+      windowsAtTheLeap++;
+    }
     if (event.takes === "Shield" && responderId === strikerId)
       return castReactionSpell(responderId, state);
     if (responderId !== bystanderId) return nobodyReacts(responderId);
@@ -444,11 +562,14 @@ function played(way: (typeof WAYS)[number], spell: Spell, event: AtTheHit) {
   const { outcome, state } = castThroughReactions({
     session,
     subject,
-    answer: answersFor(spell, event),
+    answer: (hole) => {
+      asked.push(hole.kind);
+      return answer(hole);
+    },
     decide,
     reopen: reopenedInWindow,
   });
-  return { session, outcome, state, offeredAgain };
+  return { session, outcome, state, offeredAgain, windowsAtTheLeap, asked };
 }
 
 const lost = (before: BattleState, after: BattleState, id: CombatantId) =>
@@ -459,14 +580,22 @@ function expectReleaseEnds(
   spell: Spell,
   event: AtTheHit,
 ) {
-  const { session, outcome, state, offeredAgain } = played(way, spell, event);
+  const { session, outcome, state, offeredAgain, ...rest } = played(
+    way,
+    spell,
+    event,
+  );
   expect(outcome).toBe("settled");
   expect(offeredAgain).toBe(false);
   expect(state.interruptStack).toEqual([]);
   expect(state.readiedSpells.has(casterId)).toBe(false);
   expect(state.combatants.get(casterId)?.concentration).toBeNull();
   expect(reactionIsLeft(state, casterId)).toBe(false);
-  return { state, damage: lost(session.state, state, strikerId) };
+  return {
+    state,
+    ...rest,
+    damage: lost(session.state, state, strikerId),
+  };
 }
 
 describe.each(WAYS)("a spell released by %s", (way) => {
@@ -494,6 +623,39 @@ describe("each other spell with one attack roll that can be readied", () => {
     });
     expect(damage).toBe(damageOf(spell));
   });
+});
+
+// spells.md:979, Chromatic Orb: "the orb leaps to a different target of your choice
+// within 30 feet of the target. Make an attack roll against the new target".
+describe.each(WAYS)("the leap of an orb released by %s", (way) => {
+  it.each([
+    { name: "nobody reacts" },
+    { name: "Shield", takes: "Shield", misses: true },
+    { name: "Cutting Words", takes: "Cutting Words", misses: true },
+    {
+      name: "a second release at the caster, who loses Concentration",
+      takes: "a release",
+      boltAt: casterId,
+      keepsConcentration: false,
+    },
+    {
+      name: "a second release that drops the caster",
+      takes: "a release",
+      boltAt: casterId,
+      battle: { casterHp: 5 },
+    },
+  ] as const satisfies readonly AtTheHit[])(
+    "offers the Reactions to its hit, and goes on: $name",
+    (event) => {
+      const { damage, windowsAtTheLeap } = expectReleaseEnds(
+        way,
+        "chromatic_orb",
+        { ...event, leaps: [bystanderId, strikerId] },
+      );
+      expect(windowsAtTheLeap).toBeGreaterThan(0);
+      expect(damage).toBe("misses" in event ? 0 : 3 * 2);
+    },
+  );
 });
 
 // spells.md:4709, Sanctuary: "any creature who targets the warded creature with
@@ -580,31 +742,139 @@ describe.each(WAYS)(
   },
 );
 
-describe("Mirror Image at the hit of a spell on its caster's own turn", () => {
-  it("goes on after a second spell hits a duplicate in its window", () => {
-    const held = heldBattle("fire_bolt", { duplicates: true });
-    const session = battleRuntimeSessionForTest({
-      ...held,
-      state: requireResolved(endTurn({ state: held.state, actorId: strikerId }))
-        .state,
-    });
-    const { outcome, state } = castThroughReactions({
-      session,
-      subject: spellAct({ session, spellId: "fire_bolt" }).subject,
-      answer: answersFor("fire_bolt", {
-        name: "a second release",
-        duplicateDice: [1, 6],
-      }),
-      decide: (responderId, battle) =>
-        releaseOf(battle, bystanderId) === undefined
-          ? nobodyReacts(responderId)
-          : releases(bystanderId, battle),
-      reopen: reopenedInWindow,
-    });
-    expect(outcome).toBe("settled");
-    expect(lost(session.state, state, strikerId)).toBe(damageOf("fire_bolt"));
-    expect(duplicatesLeft(state)).toEqual([2]);
+const withDuplicatesLeft = (state: BattleState, left: 1 | 3): BattleState => {
+  const striker = state.combatants.get(strikerId);
+  if (striker === undefined) throw new Error("Expected the striker.");
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(strikerId, {
+      ...striker,
+      activeEffects: striker.activeEffects.map((effect) =>
+        effect.kind === "duplicateHitInterception"
+          ? { ...effect, remainingDuplicates: left }
+          : effect,
+      ),
+    }),
+  };
+};
+
+/** What the spells deal to the striker that they hit with every attack. */
+const OWN_TURN_DAMAGE = {
+  fire_bolt: 2,
+  // Three different dice, so the orb doesn't leap.
+  chromatic_orb: 1 + 2 + 3,
+  scorching_ray: 3 * (2 + 2),
+  // The knife, and then its burst.
+  ice_knife: 2 + (2 + 2),
+} as const;
+
+describe.each(
+  Object.keys(OWN_TURN_DAMAGE) as readonly (keyof typeof OWN_TURN_DAMAGE)[],
+)("Mirror Image at the hit of %s on its caster's own turn", (spellId) => {
+  it.each([
+    { duplicates: 3, left: [2] },
+    { duplicates: 1, left: [] },
+  ] as const)(
+    "goes on after a second spell hits one of $duplicates in its window",
+    ({ duplicates, left }) => {
+      const held = heldBattle("fire_bolt", {
+        duplicates: true,
+        prepared: Object.keys(OWN_TURN_DAMAGE).filter(
+          (id) => id !== "fire_bolt",
+        ),
+      });
+      const session = battleRuntimeSessionForTest({
+        ...held,
+        state: withDuplicatesLeft(
+          requireResolved(endTurn({ state: held.state, actorId: strikerId }))
+            .state,
+          duplicates,
+        ),
+      });
+      const { outcome, state } = castThroughReactions({
+        session,
+        subject: spellAct({ session, spellId }).subject,
+        answer: answersFor("fire_bolt", {
+          name: "a second release",
+          duplicateDice: [1, 6],
+        }),
+        decide: (responderId, battle) =>
+          releaseOf(battle, bystanderId) === undefined
+            ? nobodyReacts(responderId)
+            : releases(bystanderId, battle),
+        reopen: reopenedInWindow,
+      });
+      expect(outcome).toBe("settled");
+      expect(lost(session.state, state, strikerId)).toBe(
+        OWN_TURN_DAMAGE[spellId],
+      );
+      expect(duplicatesLeft(state)).toEqual(left);
+    },
+  );
+});
+
+// spells.md:3917, Mirror Image: "A creature is unaffected by this spell if it has
+// the Blinded condition, Blindsight, or Truesight."
+describe("who and what the duplicates of Mirror Image turn aside", () => {
+  it("is no released spell of a Blinded caster", () => {
+    const { state, damage } = expectReleaseEnds(
+      "the table's act",
+      "fire_bolt",
+      {
+        name: "nobody reacts",
+        duplicateDice: [6],
+        battle: { duplicates: true, blinded: true },
+      },
+    );
+    expect(damage).toBe(damageOf("fire_bolt"));
+    expect(duplicatesLeft(state)).toEqual([3]);
   });
+
+  it("leaves the battle as it was while the release still asks something", () => {
+    const session = heldBattle("fire_bolt", {
+      duplicates: true,
+      athlete: true,
+    });
+    const subject = releaseAct(session);
+    if (subject === undefined) throw new Error("Expected the release's act.");
+    const table = battleTable(session);
+    const answer = answersFor("fire_bolt", {
+      name: "nobody reacts",
+      duplicateDice: [6],
+      critical: true,
+    });
+    const target = table.hole(table.answer(subject), "targetChoice");
+    const roll = table.hole(
+      table.answer(subject, answer(target)),
+      "attackRoll",
+    );
+    const duplicates = table.hole(
+      table.answer(subject, answer(roll)),
+      "rolledDice",
+    );
+    table.hole(
+      table.answer(subject, answer(duplicates)),
+      "triggeredUseDecision",
+    );
+    expect(duplicatesLeft(table.state())).toEqual([3]);
+  });
+
+  // classes.md:4874, Remarkable Athlete: "immediately after you score a Critical
+  // Hit, you can move up to half your Speed".
+  it.each(WAYS)(
+    "is a Critical Hit released by %s, whose attacker still moves",
+    (way) => {
+      const { state, damage, asked } = expectReleaseEnds(way, "fire_bolt", {
+        name: "nobody reacts",
+        duplicateDice: [6],
+        critical: true,
+        battle: { duplicates: true, athlete: true },
+      });
+      expect(asked.filter((kind) => kind === "movement")).toHaveLength(1);
+      expect(damage).toBe(0);
+      expect(duplicatesLeft(state)).toEqual([2]);
+    },
+  );
 });
 
 describe("the act that releases a readied spell", () => {
@@ -630,4 +900,48 @@ describe("the act that releases a readied spell", () => {
       resolution: { reason: "staleSubject" },
     });
   });
+});
+
+// spells.md:4165, Polymorph: "it can't speak or cast spells". Nor can a Beast
+// release the spell that it readied before.
+it("a creature that another turned into a Beast isn't offered its readied spell", () => {
+  const session = polymorphBattle({
+    cantrips: [spellRecord("fire_bolt")],
+    preparedSpells: [],
+    targetClassLevels: [{ className: "wizard", level: 5 }],
+    targetSpellcasting: wizardSpellcasting({
+      cantrips: [spellRecord(rayOfFrostUnitId)],
+      preparedSpells: [],
+    }),
+    extraTargetIds: [strikerId],
+    extraTargetSpellcasting: {
+      ...wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [spellRecord("polymorph")],
+        spellSlots: [{ spellLevel: 4, count: 1 }],
+      }),
+      shapeShiftStatBlocks: catalogStatBlocks,
+    },
+  });
+  const held = untilTurnOf(
+    endCasterTurnAndReadyTargetRayOfFrost({
+      session,
+      casterId,
+      trigger: "attackHit",
+    }),
+    strikerId,
+  );
+  const windowsAtHit = (battle: BattleRuntimeSession) => {
+    const turn = untilTurnOf(battle, casterId);
+    return castThroughReactions({
+      session: turn,
+      subject: spellAct({ session: turn, spellId: "fire_bolt" }).subject,
+      answer: answersFor("fire_bolt", { name: "nobody reacts" }),
+      decide: nobodyReacts,
+    }).windows;
+  };
+  expect(windowsAtHit(held)).toEqual([bystanderId]);
+  const beast = polymorphed(held, "stat_block_rat", bystanderId, strikerId);
+  expect(beast.state.readiedSpells.has(bystanderId)).toBe(true);
+  expect(windowsAtHit(beast)).toEqual([]);
 });

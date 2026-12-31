@@ -164,8 +164,11 @@ export function fighterBattle(input: {
   readonly followUp?: FollowUpAttack;
   /** A Wizard with these spells prepared joins, on a turn after an initiative 20 Fighter. */
   readonly wizardSpells?: readonly SpellRecord[];
+  /** What else the Fighter has. */
+  readonly fighter?: Partial<Parameters<typeof characterSeed>[0]>;
   /** What else the Wizard has. */
   readonly wizard?: Partial<Parameters<typeof characterSeed>[0]>;
+  readonly others?: readonly ReturnType<typeof characterSeed>[];
 }): BattleRuntimeSession {
   const session = startBattleSessionRight({
     battleId: battleId("battle:weapon-attack-routes"),
@@ -192,6 +195,7 @@ export function fighterBattle(input: {
                 },
               ]),
         ],
+        ...input.fighter,
       }),
       statBlockCreatureInit({
         combatantId: goblinId,
@@ -216,6 +220,7 @@ export function fighterBattle(input: {
             }),
           ]
         : []),
+      ...(input.others ?? []),
     ],
   });
   return battleRuntimeSessionForTest({
@@ -391,19 +396,20 @@ export const WEAPON_ATTACK_ROUTES = [
   "Cleave",
 ] as const;
 
-/** The Fighter's attack by `route` on a Wizard with Mirror Image, up to its attack roll. */
+/** The Fighter's attack by `route` on a Wizard, with Mirror Image by default, up to its attack roll. */
 export function attackOnWizard(
   route: (typeof WEAPON_ATTACK_ROUTES)[number],
   input: {
     readonly sense?: SpecialSense | undefined;
     readonly wizardSpells?: readonly SpellRecord[];
+    readonly defense?: "none";
   } = {},
 ) {
   const table = battleTable(
     fighterBattle({
       sense: input.sense,
       defenderId: wizardId,
-      defense: "mirrorImage",
+      defense: input.defense ?? "mirrorImage",
       wizardSpells: input.wizardSpells ?? [],
       ...(route === "Horde Breaker" || route === "Cleave"
         ? { followUp: route }

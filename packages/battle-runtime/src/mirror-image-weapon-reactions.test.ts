@@ -8,6 +8,7 @@
 // answer.
 import { classLevel, DieRollResult, movementFeet } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
+import { DUPLICATES_ROLL_NOT_ASKED_MESSAGE } from "./battle-runtime-stray-answer.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
@@ -18,23 +19,27 @@ import {
   cuttingWordsResource,
   characterBattleFeatureInitForTest,
   characterSeed,
+  combatantId,
   damageRollFillWithGroups,
   endTurn,
   fighterAttackSubject,
   fighterId,
   goblinAttackSubject,
   goblinId,
+  interruptDecisionFill,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
   reactionModifierChoice,
   reactionModifierUnitRef,
   requireResolved,
   resolveReadySpellForTest,
+  triggeredUseDecisionFill,
   uncannyDodgeUnit,
   unitFeatureDecisionFill,
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { GRAZE_WEAPON, grazeSeed } from "./reaction-attack.test-support.ts";
 import type {
   BattleFill,
   BattleHole,
@@ -56,11 +61,13 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
+  attackOnWizard,
   fighterBattle,
   followUpTargetFill,
 } from "./weapon-attack-routes.test-support.ts";
 
 const RAY_OF_FROST = "ray_of_frost";
+const bystanderId = combatantId("bystander");
 const ROUTES = [
   "a monster's attack",
   "a character's attack",
@@ -103,6 +110,28 @@ const takesModifier =
         fills: choice.initialHoles.map((hole) =>
           damageRollFillWithGroups(hole, [[DieRollResult(6)]]),
         ),
+      },
+    };
+  };
+
+/** The holder releases the Ray of Frost that it readied. */
+const releasesRay =
+  (holderId: CombatantId) =>
+  (state: BattleState): BattleInterruptDecision => {
+    const release = battleFrontierInterruptDecisionForState(state)
+      ?.choices.flatMap((choice) =>
+        choice.kind === "nestedProcedure" ? [choice.subject] : [],
+      )
+      .find(({ command }) => command === "releaseReadiedSpell");
+    if (release?.command !== "releaseReadiedSpell")
+      throw new Error("Expected the readied spell.");
+    return {
+      kind: "resolve",
+      responderId: holderId,
+      choice: {
+        kind: "releaseReadiedSpell",
+        procedureRef: release.procedureRef,
+        fills: [],
       },
     };
   };
@@ -161,24 +190,7 @@ const REACTORS = {
         preparedSpells: [],
       }),
     },
-    takes: (state) => {
-      const release = battleFrontierInterruptDecisionForState(state)
-        ?.choices.flatMap((choice) =>
-          choice.kind === "nestedProcedure" ? [choice.subject] : [],
-        )
-        .find(({ command }) => command === "releaseReadiedSpell");
-      if (release?.command !== "releaseReadiedSpell")
-        throw new Error("Expected the readied spell.");
-      return {
-        kind: "resolve",
-        responderId: wizardId,
-        choice: {
-          kind: "releaseReadiedSpell",
-          procedureRef: release.procedureRef,
-          fills: [],
-        },
-      };
-    },
+    takes: releasesRay(wizardId),
     makes: "no difference",
   },
 } as const satisfies Record<string, Reactor>;
@@ -195,11 +207,19 @@ type Play = {
   readonly takes: boolean;
   readonly roll?: typeof HIT | typeof CRITICAL_HIT;
   readonly defense?: "none";
-  /** What each d6 for the duplicates shows, by the hit on the Wizard. */
-  readonly duplicateDie?: number;
+  /** The Fighter's weapon has the Graze mastery property. */
+  readonly grazes?: true;
+  /** The Wizard has a Ray of Frost readied, so it concentrates. */
+  readonly concentrates?: true;
+  /** A bystander releases its Ray of Frost at the Wizard, at the first hit. */
+  readonly bystanderReleases?: true;
+  /** What each d6 shows, at each roll for the duplicates. */
+  readonly duplicateDice?: readonly number[];
 };
 
-function battleFor({ route, reactor, defense }: Play): BattleRuntimeSession {
+function battleFor(play: Play): BattleRuntimeSession {
+  const { route, reactor, defense, grazes, concentrates, bystanderReleases } =
+    play;
   const { wizard, spells }: Reactor = REACTORS[reactor];
   const followUp = followUpOf(route);
   const session = fighterBattle({
@@ -207,63 +227,106 @@ function battleFor({ route, reactor, defense }: Play): BattleRuntimeSession {
     defenderId: wizardId,
     defense: defense ?? "mirrorImage",
     wizardSpells: spells ?? [],
-    wizard,
+    wizard: concentrates
+      ? {
+          initiative: 30,
+          spellcasting: wizardSpellcasting({
+            cantrips: [spellRecord(RAY_OF_FROST)],
+            preparedSpells: spells ?? [],
+          }),
+        }
+      : wizard,
+    ...(grazes ? { fighter: grazeSeed } : {}),
     ...(route === "a monster's attack" ? { goblinInitiative: 25 } : {}),
     ...(route === "an Opportunity Attack" ? { fighterInitiative: 1 } : {}),
     ...(followUp === null ? {} : { followUp }),
+    ...(bystanderReleases ? { others: [bystander()] } : {}),
   });
-  return reactor === "a readied spell" ? holdsRay(session) : session;
+  if (bystanderReleases) return holdsRay(session, bystanderId);
+  return reactor === "a readied spell" || concentrates
+    ? holdsRay(session, wizardId)
+    : session;
 }
 
-/** The Wizard readies Ray of Frost for an attack's hit, and ends its turn. */
-function holdsRay(session: BattleRuntimeSession): BattleRuntimeSession {
+const bystander = () =>
+  characterSeed({
+    combatantId: bystanderId,
+    displayName: "Bystander",
+    initiative: 40,
+    attack: null,
+    spellcasting: wizardSpellcasting({
+      cantrips: [spellRecord(RAY_OF_FROST)],
+      preparedSpells: [],
+    }),
+  });
+
+/** The holder readies Ray of Frost for an attack's hit, and ends its turn. */
+function holdsRay(
+  session: BattleRuntimeSession,
+  holderId: CombatantId,
+): BattleRuntimeSession {
   const { subject } = spellAct({ session, spellId: RAY_OF_FROST });
   const held = requireResolved(
     resolveReadySpellForTest({
       state: session.state,
-      actorId: wizardId,
+      actorId: holderId,
       procedureRef: subject.procedureRef,
       trigger: "attackHit",
     }),
   );
   const { state } = requireResolved(
-    endTurn({ state: held.state, actorId: wizardId }),
+    endTurn({ state: held.state, actorId: holderId }),
   );
   return battleRuntimeSessionForTest({ ...session, state });
 }
 
-const fighterAttackOf = (route: Route, state: BattleState) =>
+const fighterAttackOf = (
+  { route, grazes }: Pick<Play, "route" | "grazes">,
+  state: BattleState,
+) =>
   fighterAttackSubject(
     state,
-    followUpOf(route) === "Cleave" ? "Greataxe" : "Longsword",
+    grazes
+      ? GRAZE_WEAPON
+      : followUpOf(route) === "Cleave"
+        ? "Greataxe"
+        : "Longsword",
   );
 
-function actOf(route: Route, state: BattleState): BattleSubject {
+function actOf(play: Play, state: BattleState): BattleSubject {
+  const { route } = play;
   if (route === "a monster's attack")
     return goblinAttackSubject(state, "Scimitar");
   if (route === "an Opportunity Attack")
     return { tag: "runtimeCommand", actorId: wizardId, command: "move" };
-  return fighterAttackOf(route, state);
+  return fighterAttackOf(play, state);
 }
 
 function played(play: Play) {
-  const { route, reactor, takes, roll = HIT, duplicateDie = 1 } = play;
+  const { route, reactor, takes, roll = HIT, duplicateDice = [] } = play;
   const session = battleFor(play);
-  const subject = actOf(route, session.state);
+  const subject = actOf(play, session.state);
   const followUp = followUpOf(route);
   const goesFirst = route.startsWith("a hit before") ? wizardId : goblinId;
   const goesSecond = goesFirst === wizardId ? goblinId : wizardId;
   const fighterSelection = () =>
     attackExecutionSelectionForSubjectForTest(
-      fighterAttackOf(route, session.state),
+      fighterAttackOf(play, session.state),
     );
   let targets = 0;
   let duplicateRolls = 0;
+  let concentrationSaves = 0;
   const targetFor = (
     hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
   ): BattleFill => {
-    if (hole.spellTargetSpatialFactRequest !== undefined)
-      return spellTargetFill(hole, RAY_OF_FROST, wizardId, goblinId);
+    const releaserId = hole.spellTargetSpatialFactRequest?.casterId;
+    if (releaserId !== undefined)
+      return spellTargetFill(
+        hole,
+        RAY_OF_FROST,
+        releaserId,
+        releaserId === wizardId ? goblinId : wizardId,
+      );
     targets++;
     if (followUp === null)
       return attackTargetFill(
@@ -293,13 +356,15 @@ function played(play: Play) {
     if (hole.kind === "rolledDice") {
       const dice = Number(/(\d+)d/.exec(hole.label)?.[1]);
       const isForDuplicates = "duplicateHitInterceptionRoll" in hole;
-      if (isForDuplicates) duplicateRolls++;
+      const shown = isForDuplicates
+        ? (duplicateDice[duplicateRolls++] ?? 1)
+        : 2;
       return damageRollFillWithGroups(hole, [
-        Array.from({ length: dice }, () =>
-          DieRollResult(isForDuplicates ? duplicateDie : 2),
-        ),
+        Array.from({ length: dice }, () => DieRollResult(shown)),
       ]);
     }
+    if (hole.kind === "triggeredUseDecision")
+      return triggeredUseDecisionFill(hole, "use");
     if (hole.kind === "unitFeatureDecision")
       return unitFeatureDecisionFill(hole, "use");
     if (hole.kind === "movement")
@@ -313,7 +378,8 @@ function played(play: Play) {
           },
         ],
       });
-    if (hole.kind === "concentrationSavingThrow")
+    if (hole.kind === "concentrationSavingThrow") {
+      concentrationSaves++;
       return {
         kind: hole.kind,
         holeId: hole.holeId,
@@ -322,6 +388,7 @@ function played(play: Play) {
           d20TestRoll: { tag: "single", naturalD20: DieRollResult(18) },
         },
       };
+    }
     throw new Error(`Nobody answers ${hole.kind}.`);
   };
   let windowsAtTheWizard = 0;
@@ -336,6 +403,7 @@ function played(play: Play) {
       frame.frame.trigger === "attackHit" &&
       frame.frame.targetId === wizardId;
     if (!isAtTheWizard) return nobodyReacts(responderId);
+    if (responderId === bystanderId) return releasesRay(bystanderId)(state);
     windowsAtTheWizard++;
     return takes ? REACTORS[reactor].takes(state) : nobodyReacts(responderId);
   };
@@ -350,6 +418,7 @@ function played(play: Play) {
   return {
     outcome,
     duplicateRolls,
+    concentrationSaves,
     windowsAtTheWizard,
     lost:
       Number(session.state.combatants.get(wizardId)?.hp) - Number(wizard?.hp),
@@ -424,10 +493,122 @@ describe("a weapon's hit that no duplicate of Mirror Image takes", () => {
   );
 });
 
+describe("a weapon's hit during which another spell strikes a duplicate", () => {
+  it.each(ROUTES)("%s still deals its damage", (route) => {
+    const play = { route, reactor: "Shield", takes: false } as const;
+    const { lost, duplicateRolls } = played(play);
+    expect(
+      played({ ...play, bystanderReleases: true, duplicateDice: [1, 6] }),
+    ).toMatchObject({
+      outcome: "settled",
+      lost,
+      duplicateRolls: duplicateRolls + 1,
+      duplicates: [2],
+    });
+  });
+});
+
+// equipment.md:100, Graze: "If your attack roll with this weapon misses a creature,
+// you can deal damage to that creature equal to the ability modifier you used to
+// make the attack roll."
+describe("Graze after Shield made a hit past Mirror Image miss", () => {
+  it.each([
+    { route: "a character's attack", concentrates: true },
+    // The Wizard moves on its own turn, when it no longer holds a spell.
+    { route: "an Opportunity Attack" },
+  ] as const)("$route goes on to its damage", (event) => {
+    const play = {
+      ...event,
+      reactor: "Shield",
+      takes: true,
+      grazes: true,
+    } as const;
+    const result = played(play);
+    expect(result).toEqual({
+      ...played({ ...play, defense: "none" }),
+      duplicateRolls: 1,
+      duplicates: [3],
+    });
+    expect(result).toMatchObject({ outcome: "settled", lost: 3 });
+    expect(result.concentrationSaves).toBe("concentrates" in event ? 1 : 0);
+  });
+});
+
+describe("a roll for duplicates that nobody asked for", () => {
+  const duplicatesRollOf = (route: "Attack" | "Cleave" | "Horde Breaker") => {
+    const { table, subject, roll } = attackOnWizard(route);
+    return damageRollFillWithGroups(
+      table.hole(
+        table.answer(subject, attackRollFill(roll, HIT)),
+        "rolledDice",
+      ),
+      [[1, 1, 1].map(DieRollResult)],
+    );
+  };
+
+  it("is refused after the window, and the attack goes on", () => {
+    const stray = duplicatesRollOf("Attack");
+    const { table, subject, roll } = attackOnWizard("Attack", {
+      wizardSpells: [spellRecord("shield")],
+      defense: "none",
+    });
+    table.answer(subject, attackRollFill(roll, HIT));
+    const pending = battleFrontierInterruptDecisionForState(table.state());
+    if (pending == null) throw new Error("Expected the Wizard's Shield.");
+    const damage = table.hole(
+      table.decide(
+        interruptDecisionFill(pending.decisionHole, nobodyReacts(wizardId)),
+      ),
+      "rolledDice",
+    );
+    expect(table.refusal(subject, stray)).toBe(
+      DUPLICATES_ROLL_NOT_ASKED_MESSAGE,
+    );
+    table.finish(
+      subject,
+      damageRollFillWithGroups(damage, [[DieRollResult(2)]]),
+    );
+  });
+
+  it.each(["Cleave", "Horde Breaker"] as const)(
+    "is refused before %s's attack roll, and the attack goes on",
+    (route) => {
+      const stray = duplicatesRollOf(route);
+      const { table, subject, roll } = attackOnWizard(route, {
+        defense: "none",
+      });
+      expect(table.refusal(subject, stray)).toBe(
+        DUPLICATES_ROLL_NOT_ASKED_MESSAGE,
+      );
+      const damage = table.hole(
+        table.answer(subject, attackRollFill(roll, HIT)),
+        "rolledDice",
+      );
+      table.finish(
+        subject,
+        damageRollFillWithGroups(damage, [[DieRollResult(2)]]),
+      );
+    },
+  );
+
+  it("is no stray when it comes with the hit that asks for it", () => {
+    const roll = duplicatesRollOf("Attack");
+    const attack = attackOnWizard("Attack", {
+      wizardSpells: [spellRecord("shield")],
+    });
+    const frontier = attack.table.answer(
+      attack.subject,
+      attackRollFill(attack.roll, HIT),
+      roll,
+    );
+    expect(frontier.kind).toBe("interruptDecision");
+  });
+});
+
 describe("a weapon's hit that a duplicate takes", () => {
   it.each(ROUTES)("%s opens no window at it", (route) => {
     expect(
-      played({ route, reactor: "Shield", takes: true, duplicateDie: 6 }),
+      played({ route, reactor: "Shield", takes: true, duplicateDice: [6] }),
     ).toMatchObject({
       outcome: "settled",
       duplicateRolls: 1,

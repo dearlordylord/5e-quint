@@ -103,6 +103,18 @@ export function duplicateHitInterceptionRollIsUnasked(attack: {
   );
 }
 
+/**
+ * Whether an attack's hit still has its target's duplicates to pass. Their roll
+ * comes before the Reactions to the hit, so it is settled after them, though a
+ * Reaction can have destroyed a duplicate meanwhile.
+ */
+export function hitMeetsDuplicates(attack: {
+  readonly hit: boolean;
+  readonly hitReactionsAreDone: boolean;
+}): boolean {
+  return attack.hit && !attack.hitReactionsAreDone;
+}
+
 export function duplicateHitInterceptionAttackerUnaffectedByFacts(
   fills: Pick<
     DuplicateHitInterceptionFills,

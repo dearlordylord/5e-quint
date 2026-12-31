@@ -658,9 +658,10 @@
   such as Guiding Bolt or Fire Bolt, now offers the Reactions to that hit, such as
   Shield and Cutting Words. A host must answer this `attackHit` question before the
   spell's damage is asked, as for a spell cast on the caster's own turn. A target
-  with Mirror Image has its duplicates rolled first. A released Chromatic Orb offered
-  the Reactions to its first hit, but Cutting Words didn't lower the roll; now it
-  does.
+  with Mirror Image has its duplicates rolled first, also when the spell is released
+  at another spell's hit; that spell goes on with the rolls it already has. A released
+  Chromatic Orb offered the Reactions to its first hit, but Cutting Words didn't lower
+  the roll; now it does, and the hit after a leap offers them too.
 - Breaking: the act that releases a readied spell outside a Reaction window, "Release
   Fire Bolt with a Reaction.", now spends its caster's Reaction. A caster without one
   isn't offered the act, and it is refused.
@@ -1013,8 +1014,11 @@
   takes its 1d8 when the first attack missed.
 - Fixed: a battle could get stuck when a weapon or an Unarmed Strike hit a creature
   with Mirror Image, no duplicate took the hit, and a Reaction to it was offered,
-  such as Shield or Cutting Words, whether or not it was taken. The attack now deals
-  its damage.
+  such as Shield or Cutting Words, whether or not it was taken. The attack now goes
+  on.
+- Breaking: a roll for Mirror Image's duplicates that an SDK host sends before a hit
+  asks for it is refused at once, with what to do. Sent before Cleave's or Horde
+  Breaker's attack on a creature without duplicates, it used to block the battle.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target

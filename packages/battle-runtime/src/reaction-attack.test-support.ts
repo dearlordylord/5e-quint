@@ -47,7 +47,7 @@ import type {
 } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 
-const WEAPON = String(testGrazeWeaponUnitRef().unit.id);
+export const GRAZE_WEAPON = String(testGrazeWeaponUnitRef().unit.id);
 export const MISS = { total: 10, naturalD20: 8 } as const;
 export const HIT = { total: 18, naturalD20: 15 } as const;
 export const grazeSeed = {
@@ -186,7 +186,7 @@ export function beginReaction(
   kind: ReactionAttackKind,
   targetState?: (state: BattleState) => BattleState,
   retaliationWitness = false,
-  weapon: string = WEAPON,
+  weapon: string = GRAZE_WEAPON,
   /** The battle, when not the usual one of the kind. */
   battle?: BattleState,
 ) {

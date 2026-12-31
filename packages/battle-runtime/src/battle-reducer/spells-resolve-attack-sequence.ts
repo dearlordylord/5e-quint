@@ -61,7 +61,10 @@ import {
   creaturesDealtDamage,
   settleCantripDamageTemporaryHitPoints,
 } from "./cantrip-damage-temporary-hit-points.ts";
-import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
+import {
+  spellAttackSequenceCast,
+  spellReplayContinuation,
+} from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import {
@@ -169,6 +172,7 @@ import { combatantSenses } from "./observer-senses.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
+  hitMeetsDuplicates,
 } from "./duplicate-hit-interception.ts";
 import type {
   SpellFillSet,
@@ -818,9 +822,7 @@ export function spellAttackSequenceHitReplay(
   if (
     replay.glyphStoredSpellReleaseReplay !== undefined ||
     replay.parentPosition !== undefined ||
-    (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
-    subject.mode.tag !== "cast" ||
-    subject.procedureRef !== procedureRef
+    spellAttackSequenceCast(subject)?.procedureRef !== procedureRef
   )
     return replay;
   return {
@@ -1147,7 +1149,8 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       fills: input.fillSet.triggeredUseFills,
       ...push,
     });
-  if (hit) {
+  const hitReactionsAreDone = spellAttackSequencePartRollWasJudged(input);
+  if (hitMeetsDuplicates({ hit, hitReactionsAreDone })) {
     const duplicateInterceptionAttacker = attackRolledState.combatants.get(
       input.actorId,
     );

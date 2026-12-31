@@ -374,8 +374,8 @@ type PendingChainedSpellStep = {
  * A cast inside a Reaction or after one keeps the battle its question returns,
  * and the answer resolves from there again. So after a Reaction to this cast
  * its question waits on the battle from before the step, with the progress up
- * to it. Without progress (a Readied or stored spell's release) the cast starts
- * from the first attack each time, so it waits on the battle it began from.
+ * to it. Without progress (a stored spell's release) the cast starts from the first
+ * attack each time, so it waits on the battle it began from.
  */
 function retainPendingChainedSpellStep<Result extends BattleResolutionResult>(
   result: Result,
@@ -999,7 +999,10 @@ export function resolveChainedSpellAttackDamageAct(
       ),
       hit,
       critical,
-      hitReactionsAreDone,
+      rollWasJudged: spellAttackSequencePartRollWasJudged({
+        input: input.input,
+        beforePart: beforeStep,
+      }),
       step,
       triggeredUseFills: fillSet.triggeredUseFills,
     });
@@ -1476,7 +1479,8 @@ type ChainedSpellStepAttack = {
   readonly attackRollHoleId: BattleHoleId;
   readonly hit: boolean;
   readonly critical: boolean;
-  readonly hitReactionsAreDone: boolean;
+  /** Whether the attack goes on after the Reactions to its hit. */
+  readonly rollWasJudged: boolean;
   readonly step: Pick<
     ChainedSpellStepFills,
     "duplicateHitInterceptionRoll" | "damageRoll"
@@ -1530,7 +1534,7 @@ function chainedSpellStepMissOutcome(
 ): ChainedSpellStepAttackOutcome {
   return duplicateHitInterceptionRollIsUnasked({
     hit: attack.hit,
-    hitReactionsAreDone: attack.hitReactionsAreDone,
+    hitReactionsAreDone: attack.rollWasJudged,
     roll: attack.step.duplicateHitInterceptionRoll,
   })
     ? invalidChainedSpellStepAttack(
@@ -1540,10 +1544,14 @@ function chainedSpellStepMissOutcome(
     : { tag: "targetNotHit", state: attack.state };
 }
 
-/** The target's duplicates are rolled for before the Reactions to the hit. */
+/**
+ * The target's duplicates are rolled for before the Reactions to the hit, and
+ * that roll is settled after them.
+ */
 function chainedSpellStepHitOutcome(
   attack: ChainedSpellStepAttack,
 ): ChainedSpellStepAttackOutcome {
+  if (attack.rollWasJudged) return { tag: "targetHit" };
   const attacker = attack.state.combatants.get(attack.actorId);
   /* v8 ignore start -- @preserve -- Internal replay invariant: recording an attack roll preserves the already-resolved spell attacker in the combatant map. */
   if (attacker === undefined) {

@@ -10,6 +10,7 @@ import {
   requireResultHole,
   singleTargetSavingThrowOutcomeFill,
 } from "./unit-profile-admission.test-support.ts";
+import { withDefense } from "./weapon-attack-routes.test-support.ts";
 import { withDamageCurse } from "./bestow-curse.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
 import {
@@ -1392,6 +1393,29 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     if (released.tag !== "released") return;
     expect(glyphEffects(released.state)).toEqual([]);
     expect(Number(released.state.combatants.get(spellTargetId)?.hp)).toBe(34);
+
+    // spells.md:3915, Mirror Image: "Each time a creature hits you". The stored
+    // spell is no creature's hit, so no duplicate is rolled for.
+    const defended = releaseGlyphStoredSpell({
+      executionRegistry,
+      state: withDefense(state, spellTargetId, "mirrorImage"),
+      profile: requireGlyphStoredSpellProfile(),
+      witness: storedSingleCreatureReleaseWitness(
+        glyphEffectRef(state),
+        [
+          attackRollFill(attackRoll, {
+            total: 18,
+            naturalD20: 12,
+            rollMode: "disadvantage",
+          }),
+        ],
+        spellTargetId,
+        [proximity],
+      ),
+    });
+    expect(
+      requireReleaseHole(expectNeedsReleaseHoles(defended), "rolledDice"),
+    ).toEqual(damageRoll);
     expect(released.state.combatants.get(thunderwaveSecondTargetId)?.hp).toBe(
       state.combatants.get(thunderwaveSecondTargetId)?.hp,
     );

@@ -1357,7 +1357,6 @@ function prepareTargetedSpellAttackRoll(
     input.targetCover,
   );
   const afterRoll = spellAttackRollAfterRollDecisions({
-    replayingAcceptedOpeningRoll: hitReactionsAreDone,
     state: input.input.state,
     subject: input.input.subject,
     attackerId: input.input.subject.actorId,
@@ -1663,7 +1662,7 @@ function releasedSpellHitsDuplicate(
     ...NO_PUSH,
   });
   if (hitUses.tag === "result") return hitQuestionBeforeRelease(input, hitUses);
-  const state = stateWithReleasedForce(input, hitUses.state);
+  const { state } = hitUses;
   return {
     tag: "result",
     result: { tag: "resolved", state, snapshot: snapshotBattle(state) },

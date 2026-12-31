@@ -123,6 +123,7 @@ import { combatantSenses } from "./observer-senses.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
+  hitMeetsDuplicates,
   isDuplicateHitInterceptionDuplicateRollFill,
 } from "./duplicate-hit-interception.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -1017,7 +1018,8 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     ? attackRolledState.combatants.get(input.actorId)
     : undefined;
   const duplicateInterceptionCheck =
-    hit && duplicateInterceptionAttacker !== undefined
+    hitMeetsDuplicates({ hit, hitReactionsAreDone }) &&
+    duplicateInterceptionAttacker !== undefined
       ? duplicateHitInterceptionCheck({
           state: attackRolledState,
           attacker: duplicateInterceptionAttacker,
