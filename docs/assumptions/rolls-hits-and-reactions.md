@@ -888,7 +888,9 @@ once, and everything that lasts with Concentration is lost:
 - Phantasmal Killer deals its damage. Its target has no Disadvantage, and makes
   no saves at the end of its turns.
 
-The same holds when the released spell's own damage drops its caster. A spell
+The same holds when the released spell's own damage drops its caster. A caster
+that survives that damage makes no Concentration save for it, because the
+spell's own Concentration starts with that effect. A spell
 whose effect starts no Concentration, such as Mind Spike after a successful
 save, leaves none.
 

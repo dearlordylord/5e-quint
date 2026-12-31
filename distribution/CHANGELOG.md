@@ -978,6 +978,12 @@
   damage asked for used to block the battle. A host that sends all answers at
   once must now hold back Resistance's 1d4 and Ray of Enfeeblement's 1d8 until
   they are asked, if a Reaction can come before them.
+- Breaking: Horde Breaker's hit offers the spells that a weapon's hit offers, a
+  smite or Ensnaring Strike, and their casting opens its Reaction window. Cleave's
+  hit doesn't yet (ASSUMPTIONS A90).
+- Fixed: a battle could get stuck when a Reaction to Cleave's or Horde Breaker's
+  attack killed the only other creature left to attack. The attack goes on
+  (ASSUMPTIONS A190).
 - Breaking: Cleave's and Horde Breaker's hits ask for the Resistance die of the
   second creature, and a decision to use either that an SDK host sends before the
   first attack has all its dice is refused at once; it could block the battle.

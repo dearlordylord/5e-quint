@@ -1395,8 +1395,8 @@ function validateRetainedAttackHitOrderProgress(
 
 /**
  * A saved hit's order progress, with the fills of the attack it resumes and
- * that attack's roll: the subject's own attack's, or a follow-up attack's
- * (Cleave's, Horde Breaker's), whose roll has its own hole.
+ * that attack's roll: the subject's own attack's, or Horde Breaker's, whose
+ * roll has its own hole. Cleave's hit has no order to keep.
  */
 type RetainedHitOrderProgress = {
   readonly fills: readonly BattleFill[];
