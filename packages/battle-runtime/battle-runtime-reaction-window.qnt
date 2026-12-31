@@ -370,13 +370,18 @@ module battleRuntimeReactionWindow {
         actionAvailable: false,
       }
 
-  pure def releaseFighterReadiedSpell(state: BattleState): BattleState =
+  // The hold ends with the release. Only a spell that lasts with Concentration
+  // keeps it, and only if it wasn't lost before (ASSUMPTIONS.md A230).
+  pure def releaseFighterReadiedSpell(
+    state: BattleState,
+    lastsWithConcentration: bool,
+  ): BattleState =
     if (fighterCanReleaseReadiedSpell(state))
       {
         ...state,
         fighter: {
           ...state.fighter,
-          concentrating: false,
+          concentrating: state.fighter.concentrating and lastsWithConcentration,
           readiedSpellHeld: false,
         },
       }
