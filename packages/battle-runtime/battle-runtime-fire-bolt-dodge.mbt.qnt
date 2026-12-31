@@ -16,7 +16,7 @@ module fireBoltDodge {
     val turn = spendReaction(initialTurnProcedureState)
     all {
       s.phase == 1,
-      s' = { phase: 2, damage,
+      s' = { phase: 2, damage: damage,
              reaction: turn.reactionAvailable, actionSpent: true },
     }
   }
