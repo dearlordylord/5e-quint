@@ -508,6 +508,13 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
