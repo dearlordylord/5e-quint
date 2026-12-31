@@ -99,7 +99,7 @@ def Op.revives : Op → Bool
 
 /-- No rule brings the dead back. `by decide` for a concrete rule set. -/
 def RuleSet.NeverRevives (rs : RuleSet) : Prop :=
-  (∀ a ∈ rs.actions, ∀ i ∈ a.body, i.op.revives = false) ∧
+  (∀ a ∈ rs.actions, ∀ i ∈ a.instructions, i.op.revives = false) ∧
   (∀ r ∈ rs.reactions, ∀ i ∈ r.body, i.op.revives = false)
 
 instance (rs : RuleSet) : Decidable rs.NeverRevives := inferInstanceAs (Decidable (_ ∧ _))

@@ -297,16 +297,19 @@ theorem perform_spec {rs : RuleSet} (hrs : rs.WF) {k : Nat} {s : State} {a : Cre
   · rename_i hpay
     obtain ⟨c, hc, hpay⟩ := (Option.any_eq_true _ _).mp hpay
     have hpay : c.lacks spec.later = none := by simpa using hpay
-    have hsame := s.updateCreature_same a (f := Creature.pay spec.later) fun _ => rfl
+    have hsame := (s.updateCreature_same a (f := Creature.pay spec.later) fun _ => rfl).trans
+      ((s.updateCreature a (Creature.pay spec.later)).installSourceEffect_same a spec fs)
     have hl := hsame.length
     have hwf := hrs.1 spec hspec
-    obtain ⟨h₁, h₂, h₃⟩ := actionFrames_spec hrs (m := s.updateCreature a (Creature.pay spec.later))
+    obtain ⟨h₁, h₂, h₃⟩ := actionFrames_spec hrs (m := (s.updateCreature a (Creature.pay spec.later)).installSourceEffect a spec fs)
       (k := k) (fs := fs) hl hk hspec ha hts
     have hp := State.energy_update (rs := rs) (n := k) hc (Creature.pay spec.later)
     have hq := Creature.weight_pay (rs := rs) (n := k) hpay
     have hseat := State.seats_pay (rs := rs) (body := []) (k := 1) hc hpay (by simp) (by simp)
-    refine ⟨hsame.control _ _, ⟨rfl, rfl⟩, by simpa using h₁, ?_, ?_⟩
-    · change (s.updateCreature a (Creature.pay spec.later)).energy rs k + _ ≤ _
+    refine ⟨hsame.control _ _, ⟨by simp, by simp⟩, by simpa using h₁, ?_, ?_⟩
+    · change ((s.updateCreature a (Creature.pay spec.later)).installSourceEffect a spec fs).energy rs k + _ ≤ _
+      simp only [State.energy, State.total_installSourceEffect purse_weight]
+      change (s.updateCreature a (Creature.pay spec.later)).energy rs k + _ ≤ s.energy rs k + _
       by_cases hr : 0 < (spec.cost.resource.map (·.2)).getD 0
       · have hrank : spec.later.rank = 4 ∧ spec.cost.rank = 4 := by
           simp [Cost.rank, ActionSpec.later, hr]
@@ -322,8 +325,10 @@ theorem perform_spec {rs : RuleSet} (hrs : rs.WF) {k : Nat} {s : State} {a : Cre
         have := Nat.mul_le_mul_right (rs.fire k + (1 + todoWeight rs k spec.body)) hlen
         simp only [Frame.weight, hr, ite_true]; omega
       · simp only [Frame.weight, hr, ite_false]; omega
-    · change (s.updateCreature a (Creature.pay spec.later)).seats rs + _ ≤ _
+    · change ((s.updateCreature a (Creature.pay spec.later)).installSourceEffect a spec fs).seats rs + _ ≤ _
       rw [h₃]
+      simp only [State.seats, State.installSourceEffect_length, State.total_installSourceEffect purse_uses]
+      change (s.updateCreature a (Creature.pay spec.later)).seats rs + _ ≤ s.seats rs
       by_cases h4 : 4 ≤ spec.cost.rank
       · have hr : 0 < (spec.cost.resource.map (·.2)).getD 0 := Cost.uses_pos h4
         have := State.seats_pay (rs := rs) (k := spec.targeting.max) hc hpay

@@ -137,6 +137,14 @@ def QuietInput (rs : RuleSet) : Input → Prop
   | .legend id _ _ => ∀ spec, rs.action? id = some spec → ∀ i ∈ spec.body, quietOp i.op = true
   | _ => True
 
+private theorem quiet_instructions {spec : ActionSpec}
+    (h : ∀ i ∈ spec.body, quietOp i.op = true) : ∀ i ∈ spec.instructions, quietOp i.op = true := by
+  intro i hi
+  rcases List.mem_append.mp hi with hi | hi
+  · obtain ⟨k, _, rfl⟩ := List.mem_map.mp hi
+    rfl
+  · exact h i hi
+
 /-- Attacks the creature can still make: what it owes, and a full Attack action for
 every action it has. -/
 def left (rs : RuleSet) (c : Creature) : Nat :=
@@ -246,8 +254,8 @@ theorem step_left {i : Input} (hrs : rs.WF) (hr : s.Ready rs) (hs : step rs s i 
     have hst : Starts rs s Quiet i := by
       intro id ts fs spec _ hin hspec _
       unfold Input.action? at hin; split at hin <;> cases hin
-      · exact hi.resolve_left (fun h => hatt ⟨ts, fs, by rw [h]⟩) spec hspec
-      · exact hi spec hspec
+      · exact quiet_instructions (hi.resolve_left (fun h => hatt ⟨ts, fs, by rw [h]⟩) spec hspec)
+      · exact quiet_instructions (hi spec hspec)
     obtain ⟨h₁, h₂⟩ := step_keeps (quiet_keeps p.budget.actions p.budget.attacksLeft) hreact hr hs
       hsame hst hq (.inl (State.lt_of_creature hc)) (fun x hx => by cases hp.symm.trans hx; exact ⟨Nat.le_refl _, Nat.le_refl _⟩)
     obtain ⟨hx, hy⟩ := h₁ d hd

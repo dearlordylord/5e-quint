@@ -26,14 +26,15 @@ def cast : ActionSpec where
   cost := { budget := { actions := 1 }, resource := some (.spellSlot2, 1) }
   targeting := .creatures 20
   concentration := true
+  sourceEffect := some beam
   shared := [{ dice := .dice (.flat 2) 10, type := .fixed .radiant }]
   body :=
-    [{ op := .applyEffect beam .source }, { op := .mark zone.mark .target },
+    [{ op := .mark zone.mark .target },
      { op := .saveDamage .con (.spell .wis) }]
 
 /-- The same where nobody stands. -/
 def castEmpty : ActionSpec :=
-  { cast with id := ⟨381⟩, targeting := .self, shared := [], body := [{ op := .applyEffect beam .source }] }
+  { cast with id := ⟨381⟩, targeting := .self, shared := [], body := [] }
 
 /-- "On your later turns, you can take a Magic action to move the Cylinder up to 60 feet", onto these
 creatures. Those that have saved already in this turn are not affected, so they cannot be named. -/

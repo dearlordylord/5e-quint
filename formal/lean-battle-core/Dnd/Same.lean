@@ -818,6 +818,31 @@ theorem Creature.exchange_same (r : Resource) (n : Nat) (r' : Resource) (m : Nat
   obtain ⟨l, h⟩ := c.exchange_uses r n r' m most
   rw [h]; rfl
 
+theorem State.installSourceEffect_same (s : State) (a : CreatureId) (spec : ActionSpec) (fs : Facts) :
+    s.SameBody (s.installSourceEffect a spec fs) := by
+  unfold installSourceEffect
+  split
+  · exact .refl s
+  · split
+    · exact .refl s
+    · exact s.updateCreature_same a (fun _ => rfl)
+
+@[simp] theorem State.installSourceEffect_winner (s : State) (a : CreatureId) (spec : ActionSpec) (fs : Facts) :
+    (s.installSourceEffect a spec fs).winner = s.winner := by
+  unfold installSourceEffect; split
+  · rfl
+  · split <;> rfl
+
+@[simp] theorem State.installSourceEffect_ending (s : State) (a : CreatureId) (spec : ActionSpec) (fs : Facts) :
+    (s.installSourceEffect a spec fs).ending = s.ending := by
+  unfold installSourceEffect; split
+  · rfl
+  · split <;> rfl
+
+@[simp] theorem State.installSourceEffect_length (s : State) (a : CreatureId) (spec : ActionSpec) (fs : Facts) :
+    (s.installSourceEffect a spec fs).roster.length = s.roster.length :=
+  (s.installSourceEffect_same a spec fs).length
+
 theorem State.giveEffect_shifts (s : State) (t : CreatureId) (k : EffectKind) (x : CreatureId) (l : Option Nat) :
     s.Shifts (s.giveEffect t k x l) := by
   have h := s.updateCreature_same t (f := (·.gainEffect k x (k.expiry.clock x t) (s.owns k x t) l)) fun _ => rfl

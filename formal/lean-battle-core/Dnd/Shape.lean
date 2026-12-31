@@ -28,7 +28,7 @@ theorem own_stats_kept (hrs : rs.WF) (h : s.Ready rs) {is : List Input}
 
 /-- No rule changes shapes. `by decide` for a concrete rule set. -/
 def RuleSet.NeverShifts (rs : RuleSet) : Prop :=
-  (∀ a ∈ rs.actions, ∀ i ∈ a.body, i.op.shifts = false) ∧
+  (∀ a ∈ rs.actions, ∀ i ∈ a.instructions, i.op.shifts = false) ∧
   (∀ r ∈ rs.reactions, ∀ i ∈ r.body, i.op.shifts = false)
 
 instance (rs : RuleSet) : Decidable rs.NeverShifts := inferInstanceAs (Decidable (_ ∧ _))
