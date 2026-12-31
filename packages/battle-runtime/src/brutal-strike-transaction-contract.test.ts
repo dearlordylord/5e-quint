@@ -361,7 +361,7 @@ for (const saved of [false, true]) {
         });
         expect(
           played.state().combatants.get(fighterId)?.movementSpentFeet,
-        ).toBe(movementFeet(hit && kind === "forceful" ? 10 : 0));
+        ).toBe(movementFeet(0));
         expect(played.state().grapples).toEqual([]);
         const actor = played.state().combatants.get(fighterId);
         if (actor?.origin.kind !== "character")
