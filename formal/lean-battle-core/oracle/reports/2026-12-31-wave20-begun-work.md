@@ -64,7 +64,7 @@ The frozen source head is `fc15c4f65a70fce163613468858522858fb057b9`. The final 
 | BegunWorkExamples.lean | `d96447daab006164f1074801e284bf9abcd28510957654cc58dc5191fb1a9fbe` |
 | check-begun-work.sh    | `ee40c39a20c60e6664a7152f476de92357af7d9b0d3d72fb4d0a2a1e2edb0492` |
 
-The wrapper compiles both new oracle modules into private temporary artifacts with ordinary `lean -j1 -DwarningAsError=true`. First build `+Dnd.Laws:olean` and `+Dnd.Features.Moonbeam:olean` with the pinned toolchain, or provide a byte-qualified read-only `LEAN_PATH`. This campaign reuses qualified imports, not a fresh full native build. Run from the repository root:
+The wrapper compiles both new oracle modules into private temporary artifacts with ordinary `lean -j1 -DwarningAsError=true`. First build `+Dnd.Laws:olean`, `+Dnd.Features.Moonbeam:olean` and `+Dnd.Features.Basic:olean` with the pinned toolchain, or provide a byte-qualified read-only `LEAN_PATH`. This campaign reuses qualified imports, not a fresh full native build. Run from the repository root:
 
 ```sh
 . scripts/resource-lock-owner.sh
