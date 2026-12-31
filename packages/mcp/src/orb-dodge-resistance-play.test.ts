@@ -55,6 +55,22 @@ const DodgeChoiceSchema = Schema.Struct({
   }),
 });
 
+const DodgeOfferSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      envelope: Schema.Struct({
+        frontier: Schema.Struct({
+          decisionHole: Schema.Struct({ holeId: Schema.String }),
+          choices: Schema.Array(Schema.Struct({ choice: Schema.Unknown })),
+          replaySubject: Schema.optionalKey(
+            Schema.Record(Schema.String, Schema.Unknown),
+          ),
+        }),
+      }),
+    }),
+  }),
+});
+
 describe.each(SURFACES)(
   "an ordinary Orb through Dodge and Resistance on the %s surface",
   (surface) => {
@@ -121,16 +137,17 @@ describe.each(SURFACES)(
         });
         await table.act(casts("Resistance"), wards(ROGUE, "cold"));
         await table.endTurn();
-        const offered = await table.act(casts("Chromatic Orb"), [
+        await table.act(casts("Chromatic Orb"), [
           castsAt(ROGUE, () => [], { distanceFeet: 60 }),
           cold,
           ordinaryHit,
         ]);
+        const { json } = await table.call("read_battle_state", {});
         const { decisionHole, choices, replaySubject } =
-          offered.operation.result.envelope.frontier;
-        expect(decisionHole).toBeDefined();
+          Schema.decodeUnknownSync(DodgeOfferSchema)(json).operation.result
+            .envelope.frontier;
         const choice = choices
-          ?.map(({ choice }) => choice)
+          .map(({ choice }) => choice)
           .find(Schema.is(DodgeChoiceSchema));
         const dodge = Schema.decodeUnknownSync(DodgeChoiceSchema)(choice);
         expect(dodge.responderId).toBe(ROGUE);
@@ -141,7 +158,7 @@ describe.each(SURFACES)(
         });
         const fill = {
           kind: "interruptDecision",
-          holeId: decisionHole?.holeId,
+          holeId: decisionHole.holeId,
           value: {
             kind: "resolve",
             responderId: dodge.responderId,
