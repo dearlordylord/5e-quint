@@ -871,3 +871,45 @@ turn, so a creature listed later drops only after the earlier saves. Ice Knife,
 Magic Missile, later damage from a spell (such as Call Lightning's later strikes
 or Glyph of Warding), Dragon's Breath, monster area saves and other damage to
 several creatures at once still ask every save together.
+
+## A230: Concentration lost while a readied spell is released doesn't start again
+
+**Assumption:** The Concentration that holds a readied spell becomes the
+spell's own Concentration when the released spell takes effect, if the spell
+has one. If the caster loses it before that, it stays lost. That happens when a
+Reaction in the middle of the release makes the caster fail its Concentration
+save, or leaves it Incapacitated or dead. The spell still does what it does at
+once, and everything that lasts with Concentration is lost:
+
+- Mind Spike deals its damage. Its caster doesn't know the target's location.
+- Phantasmal Killer deals its damage. Its target has no Disadvantage, and makes
+  no saves at the end of its turns.
+
+The same holds when the released spell's own damage drops its caster. A spell
+whose effect starts no Concentration, such as Mind Spike after a successful
+save, leaves none.
+
+**Rules basis / gap:** `rules-glossary.md`, "Ready [Action]": "holding on to the
+spell's magic requires Concentration, which you can maintain up to the start of
+your next turn. If your Concentration is broken, the spell dissipates without
+taking effect." `rules-glossary.md`, "Concentration": "If the effect's creator
+loses Concentration, the effect ends." and "Your Concentration ends if you have
+the Incapacitated condition or you die." `spells.md`, "Mind Spike": "**Duration:**
+Concentration, up to 1 hour" and "On a failed save, you also always know the
+target's location until the spell ends".
+
+The rules don't say what happens to Concentration at the release, or when it
+breaks after the release has begun. There are two readings:
+
+- The caster concentrates on one spell all along, first to hold it and then to
+  sustain it. Concentration that breaks on the way is broken for that spell.
+- The hold and the spell need Concentration separately. The hold ends at the
+  release, and the spell starts its own when it takes effect, whatever happened
+  to the hold.
+
+The battle takes the first. A190 already lets a spell go on once its release has
+begun, but keeps broken Concentration broken. With the second, the failed save
+would cost the caster nothing. A spell cast on the caster's own turn is
+different: nothing is held yet when its target fails the save, so a Reaction to
+that save finds no Concentration on the spell to break. A caster that such a
+Reaction leaves Incapacitated can't concentrate in either case.

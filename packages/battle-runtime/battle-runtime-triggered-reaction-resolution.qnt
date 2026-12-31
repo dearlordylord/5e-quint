@@ -165,6 +165,8 @@ module battleRuntimeTriggeredReactionResolution {
                     | BattleRuntimeTookReaction(_) => {
                         val afterProcedure = releaseFighterReadiedSpell(
                           spendReaction(state, reactor),
+                          // This Fighter's spell has no Concentration of its own.
+                          false,
                         )
                         val afterDecision = stateAfterDecliningReactionOffer(
                           afterProcedure,

@@ -138,6 +138,7 @@ import {
 import {
   spendSpellCastResources,
   spellRequiresConcentration,
+  startSpellEffectConcentration,
 } from "./spells-resolve-resources.ts";
 import {
   SPELL_MAGICAL_EFFECT_SOURCE,
@@ -2472,11 +2473,17 @@ function resolveSaveGateDamageSpellCastResources(
   resourceInput: Parameters<typeof spendSpellCastResources>[0],
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
   if (input.spendsCastResources === false) {
-    return {
-      tag: "resolved",
-      state: resourceInput.state,
-      snapshot: snapshotBattle(resourceInput.state),
-    };
+    // A released readied spell was paid for when it was readied, but its own
+    // Concentration starts now.
+    const state =
+      resourceInput.startConcentration === true
+        ? startSpellEffectConcentration(
+            resourceInput.state,
+            resourceInput.actorId,
+            resourceInput.invocation,
+          )
+        : resourceInput.state;
+    return { tag: "resolved", state, snapshot: snapshotBattle(state) };
   }
   return spendSpellCastResources(resourceInput);
 }

@@ -26,7 +26,10 @@ import {
   releasedMovementBudgetForActor,
   readiedMovementHole,
 } from "./movement-holes.ts";
-import { breakBattleConcentration } from "./damage-apply.ts";
+import {
+  breakBattleConcentration,
+  combatantIsIncapacitated,
+} from "./damage-apply.ts";
 import {
   currentInterruptCheckpoint,
   interruptCheckpointFrame,
@@ -255,6 +258,7 @@ export function resolveReleaseReadiedSpellCommand(
   );
   const releasedHoles = replayReadiedSpellHoles(
     withReleaseAsInterruptedWork(
+      input.state,
       released,
       releaseSubject,
       input.subject,
@@ -270,6 +274,7 @@ export function resolveReleaseReadiedSpellCommand(
     return released;
   }
   const withoutReadied = stateAfterReadiedSpellRelease(
+    input.state,
     released.state,
     casterId,
   );
@@ -289,6 +294,7 @@ export function resolveReleaseReadiedSpellCommand(
  * is no longer held (ASSUMPTIONS.md A190).
  */
 function withReleaseAsInterruptedWork(
+  before: BattleState,
   result: BattleResolutionResult,
   spellSubject: BattleSubject,
   release: BattleSubject,
@@ -301,6 +307,7 @@ function withReleaseAsInterruptedWork(
   const frame = releaseWindow(top.frame, spellSubject, release);
   if (frame === undefined) return result;
   const state = stateAfterReadiedSpellRelease(
+    before,
     {
       ...result.state,
       interruptStack: [...stack.slice(0, -1), interruptCheckpointFrame(frame)],
@@ -323,16 +330,33 @@ function releaseWindow(
 
 /**
  * Once released, nothing is left of the readied spell (ASSUMPTIONS.md A190):
- * the caster no longer holds it, and its Concentration on it ends.
+ * the caster no longer holds it, and the Concentration that held it ends. A
+ * spell with its own Concentration, such as Mind Spike, has started it instead.
+ * A caster that lost its Concentration in a window of the release, or can't
+ * concentrate now, doesn't get it back, and what lasts with it ends (A230).
  */
 function stateAfterReadiedSpellRelease(
-  state: BattleState,
+  before: BattleState,
+  after: BattleState,
   casterId: CombatantId,
 ): BattleState {
-  const readiedSpells = new Map(state.readiedSpells);
+  const readiedSpells = new Map(after.readiedSpells);
   readiedSpells.delete(casterId);
-  return breakBattleConcentration({ ...state, readiedSpells }, casterId);
+  const released = { ...after, readiedSpells };
+  const spellTakesOver =
+    concentratesOnReadiedSpell(before, casterId) &&
+    !concentratesOnReadiedSpell(after, casterId) &&
+    !combatantIsIncapacitated(after, casterId);
+  return spellTakesOver
+    ? released
+    : breakBattleConcentration(released, casterId);
 }
+
+const concentratesOnReadiedSpell = (
+  state: BattleState,
+  casterId: CombatantId,
+): boolean =>
+  state.combatants.get(casterId)?.concentration?.effectKind === "readiedSpell";
 
 /** What the release reports beside its state: objects hit, and pushes. */
 function releasedReports(
