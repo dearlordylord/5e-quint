@@ -6403,16 +6403,24 @@ function followUpAttackWardPreparation(input: {
  * more once its turn comes doesn't make it, whatever was answered ahead. One
  * that a Reaction to it interrupted has begun and goes on (ASSUMPTIONS.md A190).
  */
-function followUpAttackIsLost({
-  state,
-  subject,
-  handledInterruptTrigger,
-}: BattleAttackContinuationResolutionInput): boolean {
+function followUpAttackIsLost(
+  input: BattleAttackContinuationResolutionInput,
+): boolean {
+  const { state, subject } = input;
   const attacker = state.combatants.get(battleAttackHostParticipantId(subject));
   return (
-    handledInterruptTrigger === undefined &&
-    !combatantCanTakeActions(state, attacker)
+    !followUpAttackHasBegun(input) && !combatantCanTakeActions(state, attacker)
   );
+}
+
+/** Whether the follow-up attack resumes after a Reaction window of its own. */
+function followUpAttackHasBegun({
+  handledInterruptTrigger,
+}: Pick<
+  BattleAttackContinuationResolutionInput,
+  "handledInterruptTrigger"
+>): boolean {
+  return handledInterruptTrigger !== undefined;
 }
 
 function prepareFollowUpAttack(
@@ -7768,6 +7776,7 @@ function prepareWeaponMasteryCleaveAttack(
       input.firstTargetId,
       input.attack,
       attackGrantForHostSubject(input.subject),
+      followUpAttackHasBegun(input),
     ),
   });
   if (decision.tag !== "use") return decision;
@@ -7978,6 +7987,7 @@ function resolveHuntersPreyHordeBreakerDecision(
       input.firstTargetId,
       input.attack,
       attackGrantForHostSubject(input.subject),
+      followUpAttackHasBegun(input),
     ),
   });
 }
