@@ -32,6 +32,6 @@
 # `rg --no-ignore-parent`.
 /formal/lean-battle-core/
 
-# Recorded output of battle execution experiments, with very long lines.
-/docs/design/battle-execution/experiments/admitted-step-boundary/scoped-non-hit/mcp-evidence/partial-e98214/checks/inner/regular-sqlite.log
-/docs/design/battle-execution/experiments/tactical-shift-return/public-mcp/native-rebuke/raw/fd9a9015c7-arm.log
+# Raw logs of battle execution experiments. The reports beside them say what they
+# show.
+/docs/design/battle-execution/experiments/**/*.log
