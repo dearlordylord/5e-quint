@@ -124,10 +124,28 @@ function history(retained: boolean, invalidTail: boolean) {
     expect(afterOrder.acceptedPrefix).toContainEqual(order);
     expect(afterOrder.acceptedPrefix.some(fill => fill.kind === "attackRoll")).toBe(true);
     expect(afterOrder.acceptedPrefix.some(fill => fill.kind === "targetChoice")).toBe(true);
+    const firstQuestionKinds = afterOrder.frontier?.kind === "holes"
+      ? afterOrder.frontier.holes.map(question => question.kind) : [];
+    if (invalidTail) {
+      checkpoints.emptyRetrySubmittedOnReturnedTransaction = identity(returnedToken);
+      const returnedFrontier = frontier as Frontier | null;
+      if (returnedFrontier?.kind !== "holes") throw new Error("Expected returned ordinary retry owner");
+      submit({ kind: "ordinarySubject", subject: returnedFrontier.replaySubject, fills: [] });
+      const afterEmptyRetry = observe("afterEmptyRetry");
+      const offeredKinds = afterEmptyRetry.frontier?.kind === "holes"
+        ? afterEmptyRetry.frontier.holes.map(question => question.kind) : [];
+      checkpoints.retryOutcome = { offeredKinds, firstQuestionKinds };
+      if (offeredKinds.length !== 1 || offeredKinds[0] !== "triggeredUseDecision") {
+        write();
+        expect(firstQuestionKinds).toEqual(["triggeredUseDecision"]);
+        expect(offeredKinds).toEqual(["triggeredUseDecision"]);
+        return checkpoints;
+      }
+    }
     const choice = hole("triggeredUseDecision");
     expect(choice.actorId).toBe(fighterId);
     expect(state()).toMatchObject({ hp: 200, slot: 1, reaction: false });
-    checkpoints.retrySubmittedOnReturnedTransaction = identity(returnedToken);
+    checkpoints.retrySubmittedOnReturnedTransaction = identity(transaction);
     answer(triggeredUseDecisionFill(choice, "hamstring_blow"));
     observe("afterChoice");
     const dice = hole("rolledDice");
@@ -143,6 +161,7 @@ function history(retained: boolean, invalidTail: boolean) {
       expect(route).toContain("retained-return");
     } else expect(route).toContain("ordinary-replay");
     write();
+    expect(firstQuestionKinds).toEqual(["triggeredUseDecision"]);
     return checkpoints;
   } finally { write(); vi.restoreAllMocks(); }
 }
