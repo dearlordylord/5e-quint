@@ -1907,6 +1907,10 @@ test(
           "classPath: [classId] as const",
           "classPath: [classId, classId, classId, classId, classId, classId, classId, classId, classId] as const",
         );
+      characters = characters.replace(
+        "observation: { finalization: finalized.tag }",
+        "observation: { finalization: JSON.stringify(finalized) }",
+      );
       const choiceStart = characters.indexOf(
         "      const optionIds = requested.map",
       );
@@ -1920,7 +1924,7 @@ test(
         characters.slice(0, choiceStart) +
         `      const count = hole.cardinality.tag === "exactly"
         ? hole.cardinality.count : hole.cardinality.min;
-      const preferred = requested.flatMap((id) => hole.options.filter((option) => option.optionId === id));
+      const preferred = ["ability_score:con:+2:max20", ...requested].flatMap((id) => hole.options.filter((option) => option.optionId === id));
       const ranked = [...preferred, ...hole.options.filter((option) => !preferred.includes(option))];
       const optionIds = ranked.slice(0, count).map((option) => option.optionId);
 ` +
@@ -1975,7 +1979,7 @@ test(
       const activation = roll.ongoingFeatureActivations?.[0];
       if (activation === undefined) throw new Error("Expected offered Reckless activation.");
       fills.push({ kind: "attackRoll", holeId: roll.holeId, value: {
-        total: 15 + roll.attackBonus, d20TestRoll: { tag: "single", naturalD20: 15 },
+        total: 15 + roll.attackBonus, d20TestRoll: { tag: "single", naturalD20: 15 as Extract<NonNullable<Extract<(typeof fills)[number], { kind: "attackRoll" }>["value"]["d20TestRoll"]>, { tag: "single" }>["naturalD20"] },
         activatedOngoingFeatureProcedureRef: activation.procedureRef,
       }});
       const afterRoll = context.sdk.resolveBattleRuntimeSubject({ session, subject: act.subject, fills });
@@ -1983,9 +1987,14 @@ test(
         throw new Error("Expected an accepted roll and an ordinary effect question.");
       session = afterRoll.session;
       const order = afterRoll.envelope.frontier.holes.find((hole) => hole.kind === "simultaneousEffectOrder");
-      if (order?.kind === "simultaneousEffectOrder")
-        fills.push({ kind: "simultaneousEffectOrder", holeId: order.holeId, value: { effects: order.effects.map((effect) => ({ kind: effect.kind, ...("useRef" in effect ? { useRef: effect.useRef } : {}) })) } });
-      else {
+      if (order?.kind === "simultaneousEffectOrder") {
+        const copyEffect = (effect: (typeof order.effects)[number]) => effect.kind === "attackDamage"
+          ? { kind: effect.kind } : { kind: effect.kind, useRef: effect.useRef };
+        const [first, second, ...remaining] = order.effects;
+        fills.push({ kind: "simultaneousEffectOrder", holeId: order.holeId, value: {
+          effects: [copyEffect(first), copyEffect(second), ...remaining.map(copyEffect)],
+        } });
+      } else {
         const effect = afterRoll.envelope.frontier.holes.find((hole) => hole.kind === "triggeredUseDecision");
         if (effect?.kind !== "triggeredUseDecision") throw new Error("Expected the offered Brutal effect.");
         const choice = effect.choices.find((choice) => choice === "hamstring_blow");
