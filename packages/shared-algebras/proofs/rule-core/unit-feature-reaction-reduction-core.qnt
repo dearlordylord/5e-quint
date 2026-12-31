@@ -4,6 +4,7 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.DAMAGE.ATTACK_BRANCHES
 
 module unitFeatureReactionReductionCore {
+  import unitFeatureUncannyDodgeCore.* from "./unit-feature-uncanny-dodge-core"
   import damageComponentAdjustments.* from "./damage-component-adjustments"
   import hitPointDamage.* from "./hit-point-damage"
   import actionTurnProcedures.* from "./action-turn-procedures"
@@ -41,12 +42,6 @@ module unitFeatureReactionReductionCore {
     trigger: CuttingWordsTriggerFacts,
     damageRoll: int,
     bardicDieRoll: int,
-  }
-
-  type UncannyDodgeFacts = {
-    attackerSeen: bool,
-    hitWithAttackRoll: bool,
-    incomingDamage: int,
   }
 
   type DeflectAttacksReductionFacts = {
@@ -146,10 +141,6 @@ module unitFeatureReactionReductionCore {
     trigger.creatureSeen,
     trigger.creatureWithinSixtyFeet,
   }
-
-  pure def uncannyDodgeDamage(facts: UncannyDodgeFacts): int =
-    if (facts.attackerSeen and facts.hitWithAttackRoll) nonnegative(facts.incomingDamage) / 2
-    else nonnegative(facts.incomingDamage)
 
   pure def deflectAttacksDamageAfterReduction(
     incomingDamage: int,
