@@ -1,3 +1,7 @@
+import { brutalStrikeHitUseEntry } from "./battle-reducer/brutal-strike-effect.ts";
+import { brutalStrikeSelection } from "./battle-reducer/brutal-strike-attack-roll.ts";
+import { attackGrantForHostSubject } from "./battle-reducer/statblock-attacks.ts";
+import { resolveTriggeredUsesAtPoint } from "./battle-reducer/triggered-use-stage.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.activation-alternate-cost
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH584-SORCERY-INCARNATE-ALTERNATE-COST sorcerer_sorcery_incarnate
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
@@ -4952,11 +4956,11 @@ describe("battle runtime: class action features", () => {
       damageRollFillWithGroups(damage, [[1]]),
     ] as const;
 
-    // At Speed 0, Forceful Blow asks for no move.
+    // The post-roll state fixture has Speed 0. Forceful Blow asks for no move.
     const zeroSpeedState = {
-      ...state,
+      ...afterDecisions.state,
       grapples: [
-        ...state.grapples,
+        ...afterDecisions.state.grapples,
         {
           grapplerId: wizardId,
           targetId: fighterId,
@@ -4966,13 +4970,42 @@ describe("battle runtime: class action features", () => {
         },
       ],
     } satisfies BattleState;
-    const zeroSpeedResolution = requireResolved(
-      resolveBattleSubject({
-        state: zeroSpeedState,
-        subject: attackSubject,
-        fills: [...decisionFills, ...grappleAndDamage],
-      }),
+    expect(zeroSpeedState.currentTurnResources.attackRollMadeThisTurn).toBe(
+      true,
     );
+    const selection = brutalStrikeSelection(
+      zeroSpeedState,
+      fighterId,
+      roll.attack,
+      attackGrantForHostSubject(attackSubject),
+    );
+    if (selection === null)
+      throw new Error("Expected the admitted Brutal Strike profile.");
+    const forcefulFills = {
+      orders: [],
+      decisions: [triggeredUseDecisionFill(effectDecision, "forceful_blow")],
+      followUps: [],
+    } as const;
+    const zeroSpeedResolution = resolveTriggeredUsesAtPoint({
+      state: zeroSpeedState,
+      point: effectDecision.point,
+      fills: forcefulFills,
+      entries: [
+        brutalStrikeHitUseEntry(
+          { selection, targetId: goblinId, fills: forcefulFills },
+          effectDecision.point,
+        ),
+      ],
+    });
+    if (zeroSpeedResolution.tag !== "ok") {
+      throw new Error(
+        `Expected completed post-roll Forceful Blow: ${JSON.stringify(zeroSpeedResolution)}`,
+      );
+    }
+    expect(zeroSpeedResolution.movedCreatureIds).toEqual([]);
+    expect(
+      zeroSpeedResolution.state.currentTurnResources.attackRollMadeThisTurn,
+    ).toBe(true);
     expect(zeroSpeedResolution.shovePushes).toEqual([
       expect.objectContaining({ targetId: goblinId }),
     ]);

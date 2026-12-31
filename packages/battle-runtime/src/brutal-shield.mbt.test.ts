@@ -231,7 +231,7 @@ function table(saved: boolean) {
         throw new Error("Expected the first Advantage answer to be refused.");
       current = result.resolution.session;
       transaction = result.transaction;
-      if (saved)
+      if (saved && transaction !== null)
         ({ session: current, transaction } = reopenedCast({
           session: current,
           transaction,
