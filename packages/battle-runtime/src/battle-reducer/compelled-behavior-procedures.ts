@@ -101,13 +101,23 @@ type CompelledFleeSubject = Extract<
   }
 >;
 
+type CompelledMovementEndTurn = (
+  state: BattleState,
+  fills: readonly BattleFill[],
+) => BattleResolutionResult;
+
+type CompelledMovementExecution = {
+  readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  readonly endTurn: CompelledMovementEndTurn;
+};
+
 type CompelledApproachInput =
   BattleResolutionInputForSubject<CompelledApproachSubject> &
-    CompelledBehaviorReplayRoute;
+    CompelledMovementExecution;
 
 type CompelledFleeInput =
   BattleResolutionInputForSubject<CompelledFleeSubject> &
-    CompelledBehaviorReplayRoute;
+    CompelledMovementExecution;
 
 type CompelledMovementFill = Extract<BattleFill, { readonly kind: "movement" }>;
 type NonEmptyCompelledMovementFills = readonly [
@@ -368,22 +378,11 @@ export function compelledMovementOpportunityReactionWindow(
   });
 }
 
-type CompelledBehaviorReplayParentPositionFields =
-  | { readonly replayParentPosition?: never }
-  | {
-      readonly replayParentPosition: BattleStartTurnOccurrenceSequenceCheckpoint;
-    };
-
-function compelledBehaviorReplayParentPositionFields(
-  replayParentPosition: BattleStartTurnOccurrenceSequenceCheckpoint | undefined,
-): CompelledBehaviorReplayParentPositionFields {
-  return replayParentPosition === undefined ? {} : { replayParentPosition };
-}
-
 export function resolveCompelledBehaviorFollowUp(
   input: AdmittedBattleResolutionInput & {
     readonly subject: CompelledBehaviorFollowUpSubject;
   } & CompelledBehaviorReplayRoute,
+  endTurn: CompelledMovementEndTurn,
 ): BattleResolutionResult {
   if (input.replayParentPosition !== undefined) {
     return resolveDelegatedEndTurnCommand(input, {
@@ -396,6 +395,14 @@ export function resolveCompelledBehaviorFollowUp(
       fills: input.fills.filter((fill) => isEndTurnFillKind(fill.kind)),
     });
   }
+  const movementInput = {
+    state: input.state,
+    fills: input.fills,
+    endTurn,
+    ...(input.handledInterruptTrigger === undefined
+      ? {}
+      : { handledInterruptTrigger: input.handledInterruptTrigger }),
+  };
   return Match.value(input.subject).pipe(
     Match.when({ command: "executeCompelledGrovel" }, (subject) =>
       resolveExecuteCompelledGrovelCommand({ ...input, subject }),
@@ -404,10 +411,10 @@ export function resolveCompelledBehaviorFollowUp(
       resolveExecuteCompelledDropCommand({ ...input, subject }),
     ),
     Match.when({ command: "executeCompelledApproach" }, (subject) =>
-      resolveCompelledApproachCommand({ ...input, subject }),
+      resolveCompelledApproachCommand({ ...movementInput, subject }),
     ),
     Match.when({ command: "executeCompelledFlee" }, (subject) =>
-      resolveCompelledFleeCommand({ ...input, subject }),
+      resolveCompelledFleeCommand({ ...movementInput, subject }),
     ),
     Match.exhaustive,
   );
@@ -1007,9 +1014,8 @@ function resolveCompelledApproachCommand(
     subject: input.subject,
     movement: movementAdmission.movement,
     movedWithinFiveFeetOfSource: movementAdmission.movedWithinFiveFeetOfSource,
-    parentFills: input.fills,
     endTurnFills: extraFills,
-    ...compelledBehaviorReplayParentPositionFields(input.replayParentPosition),
+    endTurn: input.endTurn,
   });
 }
 
@@ -1024,9 +1030,8 @@ function resolveCompelledApproachAfterMovement(input: {
   >;
   readonly movement: BattleResolvedMovement;
   readonly movedWithinFiveFeetOfSource: boolean;
-  readonly parentFills: readonly BattleFill[];
   readonly endTurnFills: readonly BattleFill[];
-  readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
+  readonly endTurn: CompelledMovementEndTurn;
 }): BattleResolutionResult {
   const effect = compelledNextTurnBehaviorEffectForSubject(
     input.state,
@@ -1072,25 +1077,7 @@ function resolveCompelledApproachAfterMovement(input: {
       snapshot: snapshotBattle(withoutPending),
     };
   }
-  return resolveDelegatedEndTurnCommand(
-    {
-      state: input.state,
-      subject: input.subject,
-      fills: input.parentFills,
-      ...compelledBehaviorReplayParentPositionFields(
-        input.replayParentPosition,
-      ),
-    },
-    {
-      state: withoutPending,
-      subject: {
-        tag: "runtimeCommand",
-        actorId: input.subject.actorId,
-        command: "endTurn",
-      },
-      fills: movementEffects.remainingFills,
-    },
-  );
+  return input.endTurn(withoutPending, movementEffects.remainingFills);
 }
 
 function staleCompelledFleeResult(state: BattleState): BattleResolutionResult {
@@ -1112,19 +1099,10 @@ function resolveCompelledFleeWithoutRoute(
   if (fleeEffect.kind === "dashAwayCondition") {
     return resolveDashAwayWithoutRoute(input, move.otherFills);
   }
-  return resolveDelegatedEndTurnCommand(input, {
-    state: stateAfterCompelledFlee(
-      input.state,
-      input.subject.actorId,
-      fleeEffect,
-    ),
-    subject: {
-      tag: "runtimeCommand",
-      actorId: input.subject.actorId,
-      command: "endTurn",
-    },
-    fills: move.otherFills,
-  });
+  return input.endTurn(
+    stateAfterCompelledFlee(input.state, input.subject.actorId, fleeEffect),
+    move.otherFills,
+  );
 }
 
 function resolveCompelledFleeCommand(
@@ -1173,9 +1151,8 @@ function resolveCompelledFleeCommand(
     state: fleeing.state,
     subject: input.subject,
     movement: movementAdmission.movement,
-    parentFills: input.fills,
     endTurnFills: extraFills,
-    ...compelledBehaviorReplayParentPositionFields(input.replayParentPosition),
+    endTurn: input.endTurn,
   });
 }
 
@@ -1274,9 +1251,8 @@ function resolveCompelledFleeAfterMovement(input: {
     { readonly tag: "runtimeCommand"; readonly command: "executeCompelledFlee" }
   >;
   readonly movement: BattleResolvedMovement;
-  readonly parentFills: readonly BattleFill[];
   readonly endTurnFills: readonly BattleFill[];
-  readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
+  readonly endTurn: CompelledMovementEndTurn;
 }): BattleResolutionResult {
   const movementEffects = resolveMovementEffectsAfterMovement({
     state: input.state,
@@ -1320,23 +1296,5 @@ function resolveCompelledFleeAfterMovement(input: {
     input.subject.actorId,
     fleeEffect,
   );
-  return resolveDelegatedEndTurnCommand(
-    {
-      state: input.state,
-      subject: input.subject,
-      fills: input.parentFills,
-      ...compelledBehaviorReplayParentPositionFields(
-        input.replayParentPosition,
-      ),
-    },
-    {
-      state: withoutPending,
-      subject: {
-        tag: "runtimeCommand",
-        actorId: input.subject.actorId,
-        command: "endTurn",
-      },
-      fills: movementEffects.remainingFills,
-    },
-  );
+  return input.endTurn(withoutPending, movementEffects.remainingFills);
 }

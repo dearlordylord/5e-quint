@@ -324,6 +324,7 @@ import {
 } from "./spell-slot-feature-use-exchange.ts";
 import {
   resolveEndTurnCommand,
+  resolveDelegatedEndTurnCommand,
   resolveStartTurnCommand,
 } from "./turn-boundary-lifecycle.ts";
 import {
@@ -2138,13 +2139,28 @@ function resolveBattleSubjectAfterD20TestRerolls(
       });
     }
     if (isCompelledBehaviorFollowUpSubject(subject)) {
-      return resolveCompelledBehaviorFollowUp({
-        ...input,
-        subject,
-        ...handledInterruptRouteOption,
-        ...replayParentRouteOption,
-        ...replayObjectOutcomesOption,
-      });
+      return resolveCompelledBehaviorFollowUp(
+        {
+          ...input,
+          subject,
+          ...handledInterruptRouteOption,
+          ...replayParentRouteOption,
+          ...replayObjectOutcomesOption,
+        },
+        (state, fills) =>
+          resolveDelegatedEndTurnCommand(
+            { ...input, subject, ...replayParentRouteOption },
+            {
+              state,
+              subject: {
+                tag: "runtimeCommand",
+                actorId: subject.actorId,
+                command: "endTurn",
+              },
+              fills,
+            },
+          ),
+      );
     }
     if (isMovementSubject(subject)) {
       return resolveMovementSubject({
