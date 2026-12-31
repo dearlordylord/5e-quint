@@ -148,6 +148,9 @@ export function spellBattle(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["classLevels"];
+  readonly targetD20Statistics?: Parameters<
+    typeof characterCreature
+  >[0]["d20Statistics"];
   readonly targetSpellcasting?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -285,6 +288,7 @@ export function spellBattle(input: {
               ...optionalProperty("characterUnitRefs", input.targetUnitRefs),
               ...optionalProperty("unitFeatures", input.targetUnitFeatures),
               ...optionalProperty("classLevels", input.targetClassLevels),
+              ...optionalProperty("d20Statistics", input.targetD20Statistics),
               ...optionalProperty(
                 "heroicInspiration",
                 input.targetHeroicInspiration,
