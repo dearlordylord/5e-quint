@@ -2,7 +2,7 @@
 // SRD classes.md:7087 and spells.md:4632. Cantrip Resistance is not
 // damage-type Resistance. No rule here selects between the two adjustments.
 module orbDodgeResistance {
-  import unitFeatureReactionReductionCore.* from "../shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core"
+  import unitFeatureUncannyDodgeCore.* from "../shared-algebras/proofs/rule-core/unit-feature-uncanny-dodge-core"
   pure def dodge(damage: int): int = uncannyDodgeDamage({attackerSeen:true, hitWithAttackRoll:true, incomingDamage:damage})
   pure def cantrip(damage: int): int = if (damage > 3) damage - 3 else 0
   type State = { nextDamage:int, phase:int, minDamage:int, maxDamage:int, reaction:bool, leap:bool }

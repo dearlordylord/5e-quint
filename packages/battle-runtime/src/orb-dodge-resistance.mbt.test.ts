@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CHAINED_ATTACK_SEQUENCE
 import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,
