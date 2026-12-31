@@ -958,6 +958,9 @@
   damage asked for used to block the battle. A host that sends all answers at
   once must now hold back Resistance's 1d4 and Ray of Enfeeblement's 1d8 until
   they are asked, if a Reaction can come before them.
+- Breaking: Cleave's and Horde Breaker's hits ask for the Resistance die of the
+  second creature, and a decision to use either that an SDK host sends before the
+  first attack has all its dice is refused at once; it could block the battle.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target

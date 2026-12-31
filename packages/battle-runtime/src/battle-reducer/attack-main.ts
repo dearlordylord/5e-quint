@@ -235,6 +235,7 @@ import {
   attackDamageReductionRedirectDamageTypeValue,
   attackFillSet,
   attackTriggeredUseFills,
+  isFollowUpAttackDecisionFill,
   selectedAttackFillSet,
 } from "./attack-fill-set.ts";
 import {
@@ -7574,13 +7575,8 @@ function primaryAttackConcentrationSavingThrows(
 export function primaryAttackFills(
   fills: readonly BattleFill[],
 ): readonly BattleFill[] {
-  const cleaveStartIndex = fills.findIndex(
-    (fill) =>
-      fill.kind === "unitFeatureDecision" &&
-      (fill.holeId === WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID ||
-        fill.holeId === HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID),
-  );
-  return cleaveStartIndex === -1 ? fills : fills.slice(0, cleaveStartIndex);
+  const followUpStart = fills.findIndex(isFollowUpAttackDecisionFill);
+  return followUpStart === -1 ? fills : fills.slice(0, followUpStart);
 }
 
 /**
