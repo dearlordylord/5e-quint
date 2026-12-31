@@ -45,7 +45,11 @@ import {
   type BonusActionSpellBattleResolutionInput,
   type SpellTargetDamageRider,
 } from "../battle-state-execution.ts";
-import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
+import {
+  attackRollIsCriticalHit,
+  spellAttackRollHitIsCritical,
+} from "./attack-resolution.ts";
+import { spellAttackDuplicateHit } from "./spell-attack-duplicates.ts";
 import { openSpellAttackHitWindow } from "./spell-attack-hit-window.ts";
 import { maybeOpenSpellCastInterruptWindow } from "./interrupt-execution.ts";
 import {
@@ -78,7 +82,8 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
-  attackRollModeMatches,
+  attackRollModeStands,
+  attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
   requiredSpellAttackRollMode,
@@ -124,6 +129,7 @@ import { invalidResult } from "./result-helpers.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
   cantripHitPushOfferFor,
+  NO_PUSH,
   distanceAfterCantripPushes,
 } from "./cantrip-hit-push.ts";
 import { damageAmount as toDamageAmount } from "@dnd/shared/types";
@@ -1283,23 +1289,22 @@ type TargetedSpellAttackRollPreparation =
       readonly releaseAttackRolledState: BattleState;
     };
 
-function targetedSpellAttackRollIssue(input: {
-  readonly attackRoll: NonNullable<
-    Extract<SpellFillSet, { readonly tag: "ok" }>["attackRoll"]
-  >;
-  readonly requiredRollMode: Exclude<
-    ReturnType<typeof requiredSpellAttackRollMode>,
-    { readonly tag: "invalid" }
-  >;
-}): string | null {
-  if (!attackRollResultIsValid(input.attackRoll)) {
+/** Whether the release goes on after the Reactions to its spell's hit. */
+const releasedHitReactionsAreDone = (
+  input: ActionSpellBattleResolutionInput,
+): boolean => input.handledInterruptTrigger === "attackHit";
+
+function targetedSpellAttackRollIssue(
+  judgedRoll: Parameters<typeof attackRollModeStands>[0],
+): string | null {
+  if (!attackRollResultIsValid(judgedRoll.roll)) {
     return "Spell attack roll result is outside the d20 attack-roll protocol.";
   }
   const spellAttackRerollIssue = spellAttackRerollUnsupportedIssue(
-    input.attackRoll,
+    judgedRoll.roll,
   );
   if (spellAttackRerollIssue !== null) return spellAttackRerollIssue;
-  return attackRollModeMatches(input.attackRoll, input.requiredRollMode)
+  return attackRollModeStands(judgedRoll)
     ? null
     : "Readied spell attack roll mode does not match the current attack-roll rule.";
 }
@@ -1331,11 +1336,15 @@ function prepareTargetedSpellAttackRoll(
       ]),
   });
   if (rollInput.tag === "result") return rollInput;
-  const { requiredRollMode, attackRoll } = rollInput;
-  const attackRollError = targetedSpellAttackRollIssue({
-    attackRoll,
-    requiredRollMode,
-  });
+  const { attackRoll } = rollInput;
+  const hitReactionsAreDone = releasedHitReactionsAreDone(input.input);
+  const judgedRoll = {
+    roll: attackRoll,
+    requiredMode: rollInput.requiredRollMode,
+    hitReactionsAreDone,
+  };
+  const requiredRollMode = attackRollRerollMode(judgedRoll);
+  const attackRollError = targetedSpellAttackRollIssue(judgedRoll);
   if (attackRollError !== null) {
     return {
       tag: "result",
@@ -1348,6 +1357,7 @@ function prepareTargetedSpellAttackRoll(
     input.targetCover,
   );
   const afterRoll = spellAttackRollAfterRollDecisions({
+    replayingAcceptedOpeningRoll: hitReactionsAreDone,
     state: input.input.state,
     subject: input.input.subject,
     attackerId: input.input.subject.actorId,
@@ -1504,6 +1514,8 @@ function resolveTargetedSpellAttackAfterRoll(
     invocation: input.invocation,
     targetSpatialFacts: input.fillSet.targetSpatialFacts,
   });
+  const duplicate = releasedSpellDuplicateHit(input, rollPreparation, hit);
+  if (duplicate !== null) return duplicate;
   const targetDamage = spellHitTargetDamageRiders({
     resolution: input.input,
     state: releaseAttackRolledState,
@@ -1545,19 +1557,7 @@ function resolveTargetedSpellAttackAfterRoll(
       targetSpatialFacts: input.fillSet.targetSpatialFacts,
     }),
   });
-  if (hitUses.tag === "result") {
-    // A question at the release's hit keeps the state from before the release.
-    return hitUses.result.tag === "needsHoles"
-      ? {
-          tag: "result",
-          result: {
-            ...hitUses.result,
-            state: input.input.state,
-            snapshot: snapshotBattle(input.input.state),
-          },
-        }
-      : hitUses;
-  }
+  if (hitUses.tag === "result") return hitQuestionBeforeRelease(input, hitUses);
   return resolveTargetedSpellAttackDamageOutcome({
     ...input,
     hit,
@@ -1569,6 +1569,105 @@ function resolveTargetedSpellAttackAfterRoll(
     ),
     shovePushes: hitUses.shovePushes,
   });
+}
+
+/** A question at the release's hit keeps the state from before the release. */
+function hitQuestionBeforeRelease(
+  { input: { state } }: SpellAttackReleaseInput,
+  { result }: { readonly result: BattleResolutionResult },
+): { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  return {
+    tag: "result",
+    result:
+      result.tag === "needsHoles"
+        ? { ...result, state, snapshot: snapshotBattle(state) }
+        : result,
+  };
+}
+
+/**
+ * What Mirror Image does to a readied spell's hit: it asks for the duplicates'
+ * roll, or one of them takes the hit, and the target nothing. A Glyph of
+ * Warding's stored spell is no creature's hit ("Each time a creature hits you",
+ * spells.md, Mirror Image).
+ */
+function releasedSpellDuplicateHit(
+  input: SpellAttackReleaseInput,
+  {
+    effectiveAttackRoll,
+    releaseAttackRolledState,
+  }: Extract<TargetedSpellAttackRollPreparation, { readonly tag: "ready" }>,
+  hit: boolean,
+): Extract<TargetedSpellAttackPreparation, { readonly tag: "result" }> | null {
+  const { input: resolution, fillSet, target } = input;
+  if (!goesOffAsReaction(resolution)) return null;
+  const duplicateHit = spellAttackDuplicateHit({
+    state: releaseAttackRolledState,
+    attackerId: resolution.subject.actorId,
+    target,
+    hit,
+    hitReactionsAreDone: releasedHitReactionsAreDone(resolution),
+    fillSet,
+    battleObserverSenses: resolution.battleObserverSenses,
+  });
+  switch (duplicateHit.tag) {
+    case "notAvailable":
+    case "hitCaster":
+      return null;
+    case "needsHoles":
+      return {
+        tag: "result",
+        result: needsHolesResult(resolution.state, resolution.subject, [
+          duplicateHit.hole,
+        ]),
+      };
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    case "invalid":
+      return {
+        tag: "result",
+        result: invalidResult(
+          resolution.state,
+          "invalidFill",
+          duplicateHit.message,
+        ),
+      };
+    /* v8 ignore stop -- @preserve */
+    case "hitDuplicate":
+      return releasedSpellHitsDuplicate(
+        input,
+        duplicateHit.state,
+        attackRollIsCriticalHit(effectiveAttackRoll),
+        releaseAttackRolledState,
+      );
+  }
+}
+
+function releasedSpellHitsDuplicate(
+  input: SpellAttackReleaseInput,
+  stateAfterDuplicate: BattleState,
+  criticalHit: boolean,
+  beforeDuplicateDestroyed: BattleState,
+): Extract<TargetedSpellAttackPreparation, { readonly tag: "result" }> {
+  const hitUses = resolveAnyAttackHitUsesForSubject({
+    state: stateAfterDuplicate,
+    meleeHit: null,
+    beforeDuplicateDestroyed,
+    subject: input.input.subject,
+    invalidFillState: input.input.state,
+    actorId: input.input.subject.actorId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit: true,
+    // The duplicate has none of the target's conditions.
+    criticalHit,
+    fills: input.fillSet.triggeredUseFills,
+    ...NO_PUSH,
+  });
+  if (hitUses.tag === "result") return hitQuestionBeforeRelease(input, hitUses);
+  const state = stateWithReleasedForce(input, hitUses.state);
+  return {
+    tag: "result",
+    result: { tag: "resolved", state, snapshot: snapshotBattle(state) },
+  };
 }
 
 /** The battle with the force that the released spell makes, if it makes one. */

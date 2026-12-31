@@ -7,7 +7,6 @@ import {
   optionalProperty,
 } from "../optional-property.ts";
 import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
-import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   battleSubjectForReplay,
   sameBattleSubject,
@@ -33,6 +32,7 @@ import {
 import {
   currentInterruptCheckpoint,
   interruptCheckpointFrame,
+  spendReaction,
 } from "./interrupt-execution.ts";
 import {
   stateWithEvidenceOwner,
@@ -42,6 +42,7 @@ import {
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type {
   BattleInterruptCheckpoint,
+  BattleInterruptConsumerOptions,
   BattleOrdinaryHole,
   BattleResolutionInput,
   BattleResolutionInputForSubject,
@@ -195,9 +196,7 @@ export function resolveReleaseReadiedSpellCommand(
       }
     >
   >,
-  options: {
-    readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  },
+  options: BattleInterruptConsumerOptions,
 ): BattleResolutionResult {
   const subject = input.subject;
   const casterId = subject.readiedSpellCasterId;
@@ -246,14 +245,17 @@ export function resolveReleaseReadiedSpellCommand(
   };
   const result = resolveSpellRelease(
     {
-      state: stateWithEvidenceOwner(input.state, input.subject, releaseSubject),
+      // The release is the caster's Reaction, whatever started it. It is spent
+      // before the spell can open a window, which so can't offer it again.
+      state: stateWithEvidenceOwner(
+        spendReaction(input.state, casterId),
+        input.subject,
+        releaseSubject,
+      ),
       subject: releaseSubject,
       fills: input.fills,
       ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
-      ...optionalProperty(
-        "handledInterruptTrigger",
-        options.handledInterruptTrigger,
-      ),
+      ...options,
       reactionContinuation: {
         subject: input.subject,
         fills: input.fills,

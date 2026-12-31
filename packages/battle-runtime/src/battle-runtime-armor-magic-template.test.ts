@@ -256,7 +256,7 @@ const attackRoutes: readonly AttackRoute[] = [
             wizardId,
             cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
           ),
-          trigger: "saveFailed",
+          trigger: "attackHit",
         }),
       );
       const { state } = requireResolved(

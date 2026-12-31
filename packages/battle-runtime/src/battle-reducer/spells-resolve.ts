@@ -133,7 +133,6 @@ import {
   spellAttackMeleeHit,
   type MeleeHitOnCreature,
 } from "./melee-hit-on-creature.ts";
-import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import { maybeOpenSpellCastInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { openSpellAttackAfterDamageWindow } from "./spell-attack-after-damage-window.ts";
@@ -196,11 +195,7 @@ import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { combatantSenses } from "./observer-senses.ts";
-import {
-  duplicateHitInterceptionCheck,
-  duplicateHitInterceptionRollIsUnasked,
-} from "./duplicate-hit-interception.ts";
+import { spellAttackDuplicateHit } from "./spell-attack-duplicates.ts";
 import {
   type RegisteredSpellProcedure,
   type RegisteredSpellProcedureExecution,
@@ -2069,23 +2064,6 @@ function potentCantripAppliesToMissedSpellAttack(input: {
   );
 }
 
-function spellAttackPostDuplicateHitInterceptionFillsArePresent(
-  fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>,
-): boolean {
-  return (
-    triggeredUseFillsOutsidePoint(fillSet.triggeredUseFills, {
-      attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-      outcome: "attackHit",
-    }) ||
-    fillSet.damageRoll !== undefined ||
-    fillSet.damageDispositions.length > 0 ||
-    fillSet.spellDamageReductionRolls.length > 0 ||
-    fillSet.concentrationSavingThrows.length > 0 ||
-    fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0 ||
-    fillSet.attackBurstDamageRoll !== undefined
-  );
-}
-
 type BattleSpellAttackRerollReplacement = Extract<
   BattleSpellAttackRerollDecision,
   { readonly kind: "reroll" }
@@ -3521,22 +3499,6 @@ function resolveSpellActInternal(
     );
     if (siphoningCastCommit.tag === "invalid") return siphoningCastCommit;
     const attackRolledStateBeforeHitContinuations = siphoningCastCommit.state;
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (
-      duplicateHitInterceptionRollIsUnasked({
-        hit,
-        hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
-        roll: fillSet.duplicateHitInterceptionRoll,
-      })
-    ) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "duplicate-hit interception duplicate roll is only valid after an attack-roll hit.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
     // A hit on the target can push it; one on a duplicate can't.
     const targetPush = cantripHitPushOfferFor({
       invocation: invocationForResolution,
@@ -3563,105 +3525,71 @@ function resolveSpellActInternal(
         fills: fillSet.triggeredUseFills,
         ...push,
       });
-    if (hit) {
-      const duplicateInterceptionAttacker =
-        attackRolledStateBeforeHitContinuations.combatants.get(subject.actorId);
-      /* v8 ignore start -- @preserve -- Attack-roll state reducers preserve the admitted caster combatant; removal would require a reducer contract change. */
-      if (duplicateInterceptionAttacker === undefined) {
-        return invalidResult(
-          input.state,
-          "missingCombatant",
-          "Spell attack actor is no longer in this battle.",
-        );
-      }
-      /* v8 ignore stop -- @preserve */
-      const duplicateInterceptionCheck = duplicateHitInterceptionCheck({
-        state: attackRolledStateBeforeHitContinuations,
-        attacker: duplicateInterceptionAttacker,
-        target:
-          attackRolledStateBeforeHitContinuations.combatants.get(
-            target.combatantId,
-          ) ?? target,
-        attackerSenses: combatantSenses(
-          attackRolledStateBeforeHitContinuations,
-          subject.actorId,
-          input.battleObserverSenses,
+    const duplicateHit = spellAttackDuplicateHit({
+      state: attackRolledStateBeforeHitContinuations,
+      attackerId: subject.actorId,
+      target,
+      hit,
+      hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
+      fillSet,
+      battleObserverSenses: input.battleObserverSenses,
+    });
+    if (duplicateHit.tag === "needsHoles") {
+      return needsHolesResult(
+        attackRolledStateBeforeHitContinuations,
+        input.subject,
+        [duplicateHit.hole],
+      );
+    }
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    if (duplicateHit.tag === "invalid") {
+      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+      return invalidResult(input.state, "invalidFill", duplicateHit.message);
+    }
+    /* v8 ignore stop -- @preserve */
+    if (duplicateHit.tag === "hitDuplicate") {
+      return Match.value(
+        resolveHitUses(
+          duplicateHit.state,
+          null,
+          // The duplicate has none of the target's conditions.
+          attackRollIsCriticalHit(effectiveAttackRoll),
+          NO_PUSH,
         ),
-        triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
-        fill: fillSet.duplicateHitInterceptionRoll,
-      });
-      if (duplicateInterceptionCheck.tag === "needsHoles") {
-        return needsHolesResult(
-          attackRolledStateBeforeHitContinuations,
-          input.subject,
-          [duplicateInterceptionCheck.hole],
-        );
-      }
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (duplicateInterceptionCheck.tag === "invalid") {
-        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-        return invalidResult(
-          input.state,
-          "invalidFill",
-          duplicateInterceptionCheck.message,
-        );
-      }
-      /* v8 ignore stop -- @preserve */
-      if (duplicateInterceptionCheck.tag === "hitDuplicate") {
-        /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-        if (spellAttackPostDuplicateHitInterceptionFillsArePresent(fillSet)) {
-          /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-          return invalidResult(
-            input.state,
-            "invalidFill",
-            "Spell attack damage and after-hit fills are not valid when duplicate-hit interception redirects the hit to a duplicate.",
-          );
-        }
-        /* v8 ignore stop -- @preserve */
-        return Match.value(
-          resolveHitUses(
-            duplicateInterceptionCheck.state,
-            null,
-            // The duplicate has none of the target's conditions.
-            attackRollIsCriticalHit(effectiveAttackRoll),
-            NO_PUSH,
-          ),
-        ).pipe(
-          Match.when({ tag: "result" }, ({ result }) => result),
-          Match.when({ tag: "ok" }, ({ state }) => {
-            if (
-              siphoningInitialCast ||
-              invocationForResolution.procedure ===
-                "spatialMeleeSpellAttackProxy"
-            ) {
-              return {
-                tag: "resolved" as const,
-                state,
-                snapshot: snapshotBattle(state),
-              };
-            }
-            return spendSpellActResolutionResources({
+      ).pipe(
+        Match.when({ tag: "result" }, ({ result }) => result),
+        Match.when({ tag: "ok" }, ({ state }) => {
+          if (
+            siphoningInitialCast ||
+            invocationForResolution.procedure === "spatialMeleeSpellAttackProxy"
+          ) {
+            return {
+              tag: "resolved" as const,
               state,
-              actorId: subject.actorId,
-              invocation: invocationForResolution,
-              errorState: input.state,
-              ...optionalProperty(
-                "actionCostOverride",
-                options.actionCostOverride,
-              ),
-              ...optionalProperty(
-                "metamagicApplications",
-                metamagicApplicationsForDamageAndSpend,
-              ),
-              ...optionalProperty(
-                "spatialMeleeSpellAttackProxyPosition",
-                spatialMeleeSpellAttackProxyPosition,
-              ),
-            });
-          }),
-          Match.exhaustive,
-        );
-      }
+              snapshot: snapshotBattle(state),
+            };
+          }
+          return spendSpellActResolutionResources({
+            state,
+            actorId: subject.actorId,
+            invocation: invocationForResolution,
+            errorState: input.state,
+            ...optionalProperty(
+              "actionCostOverride",
+              options.actionCostOverride,
+            ),
+            ...optionalProperty(
+              "metamagicApplications",
+              metamagicApplicationsForDamageAndSpend,
+            ),
+            ...optionalProperty(
+              "spatialMeleeSpellAttackProxyPosition",
+              spatialMeleeSpellAttackProxyPosition,
+            ),
+          });
+        }),
+        Match.exhaustive,
+      );
     }
     const targetDamage = spellHitTargetDamageRiders({
       resolution: input,
