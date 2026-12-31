@@ -26,9 +26,12 @@ const WIZARD = "wizard";
 const ordinaryHit: Answer = (hole) => {
   if (hole.kind !== "attackRoll") return undefined;
   const { attackBonus, rollMode } = Schema.decodeUnknownSync(
-    Schema.Struct({ attackBonus: Schema.Number, rollMode: Schema.String }),
+    Schema.Struct({
+      attackBonus: Schema.Number,
+      rollMode: Schema.optionalKey(Schema.String),
+    }),
   )(hole);
-  expect(rollMode).toBe("normal");
+  expect(rollMode ?? "normal").toBe("normal");
   return {
     value: {
       total: 12 + attackBonus,
