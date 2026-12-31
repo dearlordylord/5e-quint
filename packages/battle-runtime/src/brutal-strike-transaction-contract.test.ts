@@ -314,7 +314,10 @@ for (const saved of [false, true]) {
               return {
                 ...fill,
                 value: {
-                  ...fill.value,
+                  speedKind: fill.value.speedKind,
+                  path: fill.value.path,
+                  provokedOpportunityAttacks:
+                    fill.value.provokedOpportunityAttacks,
                   additionalSpeedSegments: [],
                   brutalStrikeForcefulBlow: {
                     kind: "brutalStrikeForcefulBlowStraightTowardTarget" as const,
