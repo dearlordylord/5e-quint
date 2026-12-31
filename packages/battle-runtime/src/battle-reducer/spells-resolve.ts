@@ -175,7 +175,6 @@ import {
   isDamageRelationshipAnswer,
 } from "./damage-relationship-decisions.ts";
 import {
-  damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
@@ -4079,13 +4078,14 @@ function resolveSpellActInternal(
           spellReduction.damageByType,
           linkedDamageType,
         );
-  const spellDamageAmount =
-    linkedDamage?.taken.damageAmount ??
-    damageAmountByTypeAfterTargetAdjustments(
-      input.state,
+  const preparedDamage =
+    linkedDamage?.taken ??
+    damageTakenByTarget(
+      spellDamageBaseState,
       spellReduction.target,
       spellReduction.damageByType,
     );
+  const spellDamageAmount = preparedDamage.damageAmount;
   const concentrationSave = concentrationSavingThrowHole(
     spellDamageBaseState,
     spellReduction.target,
@@ -4205,12 +4205,7 @@ function resolveSpellActInternal(
         spellDamageBaseState,
         {
           targetId: target.combatantId,
-          ...(linkedDamage?.taken ??
-            damageTakenByTarget(
-              spellDamageBaseState,
-              spellReduction.target,
-              spellReduction.damageByType,
-            )),
+          ...preparedDamage,
           spellDamageReductionConsumption: spellReduction.consumption,
         },
         spellAttackHit && critical,
