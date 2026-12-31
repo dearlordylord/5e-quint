@@ -12,6 +12,11 @@ roll results, and Table facts through discovered choices and inputs.
 
 [SDK distribution](distribution/sdk/README.md) · [MCP distribution](distribution/mcp/README.md) · [Release workflow](scripts/distribution/README.md) · [Release notes](distribution/CHANGELOG.md)
 
+## Contribute
+
+Start with the [task routes](CONTEXT-MAP.md), [contributor requirements](CONTRIBUTING.md)
+and [focused verification](docs/agents/verification.md).
+
 ## Explore
 
 [Creation](packages/character-creation-runtime/README.md) · [Character Sheet](packages/character-sheet-runtime/README.md) · [Battle](packages/battle-runtime/README.md) · [Cross-language conformance](packages/opaque-oracle/README.md)

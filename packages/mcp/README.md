@@ -80,3 +80,6 @@ absence of contradictory hostility require independent semantic judgment;
 hash/quote/participant checks do not prove that judgment. Uncertainty cannot
 establish completion, and semantic review cannot override dice, rejection,
 source or visualization failures.
+
+The [saved-session authorization contract](src/saved-session-authorization/README.md)
+owns public Play Session access and persistence authorization.

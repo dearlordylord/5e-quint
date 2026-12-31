@@ -12,6 +12,18 @@ One interpreter runs the rules, and the rules are data. Most of them are transla
 
 Production does not use this folder. Where the two engines disagree, either can be wrong, and the known disagreements are on record with a verdict.
 
+## Reporting research
+
+Lead with the behavior tested, what would have gone wrong and what remains
+unknown. Omit translated record counts unless asked about translation workload.
+A count supplied in the input is not itself a request to report workload.
+They cannot measure rule coverage, correctness or portability. A translated
+spell may expose only its cost. See [choosing a research question](ROADMAP.md#choosing-a-research-question)
+for the evidence a result needs.
+
+Lean, unit tests and MCP play do not replace the
+[Quint-to-production MBT bridge](../../ARCHITECTURE.md#executable-owners).
+
 ## What is needed
 
 * [elan](https://github.com/leanprover/elan). It installs the Lean version of `lean-toolchain`.

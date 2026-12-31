@@ -1,5 +1,9 @@
 # @dnd/surface
 
+Before authoring or changing mechanics, read [content scope and licensing](../../ARCHITECTURE.md#content-scope-and-licensing)
+and the [shared mechanics contract](../../ARCHITECTURE.md#authored-content).
+For Mushroom work, also read its [authoring policy](../../docs/mushroom-playbook/AUTHORING.md).
+
 ## Authoring Evidence Boundary
 
 Private mining inputs, Mechanical Correspondence, and non-public review evidence
