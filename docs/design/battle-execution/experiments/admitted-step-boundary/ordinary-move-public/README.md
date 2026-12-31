@@ -20,7 +20,7 @@ remain expectations. The storage refusal happened before Ready selection,
 process restart, Seeking Spell refusal and correction, or End Turn and End
 Battle. The ChatGPT case was skipped after the first failure under
 `--bail 1`. [Frozen expectations](../ordinary-move-spike-ray-expectations.md)
-[Public driver](../../../../../../packages/mcp/src/ordinary-move-core-ray-public.test.ts)
+[Public driver](https://github.com/dearlordylord/5e-quint/blob/5cdc2fe6120075df40b39cf49f578ef581190be7/packages/mcp/src/ordinary-move-core-ray-public.test.ts)
 
 Two earlier attempts stopped in setup. At `5cdc2fe612`, Wizard finalization
 rejected duplicate base and subclass spellbook selections. At

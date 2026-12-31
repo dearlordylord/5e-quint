@@ -66,5 +66,5 @@ the Move at 15 HP and Speed 20 with the expected spell and Reaction costs.
 [without-oa]: ready-move-without-oa.md
 [your-turn]: ../../../../../../.references/srd-5.2.1/playing-the-game.md#L903
 [ready]: ../../../../../../.references/srd-5.2.1/rules-glossary.md#L1199-L1206
-[test]: ../../../../../../packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
-[run]: ready-move-prior-turn-9ce6-arm.log
+[test]: https://github.com/dearlordylord/5e-quint/blob/9ce6a4acf7b2b2bd06ccf12d099abad5fc8ce0ea/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+[run]: https://github.com/dearlordylord/5e-quint/blob/9cbd64d8e8d090d4743cd273d5faf0a2bca35365/docs/design/battle-execution/experiments/admitted-step-boundary/ordinary-move-runtime/ready-move-prior-turn-9ce6-arm.log

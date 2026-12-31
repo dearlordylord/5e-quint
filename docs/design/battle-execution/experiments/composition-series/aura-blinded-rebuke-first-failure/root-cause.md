@@ -4,7 +4,7 @@ Read-only review of the EA experiment source and the verified run on 55a56f2ce1.
 
 ## First observed mismatch
 
-Minimal recorded answer prefix is `[[9,17], true, [4], false, true, [9,17], [4]]`. In order, the Fiend hits the Aura caster at Disadvantage, puts damage first, deals 7, hears that the caster retained Concentration, fails Aura's Constitution save, is hit by the second sword at Advantage, and takes 7. Then question 8 offers `sword reply Hellish Rebuke?` where completion is expected. No answer is supplied. At the offer the Fiend is Blinded with 23 HP, reaction and slot intact. The sword user still has 30 HP and Aura remains active. The successful sighted comparison spends both Fiend resources and deals 5. Dropping only the live condition source exposes the earlier change in the second attack's roll question. [Raw blinded trace](/tmp/1349-aura-blinded-rebuke-evidence/1349-aura-blinded-rebuke-55a56f2ce1/blinded.log)
+Minimal recorded answer prefix is `[[9,17], true, [4], false, true, [9,17], [4]]`. In order, the Fiend hits the Aura caster at Disadvantage, puts damage first, deals 7, hears that the caster retained Concentration, fails Aura's Constitution save, is hit by the second sword at Advantage, and takes 7. Then question 8 offers `sword reply Hellish Rebuke?` where completion is expected. No answer is supplied. At the offer the Fiend is Blinded with 23 HP, reaction and slot intact. The sword user still has 30 HP and Aura remains active. The successful sighted comparison spends both Fiend resources and deals 5. Dropping only the live condition source exposes the earlier change in the second attack's roll question. [Raw blinded trace (blinded.log in the archive)](remote.tar.gz)
 
 ## Cause and existing owners
 

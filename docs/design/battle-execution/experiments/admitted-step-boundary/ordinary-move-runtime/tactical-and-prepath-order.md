@@ -127,6 +127,6 @@ checks establish the collector's behavior for results that reach it.
 [final-drop]: final-drop-child-2f8d-arm.log
 [final-miss-patch]: final-core-miss.patch
 [final-miss]: final-core-miss-bb93-arm.log
-[readied-release]: ../../../../../../packages/battle-runtime/src/battle-reducer/readied-release.ts#L551-L578
+[readied-release]: https://github.com/dearlordylord/5e-quint/blob/c1d5fd0c9a1c58cf865ef636879404710787fc1a/packages/battle-runtime/src/battle-reducer/readied-release.ts#L551-L578
 [handoff-patch]: final-revert-handoff.patch
 [handoff]: final-handoff-5cb1-arm.log

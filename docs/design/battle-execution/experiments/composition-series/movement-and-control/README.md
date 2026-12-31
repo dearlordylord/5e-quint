@@ -13,7 +13,7 @@ five fail. The failures come from four gaps, ranked below.
 
 The Core is [`ordered-hit/core.ts`](../../ordered-hit/core.ts), unchanged, at
 `5155aac409`. Its attacks call Battle Runtime's
-[`resolveOrderedHit`](../../../../../../packages/battle-runtime/src/ordered-hit.ts).
+[`resolveOrderedHit`](https://github.com/dearlordylord/5e-quint/blob/5155aac409cfbcef955189422829d5b5f22e28ce/packages/battle-runtime/src/ordered-hit.ts).
 The Core has no position, Speed, area, grapple, fall, saving throw or turn end.
 [`movement.ts`](movement.ts) supplies those as a fixture and writes every change
 through operations the Core exports. A pass therefore says that ordinary nested

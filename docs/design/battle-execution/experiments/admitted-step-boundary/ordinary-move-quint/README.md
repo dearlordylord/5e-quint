@@ -42,19 +42,19 @@ MCP, additional scenes, and later Runtime revisions are outside this run.
 
 ## Source identity
 
-| Item | Object |
-| --- | --- |
-| Requirements for the primary and child scenes | `f699a4b3493331b5db8065db9cb41facc5e54847` and `2202e25bc1689ca6d0068cc56516d1e4dd8f3649` |
-| Base used to write the independent model and driver | `eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe` |
-| Model freeze | `efb1931b8cefa6c58cb40f871d3f9b03b3f1d290` |
-| Driver freeze before candidate assignment | `40dc8fdfd38958a9c1bbf058e6965f6b29f3c039` |
-| Runtime source | `5917906941d71d24d51e5d3d4b51bb1e36375b77` |
-| Local combined commit and observed remote HEAD | `e2cfbf9c1eeda355ebf7b27dd806df585fdc492f` |
-| Local combined tree and observed remote tree | `4540d1b9b58f21edee3615bde58acaa388454dcc` |
-| Fetched remote result commit | `2d4f83139de54cdc1df87a6455b266a42caf23f3` |
-| [Quint model][model] blob in the local freeze and fetched tree | `ad856bae74cac97cc9d40c5d52fd77f0f8c4dcda` |
-| [Runtime driver][driver] blob in the pre-assignment freeze | `c43c9d24c4d8bc7755510b8c885871224f1ed4ac` |
-| Runtime driver blob after fixture corrections in the local combined and fetched trees | `f3ab8015e1fece1ed2b1f7333a04121d9e863cea` |
+| Item                                                                                  | Object                                                                                    |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Requirements for the primary and child scenes                                         | `f699a4b3493331b5db8065db9cb41facc5e54847` and `2202e25bc1689ca6d0068cc56516d1e4dd8f3649` |
+| Base used to write the independent model and driver                                   | `eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe`                                                |
+| Model freeze                                                                          | `efb1931b8cefa6c58cb40f871d3f9b03b3f1d290`                                                |
+| Driver freeze before candidate assignment                                             | `40dc8fdfd38958a9c1bbf058e6965f6b29f3c039`                                                |
+| Runtime source                                                                        | `5917906941d71d24d51e5d3d4b51bb1e36375b77`                                                |
+| Local combined commit and observed remote HEAD                                        | `e2cfbf9c1eeda355ebf7b27dd806df585fdc492f`                                                |
+| Local combined tree and observed remote tree                                          | `4540d1b9b58f21edee3615bde58acaa388454dcc`                                                |
+| Fetched remote result commit                                                          | `2d4f83139de54cdc1df87a6455b266a42caf23f3`                                                |
+| [Quint model][model] blob in the local freeze and fetched tree                        | `ad856bae74cac97cc9d40c5d52fd77f0f8c4dcda`                                                |
+| [Runtime driver][driver] blob in the pre-assignment freeze                            | `c43c9d24c4d8bc7755510b8c885871224f1ed4ac`                                                |
+| Runtime driver blob after fixture corrections in the local combined and fetched trees | `f3ab8015e1fece1ed2b1f7333a04121d9e863cea`                                                |
 
 The first three Git lines in the positive log give the remote HEAD,
 candidate ancestor, and checked-out tree, in that order. The tree printed
@@ -65,14 +65,14 @@ tree adds only the model and driver to the candidate.
 
 ## Earlier runs
 
-| Revision | First observed result |
-| --- | --- |
-| `5d2adde84d1126c4f8890a1a2e85b21642b1f5c2` | The login shell reset the offloaded Node path and exited 127 before type checking. [Launch log](5d2-launch-arm.log) |
-| `5d2adde84d1126c4f8890a1a2e85b21642b1f5c2` | The non-login shell reached full package types, which rejected reading a Spike-specific property directly from the general rolled-dice union. The driver now narrows by the property. [Types log](5d2-types-arm.log) |
-| `40dc8fdfd38958a9c1bbf058e6965f6b29f3c039` | Full package types passed on the pre-assignment freeze. The fixture had already supplied the Fighter's planned leather armor. [Types log](40dc-types-arm.log) |
+| Revision                                   | First observed result                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `5d2adde84d1126c4f8890a1a2e85b21642b1f5c2` | The login shell reset the offloaded Node path and exited 127 before type checking. [Launch log](5d2-launch-arm.log)                                                                                                                                                                                          |
+| `5d2adde84d1126c4f8890a1a2e85b21642b1f5c2` | The non-login shell reached full package types, which rejected reading a Spike-specific property directly from the general rolled-dice union. The driver now narrows by the property. [Types log](5d2-types-arm.log)                                                                                         |
+| `40dc8fdfd38958a9c1bbf058e6965f6b29f3c039` | Full package types passed on the pre-assignment freeze. The fixture had already supplied the Fighter's planned leather armor. [Types log](40dc-types-arm.log)                                                                                                                                                |
 | `db24f2780097ba5b5395219a921bda0be39a1e00` | Combined types passed. Primary stopped during initialization with AC 10 instead of 13 because the fixture had supplied Dexterity to d20 statistics but omitted the armor class ability modifiers. No gameplay operation or reach row was recorded. Bail skipped the child. [Replay log](db24-strict-arm.log) |
-| `1e2d6e04fca161c81903f948387777660f9c4442` | The fixture supplied Dexterity to the armor class record for both profiles. Package types rejected the general AbilityModifier constructor, which lacks the armor algebra's Integer brand. The replay did not start. [Types log](1e2d-types-arm.log) |
-| `e2cfbf9c1eeda355ebf7b27dd806df585fdc492f` | The fixture used the armor algebra's existing modifier constructor. Types and both replays passed with the same Quint model and Runtime source. [ARM log](e2cf-strict-arm.log) |
+| `1e2d6e04fca161c81903f948387777660f9c4442` | The fixture supplied Dexterity to the armor class record for both profiles. Package types rejected the general AbilityModifier constructor, which lacks the armor algebra's Integer brand. The replay did not start. [Types log](1e2d-types-arm.log)                                                         |
+| `e2cfbf9c1eeda355ebf7b27dd806df585fdc492f` | The fixture used the armor algebra's existing modifier constructor. Types and both replays passed with the same Quint model and Runtime source. [ARM log](e2cf-strict-arm.log)                                                                                                                               |
 
 ## Reproduce
 
@@ -116,5 +116,5 @@ OFFLOAD_TIMEOUT=720 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
 [child]: ../ordinary-move-ready-child-expectations.md
 [runtime-controls]: ../ordinary-move-runtime/README.md
 [earlier]: ../same-source-existing-counterexample-7580.md
-[model]: ../../../../../../packages/battle-runtime/battle-runtime-ordinary-move-spike-ray.mbt.qnt
-[driver]: ../../../../../../packages/battle-runtime/src/ordinary-move-spike-ray.mbt.test.ts
+[model]: https://github.com/dearlordylord/5e-quint/blob/e2cfbf9c1eeda355ebf7b27dd806df585fdc492f/packages/battle-runtime/battle-runtime-ordinary-move-spike-ray.mbt.qnt
+[driver]: https://github.com/dearlordylord/5e-quint/blob/e2cfbf9c1eeda355ebf7b27dd806df585fdc492f/packages/battle-runtime/src/ordinary-move-spike-ray.mbt.test.ts

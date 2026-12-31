@@ -1,6 +1,6 @@
 # A fixture responds to positive non-hit damage
 
-Shared `resolveNonHitDamage` calls the fixture's one-use prepared damage writer, then decides whether to deliver the writer's actual receipt to an observer. Neither the request nor the receipt carries a Hit or an author label. [Fixture program](non-hit-damage-fixture.ts)
+Shared `resolveNonHitDamage` calls the fixture's one-use prepared damage writer, then decides whether to deliver the writer's actual receipt to an observer. Neither the request nor the receipt carries a Hit or an author label. [Fixture program](tested-fixture-61d.ts.txt)
 
 | Application                                         | Ordinary HP / Temporary HP after | Damage / ordinary HP loss | Observer    |
 | --------------------------------------------------- | -------------------------------- | ------------------------- | ----------- |

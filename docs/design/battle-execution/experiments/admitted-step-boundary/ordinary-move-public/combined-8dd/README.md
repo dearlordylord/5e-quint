@@ -10,12 +10,12 @@ continuation and operations unchanged. Correction through the returned answer
 accepted natural 10, total 15, and the test supplied 3 Cold damage.
 [ARM output](arm.log)
 
-| Point in play | Mover HP | Speed | Feet spent |
-| --- | ---: | ---: | ---: |
-| Before ordinary Move | 20 | 30 | 0 |
-| After Spike Growth and through restoration and refusal | 16 | 30 | 10 |
-| After Ray and return to the original Move | 13 | 20 | 10 |
-| After a second offered Move inside Spike Growth | 9 | 20 | 20 |
+| Point in play                                          | Mover HP | Speed | Feet spent |
+| ------------------------------------------------------ | -------: | ----: | ---------: |
+| Before ordinary Move                                   |       20 |    30 |          0 |
+| After Spike Growth and through restoration and refusal |       16 |    30 |         10 |
+| After Ray and return to the original Move              |       13 |    20 |         10 |
+| After a second offered Move inside Spike Growth        |        9 |    20 |         20 |
 
 The Ray Wizard's Reaction was spent and the held spell and its Concentration
 were gone. The Druid kept Concentration. The next offered End Turn advanced
@@ -31,7 +31,7 @@ Snapshot `8dd89517cf046c2bc7b91844d03d50d116cac52d`, tree
 [at attack bonus verification](../combined-a380/README.md). The first
 pre-descriptor storage refusal remains on the original public driver branch
 at `5e1e2af74d61bad0022f652abf83f2c6cff997b3`.
-[Public test](../../../../../../../packages/mcp/src/ordinary-move-core-ray-public.test.ts)
+[Public test](https://github.com/dearlordylord/5e-quint/blob/8dd89517cf046c2bc7b91844d03d50d116cac52d/packages/mcp/src/ordinary-move-core-ray-public.test.ts)
 
 ```sh
 /workspace/.bedr-offload/offload --pull --node 24 bash -c 'git rev-parse HEAD && git rev-parse HEAD^{tree} && node --version && pnpm --version && uname -m && . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm --dir packages/mcp exec vitest run src/ordinary-move-core-ray-public.test.ts --maxWorkers=1 --bail 1'

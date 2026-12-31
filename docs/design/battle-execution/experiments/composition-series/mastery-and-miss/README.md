@@ -7,7 +7,7 @@ Points or the next attack's Advantage in the scenes below.
 
 Seventeen sets ran on the shared fixture [Core](../../ordered-hit/core.ts) at
 `5155aac409`. It calls Battle Runtime's
-[`resolveOrderedHit`](../../../../../../packages/battle-runtime/src/ordered-hit.ts).
+[`resolveOrderedHit`](https://github.com/dearlordylord/5e-quint/blob/5155aac409cfbcef955189422829d5b5f22e28ce/packages/battle-runtime/src/ordered-hit.ts).
 Seven scenes pass and ten stop. No Core file changed. This is no evidence about
 native Runtime, Quint MBT or public MCP play.
 

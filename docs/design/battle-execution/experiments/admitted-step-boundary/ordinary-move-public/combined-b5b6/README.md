@@ -13,7 +13,7 @@ revision can use the existing `castsAt` default for responses that were not
 asked for, as the public Tactical Shift test does in its case without Rebuke.
 The target reply, attack roll, process restart, correction, second Move,
 and turn and battle endings were not reached. ChatGPT was skipped after the
-first failure. [Public driver](../../../../../../../packages/mcp/src/ordinary-move-core-ray-public.test.ts)
+first failure. [Public driver](https://github.com/dearlordylord/5e-quint/blob/b5b6f683852590854ced97fa8efced1aad97e3e2/packages/mcp/src/ordinary-move-core-ray-public.test.ts)
 
 Snapshot `b5b6f683852590854ced97fa8efced1aad97e3e2`, tree
 `3e64cd37444f32e945d797c439ed732a42ae4fc4`, based on the generated-descriptor

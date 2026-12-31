@@ -1,6 +1,6 @@
 # Shield against the accepted Ready Ray roll
 
-The [Quint model](../../../../../../packages/battle-runtime/battle-runtime-ready-ray-shield.mbt.qnt) compares two fixed traces through the selected Ready Ray. They share a published Shield decision for the same provisional hit. The driver consumes actual Runtime questions and offered procedures, reads effective AC from the battle snapshot, and compares the returned envelope to the retained frontier.
+The [Quint model](https://github.com/dearlordylord/5e-quint/blob/8407077eb19e6856d90e2a101d53c087648b867a/packages/battle-runtime/battle-runtime-ready-ray-shield.mbt.qnt) compares two fixed traces through the selected Ready Ray. They share a published Shield decision for the same provisional hit. The driver consumes actual Runtime questions and offered procedures, reads effective AC from the battle snapshot, and compares the returned envelope to the retained frontier.
 
 A Fighter with Second Wind pending has 18 HP, Speed 30 and AC 10 after Spike Growth. A level-1 Wizard releases a held Ray. The accepted natural 9 totals 14. The Fighter has Magic Initiate (Wizard) for free Shield and a separate Warlock Pact slot for Hellish Rebuke. Under SRD 5.2.1, Shield raises AC by 5 against this very attack. Shield and the Wizard's Ready use different creatures' Reactions. [SRD spell rules](../../../../../../.references/srd-5.2.1/spells.md)
 

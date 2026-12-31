@@ -2,7 +2,7 @@
 
 Candidate `39e33e1acb9202879c825dc6f3fc763d957fa0f9` on `work/1349-tactical-shift-core-return`, preserving the [first mismatch at the test-only revision](result.md). Node 22.22.2, pnpm 10.29.3, Vitest 4.1.11. The checks used the single-worker broad verification lock and the worktree's local workspace package links.
 
-The first nominal check hit Vitest's 5-second test timeout with a reported duration of 5.94 seconds for the case. The log contains no reported semantic assertion and does not establish the cause of the timeout. [Nominal run](candidate-39e33e1acb.log)
+The first nominal check hit Vitest's 5-second test timeout with a reported duration of 5.94 seconds for the case. The log contains no reported semantic assertion and does not establish the cause of the timeout. [Nominal run](candidate-39e33e1acb-nominal5s.log)
 
 The diagnostic rerun kept the candidate bytes and worker/resource settings and used a 15-second test timeout. The one Runtime case passed in 2.97 seconds, 62.29 seconds including loading. It exercised the following observable actions.
 

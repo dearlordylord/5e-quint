@@ -99,7 +99,7 @@ fixture covers a parent with an already collected movement. The
 later Tactical Shift control reproduces and corrects the ordering
 concern for an existing healing completion. [Further order evidence][order]
 
-[earlier]: ../../spike-runtime-admission/README.md
+[earlier]: https://github.com/dearlordylord/5e-quint/blob/34ed9f993ba2614020925b348cd92e61b8348415/docs/design/battle-execution/experiments/spike-runtime-admission/README.md
 [direct]: ../ordinary-move-spike-ray-expectations.md
 [child]: ../ordinary-move-ready-child-expectations.md
 [positive]: positive-44f6-arm.log

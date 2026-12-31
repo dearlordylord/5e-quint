@@ -68,7 +68,7 @@ naming of the holes and of the interrupt decision (`battle:interrupt:decision`).
 
 A difference of order, grouping or table facts leaves a scene right. Each kind has
 its reason in `ACCEPTED` in
-[native-frozen-fights.test-support.ts](../../../../../../packages/battle-runtime/src/native-frozen-fights.test-support.ts),
+[native-frozen-fights.test-support.ts](https://github.com/dearlordylord/5e-quint/blob/a0ab4f952f1e3e524be7c274d555eaaf1b5ef740/packages/battle-runtime/src/native-frozen-fights.test-support.ts),
 and a difference without a row there fails the test.
 
 | Kind                                                                                                                                                                               | Times     | Why it is agreement                                                                                   |

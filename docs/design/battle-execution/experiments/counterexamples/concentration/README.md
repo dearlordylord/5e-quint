@@ -9,7 +9,7 @@ a walk through Spike Growth do not.
 Base: `5155aac409`. Layer: Battle Runtime, played through the host transaction
 (`settleBattleRuntimeTransaction`). Quint and MCP play were not run. For the red
 tests the expected results come from the SRD text quoted below. The red tests are in
-[hunt-concentration-violations.test.ts](../../../../../../packages/battle-runtime/src/hunt-concentration-violations.test.ts).
+[hunt-concentration-violations.test.ts](https://github.com/dearlordylord/5e-quint/blob/9e0f0a6a73b233e210dbe0d3453c34e4cf6f592b/packages/battle-runtime/src/hunt-concentration-violations.test.ts).
 No violation needs a save. Those marked "both" fail the same way when every
 pause is saved and restored.
 

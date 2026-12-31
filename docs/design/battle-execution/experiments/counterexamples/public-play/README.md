@@ -3,7 +3,7 @@
 Seven whole battles went from character creation to the sheets after End
 Battle, on both tool surfaces. None got stuck, refused a right answer or charged a cost
 twice. Six offers or omissions contradict the SRD. Each has a red test in
-[hunt-play-findings.test.ts](../../../../../../packages/mcp/src/hunt-play-findings.test.ts).
+[hunt-play-findings.test.ts](https://github.com/dearlordylord/5e-quint/blob/9290ab97c565ff289c7f5f7fed3ff680f00dd6d5/packages/mcp/src/hunt-play-findings.test.ts).
 
 The next question is whether the untriggered release belongs to the same
 change as [#261](https://github.com/dearlordylord/5e-quint/issues/261), which
@@ -99,7 +99,7 @@ No state was prepared. In every battle a new server opens the SQLite game at a
 pending Reaction with an equal state, one wrong answer is refused before the right
 one, and at least one creature that could react declines. Calls count every tool
 call from creation to the last sheet.
-[The battles](../../../../../../packages/mcp/src/hunt-play-battles.test.ts) state
+[The battles](https://github.com/dearlordylord/5e-quint/blob/9290ab97c565ff289c7f5f7fed3ff680f00dd6d5/packages/mcp/src/hunt-play-battles.test.ts) state
 the questions in order before each act and the Hit Points, Reactions, slots,
 movement and conditions after it.
 

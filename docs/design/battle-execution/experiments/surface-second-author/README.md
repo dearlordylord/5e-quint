@@ -16,8 +16,8 @@ Sneak Attack mechanic. [SRD 5.2.1 Rogue class](../../../../../.references/srd-5.
 
 ## What the author edits
 
-The [probe](../../../../../packages/surface/src/mushroom-hit-dice-installation.test.ts)
-starts with the [authored collection](../../../../../packages/surface/fixtures/hit-dice-relation/units.dhall)
+The [probe](https://github.com/dearlordylord/5e-quint/blob/4b3826f4354c41c5145adb4a47c3cb04cf2d4ab5/packages/surface/src/mushroom-hit-dice-installation.test.ts)
+starts with the [authored collection](https://github.com/dearlordylord/5e-quint/blob/4b3826f4354c41c5145adb4a47c3cb04cf2d4ab5/packages/surface/fixtures/hit-dice-relation/units.dhall)
 introduced in `71f40077e8`. It renames the Reef Edge and Reef Follow-up
 collection keys and display names to Slate Edge and Slate Follow-up and
 updates the follow-up’s `mechanics.trigger.sourceUnitId` to
@@ -53,11 +53,11 @@ grants in its test host. [Catalog builder](../../../../../packages/surface/src/s
 
 ## What earlier play establishes
 
-The [independent tool run](../contract-checks/README.md) already establishes
+The [independent tool run](https://github.com/dearlordylord/5e-quint/blob/34ed9f993ba2614020925b348cd92e61b8348415/docs/design/battle-execution/experiments/contract-checks/README.md) already establishes
 exact payment and refusal of an unrelated optional 3d6 source on both MCP
 surfaces using fixture installation. The fixture attaches synthetic member
 provenance and sets Rogue grants in TypeScript. The
-[Quint bridge](../../../../../packages/battle-runtime/src/cunning-strike-source-pools.mbt.test.ts)
+[Quint bridge](https://github.com/dearlordylord/5e-quint/blob/4b3826f4354c41c5145adb4a47c3cb04cf2d4ab5/packages/battle-runtime/src/cunning-strike-source-pools.mbt.test.ts)
 also attaches synthetic member provenance before production Runtime replay.
 That parity evidence comes from the checked-in publication. This probe
 establishes fresh Dhall publication and its first native boundary. It adds

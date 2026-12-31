@@ -48,7 +48,7 @@ recorded toolchain was Node 24.22.3 and pnpm 10.29.3.
 '
 ```
 
-[tactical]: ../../../../../../../packages/mcp/src/tactical-shift-return-public.test.ts
-[miss]: ../../../../../../../packages/mcp/src/two-core-rays-public.test.ts
-[cold]: ../../../../../../../packages/mcp/src/two-core-rays-cold-public.test.ts
-[shield]: ../../../../../../../packages/mcp/src/ready-ray-shield-public.test.ts
+[tactical]: https://github.com/dearlordylord/5e-quint/blob/c9158d5670fce044e6c3f40aeaaaa260b817fff6/packages/mcp/src/tactical-shift-return-public.test.ts
+[miss]: https://github.com/dearlordylord/5e-quint/blob/c9158d5670fce044e6c3f40aeaaaa260b817fff6/packages/mcp/src/two-core-rays-public.test.ts
+[cold]: https://github.com/dearlordylord/5e-quint/blob/c9158d5670fce044e6c3f40aeaaaa260b817fff6/packages/mcp/src/two-core-rays-cold-public.test.ts
+[shield]: https://github.com/dearlordylord/5e-quint/blob/c9158d5670fce044e6c3f40aeaaaa260b817fff6/packages/mcp/src/ready-ray-shield-public.test.ts

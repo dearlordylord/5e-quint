@@ -11,9 +11,9 @@ Base: `5155aac409`. Layer: Battle Runtime, played through the host transaction
 (`settleBattleRuntimeTransaction`). Quint and MCP play were not run. Seven rules
 are broken. Each fails the same way live and when every pause is saved and
 restored. Red tests:
-[hunt-areas-violations.test.ts](../../../../../../packages/battle-runtime/src/hunt-areas-violations.test.ts).
+[hunt-areas-violations.test.ts](https://github.com/dearlordylord/5e-quint/blob/056c9bced9378df6617e2e29538c457ce4ab2e00/packages/battle-runtime/src/hunt-areas-violations.test.ts).
 Scenes that follow the rules:
-[hunt-areas-lawful.test.ts](../../../../../../packages/battle-runtime/src/hunt-areas-lawful.test.ts).
+[hunt-areas-lawful.test.ts](https://github.com/dearlordylord/5e-quint/blob/056c9bced9378df6617e2e29538c457ce4ab2e00/packages/battle-runtime/src/hunt-areas-lawful.test.ts).
 
 **Next question for the contract.** One event with many targets needs two
 separate answers: on which state is each target's damage worked out, and what

@@ -133,7 +133,7 @@ sketch, not a run.
 
 Expected questions, Hit Points and costs come from three places. The frozen
 mastery sets are imported unchanged. The
-[composition series](../composition-series/scenarios.ts) computes its own for the
+[composition series](https://github.com/dearlordylord/5e-quint/blob/8d2e048170bd3a68b003fb2ba5a084d008a248d0/docs/design/battle-execution/experiments/composition-series/scenarios.ts) computes its own for the
 older rules. [expectations.ts](expectations.ts) adds 14 scenes, committed at
 `8d2e048170` before the prototype existed.
 
@@ -212,7 +212,7 @@ now works.
 ## What would have to change?
 
 Nothing here is applied. [kernel.ts](kernel.ts) is a proposed replacement for
-[Runtime's ordered-hit.ts](../../../../../packages/battle-runtime/src/ordered-hit.ts),
+[Runtime's ordered-hit.ts](https://github.com/dearlordylord/5e-quint/blob/8d2e048170bd3a68b003fb2ba5a084d008a248d0/packages/battle-runtime/src/ordered-hit.ts),
 and the prototype runs on it.
 
 1. **Runtime `ordered-hit.ts`.** Replace `defend(roll)` with
@@ -221,7 +221,7 @@ and the prototype runs on it.
    check for legal orders, and skip the question if only one order is legal.
    Keep `isOrderedHitItemOrder`.
 2. **Its other caller,
-   [candidate-ray.ts](../../../../../packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts).**
+   [candidate-ray.ts](https://github.com/dearlordylord/5e-quint/blob/8d2e048170bd3a68b003fb2ba5a084d008a248d0/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts).**
    Turn `defend` into a `contest` that returns nothing on a miss or once its
    defense window has closed. `items`, `order` and `miss` stay. I have not compiled
    or run this edit.

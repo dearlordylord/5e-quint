@@ -86,7 +86,7 @@ OFFLOAD_TIMEOUT=600 /workspace/.bedr-offload/offload --node 22 \
   docs/design/battle-execution/experiments/tactical-shift-return/public-mcp/controls.sh
 ```
 
-[test]: ../../../../../../packages/mcp/src/tactical-shift-return-public.test.ts
+[test]: https://github.com/dearlordylord/5e-quint/blob/85895f5caa7b9fbab7bb45308e7a9276ac87742f/packages/mcp/src/tactical-shift-return-public.test.ts
 [wind]: ../../../../../../.references/srd-5.2.1/classes.md#L4794
 [shift]: ../../../../../../.references/srd-5.2.1/classes.md#L4830
 [ready]: ../../../../../../.references/srd-5.2.1/rules-glossary.md#L1199

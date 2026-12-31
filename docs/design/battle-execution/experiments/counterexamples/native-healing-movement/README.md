@@ -190,10 +190,10 @@ pnpm exec vitest run src/native-healing-violations.test.ts src/native-movement-v
 The first command passes all 40 tests. The second fails on purpose: 9 tests are
 red and their 5 controls pass.
 
-[hs]: ../../../../../../packages/battle-runtime/src/native-healing-scenes.test.ts
-[hv]: ../../../../../../packages/battle-runtime/src/native-healing-violations.test.ts
-[ms]: ../../../../../../packages/battle-runtime/src/native-movement-scenes.test.ts
-[mv]: ../../../../../../packages/battle-runtime/src/native-movement-violations.test.ts
+[hs]: https://github.com/dearlordylord/5e-quint/blob/2bfbeba4cecd034356629d8ce1abece7c429abae/packages/battle-runtime/src/native-healing-scenes.test.ts
+[hv]: https://github.com/dearlordylord/5e-quint/blob/5fa5f6477a8e717bb1f5b1c2cc6440afae1748f5/packages/battle-runtime/src/native-healing-violations.test.ts
+[ms]: https://github.com/dearlordylord/5e-quint/blob/f1b73bf2e54d828fdd0d8ec11f7a7e57bcba3f8c/packages/battle-runtime/src/native-movement-scenes.test.ts
+[mv]: https://github.com/dearlordylord/5e-quint/blob/5fa5f6477a8e717bb1f5b1c2cc6440afae1748f5/packages/battle-runtime/src/native-movement-violations.test.ts
 [ptg]: ../../../../../../.references/srd-5.2.1/playing-the-game.md
 [spells]: ../../../../../../.references/srd-5.2.1/spells.md
 [origins]: ../../../../../../.references/srd-5.2.1/character-origins.md

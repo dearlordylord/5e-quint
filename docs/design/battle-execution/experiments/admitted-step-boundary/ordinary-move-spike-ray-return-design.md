@@ -124,9 +124,9 @@ model and MCP verification remain open for this ordinary Move scene. [MCP projec
 [retain]: ../../../../../packages/battle-runtime/src/battle-reducer/interrupt-execution.ts#L583
 [resume]: ../../../../../packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts#L135
 [tactical]: ../../../../../packages/battle-runtime/src/battle-reducer/unit-features.ts#L3820
-[heal]: ../../../../../packages/battle-runtime/src/battle-reducer/self-bonus-action-healing.ts#L51
+[heal]: https://github.com/dearlordylord/5e-quint/blob/1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82/packages/battle-runtime/src/battle-reducer/self-bonus-action-healing.ts#L51
 [validation]: ../../../../../packages/battle-runtime/src/battle-runtime-transaction.ts#L1874
-[ray]: ../../../../../packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts#L151
+[ray]: https://github.com/dearlordylord/5e-quint/blob/1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts#L151
 [route]: ../../../../../packages/battle-runtime/src/battle-runtime-transaction.ts#L3822
 [earlier]: ../../../../../packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts#L227
 [forced]: ../../../../../packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts#L2819

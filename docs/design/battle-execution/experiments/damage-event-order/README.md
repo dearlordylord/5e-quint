@@ -52,7 +52,7 @@ still ask a dropped creature for the save.
 
 ## What was built
 
-[`damage-event.ts`](../../../../../packages/battle-runtime/src/battle-reducer/damage-event.ts)
+[`damage-event.ts`](https://github.com/dearlordylord/5e-quint/blob/eab13f2b9dcf79b36f8c0d23241a6eb2aeb172a8/packages/battle-runtime/src/battle-reducer/damage-event.ts)
 owns one damage on several creatures. It asks for the order if it matters, then
 damages the creatures one at a time. Each stands on the battle that the one before
 left. A caller says how one creature is damaged and what it owes. The owner reads
@@ -121,15 +121,15 @@ diagnostic only.
 
 - **Frozen fights.** 27 right and 9 wrong, before 24 and 12.
 - **Rows 1 to 24** of the table below are in
-  [damage-event-order.test.ts](../../../../../packages/battle-runtime/src/damage-event-order.test.ts),
+  [damage-event-order.test.ts](https://github.com/dearlordylord/5e-quint/blob/eab13f2b9dcf79b36f8c0d23241a6eb2aeb172a8/packages/battle-runtime/src/damage-event-order.test.ts),
   live and with a save and restore at each question. It adds a chain of three. Two
   gaps: row 7 isn't played with Dragon's Breath, and the monster of row 19 only live,
   because a saved battle refuses its made-up Stat Block at the first question.
-- **Quint.** [The model](../../../../../packages/battle-runtime/battle-runtime-damage-order.mbt.qnt)
+- **Quint.** [The model](https://github.com/dearlordylord/5e-quint/blob/eab13f2b9dcf79b36f8c0d23241a6eb2aeb172a8/packages/battle-runtime/battle-runtime-damage-order.mbt.qnt)
   states from the rules when the order is asked, whom, and which save gets the 1d4.
   Its bridge is green here. On the production code of the base it is red: the battle
   asks A's save where the model asks for the order.
-- **Public tools.** [One game](../../../../../packages/mcp/src/damage-order-played.test.ts)
+- **Public tools.** [One game](https://github.com/dearlordylord/5e-quint/blob/eab13f2b9dcf79b36f8c0d23241a6eb2aeb172a8/packages/mcp/src/damage-order-played.test.ts)
   from the characters' creation to End Battle, both orders, on the regular and the
   ChatGPT surface. The server stops and opens again before the order, between the
   order and the first save, and between the saves. A wrong order is refused.

@@ -12,7 +12,7 @@ So the ten failures are mostly gaps of the new Core. They are regressions that a
 move to the present Core would cause, not bugs to fix in production first.
 
 The scenes are in
-[native-attack-combinations.test.ts](../../../../../../packages/battle-runtime/src/native-attack-combinations.test.ts).
+[native-attack-combinations.test.ts](https://github.com/dearlordylord/5e-quint/blob/6bb1d41c57504d3ec3cebbdcdd5c6922c6c17108/packages/battle-runtime/src/native-attack-combinations.test.ts).
 They run through the ordinary session transaction with catalog Units: spells are
 cast, turns are ended and Reactions are answered. No effect is written into the
 state. Each question must be the only one open when its answer comes. This is

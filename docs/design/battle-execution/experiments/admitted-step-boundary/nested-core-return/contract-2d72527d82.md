@@ -1,6 +1,6 @@
 # Returning through two selected Core calls
 
-Review draft for #1349. On `25030013a0`, Runtime offered Wizard B's held Ray after Wizard A's selected Core Ray took the Fighter from 18 to 14 HP. The selector received B's exact offered release and chose the same Core implementation as A. The next response was `foreignTransaction` from the single-wait guard. The target question for B never appeared. The session and pending response to A were preserved. This contract proposes the next isolated experiment under [ADR 0009](../../../../docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md), [ADR 0010](../../../../docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md), and the [single-call contract](core-native-return-contract.md).
+Review draft for #1349. On `25030013a0`, Runtime offered Wizard B's held Ray after Wizard A's selected Core Ray took the Fighter from 18 to 14 HP. The selector received B's exact offered release and chose the same Core implementation as A. The next response was `foreignTransaction` from the single-wait guard. The target question for B never appeared. The session and pending response to A were preserved. This contract proposes the next isolated experiment under [ADR 0009](../../../../../adr/0009-battle-continuation-checkpoints-and-frontiers.md), [ADR 0010](../../../../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md), and the single-call contract (`core-native-return-contract.md`, not committed).
 
 ## Pending Runtime authority
 

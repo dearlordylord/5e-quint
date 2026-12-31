@@ -1,7 +1,7 @@
 # Ordered-hit trial
 
 [Roadmap item 3](../../ROADMAP.md#3-can-core-express-both-attacks) tests whether
-one attack procedure can run the [paper traces](../../attack-traces.md) with
+one attack procedure can run the [paper traces](https://github.com/dearlordylord/5e-quint/blob/34ed9f993ba2614020925b348cd92e61b8348415/docs/design/battle-execution/attack-traces.md) with
 independent contributions, offers, and obligations. The trial fails if Shield
 leaves either hit standing, damage repeats, a dead target still gets Topple, or
 the Fiend loses its Holy Aura save when the Cleric loses Concentration.

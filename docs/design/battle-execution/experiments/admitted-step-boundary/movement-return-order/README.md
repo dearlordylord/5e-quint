@@ -160,8 +160,8 @@ OFFLOAD_TIMEOUT=900 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
 '
 ```
 
-[model]: ../../../../../../packages/battle-runtime/battle-runtime-movement-return-order.mbt.qnt
-[driver]: ../../../../../../packages/battle-runtime/src/movement-return-order.mbt.test.ts
+[model]: https://github.com/dearlordylord/5e-quint/blob/aab02bd074754066ff20180e48a691c15829cab1/packages/battle-runtime/battle-runtime-movement-return-order.mbt.qnt
+[driver]: https://github.com/dearlordylord/5e-quint/blob/15a6f7b1ab1e4abb499d6a737996b73768eea204/packages/battle-runtime/src/movement-return-order.mbt.test.ts
 [ordinary]: ../ordinary-move-quint/README.md
 [hit-points]: ../../../../../../.references/srd-5.2.1/character-creation.md#L594-L613
 [later-hp]: ../../../../../../.references/srd-5.2.1/character-creation.md#L775-L794

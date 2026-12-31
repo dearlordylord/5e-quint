@@ -127,8 +127,8 @@ OFFLOAD_TIMEOUT=660 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
 
 [previous]: ../movement-return-order/README.md
 [child]: ../ordinary-move-ready-child-expectations.md
-[model]: ../../../../../../packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt
-[driver]: ../../../../../../packages/battle-runtime/src/ready-movement-unopposed.mbt.test.ts
+[model]: https://github.com/dearlordylord/5e-quint/blob/db2de72044e4be16aed353453d58b464213af049/packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt
+[driver]: https://github.com/dearlordylord/5e-quint/blob/db2de72044e4be16aed353453d58b464213af049/packages/battle-runtime/src/ready-movement-unopposed.mbt.test.ts
 [ready]: ../../../../../../.references/srd-5.2.1/rules-glossary.md#L1197-L1208
 [opportunity]: ../../../../../../.references/srd-5.2.1/playing-the-game.md#L1094-L1100
 [order]: ../../../../../../.references/srd-5.2.1/rules-glossary.md#L1297

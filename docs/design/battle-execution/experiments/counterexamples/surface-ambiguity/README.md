@@ -13,9 +13,9 @@ Spike lacks half of what it does. Remove Curse can't be cast in battle.
 **Status.** Base `7c94871467`. Layer: Battle Runtime, played through the host
 transaction (`settleBattleRuntimeTransaction`). No Quint, no MCP play, and nobody
 has reviewed this. Nothing is repaired. Scenes:
-[violations](../../../../../../packages/battle-runtime/src/hunt-surface-ambiguity-violations.test.ts),
+[violations](https://github.com/dearlordylord/5e-quint/blob/7ad1353ad0bc8587ca62966fc159627eaa628d1d/packages/battle-runtime/src/hunt-surface-ambiguity-violations.test.ts),
 where each red scene is a `test.fails`, and
-[what is right](../../../../../../packages/battle-runtime/src/hunt-surface-ambiguity-lawful.test.ts).
+[what is right](https://github.com/dearlordylord/5e-quint/blob/7ad1353ad0bc8587ca62966fc159627eaa628d1d/packages/battle-runtime/src/hunt-surface-ambiguity-lawful.test.ts).
 
 **Next question.** Whoever repairs sight decides first what the battle does when
 the table says nothing about a target in fog: ask as an attack does

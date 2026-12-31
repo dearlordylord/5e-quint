@@ -100,7 +100,7 @@ revision and run only the test command under the same lock.
 The checks qualify this Runtime slice. Public MCP play and Quint MBT
 for the change remain open.
 
-[ready-release]: ../../../../../../packages/battle-runtime/src/battle-reducer/readied-release.ts#L539-L586
+[ready-release]: https://github.com/dearlordylord/5e-quint/blob/295fbf030b4212afc1f03d5c2232143aea876e43/packages/battle-runtime/src/battle-reducer/readied-release.ts#L539-L586
 [resume]: ../../../../../../packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts#L589-L615
 [run]: ready-move-without-oa-1971-arm.log
 [settle]: ../../../../../../packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L1824

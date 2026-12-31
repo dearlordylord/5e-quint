@@ -71,7 +71,7 @@ L4 must fail.
 ## What the runs showed
 
 Layer: Battle Runtime through the host transaction, in
-[familiar-leaving-battle.test.ts](../../../../../../packages/battle-runtime/src/familiar-leaving-battle.test.ts),
+[familiar-leaving-battle.test.ts](https://github.com/dearlordylord/5e-quint/blob/73f2f48a8b54743a6fe21ef114548c3d517a528d/packages/battle-runtime/src/familiar-leaving-battle.test.ts),
 and Quint MBT.
 
 Before the fix L1 with L2, L3, L4, L5, L8 and L11 failed. L6, L7, L9, L10 and L13
@@ -87,7 +87,7 @@ keeps it.
 
 The control is the old removal inside the damage. The same scenes fail again, and
 so does the Quint model
-[battle-runtime-creature-leaves-mid-step.mbt.qnt](../../../../../../packages/battle-runtime/battle-runtime-creature-leaves-mid-step.mbt.qnt):
+[battle-runtime-creature-leaves-mid-step.mbt.qnt](https://github.com/dearlordylord/5e-quint/blob/73f2f48a8b54743a6fe21ef114548c3d517a528d/packages/battle-runtime/battle-runtime-creature-leaves-mid-step.mbt.qnt):
 random turns in which two familiars drop after a hit, in a move, and at a turn's
 end. The older models for steeds and for Find Familiar let a creature drop only
 between steps, so they couldn't see this.
@@ -167,7 +167,7 @@ for it.
 ## What the second round showed
 
 Layer: Battle Runtime through the host transaction, in
-[creature-gone-mid-step.test.ts](../../../../../../packages/battle-runtime/src/creature-gone-mid-step.test.ts),
+[creature-gone-mid-step.test.ts](https://github.com/dearlordylord/5e-quint/blob/e55610928c850d2a2b588eecc84e1fbb037044bd/packages/battle-runtime/src/creature-gone-mid-step.test.ts),
 Quint MBT, and one public MCP game on both surfaces in
 [find-steed-played.test.ts](../../../../../../packages/mcp/src/find-steed-played.test.ts).
 

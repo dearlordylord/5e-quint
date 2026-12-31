@@ -6,8 +6,8 @@ new test files were the only changes on verification commit
 `4ac8c203fd1494d3f701c3783a3a4e34c9028f25`. Full Battle Runtime package
 typecheck and the MBT trace passed on the dedicated ARM host with Node 24.
 The rules were frozen before inspecting candidate results. [SRD expectations](touch-quint-expectations.md)
-· [Quint model](../../../../../../packages/battle-runtime/battle-runtime-touch-ready-ray-shield.mbt.qnt)
-· [Runtime driver](../../../../../../packages/battle-runtime/src/touch-ready-ray-shield.mbt.test.ts)
+· [Quint model](https://github.com/dearlordylord/5e-quint/blob/4ac8c203fd1494d3f701c3783a3a4e34c9028f25/packages/battle-runtime/battle-runtime-touch-ready-ray-shield.mbt.qnt)
+· [Runtime driver](https://github.com/dearlordylord/5e-quint/blob/4ac8c203fd1494d3f701c3783a3a4e34c9028f25/packages/battle-runtime/src/touch-ready-ray-shield.mbt.test.ts)
 · [ARM run](touch-quint-candidate-arm.log)
 
 The level 5 Wizard landed the original Vampiric Touch before the level 1
