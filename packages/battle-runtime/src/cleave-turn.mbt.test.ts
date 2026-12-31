@@ -4,6 +4,9 @@
 // and with its Reaction on either's turn. The model says when Cleave is offered
 // and who has used it in the turn; the driver plays each attack through the
 // host's transactions and reports what the battle asked.
+// .references/srd-5.2.1/spells.md, "Resistance": "the creature reduces the total
+// damage taken by 1d4. A creature can benefit from this spell only once per
+// turn." The Goblin and Cleave's second creature are both under it.
 import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,
@@ -66,10 +69,12 @@ import {
   retaliationSession,
 } from "./reaction-attack.test-support.ts";
 import { castThroughReactions } from "./spell-cast-reactions.test-support.ts";
+import { withResistanceEffect } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const HIT_POINTS = 200;
 /** What the die of every damage roll shows. */
 const DAMAGE_DIE = 4;
+const RESISTANCE_DIE = 2;
 
 const NAMES = new Map<CombatantId, string>([
   [goblinId, "goblin"],
@@ -97,10 +102,14 @@ function cleaveTurnBattle(): BattleRuntimeSession {
       ],
     },
   );
+  const warded = [goblinId, skeletonId].reduce(
+    (state, id) => withResistanceEffect(state, id, "slashing", false),
+    session.state,
+  );
   return battleRuntimeSessionWithState(session, {
-    ...session.state,
+    ...warded,
     combatants: new Map(
-      [...session.state.combatants].map(([id, creature]) => [
+      [...warded.combatants].map(([id, creature]) => [
         id,
         {
           ...creature,
@@ -226,7 +235,11 @@ function played(
         targetChoice: target,
         attackRoll: roll,
         unitFeatureDecision: cleaveDecision,
-        rolledDice: (hole): BattleFill => damageRollFill(hole, DAMAGE_DIE),
+        rolledDice: (hole): BattleFill =>
+          damageRollFill(
+            hole,
+            "spellDamageReduction" in hole ? RESISTANCE_DIE : DAMAGE_DIE,
+          ),
         targetSpatialFacts: (hole): BattleFill => ({
           kind: "targetSpatialFacts",
           holeId: hole.holeId,
@@ -379,6 +392,16 @@ function projection({ session: { state }, offered }: Play) {
     fighterHp: Number(creature(fighterId).hp),
     goblinHp: Number(creature(goblinId).hp),
     secondHp: Number(creature(skeletonId).hp),
+    resisted: new Set(
+      [goblinId, skeletonId]
+        .filter((id) =>
+          creature(id).activeEffects.some(
+            (effect) =>
+              effect.kind === "spellDamageReduction" && effect.usedThisTurn,
+          ),
+        )
+        .map(nameOf),
+    ),
   };
 }
 
@@ -387,6 +410,9 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
   const turn = quintRecordField(state, "qTurn");
   const usedBy = quintField(turn, "usedBy");
   if (!(usedBy instanceof Set)) throw new Error("Expected a set of attackers.");
+  const resisted = quintField(state, "qResisted");
+  if (!(resisted instanceof Set))
+    throw new Error("Expected a set of creatures.");
   const int = (field: string) =>
     numberFromQuintInt(quintField(state, field), field);
   return {
@@ -398,6 +424,7 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     fighterHp: int("qFighterHp"),
     goblinHp: int("qGoblinHp"),
     secondHp: int("qSecondHp"),
+    resisted: new Set([...resisted].map(String)),
   };
 }
 

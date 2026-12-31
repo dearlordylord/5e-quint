@@ -108,6 +108,30 @@ function hordeBreakerTacticalMasterFillIssue(
     : null;
 }
 
+/** Whether to use Cleave or Horde Breaker: the first attack's answers end here. */
+export const isFollowUpAttackDecisionFill = (fill: BattleFill): boolean =>
+  fill.kind === "unitFeatureDecision" &&
+  (fill.holeId === WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID ||
+    fill.holeId === HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID);
+
+/**
+ * The fills without the Resistance dice answered after Cleave's or Horde
+ * Breaker's decision: they are the second target's, whose attack takes them.
+ */
+function withoutFollowUpAttackReductionDice(
+  fills: readonly BattleFill[],
+): readonly BattleFill[] {
+  const followUpStart = fills.findIndex(isFollowUpAttackDecisionFill);
+  return followUpStart === -1
+    ? fills
+    : fills.filter(
+        (fill, index) =>
+          index < followUpStart ||
+          fill.kind !== "rolledDice" ||
+          !isSpellDamageReductionRollFill(fill),
+      );
+}
+
 export function selectedAttackFillSet(
   fills: readonly BattleFill[],
   attackerId: CombatantId,
@@ -123,7 +147,7 @@ export function selectedAttackFillSet(
     );
   const context = createSelectedAttackFillContext();
   const collectionIssue = collectSelectedAttackFills({
-    fills,
+    fills: withoutFollowUpAttackReductionDice(fills),
     attackerId,
     context,
     attackRelationshipDecisionRequired,
