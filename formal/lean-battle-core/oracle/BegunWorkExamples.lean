@@ -8,10 +8,11 @@ The response either ends the caster's Concentration or, as a matched control,
 ends its own. It is not an SRD feature or spell identity. The initial cast
 has already paid, rolled its shared damage, and received one failed save.
 
-One target distinguishes immediate damage owed from the lasting zone. Two
-targets expose the native cast's repeated `applyEffect` instruction: the next
-target's body can recreate a zone whose Concentration the response ended.
-This is a counterexample in the Lean model, not a production defect claim.
+One and two initial targets distinguish damage already owed from the lasting
+zone. Source installation belongs to the successful casting, before shared
+work; later initial targets must not recreate an ended source. Historical
+Wave20–21 bug-pinning sources and logs remain separately frozen. These are
+reached Lean model regressions, not production or completed-battle claims.
 -/
 
 namespace Dnd.BegunWorkExamples
@@ -111,6 +112,14 @@ theorem cast_accepted (e two : Bool) :
     step (rules e) initial (cast two) = .ok (launched e two) := by
   cases e <;> cases two <;> rfl
 
+theorem source_installed_before_shared_roll (e two : Bool) :
+    beamPresent (launched e two) = true ∧
+      ((source (launched e two)).effects.filter (·.kind.id == Moonbeam.beam.id)).length = 1 ∧
+      question (rules e) (launched e two) = some (.dice [{ count := 2, sides := 10 }]) ∧
+      (first (launched e two)).hp = 40 ∧ (second (launched e two)).hp = 40 := by
+  cases e <;> cases two <;>
+    exact ⟨by decide, by decide, by decide, by decide, by decide⟩
+
 theorem shared_damage_accepted (e two : Bool) :
     step (rules e) (launched e two) sharedDamage = .ok (rolled e two) := by
   cases e <;> cases two <;> rfl
@@ -199,8 +208,8 @@ theorem one_target_ends_zone :
       (delivered true false).stack = [] := by
   exact ⟨by decide, by decide, by decide⟩
 
-theorem second_target_recreates_zone :
-    beamPresent (delivered true true) = true ∧
+theorem second_target_does_not_recreate_zone :
+    beamPresent (delivered true true) = false ∧
       question (rules true) (delivered true true) = some (.d20 .normal {}) ∧
       (second (delivered true true)).hp = 40 := by
   exact ⟨by decide, by decide, by decide⟩
@@ -208,13 +217,19 @@ theorem second_target_recreates_zone :
 theorem matched_control_keeps_zone (two : Bool) :
     beamPresent (responded false two) = true := by cases two <;> decide
 
+theorem second_initial_save_keeps_shared_pool (e : Bool) :
+    ((delivered e true).stack.head?.bind fun
+      | .proc ctx _ => some (ctx.source, ctx.target, ctx.pool)
+      | _ => none) = some (0, 2, [(.radiant, 12)]) := by
+  cases e <;> decide
+
 theorem second_save_accepted (e : Bool) :
     step (rules e) (delivered e true) failedSave = .ok (completed e true) := by
   cases e <;> rfl
 
 theorem two_targets_complete (e : Bool) :
     (first (completed e true)).hp = 28 ∧ (second (completed e true)).hp = 28 ∧
-      beamPresent (completed e true) = true ∧ (completed e true).stack = [] := by
+      beamPresent (completed e true) = !e ∧ (completed e true).stack = [] := by
   cases e <;> exact ⟨by decide, by decide, by decide, by decide⟩
 
 def throughLanding (two : Bool) : List Input :=
@@ -268,19 +283,27 @@ theorem first_ends_turn_accepted (e two : Bool) :
     step (rules e) (firstTurn e two) endInsideBeam = .ok (laterTrigger e two) := by
   cases e <;> cases two <;> rfl
 
-theorem ended_zone_cannot_start_another_save :
-    beamPresent (laterTrigger true false) = false ∧
-      question (rules true) (laterTrigger true false) = none ∧
-      (laterTrigger true false).actorId? = some 2 ∧
-      (first (laterTrigger true false)).hp = 28 := by
-  exact ⟨by decide, by decide, by decide, by decide⟩
+theorem ended_zone_cannot_start_another_save (two : Bool) :
+    beamPresent (laterTrigger true two) = false ∧
+      question (rules true) (laterTrigger true two) = none ∧
+      (laterTrigger true two).actorId? = some 2 ∧
+      (first (laterTrigger true two)).hp = 28 := by
+  cases two <;> exact ⟨by decide, by decide, by decide, by decide⟩
 
-theorem recreated_zone_starts_another_save :
-    beamPresent (laterTrigger true true) = true ∧
-      question (rules true) (laterTrigger true true) = some (.d20 .normal {}) ∧
-      (laterTrigger true true).actorId? = some 1 ∧
-      (first (laterTrigger true true)).hp = 28 := by
-  exact ⟨by decide, by decide, by decide, by decide⟩
+theorem intact_zone_starts_another_save (two : Bool) :
+    beamPresent (laterTrigger false two) = true ∧
+      question (rules false) (laterTrigger false two) = some (.d20 .normal {}) ∧
+      (laterTrigger false two).actorId? = some 1 ∧
+      (first (laterTrigger false two)).hp = 28 := by
+  cases two <;> exact ⟨by decide, by decide, by decide, by decide⟩
+
+theorem source_stays_absent_after_loss (two : Bool) :
+    beamPresent (responded true two) = false ∧
+      beamPresent (delivered true two) = false ∧
+      beamPresent (completed true two) = false ∧
+      beamPresent (firstTurn true two) = false ∧
+      beamPresent (laterTrigger true two) = false := by
+  cases two <;> exact ⟨by decide, by decide, by decide, by decide, by decide⟩
 
 theorem later_trigger_reached (e two : Bool) :
     run (rules e) initial (throughCast two ++ [endTurnInput, endInsideBeam]) =
@@ -308,6 +331,11 @@ def laterDamaged (two : Bool) :=
 theorem empty_cast_accepted (e : Bool) :
     step (rules e) initial castEmpty = .ok (emptyCast e) := by
   cases e <;> rfl
+
+theorem empty_cast_reached (e : Bool) :
+    run (rules e) initial [castEmpty] = .ok (emptyCast e) := by
+  exact run_cons_ok.mpr ⟨emptyCast e, empty_cast_accepted e,
+    run_nil (rules e) (emptyCast e)⟩
 
 theorem empty_cast_only_sets_up (e : Bool) :
     beamPresent (emptyCast e) = true ∧ (emptyCast e).stack = [] ∧
@@ -353,15 +381,17 @@ theorem intact_later_damage_reached (two : Bool) :
       rfl
     _ = .ok (laterDamaged two) := ht
 
-theorem ended_one_target_rejects_fresh_save :
-    step (rules true) (laterTrigger true false) passedSave = .error .unexpectedInput := by
-  rfl
+theorem ended_zone_rejects_fresh_save (two : Bool) :
+    step (rules true) (laterTrigger true two) passedSave = .error .unexpectedInput := by
+  cases two <;> rfl
 
 theorem both_initial_recipient_marks (e : Bool) :
     (first (completed e true)).marks = [responseMark, .slot, Moonbeam.zone.mark] ∧
       (second (completed e true)).marks = [Moonbeam.zone.mark] := by
   cases e <;> exact ⟨by decide, by decide⟩
 
+#print axioms source_installed_before_shared_roll
+#print axioms second_initial_save_keeps_shared_pool
 #print axioms response_reached
 #print axioms paid_response_preserves_owed_damage
 #print axioms response_ends_zone_before_damage
@@ -369,21 +399,23 @@ theorem both_initial_recipient_marks (e : Bool) :
 #print axioms law_derives_actual_landing
 #print axioms immediate_damage_survives
 #print axioms one_target_ends_zone
-#print axioms second_target_recreates_zone
+#print axioms second_target_does_not_recreate_zone
 #print axioms matched_control_keeps_zone
 #print axioms two_targets_complete
 #print axioms landing_reached
 #print axioms cast_completed_reached
 #print axioms original_costs_stay_paid
 #print axioms ended_zone_cannot_start_another_save
-#print axioms recreated_zone_starts_another_save
+#print axioms intact_zone_starts_another_save
+#print axioms source_stays_absent_after_loss
 #print axioms later_trigger_reached
 #print axioms empty_cast_accepted
+#print axioms empty_cast_reached
 #print axioms empty_cast_only_sets_up
 #print axioms intact_later_successful_save_accepted
 #print axioms intact_later_damage_accepted
 #print axioms intact_later_damage_reached
-#print axioms ended_one_target_rejects_fresh_save
+#print axioms ended_zone_rejects_fresh_save
 #print axioms both_initial_recipient_marks
 
 end Dnd.BegunWorkExamples
