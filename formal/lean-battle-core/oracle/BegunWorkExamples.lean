@@ -2,19 +2,6 @@ import Dnd.Features.Basic
 import Dnd.Features.Moonbeam
 import oracle.BegunWorkLaw
 
-/-!
-Native Moonbeam, with a visibly synthetic paid response to a failed save.
-The response either ends the caster's Concentration or, as a matched control,
-ends its own. It is not an SRD feature or spell identity. The initial cast
-has already paid, rolled its shared damage, and received one failed save.
-
-One and two initial targets distinguish damage already owed from the lasting
-zone. Source installation belongs to the successful casting, before shared
-work; later initial targets must not recreate an ended source. Historical
-Wave20–21 bug-pinning sources and logs remain separately frozen. These are
-reached Lean model regressions, not production or completed-battle claims.
--/
-
 namespace Dnd.BegunWorkExamples
 
 def responseFeature : Feature := ⟨931⟩

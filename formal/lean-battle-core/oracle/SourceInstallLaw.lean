@@ -1,11 +1,5 @@
 import Dnd.Laws
 
-/-!
-The optional source effect belongs to successful casting, before the target
-frames are constructed. The laws below concern that bounded installation;
-an arbitrary later body or response can still contain `applyEffect`.
--/
-
 namespace Dnd.SourceInstallLaw
 
 /-- Existing authored actions gain no source-shape obligation when the field

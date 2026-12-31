@@ -1,11 +1,5 @@
 import Dnd.Features.Counterspell
 
-/-!
-Synthetic authored data checks source installation without a Moonbeam identity.
-The recipients receive only marks. An announcement response requires the newly
-installed source, so its mark observes when installation becomes visible.
--/
-
 namespace Dnd.SourceInstallExamples
 
 def sourceKind : EffectKind where

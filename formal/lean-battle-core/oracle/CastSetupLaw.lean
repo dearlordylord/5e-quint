@@ -1,12 +1,5 @@
 import Dnd.Laws
 
-/-!
-The optional source effect runs before target frames are constructed. The
-per-target body remains shared by every recipient, so putting installation
-there still repeats it. An absence guard cannot remember an earlier effect
-which a response has since ended.
--/
-
 namespace Dnd.CastSetupLaw
 
 /-- Successful payment and synchronous source installation leave only the
