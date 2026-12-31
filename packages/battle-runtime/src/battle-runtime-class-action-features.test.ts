@@ -4973,6 +4973,8 @@ describe("battle runtime: class action features", () => {
     expect(zeroSpeedState.currentTurnResources.attackRollMadeThisTurn).toBe(
       true,
     );
+    if (!("attack" in roll))
+      throw new Error("Expected the offered Unarmed Strike roll.");
     const selection = brutalStrikeSelection(
       zeroSpeedState,
       fighterId,
