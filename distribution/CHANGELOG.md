@@ -27,6 +27,19 @@
   to the `endMistCloudForm` Magic action, which ends only a casting's form.
   `end_misty_form` runs both. A creature kept from shape-shifting isn't among the
   potion's recipients, and Dispel Magic doesn't end what the potion gave.
+- Fixed: what a potion gives a creature goes on for the potion's own time when
+  whoever administered it leaves the battle. It used to end at once, for every
+  potion with a lasting effect and for the Potion of Poison's condition. These
+  effects have `outlivesSource: true` (ASSUMPTIONS A123, A183).
+- Breaking: a question about an effect with `outlivesSource: true` names it by
+  `effectRef`, without `sourceCombatantId` and `sourceProcedureRef`. That holds for
+  a Potion of Heroism's d4 in `d20RollModifiers` and `targetBonuses`, and for the
+  d4 of a Potion of Growth or Diminution in `spellWeaponDamageRiders`. The
+  `d20RollModifierDice` of a Death Saving Throw then take the `effectRef` too.
+- Fixed: when the creature whose turn it is leaves, the creature that acts next
+  has the action that Haste or a Potion of Speed adds to its turn.
+- An effect that nothing in the battle names any more, such as a potion's whose
+  giver left, is listed by all that it does, not by its first part alone.
 - Giant Insect runs in battle, through the `creatureSummoning` procedure of Find
   Steed. Druids can prepare it, and it is in the SRD unit catalog
   (`giant_insect`). The cast asks `summonedCreaturePlacement`: each of the hole's
@@ -939,11 +952,12 @@
   `attack.projectileDeflectingEffectRefs`. The table keeps the wall's shape,
   who is behind it, and the gases and flyers it stops.
 - An effect that by its own rule doesn't depend on the creature that caused it
-  stays when that creature leaves the battle: an infernal wound, Burning, and the
-  Wand of Paralysis's condition. Such an effect has `outlivesSource: true`. The
-  questions about it name no source: `woundHitPointLoss`, a `spellTurnStartDamage`
-  whose `trigger` is `burning`, and the wand's `conditionEndTurnSave`, which has
-  the `effectRef` instead. Every other effect still ends with its source.
+  stays when that creature leaves the battle: an infernal wound, Burning, the
+  Wand of Paralysis's condition, a Phantom Steed's spell, and what a potion gives.
+  Such an effect has `outlivesSource: true`. The questions about it name no
+  source: `woundHitPointLoss`, a `spellTurnStartDamage` whose `trigger` is
+  `burning`, and the wand's `conditionEndTurnSave`, which has the `effectRef`
+  instead. Every other effect still ends with its source.
 - Fixed: a push, a pull or a straight move that the attack can't make is refused
   with the target, where it can be corrected. A wrong distance used to be
   accepted there and then refused every roll that hit, and a straight move
@@ -974,6 +988,33 @@
   damage asked for used to block the battle. A host that sends all answers at
   once must now hold back Resistance's 1d4 and Ray of Enfeeblement's 1d8 until
   they are asked, if a Reaction can come before them.
+- Breaking: End Turn refuses a wrong answer, an answer sent twice and an answer
+  that it didn't ask for when they are sent, and says why. It used to keep some of
+  them and then refuse the last right answer.
+- Fixed: when the first answer to a casting is refused, the act is offered again
+  with its first questions, so the table is still asked who could react with
+  Counterspell.
+- Fixed: a refusal shows the question that the battle asks next. After a request
+  with a right and a wrong answer it used to show a question that was already
+  answered.
+- Breaking: Horde Breaker's hit offers the spells that a weapon's hit offers, a
+  smite or Ensnaring Strike, and their casting opens its Reaction window. Cleave's
+  hit doesn't yet (ASSUMPTIONS A90).
+- Fixed: a battle could get stuck when a Reaction to Cleave's or Horde Breaker's
+  attack killed the only other creature left to attack. The attack goes on
+  (ASSUMPTIONS A190).
+- Breaking: Cleave's and Horde Breaker's hits ask for the Resistance die of the
+  second creature, and a decision to use either that an SDK host sends before the
+  attack ahead of it has all its dice is refused at once; it could block the
+  battle.
+- Fixed: a creature under Ray of Enfeeblement can go on with Cleave or Horde
+  Breaker after a Reaction, and use both on one hit. The battle asked for the 1d8 of
+  the second or third hit again after every right roll. Horde Breaker's hit also
+  takes its 1d8 when the first attack missed.
+- Fixed: a battle could get stuck when a weapon or an Unarmed Strike hit a creature
+  with Mirror Image, no duplicate took the hit, and a Reaction to it was offered,
+  such as Shield or Cutting Words, whether or not it was taken. The attack now deals
+  its damage.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target

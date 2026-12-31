@@ -401,7 +401,10 @@ Counterspell cancellation semantics.
 
 **Implementation limit:** Failed-save Reaction windows at a hit use's step open
 only for non-Reaction, non-follow-up attacks (not for Opportunity/Reaction
-attacks, Cleave, or Horde Breaker).
+attacks, Cleave, or Horde Breaker). Horde Breaker's hit offers the on-hit spells
+(A88) as any weapon hit does, while the Bonus Action and a slot are left, and
+their casting opens its Counterspell and Readied-spell windows there. Cleave's
+hit does not offer them yet.
 
 ## A102: Holy Aura's Blinding save happens whatever the hit's damage does to the spell
 
@@ -885,7 +888,9 @@ once, and everything that lasts with Concentration is lost:
 - Phantasmal Killer deals its damage. Its target has no Disadvantage, and makes
   no saves at the end of its turns.
 
-The same holds when the released spell's own damage drops its caster. A spell
+The same holds when the released spell's own damage drops its caster. A caster
+that survives that damage makes no Concentration save for it, because the
+spell's own Concentration starts with that effect. A spell
 whose effect starts no Concentration, such as Mind Spike after a successful
 save, leaves none.
 

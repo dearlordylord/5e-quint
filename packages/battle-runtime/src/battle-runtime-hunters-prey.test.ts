@@ -99,9 +99,13 @@ import { resolveHuntersPreyHordeBreakerContinuation } from "./battle-reducer/att
 import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import {
+  requireSpellDamageReductionHole,
   spellAct,
   spellTargetListFill,
+  withResistanceEffect,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import { secondTargetFact } from "./sanctuary-follow-up-attacks.test-support.ts";
 import type {
   BattleRuntimeSession,
   BattleState,
@@ -3744,4 +3748,114 @@ describe("battle runtime: Hunter's Prey", () => {
     );
     expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(5);
   });
+});
+
+// spells.md:4632: a creature under Resistance "reduces the total damage taken
+// by 1d4" when it takes damage of the chosen type.
+test("Horde Breaker's hit asks for the Resistance die of a second target warded against Slashing", () => {
+  const session = startBattleSessionRight({
+    battleId: battleId("battle-hunters-prey-horde-breaker-resistance-die"),
+    combatants: [
+      characterSeed({
+        initiative: 20,
+        characterUnitRefs: [huntersPreyUnitRef("hordeBreaker")],
+        attack: testLongswordAttack(),
+      }),
+      statBlockCreatureInit({ initiative: 10 }),
+      statBlockCreatureInit({
+        combatantId: skeletonId,
+        statBlockName: "Second Target",
+        initiative: 9,
+      }),
+    ],
+  });
+  const state = withResistanceEffect(
+    session.state,
+    skeletonId,
+    "slashing",
+    false,
+  );
+  const subject = fighterAttackSubject(state, "Longsword");
+  const resolve = (...fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state, subject, fills: [...fills] });
+  const primaryTarget = attackInitialTargetHole(state, subject);
+  const primaryRoll = attackRollHoleAfterTarget(
+    state,
+    primaryTarget,
+    subject,
+    goblinId,
+  );
+  const primaryDamage = attackDamageHoleAfterHit(
+    state,
+    primaryTarget,
+    primaryRoll,
+    { total: 15, naturalD20: 10 },
+    subject,
+    goblinId,
+  );
+  const primary = [
+    attackTargetFill(
+      primaryTarget,
+      fighterId,
+      goblinId,
+      attackExecutionSelectionForSubjectForTest(subject),
+    ),
+    attackRollFill(primaryRoll, { total: 15, naturalD20: 10 }),
+    damageRollFillWithGroups(primaryDamage, [[1]]),
+  ];
+  const decision = unitFeatureDecisionFill(
+    requireHole(resolve(...primary), "unitFeatureDecision"),
+    "use",
+  );
+  const target = requireHole(resolve(...primary, decision), "targetChoice");
+  const { targetSpatialFactRequest: request } = target;
+  if (request === undefined) throw new Error("Expected Horde Breaker's fact.");
+  const secondTarget = targetFill(target, skeletonId, [
+    attackTargetSpatialFact(
+      fighterId,
+      skeletonId,
+      attackExecutionSelectionForSubjectForTest(subject),
+    ),
+    secondTargetFact(request, skeletonId),
+  ]);
+  const roll = attackRollFill(
+    requireHole(resolve(...primary, decision, secondTarget), "attackRoll"),
+    { total: 15, naturalD20: 10 },
+  );
+  const damage = damageRollFillWithGroups(
+    requireHole(
+      resolve(...primary, decision, secondTarget, roll),
+      "rolledDice",
+    ),
+    [[5]],
+  );
+  const hit = [...primary, decision, secondTarget, roll, damage];
+  const asked = resolve(...hit);
+  if (asked.tag !== "needsHoles")
+    throw new Error(`Expected the Resistance die: ${asked.tag}`);
+  const die = requireSpellDamageReductionHole(
+    battleResolutionHolesForTest(asked),
+  );
+  for (const { wrong, message } of [
+    { wrong: [5], message: "filled die roll 5 is outside d4" },
+    {
+      wrong: [1, 1],
+      message: "filled dice count does not match current phase",
+    },
+  ] as const) {
+    expect(
+      resolve(...hit, damageRollFillWithGroups(die, [wrong])),
+    ).toMatchObject({ tag: "invalid", message });
+  }
+  const resolved = requireResolved(
+    resolve(...hit, damageRollFillWithGroups(die, [[4]])),
+  );
+  const fresh = requireResolved(
+    resolveBattleSubject({ state: session.state, subject, fills: hit }),
+  );
+  // The die takes 4 off the Longsword's Slashing.
+  expect(
+    Number(resolved.state.combatants.get(skeletonId)?.hp) -
+      Number(fresh.state.combatants.get(skeletonId)?.hp),
+  ).toBe(4);
 });

@@ -4962,13 +4962,20 @@
           "ownerPath": "packages/battle-runtime/src/concentration-break-teardown.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/readied-spell-concentration.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-readied-spell-concentration.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt"
+        "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt",
+        "packages/battle-runtime/battle-runtime-readied-spell-concentration.qnt"
       ],
-      "reason": "One Quint core says who concentrates on what, and derives every effect from that. The model plays two casters and a creature that damages them over several turns, and the production battle must open the same questions and, between them, show the same Concentration, effects, Armor Class, Hit Points, spell slots and offered acts, also for a dead creature. Of a question, the replay compares who saves, the ability, the d4 of Bless, the roll mode, and the damage and DC of a Concentration save. It covers the start of Concentration, a second Concentration spell that ends the first even if its target resists it, the save against damage with its DC, 0 Hit Points, Paralyzed, death, a spell that no longer affects anybody (A85), and the end by choice on the caster's own turn. The spells are Bless, Shield of Faith and Hold Person, and the damage is Cone of Cold's. Damage by weapon attacks, other spells and other Concentration effects isn't covered, and neither are an end on another creature's turn (#1540), an old Bless or Bane on the save against the caster's next spell (#1454) and features that ask for no save (#1427). Not compared are how long a spell lasts (#1241), the creatures while a question is open, so the end of the old spell when a casting starts is seen only after the save (#1454), the DC of a save against a spell, and the d4 of a Concentration save when the caster of Bless saves at the same time (#1593).",
+      "reason": "One Quint core says who concentrates on what, and derives every effect from that. The model plays two casters and a creature that damages them over several turns, and the production battle must open the same questions and, between them, show the same Concentration, effects, Armor Class, Hit Points, spell slots and offered acts, also for a dead creature. Of a question, the replay compares who saves, the ability, the d4 of Bless, the roll mode, and the damage and DC of a Concentration save. It covers the start of Concentration, a second Concentration spell that ends the first even if its target resists it, the save against damage with its DC, 0 Hit Points, Paralyzed, death, a spell that no longer affects anybody (A85), and the end by choice on the caster's own turn. The spells are Bless, Shield of Faith and Hold Person, and the damage is Cone of Cold's. Damage by weapon attacks, other spells and other Concentration effects isn't covered, and neither are an end on another creature's turn (#1540), an old Bless or Bane on the save against the caster's next spell (#1454) and features that ask for no save (#1427). Not compared are how long a spell lasts (#1241), the creatures while a question is open, so the end of the old spell when a casting starts is seen only after the save (#1454), the DC of a save against a spell, and the d4 of a Concentration save when the caster of Bless saves at the same time (#1593). A second model releases a readied spell: its caster's hold becomes the Concentration of a spell that lasts, unless a Reaction during the release ended it (A230).",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
@@ -21717,6 +21724,24 @@
       "obligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-cleave-turn.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models the Concentration of a caster that releases a readied spell: the hold becomes the Concentration of a spell that lasts, and what the caster loses during the release stays lost.",
+      "obligationIds": ["BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-readied-spell-concentration.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the hold that a lasting spell takes over, for a spell that doesn't last, and for Concentration lost to a failed save or 0 Hit Points during the release.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-readied-spell-concentration-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random releases of Mind Spike, Phantasmal Killer and Sacred Flame, with a creature that hits the caster in the failed save's Reaction window, checked against the model through the host's transactions.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-readied-spell-concentration.mbt.qnt",
+      "role": "mbt-fixture"
     }
   ],
   "qntRegistry": [
@@ -22492,6 +22517,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-reaction-window.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-readied-spell-concentration.qnt",
       "role": "semantic-core"
     },
     {
@@ -29540,10 +29570,13 @@
       "obligationId": "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN",
       "proofOnly": [
         "packages/battle-runtime/battle-runtime-concentration-lifecycle-tests.qnt",
-        "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-readied-spell-concentration-tests.qnt",
+        "packages/battle-runtime/battle-runtime-readied-spell-concentration.mbt.qnt"
       ],
       "semanticCore": [
-        "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt"
+        "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt",
+        "packages/battle-runtime/battle-runtime-readied-spell-concentration.qnt"
       ],
       "status": "generation-subset-clean"
     },

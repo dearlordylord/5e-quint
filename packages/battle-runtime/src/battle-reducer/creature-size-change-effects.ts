@@ -6,6 +6,7 @@ import type {
   CreatureSizeChangeSpellInvocation,
   SpellAttackDamageComponent,
 } from "../battle-state-execution.ts";
+import { activeEffectName } from "../active-effect/source.ts";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import { attackDamage } from "./statblock-attacks.ts";
 
@@ -94,8 +95,7 @@ export function creatureSizeChangeAttackDamageComponent(
 ): SpellAttackDamageComponent {
   const decrease = effect.direction === "decrease";
   return {
-    sourceProcedureRef: effect.sourceProcedureRef,
-    sourceCombatantId: effect.sourceCombatantId,
+    ...activeEffectName(effect),
     // The spell changes the attack's own damage; it deals no damage itself.
     castOn: null,
     damage: {

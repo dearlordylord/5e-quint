@@ -44,6 +44,7 @@ import {
   isSpellDamageReductionRollFill,
   LOWERING_DIE_MISMATCH,
 } from "./damage-helpers.ts";
+import { withoutFollowUpAttackReductionDice } from "./attack-hit-answers.ts";
 import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID,
@@ -123,7 +124,7 @@ export function selectedAttackFillSet(
     );
   const context = createSelectedAttackFillContext();
   const collectionIssue = collectSelectedAttackFills({
-    fills,
+    fills: withoutFollowUpAttackReductionDice(fills),
     attackerId,
     context,
     attackRelationshipDecisionRequired,

@@ -60,20 +60,24 @@ type WeaponAttackDuplicateHitInput = {
 
 /**
  * Whether a duplicate takes a weapon attack's hit. The roll comes before the
- * Reactions to the hit, so an attack resumed from their window has had it: it
- * isn't rolled again, and a Reaction that turns the hit into a miss leaves no
- * roll to refuse.
+ * Reactions to the hit, so it is settled once an attack resumes from their
+ * window, which opens only if no duplicate took the hit: it isn't rolled or
+ * judged again, though the battle gives the roll to the attack again with each
+ * later answer.
  */
 export function weaponAttackDuplicateHit(
   input: WeaponAttackDuplicateHitInput,
 ): WeaponAttackDuplicateHit {
   const { resolution, attackRolledState, attackerId } = input;
-  if (!input.hit || resolution.handledInterruptTrigger === "attackHit") {
+  if (resolution.handledInterruptTrigger === "attackHit") {
+    return { tag: "attackContinues" };
+  }
+  if (!input.hit) {
     return input.duplicateRoll === undefined
       ? { tag: "attackContinues" }
       : invalidDuplicateHitFill(
           resolution.state,
-          "Duplicate-interception roll is only valid at an attack-roll hit, before the Reactions to it.",
+          "Duplicate-interception roll is only valid at an attack-roll hit.",
         );
   }
   const attacker = attackRolledState.combatants.get(attackerId);

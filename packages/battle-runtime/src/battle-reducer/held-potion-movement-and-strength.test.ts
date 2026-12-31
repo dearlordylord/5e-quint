@@ -293,6 +293,7 @@ const withStrength = (
       score: abilityScore(score),
       sourceCombatantId: ownerId,
       sourceProcedureRef: battleProcedureExecutionRefForTest("another-potion"),
+      outlivesSource: true,
       expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
     },
   });

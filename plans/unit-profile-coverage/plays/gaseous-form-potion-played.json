@@ -21,6 +21,15 @@
     },
     {
       "by": "act",
+      "unitId": "magic_item_potion_of_speed",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
       "unitId": "shield",
       "place": "battle",
       "surfaces": [

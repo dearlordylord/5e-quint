@@ -1,7 +1,10 @@
 import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import { battleWithoutMonsterHoldsWhere } from "./monster-holds.ts";
 import { creatureOnFoot } from "./mounted-combat.ts";
-import { removeFromInitiative } from "@dnd/shared-algebras/initiative-algebra";
+import {
+  currentActing,
+  removeFromInitiative,
+} from "@dnd/shared-algebras/initiative-algebra";
 import * as Option from "effect/Option";
 import { Result } from "effect";
 
@@ -39,7 +42,7 @@ import {
 } from "./falling-creature.ts";
 import { creaturesLeavingWithSummoners } from "./summoned-creatures.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
-import { resetBattleTurnResources } from "./turn-resource-reset.ts";
+import { startingTurnResources } from "./spell-granted-action-resource.ts";
 
 function retiredExecutionScopeOwnership(
   combatant: BattleCreatureState,
@@ -180,7 +183,10 @@ export function removeCombatantsFromBattle(input: {
           ),
       ),
       currentTurnResources: currentRemoved
-        ? resetBattleTurnResources(input.state.currentTurnResources)
+        ? startingTurnResources(
+            input.state.currentTurnResources,
+            combatants.get(currentActing(initiativeOption.value)),
+          )
         : turnResourcesAfterRemoval(
             input.state.currentTurnResources,
             removeIds,

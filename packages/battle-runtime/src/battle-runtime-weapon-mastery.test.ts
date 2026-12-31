@@ -136,6 +136,7 @@ import { currentBattleCheckpointFrontierEnvelope } from "./battle-session-execut
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
+import { secondTargetFact } from "./sanctuary-follow-up-attacks.test-support.ts";
 import type {
   BattleState,
   BattleSubject,
@@ -5998,4 +5999,134 @@ test("a Light Club offers Slow after resuming damage without applying the damage
     }),
   );
   expect(declined.state.combatants.get(goblinId)?.activeEffects).toEqual([]);
+});
+
+/**
+ * A Greataxe hit on the Goblin for 4 (a 1 and the Strength modifier) and
+ * Cleave's hit on the Skeleton for 4, with Resistance against Slashing on
+ * the creatures named (spells.md:4632).
+ */
+function cleaveOnWarded(wardedIds: readonly CombatantId[]) {
+  const baseState = startBattleRight({
+    battleId: battleId("battle-weapon-mastery-cleave-resistance-die"),
+    combatants: [
+      characterSeed({
+        initiative: 20,
+        characterUnitRefs: masteryCleaveUnitRefs(),
+        weaponMasteries: greataxeWeaponMasterySelections(),
+        attack: testGreataxeAttack(),
+      }),
+      statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
+      statBlockCreatureInit({ combatantId: skeletonId, initiative: 9 }),
+    ],
+  });
+  const state = wardedIds.reduce(
+    (warded, id) => withResistanceEffect(warded, id, "slashing", false),
+    baseState,
+  );
+  const subject = fighterAttackSubject(state, "Greataxe");
+  const resolve = (...fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state, subject, fills: [...fills] });
+  const primaryTarget = attackInitialTargetHole(state, subject);
+  const primaryRoll = attackRollHoleAfterTarget(
+    state,
+    primaryTarget,
+    subject,
+    goblinId,
+  );
+  const primaryDamage = attackDamageHoleAfterHit(
+    state,
+    primaryTarget,
+    primaryRoll,
+    { total: 15, naturalD20: 10 },
+    subject,
+    goblinId,
+  );
+  const primaryHit = [
+    attackTargetFill(
+      primaryTarget,
+      fighterId,
+      goblinId,
+      attackExecutionSelectionForSubjectForTest(subject),
+    ),
+    attackRollFill(primaryRoll, { total: 15, naturalD20: 10 }),
+    damageRollFill(primaryDamage, 1),
+  ];
+  const cleave = (...primary: readonly BattleFill[]) => {
+    const decision = unitFeatureDecisionFill(
+      requireHole(resolve(...primary), "unitFeatureDecision"),
+      "use",
+    );
+    const targetHole = requireHole(
+      resolve(...primary, decision),
+      "targetChoice",
+    );
+    const { targetSpatialFactRequest: request } = targetHole;
+    if (request === undefined) throw new Error("Expected Cleave's fact.");
+    const target = targetFill(targetHole, skeletonId, [
+      attackTargetSpatialFact(
+        fighterId,
+        skeletonId,
+        attackExecutionSelectionForSubjectForTest(subject),
+      ),
+      secondTargetFact(request, skeletonId),
+    ]);
+    const roll = attackRollFill(
+      requireHole(resolve(...primary, decision, target), "attackRoll"),
+      { total: 15, naturalD20: 10 },
+    );
+    const damage = damageRollFill(
+      requireHole(resolve(...primary, decision, target, roll), "rolledDice"),
+      4,
+    );
+    return [...primary, decision, target, roll, damage];
+  };
+  return { resolve, primaryHit, cleave };
+}
+
+function resistanceDieOf(result: ReturnType<typeof resolveBattleSubject>) {
+  if (result.tag !== "needsHoles")
+    throw new Error(`Expected the Resistance die: ${result.tag}`);
+  return requireSpellDamageReductionHole(battleResolutionHolesForTest(result));
+}
+
+test("Cleave's hit asks for the Resistance die of a second target warded against Slashing", () => {
+  const { resolve, primaryHit, cleave } = cleaveOnWarded([skeletonId]);
+  const hit = cleave(...primaryHit);
+  const die = resistanceDieOf(resolve(...hit));
+  for (const { wrong, message } of [
+    { wrong: [5], message: "filled die roll 5 is outside d4" },
+    {
+      wrong: [1, 1],
+      message: "filled dice count does not match current phase",
+    },
+  ] as const) {
+    expect(
+      resolve(...hit, damageRollFillWithGroups(die, [wrong])),
+    ).toMatchObject({ tag: "invalid", message });
+  }
+  const resolved = requireResolved(
+    resolve(...hit, damageRollFillWithGroups(die, [[3]])),
+  );
+  // 10, less 4 Slashing lowered by 3.
+  expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(9));
+});
+
+test("Cleave's hit asks the second target for its own die after the first target's", () => {
+  const { resolve, primaryHit, cleave } = cleaveOnWarded([
+    goblinId,
+    skeletonId,
+  ]);
+  const firstDie = resistanceDieOf(resolve(...primaryHit));
+  const primary = [...primaryHit, damageRollFillWithGroups(firstDie, [[1]])];
+  const hit = cleave(...primary);
+  const secondDie = resistanceDieOf(resolve(...hit));
+  expect(secondDie.holeId).not.toBe(firstDie.holeId);
+  const resolved = requireResolved(
+    resolve(...hit, damageRollFillWithGroups(secondDie, [[2]])),
+  );
+  // 10, less the first hit's 4 Slashing lowered by 1; 10, less Cleave's 4
+  // lowered by 2.
+  expect(resolved.state.combatants.get(goblinId)?.hp).toBe(Hp(7));
+  expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(8));
 });

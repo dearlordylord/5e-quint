@@ -1,7 +1,10 @@
 // The one owner of the refusal of a stray answer, which no question asks for. For a
 // Reaction that is any answer, sent with its choice or later. For any other act it is
-// a die that lowers damage (Resistance's d4, Ray of Enfeeblement's d8).
+// a die that lowers damage (Resistance's d4, Ray of Enfeeblement's d8). In every act
+// it is also a decision to use Cleave or Horde Breaker sent before the attack ahead
+// of it has all its dice.
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
+import { isFollowUpAttackDecisionFill } from "./battle-reducer/attack-hit-answers.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { isLoweringDieRollFill } from "./battle-reducer/damage-helpers.ts";
 import { battleHoleAcceptsFill } from "./battle-reducer/hole-helpers.ts";
@@ -13,17 +16,50 @@ import type {
 import type { BattleRuntimeResolutionResult } from "./battle-session-execution.ts";
 import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
 
-export const STRAY_REACTION_ANSWER_MESSAGE =
-  "Fills sent with this Reaction must answer its questions.";
+type StrayAnswer = "reactionAnswer" | "loweringDie" | "followUpDecision";
 
-const LOWERING_DIE_NOT_ASKED_MESSAGE =
-  "No open question asks for this die that lowers the damage. Send it when the damage asks for it.";
+const MESSAGES = {
+  reactionAnswer: {
+    notAsked: "Fills sent with this Reaction must answer its questions.",
+    aheadOfReaction:
+      "Another Reaction comes before the rest of this one. Send the answers up to it now, and the later ones when they are asked.",
+  },
+  loweringDie: {
+    notAsked:
+      "No open question asks for this die that lowers the damage. Send it when the damage asks for it.",
+    aheadOfReaction:
+      "A Reaction comes before the damage. Send the die that lowers it, Resistance's 1d4 or Ray of Enfeeblement's 1d8, when it is asked.",
+  },
+  followUpDecision: {
+    notAsked:
+      "No open question asks for this decision about Cleave or Horde Breaker. Answer the open question, and send the decision when it is asked.",
+    aheadOfReaction:
+      "A Reaction comes before this decision about Cleave or Horde Breaker. Send the answers up to it now, and the decision when it is asked.",
+  },
+} as const satisfies Record<
+  StrayAnswer,
+  { readonly notAsked: string; readonly aheadOfReaction: string }
+>;
 
-const LOWERING_DIE_AHEAD_OF_REACTION_MESSAGE =
-  "A Reaction comes before the damage. Send the die that lowers it, Resistance's 1d4 or Ray of Enfeeblement's 1d8, when it is asked.";
+export const STRAY_REACTION_ANSWER_MESSAGE = MESSAGES.reactionAnswer.notAsked;
+export const FOLLOW_UP_DECISION_NOT_ASKED_MESSAGE =
+  MESSAGES.followUpDecision.notAsked;
+export const FOLLOW_UP_DECISION_AHEAD_OF_REACTION_MESSAGE =
+  MESSAGES.followUpDecision.aheadOfReaction;
 
-const ANSWER_AHEAD_OF_REACTION_MESSAGE =
-  "Another Reaction comes before the rest of this one. Send the answers up to it now, and the later ones when they are asked.";
+type AnswersSent = {
+  readonly subject: BattleSubject;
+  readonly offered: readonly BattleHole[];
+  readonly fills: readonly BattleFill[];
+  readonly resolution: BattleRuntimeResolutionResult;
+  readonly resolveWith: (
+    fills: readonly BattleFill[],
+  ) => BattleRuntimeResolutionResult;
+};
+type OpenResolution = Extract<
+  BattleRuntimeResolutionResult,
+  { readonly tag: "needsHoles" }
+>;
 
 /**
  * Why one of these answers is refused, or null if none is stray: without it, the
@@ -32,22 +68,27 @@ const ANSWER_AHEAD_OF_REACTION_MESSAGE =
  *
  * The first answer to a question listed with the choice, or to one that is open
  * now or was before these answers, is never stray: it may come before the others.
- * Nor are the facts for the attack's own target, which may say nothing. Once the
- * act is over, nothing is kept.
+ * Nor are the facts for the attack's own target, which may say nothing. Only a
+ * decision to use Cleave or Horde Breaker must keep its place. Once the act is
+ * over, nothing is kept.
  */
-export function strayAnswerIssue(input: {
-  readonly subject: BattleSubject;
-  readonly offered: readonly BattleHole[];
-  readonly fills: readonly BattleFill[];
-  readonly resolution: BattleRuntimeResolutionResult;
-  readonly resolveWith: (
-    fills: readonly BattleFill[],
-  ) => BattleRuntimeResolutionResult;
-}): string | null {
-  const { subject, offered, fills, resolution, resolveWith } = input;
+export function strayAnswerIssue(input: AnswersSent): string | null {
+  const { resolution } = input;
   if (resolution.tag !== "needsHoles") return null;
-  const isReaction = isReactionUnderWay(resolution.session.state, subject);
-  const { frontier } = resolution.envelope;
+  const stray = strayAnswer(input, resolution);
+  if (stray === null) return null;
+  return resolution.envelope.frontier.kind === "interruptDecision"
+    ? MESSAGES[stray].aheadOfReaction
+    : MESSAGES[stray].notAsked;
+}
+
+function strayAnswer(
+  input: AnswersSent,
+  { session, envelope: { frontier } }: OpenResolution,
+): StrayAnswer | null {
+  if (sendsFollowUpDecisionEarly(input)) return "followUpDecision";
+  const { subject, offered, fills, resolveWith } = input;
+  const isReaction = isReactionUnderWay(session.state, subject);
   const questions =
     frontier.kind === "holes" ? [...offered, ...frontier.holes] : offered;
   const stop = canonicalStructuralKey(frontier);
@@ -58,13 +99,42 @@ export function strayAnswerIssue(input: {
       stopsAt(stop, resolveWith(fills.filter((_, other) => other !== index))),
   );
   if (!isStray) return null;
-  if (frontier.kind === "interruptDecision")
-    return isReaction
-      ? ANSWER_AHEAD_OF_REACTION_MESSAGE
-      : LOWERING_DIE_AHEAD_OF_REACTION_MESSAGE;
-  return isReaction
-    ? STRAY_REACTION_ANSWER_MESSAGE
-    : LOWERING_DIE_NOT_ASKED_MESSAGE;
+  return isReaction ? "reactionAnswer" : "loweringDie";
+}
+
+/**
+ * Whether the answers before a decision to use Cleave or Horde Breaker don't lead
+ * to its question. The decision is where the answers of the attack ahead of it end,
+ * so a die of that attack that comes after it would never be found. A Reaction to
+ * the damage comes after all those dice, so the decision may wait behind it. That
+ * doesn't cover a message that begins with the damaged creature's Concentration
+ * save: its decision is accepted here, and refused once the Reaction is over.
+ */
+function sendsFollowUpDecisionEarly({
+  offered,
+  fills,
+  resolveWith,
+}: AnswersSent): boolean {
+  return fills.some((fill, index) => {
+    if (!isFollowUpAttackDecisionFill(fill)) return false;
+    const asks = (questions: readonly BattleHole[]) =>
+      questions.some(({ holeId }) => holeId === fill.holeId);
+    return index === 0
+      ? !asks(offered)
+      : !leadsPastDamage(resolveWith(fills.slice(0, index)), asks);
+  });
+}
+
+/** Whether the act stops at such a question, or at a Reaction to the damage. */
+function leadsPastDamage(
+  resolution: BattleRuntimeResolutionResult,
+  asks: (questions: readonly BattleHole[]) => boolean,
+): boolean {
+  if (resolution.tag !== "needsHoles") return false;
+  const { frontier } = resolution.envelope;
+  return frontier.kind === "interruptDecision"
+    ? frontier.trigger === "afterDamage"
+    : frontier.kind === "holes" && asks(frontier.holes);
 }
 
 /** Whether the answer is the first of its kind to one of the questions. */

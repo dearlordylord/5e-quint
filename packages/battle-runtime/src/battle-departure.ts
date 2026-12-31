@@ -418,13 +418,12 @@ function describedCause(
   conditions: readonly Condition[],
 ): string {
   if (grapple !== undefined) return "Grapple";
-  const [effect] = effects;
   const words =
     conditions.length > 0
       ? conditions.join(" and ")
-      : effect === undefined
+      : effects.length === 0
         ? "ongoing effect"
-        : activeEffectWords(effect);
+        : [...new Set(effects.map(activeEffectWords))].join(", ");
   return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 }
 

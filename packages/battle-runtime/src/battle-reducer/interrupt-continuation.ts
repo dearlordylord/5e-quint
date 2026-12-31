@@ -216,6 +216,10 @@ export function resumeInterruptedProcedure(
           "hitUsesAfterDamage",
           continuation.hitUsesAfterDamage,
         ),
+        ...optionalProperty(
+          "followUpHitOrderProgress",
+          continuation.followUpHitOrderProgress,
+        ),
         handledInterruptTrigger:
           handledInterruptTrigger === "afterDamage"
             ? undefined

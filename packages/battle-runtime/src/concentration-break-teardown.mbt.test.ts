@@ -690,7 +690,11 @@ const isBlessDie = (delta: RollModifierDelta) =>
 
 const deathSaveBlessings = ({ d20RollModifiers }: DeathSavingThrowHole) =>
   (d20RollModifiers ?? []).map((term) => {
-    if (term.source !== "rollModifierEffect" || !isBlessDie(term.delta))
+    if (
+      term.source !== "rollModifierEffect" ||
+      term.effectRef !== undefined ||
+      !isBlessDie(term.delta)
+    )
       throw new Error(`Unexpected modifier: ${JSON.stringify(term)}.`);
     return term;
   });
