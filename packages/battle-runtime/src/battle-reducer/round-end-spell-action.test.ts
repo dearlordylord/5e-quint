@@ -19,6 +19,7 @@ import {
   removeBattleCombatantsRight,
   resolveBattleSubject,
   spellRecord,
+  turnStarted,
   wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
 import {
@@ -302,10 +303,33 @@ describe("Haste's minute ends with the tenth round", () => {
 // spells.md, "Haste": "gains an additional action on each of its turns".
 describe("the creature whose turn it is leaves the battle", () => {
   const actorLeaves = (state: BattleState) =>
-    removeBattleCombatantsRight({
-      state,
-      combatantIds: [currentActorId(state)],
-    });
+    turnStarted(
+      removeBattleCombatantsRight({
+        state,
+        combatantIds: [currentActorId(state)],
+      }),
+    );
+
+  // ASSUMPTIONS A4: the round that its leaving ends counts like any other.
+  test.each([
+    { leaves: 1, turns: { ...throughRoundTen(2), 11: ORDINARY, 12: ORDINARY } },
+    { leaves: 10, turns: { 11: ORDINARY, 12: ORDINARY } },
+  ])(
+    "Haste's minute ends with the tenth round when the last in Initiative leaves in round $leaves",
+    ({ leaves, turns }) => {
+      const battle = battleOfTwo();
+      let state = resolved(use(battle, "drink"));
+      while (
+        currentActorId(state) !== battle.recipientId ||
+        Number(state.initiative.round) !== leaves
+      )
+        state = nextTurn(battle, state);
+
+      expect(turnsOf(battle, actorLeaves(state), battle.actorId, 12)).toEqual(
+        turns,
+      );
+    },
+  );
 
   test("the next creature's turn has the action of a Haste that goes on", () => {
     const battle = battleOfTwo();

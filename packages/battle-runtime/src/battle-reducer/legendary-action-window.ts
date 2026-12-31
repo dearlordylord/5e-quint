@@ -16,7 +16,11 @@ export function consumeOrCloseLegendaryActionWindow(
   result: BattleResolutionResult,
 ): BattleResolutionResult {
   if (result.tag !== "resolved") return result;
-  if (subject.tag === "runtimeCommand" && subject.command === "endTurn") {
+  // Each starts the next turn, after which a Legendary Action can follow the last.
+  if (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "endTurn" || subject.command === "startTurn")
+  ) {
     const normalized = normalizeEarlyEndedOngoingFeatures(result.state);
     return normalized === result.state
       ? result

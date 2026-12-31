@@ -124,7 +124,8 @@ type CreatureDeparture = {
 /**
  * Names what ends when combatants leave a battle, or with the whole battle. It
  * compares every creature with what is left of it, so an effect that a removed
- * creature gave to another is listed as well, and nothing ends unnamed.
+ * creature gave to another is listed as well, and nothing ends unnamed but what
+ * lasted until a turn that is over.
  */
 export function battleDeparture(input: DepartureInput): BattleDeparture {
   const departures = [...input.session.state.combatants.values()].map(
@@ -205,7 +206,7 @@ function endedCauses(
 ): readonly EndedCause[] {
   const causes = new Map<string, EndedCause>();
   for (const cause of [
-    ...endedOnCreature(departure),
+    ...endedOnCreature({ session, remaining }, departure),
     ...endedGrapples(session.state, remaining, departure.before),
     ...endedLights(session.state, remaining, departure.before),
   ]) {
@@ -235,10 +236,37 @@ const joinedCause = (
         lights: [...known.lights, ...cause.lights],
       };
 
-function endedOnCreature({
-  before,
-  after,
-}: CreatureDeparture): readonly EndedCause[] {
+/**
+ * Whether the effect lasted until a point of a turn that is over: the turn of the
+ * creature that leaves on it, or one that passes with it. Nothing of it is left for
+ * the table.
+ */
+function ranOut(
+  { state }: BattleRuntimeSession,
+  remaining: BattleState,
+  effect: BattleActiveEffect,
+): boolean {
+  if (!("expiresAt" in effect)) return false;
+  const { expiresAt } = effect;
+  if (expiresAt.kind !== "startOfTurn" && expiresAt.kind !== "endOfTurn")
+    return false;
+  return remaining.combatants.has(expiresAt.combatantId)
+    ? remaining.combatants.has(effect.sourceCombatantId)
+    : expiresAt.kind === "endOfTurn" &&
+        state.currentTurnStart === "started" &&
+        expiresAt.combatantId === currentActorId(state) &&
+        Number(expiresAt.round) <= Number(state.initiative.round);
+}
+
+function endedOnCreature(
+  {
+    session,
+    remaining,
+  }: Pick<DepartureInput, "session"> & {
+    readonly remaining: BattleState | undefined;
+  },
+  { before, after, leaves }: CreatureDeparture,
+): readonly EndedCause[] {
   const { combatantId: sourceCombatantId, concentration } = before;
   const lasting = new Set(
     after.activeEffects.map(({ effectRef }) => effectRef),
@@ -246,6 +274,12 @@ function endedOnCreature({
   return [
     ...before.activeEffects
       .filter(({ effectRef }) => !lasting.has(effectRef))
+      .filter(
+        (effect) =>
+          leaves ||
+          remaining === undefined ||
+          !ranOut(session, remaining, effect),
+      )
       .map((effect) => ({
         sourceCombatantId: effect.sourceCombatantId,
         ...("sourceProcedureRef" in effect

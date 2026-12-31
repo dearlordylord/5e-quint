@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "1ec3419e0252b0398f0858b779a47cc824af158c909a05e1d854c26e15cd800e"
+        "sha256": "2518da87d67364c6ff0cfa3350804c168d16f60b795cbdbb28aa109e254d0e17"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "247bedf03a6bede1132d48071860287e565b30ac91f67f8db4a5c0b30c811ce8"
+        "sha256": "d9f84b89650187a71576c2e155cbc6c9133539bd58c878ad7021b93ff009c5af"
       }
     ]
   },
@@ -706,6 +706,7 @@
     "packages/battle-runtime/src/battle-reducer/replay-continuation.ts",
     "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior-suppression.ts",
     "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior.ts",
+    "packages/battle-runtime/src/battle-reducer/round-duration-cohort.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-facts.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-runtime.ts",
     "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
@@ -1361,7 +1362,7 @@
   ],
   "pathCounts": {
     "obligationCount": 91,
-    "sourceOrPure": 374,
+    "sourceOrPure": 375,
     "parityOrFixture": 173,
     "qntFixtureSpec": 51,
     "deferredLaterIssue": 2

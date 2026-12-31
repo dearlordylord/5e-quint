@@ -4855,6 +4855,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts",
+        "packages/battle-runtime/src/battle-reducer/round-duration-cohort.ts",
         "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
         "packages/battle-runtime/src/battle-reducer/ongoing-feature-helpers.ts"
       ],
@@ -7948,13 +7949,23 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-active-creature-death.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/current-creature-leaves.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/leaving-creature.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-leaving-creature.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/turn-start-lifecycle-core.qnt"
       ],
-      "reason": "The QNT owner shares the starting-turn steps across opening, End Turn, and advancement after the current actor dies. Opening selects the first living participant. End Turn selects the next living participant after settling outgoing effects. A resolved procedure that leaves the current actor dead passes the rest of that actor's turn after reactions and cleanup finish, then offers the next living participant's Start Turn. Round durations tick after the starting occurrences when Initiative wraps. With nobody alive, the table can end the battle. Contract tests cover the opening roster, Death Saving Throws, reactions, and pending turn-start admission. Character Battle startup finalizes the initial companion roster and Initiative before calling the same opening owner.",
+      "reason": "The QNT owner shares the starting-turn steps across opening, End Turn, and advancement after the current actor dies or leaves the battle. Opening selects the first living participant. End Turn selects the next living participant after settling outgoing effects. A resolved procedure that leaves the current actor dead passes the rest of that actor's turn after reactions and cleanup finish, then offers the next living participant's Start Turn. A current actor that the table takes out of the battle passes its turn the same way, and a round that ended before a turn that never started is still counted. Round durations tick after the starting occurrences when Initiative wraps. With nobody alive, the table can end the battle. The focused MBT takes creatures out of a battle of six, on their own turn and on others', and compares the order, the round, the acts offered, Dodge, and what a 10-round effect has left. Contract tests cover the opening roster, Death Saving Throws, reactions, and pending turn-start admission. Character Battle startup finalizes the initial companion roster and Initiative before calling the same opening owner.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
@@ -7962,7 +7973,8 @@
         "packages/character-battle-runtime/src/companion-handoff.ts",
         "packages/battle-runtime/src/battle-execution-composition.ts",
         "packages/battle-runtime/src/battle-session-execution.ts",
-        "packages/battle-runtime/src/battle-reducer/battle-discovery.ts"
+        "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
+        "packages/battle-runtime/src/battle-reducer/combatant-removal.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -7971,7 +7983,7 @@
         ".references/srd-5.2.1/classes.md#Level-10-Heroic-Warrior",
         ".references/srd-5.2.1/rules-glossary.md#Simultaneous-Effects"
       ],
-      "title": "The first living participant and each living participant reached after a turn finishes or its actor dies use one turn-start procedure"
+      "title": "The first living participant and each living participant reached after a turn finishes, or after its actor dies or leaves the battle, use one turn-start procedure"
     },
     {
       "id": "BATTLE.EQUIPMENT.WEAPON_GRIP_CHANGE",
@@ -20072,13 +20084,13 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns which steps a turn boundary runs for each turn-start entry (the battle's opening or End Turn), and which subjects a pending turn start admits, independently of battle or authored identity.",
+      "evidence": "Owns which steps a turn boundary runs for each turn-start entry (the battle's opening, End Turn, or the actor's death or leaving), and which subjects a pending turn start admits, independently of battle or authored identity.",
       "obligationIds": ["BATTLE.COMPOSITION.SHARED_TURN_START"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-start-lifecycle-core.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Executable closed examples cover the opening running only the shared turn start, End Turn reaching the same turn start, the round-duration tick only on a wrapping End Turn, and subject admission while a turn start is pending.",
+      "evidence": "Executable closed examples cover the opening running only the shared turn start, End Turn reaching the same turn start, the round-duration tick only on a wrapping End Turn, a turn that passes by death or leaving, a round left to count by a turn that never started, and subject admission while a turn start is pending.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-start-lifecycle-core-examples.qnt",
       "role": "proof-only"
@@ -31525,6 +31537,7 @@
         "pure-def",
         "constant-def",
         "list",
+        "int",
         "bool",
         "if-expression",
         "comparison",

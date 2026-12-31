@@ -191,11 +191,11 @@ test("partial accepted views and continuations preserve occurrence, not grant it
 });
 
 test("pending actor selection does not expire; later committed start expires exactly once", () => {
-  const pending = advanceDuration(grant(), observation(snapshot("hero", 2, true), { kind: "continuation" }, { kind: "pendingAfterDeath" }, "needsHoles"));
+  const pending = advanceDuration(grant(), observation(snapshot("hero", 2, true), { kind: "continuation" }, { kind: "pendingAfterPassedTurn" }, "needsHoles"));
   assert.equal(pending.starts, 0);
   assert.equal(pending.expiries, 0);
   assertDuration(pending);
-  const started = advanceDuration(pending, observation(snapshot("hero", 2), { kind: "other" }, "started", "settled", { kind: "pendingAfterDeath" }));
+  const started = advanceDuration(pending, observation(snapshot("hero", 2), { kind: "other" }, "started", "settled", { kind: "pendingAfterPassedTurn" }));
   assert.equal(started.starts, 1);
   assert.equal(started.expiries, 1);
   assert.equal(row(started).dodge, null);
@@ -208,7 +208,7 @@ test("pending actor selection does not expire; later committed start expires exa
 test("same-key pending-to-started boundary is explicitly uncovered, including repeated views", () => {
   for (const dodging of [false, true]) {
     const before = grant();
-    const event = observation(snapshot("hero", 1, dodging), { kind: "continuation" }, "started", "settled", { kind: "pendingAfterDeath" });
+    const event = observation(snapshot("hero", 1, dodging), { kind: "continuation" }, "started", "settled", { kind: "pendingAfterPassedTurn" });
     const first = advanceDuration(before, event);
     assert.equal(row(first).uncovered, "same-key-pending-start");
     assert.equal(first.starts, 0);
@@ -234,7 +234,7 @@ test("combined new start and grant cannot prove the intervening expiry from afte
 
 test("new uncovered boundaries preserve an earlier mismatch", () => {
   const failed = advanceDuration(opening(), observation(snapshot(), fresh()));
-  const sameKeyStart = advanceDuration(failed, observation(snapshot(), { kind: "continuation" }, "started", "settled", { kind: "pendingAfterDeath" }));
+  const sameKeyStart = advanceDuration(failed, observation(snapshot(), { kind: "continuation" }, "started", "settled", { kind: "pendingAfterPassedTurn" }));
   assert.equal(row(sameKeyStart).uncovered, "same-key-pending-start");
   assert.deepEqual(sameKeyStart.mismatch, failed.mismatch);
   const combined = advanceDuration(failed, observation(snapshot("hero", 2, true), fresh()));

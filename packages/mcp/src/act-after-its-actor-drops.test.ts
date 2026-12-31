@@ -26,6 +26,7 @@ import {
   Table,
   casts,
   hitPointsOf,
+  startsTurn,
 } from "./damage-reaction-table.test-support.ts";
 import {
   WIZARD,
@@ -112,10 +113,6 @@ const SPELLS: readonly Spell[] = [
 
 const casterWithOneHitPoint = (caster: Spell["caster"]) =>
   withHitPoints(casterAgainst(caster, [OGRE, WIZARD]), CASTER, 1);
-
-/** The turn of a creature that died in it is over, and the next one's starts. */
-const nextTurnStarts = (table: Table) =>
-  table.act(({ label }) => label === "Start Turn", []);
 
 const lostBetween = (before: Played, after: Played, id: string) =>
   (hitPointsOf(before, id) ?? 0) - (hitPointsOf(after, id) ?? 0);
@@ -247,7 +244,7 @@ describe.each(SURFACES)(
           );
           const cast = await table.passes(offered, [rollsDamage]);
           expect(lostBetween(offered, cast, WIZARD)).toBe(6);
-          await nextTurnStarts(table);
+          await startsTurn(table);
           await table.goesOn();
         },
       );
@@ -277,7 +274,7 @@ describe.each(SURFACES)(
           expect(hitPointsOf(released, OGRE)).toBe(0);
           // 2d8 + 4 with the Greatclub.
           expect(lostBetween(offered, released, CASTER)).toBe(8);
-          await nextTurnStarts(table);
+          await startsTurn(table);
           await table.goesOn();
         },
       );
