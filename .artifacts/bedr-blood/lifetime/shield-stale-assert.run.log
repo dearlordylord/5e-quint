@@ -1,0 +1,7 @@
+blood trap: assertion_failed in script:shield_stale_assert.main at shield-stale-assert.blood:24
+backtrace:
+  #0 script_shield_stale_assert.main (0xaaaad3a76bd8)
+  #1 main (0xaaaad3a8e37c)
+  #2 0xffffa8d97740
+  #3 0xffffa8d97814
+  #4 _start (0xaaaad3a730ac)

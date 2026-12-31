@@ -1,0 +1,5 @@
+[check] rejected privacy_violation: linear struct literal is sealed to its own package and namespace: call a function from there that does this (probe.main) at src/main.blood:4:18 (expr 1)
+ --> src/main.blood:4:18
+  |
+4 |     let forged = probe.payment.Payment { caster: 1, generation: 1 }
+error: 1 definition(s) refused

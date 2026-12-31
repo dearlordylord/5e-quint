@@ -1,0 +1,9 @@
+namespace probe
+
+pub fn main() {
+    let forged = probe.payment.Payment { caster: 1, generation: 1 }
+    consume(move forged)
+}
+fn consume(move payment: probe.payment.Payment) {
+    let probe.payment.Payment { caster: _, generation: _ } = move payment
+}

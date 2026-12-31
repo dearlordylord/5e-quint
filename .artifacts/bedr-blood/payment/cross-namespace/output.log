@@ -1,0 +1,2 @@
+[check] rejected privacy_violation: Retry is sealed to its own package and namespace: call a function from there that does this (probe.main) (in src/main.blood:3:1)
+error: 1 definition(s) refused

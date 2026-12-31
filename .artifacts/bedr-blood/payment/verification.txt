@@ -1,0 +1,14 @@
+blood 0.0.26 (#be87d287, store vintage #33f2e756)
+base: exit 0
+runtime: exit 0
+opt-retry: exit 0
+affine: exit 0
+duplicate-issuer: exit 0
+duplicate: exit 1, use_after_move
+missing: exit 1, linear_not_consumed
+discard-retry: exit 1, linear_not_consumed
+discard-payload: exit 1, linear_not_consumed
+wildcard: exit 1, linear_not_consumed
+clone-linear: exit 1, not_copyable
+forge: exit 1, privacy_violation
+cross-namespace: exit 1, privacy_violation

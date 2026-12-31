@@ -1,0 +1,4 @@
+namespace service_lab
+
+pub struct World { priv hp: u64 }
+pub fn create_world() -> World { World { hp: 10 } }

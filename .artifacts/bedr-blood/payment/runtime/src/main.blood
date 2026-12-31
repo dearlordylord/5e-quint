@@ -1,0 +1,27 @@
+namespace probe.payment
+
+pub fn main() -> u8 {
+    let slot = probe.payment.slot(1)
+    let other = probe.payment.slot(2)
+    let wrong_caster = probe.payment.begin(mut slot)
+    let _other_pending = probe.payment.begin(mut other)
+    assert code(probe.payment.settle(mut other, move wrong_caster, true)) == 2
+    assert code(probe.payment.settle(mut other, move _other_pending, true)) == 1
+    let stale = probe.payment.begin(mut slot)
+    let current = probe.payment.begin(mut slot)
+    assert code(probe.payment.settle(mut slot, move stale, true)) == 2
+    assert probe.payment.remaining(slot) == 1
+    assert code(probe.payment.settle(mut slot, move current, true)) == 1
+    assert probe.payment.remaining(slot) == 0
+    0
+}
+fn code(move outcome: probe.payment.Outcome) -> u64 {
+    match move outcome {
+        .Settled => 1,
+        .Rejected => 2,
+        .Retry { payment } => {
+            let probe.payment.Payment { caster: _, generation: _ } = move payment
+            3
+        },
+    }
+}

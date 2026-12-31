@@ -1,0 +1,29 @@
+namespace service_lab
+
+pub enum Missing { NoTarget }
+pub service Dice {
+    fn roll() -> u64;
+}
+pub layer Dice.Fixed(value: u64): Dice {
+    fn roll() -> u64 { value }
+}
+pub service Target {
+    fn hp() -> u64 fails { Missing };
+}
+pub layer Target.Alive: Target {
+    fn hp() -> u64 { 10 }
+}
+pub layer Target.Absent: Target {
+    fn hp() -> u64 fails { Missing } { fail Missing.NoTarget }
+}
+pub fn read() -> u64 needs { Target } fails { Missing } { Target.hp()? }
+pub fn attack() -> u64 needs { Target, Dice } fails { Missing } {
+    let hp = read()?
+    hp - Dice.roll()
+}
+pub layer Target.Rolled: Target needs { Dice } {
+    fn hp() -> u64 { Dice.roll() }
+}
+test "body needs only Target but its layer must obtain Dice" {
+    assert provide { Target.Rolled } { read() ?? 99 } == 3
+}

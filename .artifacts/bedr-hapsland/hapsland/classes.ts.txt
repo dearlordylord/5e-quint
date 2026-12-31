@@ -1,0 +1,10 @@
+export class World {
+  hp = 30;
+  currentHP(): number { return this.hp; }
+}
+export function classType(world: World): number { return world.hp; }
+export function classMethod(world: World): number { return world.currentHP(); }
+
+export type Snapshot = { hp: number };
+export function namedRead(world: Snapshot): number { return world.hp; }
+export function namedBoundary(world: Snapshot): number { return namedRead(world); }

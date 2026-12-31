@@ -1,0 +1,120 @@
+blood 0.0.26 (#be87d287, store vintage #33f2e756)
+PASS positive (exit 0)
+ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0
+PASS helper-provide (exit 0)
+ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0
+PASS mutation (exit 0)
+ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0
+PASS layer-substitutes (exit 0)
+ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0
+PASS inferred-test-fail (exit 0)
+ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0
+PASS default-clock (exit 0)
+
+PASS missing-transitive (exit 2)
+query-v2 test scope=workspace
+service_lab.root provides everything (depth 0, Direct) unprepared
+refused service_lab.root provides everything: [check] rejected service_wiring: this call needs `service_lab.Target`, which the enclosing definition does not hold — write `needs { service_lab.Target }` on it, or provide it at the root (service_lab.hidden) at main.blood:24:59 (expr 1)
+  --> main.blood:24:59
+   |
+24 | pub fn hidden() -> u64 needs { Dice } fails { Missing } { attack()? }
+  hint: add `needs { service_lab.Target }` after the return type (`fn f(...) -> R needs { service_lab.Target }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+listed=0 picked=1 executed=0 passed=0 failed=0 skipped=0 refused=1
+PASS root-missing (exit 2)
+query-v2 test scope=workspace
+service_lab.root forgets dice (depth 0, Direct) unprepared
+refused service_lab.root forgets dice: [check] rejected service_wiring: this call needs `service_lab.Dice`, which the enclosing definition does not hold — write `needs { service_lab.Dice }` on it, or provide it at the root (service_lab.root forgets dice) at main.blood:25:39 (expr 5)
+  --> main.blood:25:39
+   |
+25 |     assert provide { Target.Alive } { attack() ?? 99 } == 7
+  hint: add `needs { service_lab.Dice }` after the return type (`fn f(...) -> R needs { service_lab.Dice }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+listed=0 picked=1 executed=0 passed=0 failed=0 skipped=0 refused=1
+PASS ambient-clock (exit 1)
+[check] rejected service_wiring: this call needs `std.sys.Clock`, which the enclosing definition does not hold — write `needs { std.sys.Clock }` on it, or provide it at the root (service_lab.hidden) at main.blood:24:26 (expr 0)
+  --> main.blood:24:26
+   |
+24 | pub fn hidden() -> u64 { std.sys.Clock.now() }
+  hint: add `needs { std.sys.Clock }` after the return type (`fn f(...) -> R needs { std.sys.Clock }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+error: 1 definition(s) refused
+PASS root-ambient (exit 1)
+[check] rejected service_wiring: this call needs `std.sys.Clock`, which the enclosing definition does not hold — write `needs { std.sys.Clock }` on it, or provide it at the root (service_lab.main) at main.blood:3:26 (expr 2)
+ --> main.blood:3:26
+  |
+3 | pub fn main() -> u8 { if std.sys.Clock.now() == 0 { 1 } else { 0 } }
+  hint: add `needs { std.sys.Clock }` after the return type (`fn f(...) -> R needs { std.sys.Clock }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+error: 1 definition(s) refused
+PASS transitive-explicit (exit 2)
+query-v2 test scope=workspace
+service_lab.private functions need explicit rows too (depth 0, Direct) unprepared
+refused service_lab.private functions need explicit rows too: [check] rejected service_wiring: this call needs `service_lab.Dice`, which the enclosing definition does not hold — write `needs { service_lab.Dice }` on it, or provide it at the root (service_lab.roll) at main.blood:5:25 (expr 0)
+ --> main.blood:5:25
+  |
+5 | priv fn roll() -> u64 { Dice.roll() }
+  hint: add `needs { service_lab.Dice }` after the return type (`fn f(...) -> R needs { service_lab.Dice }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+listed=0 picked=1 executed=0 passed=0 failed=0 skipped=0 refused=1
+PASS helper-live (exit 1)
+[access] rejected service_wiring: cannot provide layer `std.sys.Clock.Live` in a non-entry function without holding its service: declare `needs { std.sys.Clock }` on this function (naming the service, not the layer `std.sys.Clock.Live`), or wire `provide { std.sys.Clock.Live }` at `main` / `test` (service_lab:service_lab.helper) at main.blood:3:26 (expr 0)
+ --> main.blood:3:26
+  |
+3 | pub fn helper() -> u64 { provide { std.sys.Clock.Live } { std.sys.Clock.now() } }
+  hint: layers go in `provide { ... }` at `main` or `test`; in a function signature's `needs { ... }` clause, name the service (e.g. `std.sys.Fs`), never a layer
+error: 1 definition(s) refused
+PASS undeclared-failure (exit 2)
+query-v2 test scope=workspace
+service_lab.root provides only an infallible layer (depth 0, Direct) unprepared
+refused service_lab.root provides only an infallible layer: [check] rejected unhandled_failure: `service_lab.Missing` is not handled here — add `service_lab.Missing` to this function's `fails { ... }` clause (`fails { service_lab.Missing }` where it has none), or handle it with `try { ... } catch { service_lab.Missing.NoTarget => ... }` (service_lab.hidden) at main.blood:24:49 (expr 0)
+  --> main.blood:24:49
+   |
+24 | pub fn hidden() -> u64 needs { Target, Dice } { attack()? }
+  hint: add `fails { service_lab.Missing }` to the signature to propagate this failure, or handle it here: `try { ... } catch { service_lab.Missing.NoTarget => ... }` (inside a `test "..." { ... }` block no `fails` row is needed)
+listed=0 picked=1 executed=0 passed=0 failed=0 skipped=0 refused=1
+PASS layer-dependency (exit 2)
+query-v2 test scope=workspace
+service_lab.body needs only Target but its layer must obtain Dice (depth 0, Direct) unprepared
+refused service_lab.body needs only Target but its layer must obtain Dice: [check] rejected missing_provider: layer `service_lab.Target.Rolled` needs `service_lab.Dice`, which nothing provides here — add a layer for `service_lab.Dice` to the same `provide { ... }`, or write `needs { service_lab.Dice }` on the enclosing definition and provide it one level up (service_lab.body needs only Target but its layer must obtain Dice) at main.blood:28:12 (expr 2)
+  --> main.blood:28:12
+   |
+28 |     assert provide { Target.Rolled } { read() ?? 99 } == 3
+  hint: layer `service_lab.Target.Rolled` needs `service_lab.Dice`, which nothing provides here: add a layer for `service_lab.Dice` to the same `provide { ... }` (`provide { service_lab.Dice = MyLayer }` when one layer serves several services), or declare `needs { service_lab.Dice }` on the enclosing function and provide it one level up
+listed=0 picked=1 executed=0 passed=0 failed=0 skipped=0 refused=1
+PASS private-world (exit 2)
+query-v2 test scope=workspace
+service_lab.other.external namespace writes private field (depth 0, Direct) unprepared
+refused service_lab.other.external namespace writes private field: [check] rejected sealed_field_write: hp is sealed to its own package and namespace: call a function from there that does this (service_lab.other.update) at other.blood:3:47 (expr 1)
+ --> other.blood:3:47
+  |
+3 | pub fn update(mut world: service_lab.World) { world.hp = 4 }
+listed=0 picked=1 executed=0 passed=0 failed=0 skipped=0 refused=1
+blood 0.0.26 (#be87d287, store vintage #33f2e756)
+base: exit 0
+runtime: exit 0
+opt-retry: exit 0
+affine: exit 0
+duplicate-issuer: exit 0
+duplicate: exit 1, use_after_move
+missing: exit 1, linear_not_consumed
+discard-retry: exit 1, linear_not_consumed
+discard-payload: exit 1, linear_not_consumed
+wildcard: exit 1, linear_not_consumed
+clone-linear: exit 1, not_copyable
+forge: exit 1, privacy_violation
+cross-namespace: exit 1, privacy_violation
+blood 0.0.26 (#be87d287, store vintage #33f2e756)
+battle-snapshots.blood: exit 0
+noncapturing-callback.blood: exit 0
+shield-view.blood: exit 1 (rejected live_view)
+orb-escaping-callback.blood: exit 1 (unsupported closure)
+orb-live-callback.blood: exit 1 (rejected call_aliases)
+shield-stale-assert.blood: exit 101 (assertion_failed)
+ok: check
+identity: check passed, release trapped requires_violation
+{"fallingReady":true,"substitutes":[true,false],"mergedScope":["A","A","B","A","A",7],"replacedScope":["A",null,"B",null,"A",7],"eventIdentity":[{"_id":"Result","_tag":"Success","value":17},{"_id":"Result","_tag":"Failure","failure":"mismatched hit"}]}
+effect/negative.ts(43,21): error TS2345: Argument of type 'Effect<readonly [boolean, boolean], never, CurrentHit | World>' is not assignable to parameter of type 'Effect<readonly [boolean, boolean], never, World>'.
+  Type 'CurrentHit | World' is not assignable to type 'World'.
+    Type 'CurrentHit' is not assignable to type 'World'.
+      Types of property 'Service' are incompatible.
+        Type 'Hit' is missing the following properties from type '{ readonly readHP: () => number; readonly loseHP: (amount: number) => void; }': readHP, loseHP
+effect/negative.ts(45,18): error TS2345: Argument of type 'Effect<readonly [boolean, boolean], never, CurrentHit>' is not assignable to parameter of type 'Effect<readonly [boolean, boolean], never, never>'.
+  Type 'CurrentHit' is not assignable to type 'never'.
+effect/negative.ts(47,39): error TS2741: Property 'loseHP' is missing in type '{ readHP: () => number; }' but required in type '{ readonly readHP: () => number; readonly loseHP: (amount: number) => void; }'.
+Expected controls matched.

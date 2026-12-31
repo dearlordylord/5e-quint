@@ -1,0 +1,1311 @@
+{
+  "context": {
+    "selfContained": {
+      "strict": {
+        "exit": 6,
+        "ms": 3151,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 7,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "selfContained",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 7,
+                "column": 1
+              },
+              "end": {
+                "line": 7,
+                "column": 67
+              }
+            }
+          },
+          "relatedSources": [],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "selfContained",
+              "domain": "cases/context.ts",
+              "source": "export function selfContained(n: number): number { return n + 1; }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:selfContained",
+              "nodes": [],
+              "edges": []
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "344dfe8feec90caac065a93b60d0263c9e357c620c0a74d39f08c1b5328369ba",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 2879,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 7,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "selfContained",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 7,
+                "column": 1
+              },
+              "end": {
+                "line": 7,
+                "column": 67
+              }
+            }
+          },
+          "relatedSources": [],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "selfContained",
+              "domain": "cases/context.ts",
+              "source": "export function selfContained(n: number): number { return n + 1; }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:selfContained",
+              "nodes": [],
+              "edges": []
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "344dfe8feec90caac065a93b60d0263c9e357c620c0a74d39f08c1b5328369ba",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    },
+    "namedLocal": {
+      "strict": {
+        "exit": 6,
+        "ms": 2947,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 8,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "namedLocal",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 8,
+                "column": 1
+              },
+              "end": {
+                "line": 8,
+                "column": 73
+              }
+            }
+          },
+          "relatedSources": ["cases/context.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "namedLocal",
+              "domain": "cases/context.ts",
+              "source": "export function namedLocal(n: number): number { return localHelper(n); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:namedLocal",
+              "nodes": [
+                {
+                  "id": "cases/context.ts:function:localHelper",
+                  "kind": "function",
+                  "name": "localHelper",
+                  "domain": "cases/context.ts",
+                  "source": "function localHelper(n: number): number { return n + 1; }",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:namedLocal",
+                  "to": "cases/context.ts:function:localHelper",
+                  "kind": "expanded",
+                  "symbol": "localHelper",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "0538b43a4cbfc13986233222d230df61635192bc9770a1ee4c927b6fc39f37c6",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 1112,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 8,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "namedLocal",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 8,
+                "column": 1
+              },
+              "end": {
+                "line": 8,
+                "column": 73
+              }
+            }
+          },
+          "relatedSources": ["cases/context.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "namedLocal",
+              "domain": "cases/context.ts",
+              "source": "export function namedLocal(n: number): number { return localHelper(n); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:namedLocal",
+              "nodes": [
+                {
+                  "id": "cases/context.ts:function:localHelper",
+                  "kind": "function",
+                  "name": "localHelper",
+                  "domain": "cases/context.ts",
+                  "source": "function localHelper(n: number): number { return n + 1; }",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:namedLocal",
+                  "to": "cases/context.ts:function:localHelper",
+                  "kind": "expanded",
+                  "symbol": "localHelper",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "0538b43a4cbfc13986233222d230df61635192bc9770a1ee4c927b6fc39f37c6",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    },
+    "tsImport": {
+      "strict": {
+        "exit": 6,
+        "ms": 2286,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 9,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "tsImport",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 9,
+                "column": 1
+              },
+              "end": {
+                "line": 9,
+                "column": 66
+              }
+            }
+          },
+          "relatedSources": ["cases/context-helper.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "tsImport",
+              "domain": "cases/context.ts",
+              "source": "export function tsImport(n: number): number { return fromTs(n); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:tsImport",
+              "nodes": [
+                {
+                  "id": "cases/context-helper.ts:function:fromTs",
+                  "kind": "function",
+                  "name": "fromTs",
+                  "domain": "cases/context-helper.ts",
+                  "source": "export function fromTs(n: number): number { return n + 1; }",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:tsImport",
+                  "to": "cases/context-helper.ts:function:fromTs",
+                  "kind": "expanded",
+                  "symbol": "fromTs",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "174338baf12f6a977b37b462a5e185bd190ea46e184252f9628b6b213d4664b5",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 1788,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 9,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "tsImport",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 9,
+                "column": 1
+              },
+              "end": {
+                "line": 9,
+                "column": 66
+              }
+            }
+          },
+          "relatedSources": ["cases/context-helper.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "tsImport",
+              "domain": "cases/context.ts",
+              "source": "export function tsImport(n: number): number { return fromTs(n); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:tsImport",
+              "nodes": [
+                {
+                  "id": "cases/context-helper.ts:function:fromTs",
+                  "kind": "function",
+                  "name": "fromTs",
+                  "domain": "cases/context-helper.ts",
+                  "source": "export function fromTs(n: number): number { return n + 1; }",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:tsImport",
+                  "to": "cases/context-helper.ts:function:fromTs",
+                  "kind": "expanded",
+                  "symbol": "fromTs",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "174338baf12f6a977b37b462a5e185bd190ea46e184252f9628b6b213d4664b5",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    },
+    "jsImport": {
+      "strict": {
+        "exit": 6,
+        "ms": 2938,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 10,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "jsImport",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 10,
+                "column": 1
+              },
+              "end": {
+                "line": 10,
+                "column": 66
+              }
+            }
+          },
+          "relatedSources": ["cases/context-helper.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "jsImport",
+              "domain": "cases/context.ts",
+              "source": "export function jsImport(n: number): number { return fromJs(n); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:jsImport",
+              "nodes": [
+                {
+                  "id": "cases/context-helper.ts:function:fromJs",
+                  "kind": "function",
+                  "name": "fromJs",
+                  "domain": "cases/context-helper.ts",
+                  "source": "export function fromJs(n: number): number { return n + 1; }",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:jsImport",
+                  "to": "cases/context-helper.ts:function:fromJs",
+                  "kind": "expanded",
+                  "symbol": "fromJs",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "8ec13684fbf0746e44c5f4e06df3be40e46664b23405563bb0fab3953a14c6e5",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 3723,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 10,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "jsImport",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 10,
+                "column": 1
+              },
+              "end": {
+                "line": 10,
+                "column": 66
+              }
+            }
+          },
+          "relatedSources": ["cases/context-helper.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "jsImport",
+              "domain": "cases/context.ts",
+              "source": "export function jsImport(n: number): number { return fromJs(n); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:jsImport",
+              "nodes": [
+                {
+                  "id": "cases/context-helper.ts:function:fromJs",
+                  "kind": "function",
+                  "name": "fromJs",
+                  "domain": "cases/context-helper.ts",
+                  "source": "export function fromJs(n: number): number { return n + 1; }",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:jsImport",
+                  "to": "cases/context-helper.ts:function:fromJs",
+                  "kind": "expanded",
+                  "symbol": "fromJs",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "8ec13684fbf0746e44c5f4e06df3be40e46664b23405563bb0fab3953a14c6e5",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    },
+    "noExtension": {
+      "strict": {
+        "exit": 6,
+        "ms": 1667,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 11,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "noExtension",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 11,
+                "column": 1
+              },
+              "end": {
+                "line": 11,
+                "column": 76
+              }
+            }
+          },
+          "relatedSources": ["cases/context-helper.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "noExtension",
+              "domain": "cases/context.ts",
+              "source": "export function noExtension(n: number): number { return extensionless(n); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:noExtension",
+              "nodes": [
+                {
+                  "id": "cases/context-helper.ts:function:extensionless",
+                  "kind": "function",
+                  "name": "extensionless",
+                  "domain": "cases/context-helper.ts",
+                  "source": "export function extensionless(n: number): number { return n + 1; }",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:noExtension",
+                  "to": "cases/context-helper.ts:function:extensionless",
+                  "kind": "expanded",
+                  "symbol": "extensionless",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "7f08de44deeb77b283e57b65a531ab7a05ab0c8c63a2a5cbe1a3239a2c99789d",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 1888,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 11,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "noExtension",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 11,
+                "column": 1
+              },
+              "end": {
+                "line": 11,
+                "column": 76
+              }
+            }
+          },
+          "relatedSources": ["cases/context-helper.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "noExtension",
+              "domain": "cases/context.ts",
+              "source": "export function noExtension(n: number): number { return extensionless(n); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:noExtension",
+              "nodes": [
+                {
+                  "id": "cases/context-helper.ts:function:extensionless",
+                  "kind": "function",
+                  "name": "extensionless",
+                  "domain": "cases/context-helper.ts",
+                  "source": "export function extensionless(n: number): number { return n + 1; }",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:noExtension",
+                  "to": "cases/context-helper.ts:function:extensionless",
+                  "kind": "expanded",
+                  "symbol": "extensionless",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "7f08de44deeb77b283e57b65a531ab7a05ab0c8c63a2a5cbe1a3239a2c99789d",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    },
+    "method": {
+      "strict": {
+        "exit": 6,
+        "ms": 1217,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 12,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [
+            {
+              "path": "cases/context.ts",
+              "declaration": "method",
+              "reason": "no-applicable-rule"
+            }
+          ],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  },
+                  {
+                    "root": "method",
+                    "reason": "missing-evidence"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "status": "skipped",
+          "classifierCalls": 0,
+          "reason": "missing-evidence",
+          "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 1343,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 12,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  },
+                  {
+                    "root": "method",
+                    "reason": "missing-evidence"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "method",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 12,
+                "column": 1
+              },
+              "end": {
+                "line": 12,
+                "column": 81
+              }
+            }
+          },
+          "relatedSources": [],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "method",
+              "domain": "cases/context.ts",
+              "source": "export function method(input: { run(): number }): number { return input.run(); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:method",
+              "nodes": [],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:method",
+                  "kind": "omitted",
+                  "symbol": "input.run",
+                  "reason": "unsupported",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "incomplete-irrelevant",
+              "projectionFingerprint": "2bf9df786500baf0aeed5c08d68f98714d2917ff2eccee927787c6379ccccb22",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    },
+    "callback": {
+      "strict": {
+        "exit": 6,
+        "ms": 1399,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 13,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [
+            {
+              "path": "cases/context.ts",
+              "declaration": "callback",
+              "reason": "no-applicable-rule"
+            }
+          ],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  },
+                  {
+                    "root": "callback",
+                    "reason": "missing-evidence"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "status": "skipped",
+          "classifierCalls": 0,
+          "reason": "missing-evidence",
+          "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 3910,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/context.ts",
+          "line": 13,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/context.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "reason": "no-declarations"
+                  },
+                  {
+                    "root": "callback",
+                    "reason": "missing-evidence"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "callback",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 13,
+                "column": 1
+              },
+              "end": {
+                "line": 13,
+                "column": 97
+              }
+            }
+          },
+          "relatedSources": [],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "callback",
+              "domain": "cases/context.ts",
+              "source": "export function callback(input: (cb: () => number) => number): number { return input(() => 1); }"
+            },
+            "evidence": {
+              "rootId": "cases/context.ts:function:callback",
+              "nodes": [],
+              "edges": [
+                {
+                  "from": "cases/context.ts:function:callback",
+                  "kind": "omitted",
+                  "symbol": "input",
+                  "reason": "unsupported",
+                  "order": 0
+                },
+                {
+                  "from": "cases/context.ts:function:callback",
+                  "kind": "omitted",
+                  "symbol": "() => 1",
+                  "reason": "unsupported",
+                  "order": 1
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "incomplete-irrelevant",
+              "projectionFingerprint": "57c3e1b005f086d83452b8d5eacf58225ae8219d5b2b73aa1f5a1c36be89d8a7",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    }
+  }
+}

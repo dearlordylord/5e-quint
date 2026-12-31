@@ -1,0 +1,7 @@
+blood 0.0.26 (#be87d287, store vintage #33f2e756)
+battle-snapshots.blood: exit 0
+noncapturing-callback.blood: exit 0
+shield-view.blood: exit 1 (rejected live_view)
+orb-escaping-callback.blood: exit 1 (unsupported closure)
+orb-live-callback.blood: exit 1 (rejected call_aliases)
+shield-stale-assert.blood: exit 101 (assertion_failed)

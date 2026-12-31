@@ -1,0 +1,14 @@
+selfContained strict credential-missing
+selfContained body credential-missing
+namedLocal strict credential-missing cases/context.ts
+namedLocal body credential-missing cases/context.ts
+tsImport strict credential-missing cases/context-helper.ts
+tsImport body credential-missing cases/context-helper.ts
+jsImport strict credential-missing cases/context-helper.ts
+jsImport body credential-missing cases/context-helper.ts
+noExtension strict credential-missing cases/context-helper.ts
+noExtension body credential-missing cases/context-helper.ts
+method strict missing-evidence
+method body credential-missing
+callback strict missing-evidence
+callback body credential-missing

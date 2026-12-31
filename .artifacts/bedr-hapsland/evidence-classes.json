@@ -1,0 +1,835 @@
+{
+  "context": {
+    "classMethodRoot": {
+      "strict": {
+        "exit": 6,
+        "ms": 4741,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 3,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "complete"
+              }
+            }
+          ],
+          "results": [],
+          "status": "skipped",
+          "classifierCalls": 0,
+          "reason": "no-eligible-declaration",
+          "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 3122,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 3,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "complete"
+              }
+            }
+          ],
+          "results": [],
+          "status": "skipped",
+          "classifierCalls": 0,
+          "reason": "no-eligible-declaration",
+          "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+        }
+      }
+    },
+    "classType": {
+      "strict": {
+        "exit": 6,
+        "ms": 1354,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 5,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [
+            {
+              "path": "cases/classes.ts",
+              "declaration": "classType",
+              "reason": "no-applicable-rule"
+            }
+          ],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "root": "classType",
+                    "reason": "missing-evidence"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "status": "skipped",
+          "classifierCalls": 0,
+          "reason": "missing-evidence",
+          "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 987,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 5,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "root": "classType",
+                    "reason": "missing-evidence"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "classType",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 5,
+                "column": 1
+              },
+              "end": {
+                "line": 5,
+                "column": 69
+              }
+            }
+          },
+          "relatedSources": [],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "classType",
+              "domain": "cases/classes.ts",
+              "source": "export function classType(world: World): number { return world.hp; }"
+            },
+            "evidence": {
+              "rootId": "cases/classes.ts:function:classType",
+              "nodes": [],
+              "edges": [
+                {
+                  "from": "cases/classes.ts:function:classType",
+                  "kind": "omitted",
+                  "symbol": "World",
+                  "reason": "unresolved",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "incomplete-irrelevant",
+              "projectionFingerprint": "97239e1fb132686188db7ff8c391c95ca503b7e1d6b932c207b3d4041cf88d11",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    },
+    "classMethod": {
+      "strict": {
+        "exit": 6,
+        "ms": 854,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 6,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [
+            {
+              "path": "cases/classes.ts",
+              "declaration": "classMethod",
+              "reason": "no-applicable-rule"
+            }
+          ],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "root": "classMethod",
+                    "reason": "missing-evidence"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "status": "skipped",
+          "classifierCalls": 0,
+          "reason": "missing-evidence",
+          "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 2958,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 6,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "incomplete",
+                "failures": [
+                  {
+                    "root": "classMethod",
+                    "reason": "missing-evidence"
+                  }
+                ]
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "classMethod",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 6,
+                "column": 1
+              },
+              "end": {
+                "line": 6,
+                "column": 80
+              }
+            }
+          },
+          "relatedSources": [],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "classMethod",
+              "domain": "cases/classes.ts",
+              "source": "export function classMethod(world: World): number { return world.currentHP(); }"
+            },
+            "evidence": {
+              "rootId": "cases/classes.ts:function:classMethod",
+              "nodes": [],
+              "edges": [
+                {
+                  "from": "cases/classes.ts:function:classMethod",
+                  "kind": "omitted",
+                  "symbol": "World",
+                  "reason": "unresolved",
+                  "order": 0
+                },
+                {
+                  "from": "cases/classes.ts:function:classMethod",
+                  "kind": "omitted",
+                  "symbol": "world.currentHP",
+                  "reason": "unsupported",
+                  "order": 1
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "incomplete-irrelevant",
+              "projectionFingerprint": "1a14a0d6a25cae3ecbc83d78e79520e2cf34808ca49a17b69a8fc5d9d26b156e",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    },
+    "namedRead": {
+      "strict": {
+        "exit": 6,
+        "ms": 1343,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 9,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "complete"
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "namedRead",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 9,
+                "column": 1
+              },
+              "end": {
+                "line": 9,
+                "column": 72
+              }
+            }
+          },
+          "relatedSources": ["cases/classes.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "namedRead",
+              "domain": "cases/classes.ts",
+              "source": "export function namedRead(world: Snapshot): number { return world.hp; }"
+            },
+            "evidence": {
+              "rootId": "cases/classes.ts:function:namedRead",
+              "nodes": [
+                {
+                  "id": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "type-alias",
+                  "name": "Snapshot",
+                  "domain": "cases/classes.ts",
+                  "source": "export type Snapshot = { hp: number };",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/classes.ts:function:namedRead",
+                  "to": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "expanded",
+                  "symbol": "Snapshot",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "86d28d6f8f29f5165fdbc0f4298c9aa07a570713054dc05cdc6fddca3aef2764",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 1820,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 9,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "complete"
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "namedRead",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 9,
+                "column": 1
+              },
+              "end": {
+                "line": 9,
+                "column": 72
+              }
+            }
+          },
+          "relatedSources": ["cases/classes.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "namedRead",
+              "domain": "cases/classes.ts",
+              "source": "export function namedRead(world: Snapshot): number { return world.hp; }"
+            },
+            "evidence": {
+              "rootId": "cases/classes.ts:function:namedRead",
+              "nodes": [
+                {
+                  "id": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "type-alias",
+                  "name": "Snapshot",
+                  "domain": "cases/classes.ts",
+                  "source": "export type Snapshot = { hp: number };",
+                  "order": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/classes.ts:function:namedRead",
+                  "to": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "expanded",
+                  "symbol": "Snapshot",
+                  "order": 0
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "86d28d6f8f29f5165fdbc0f4298c9aa07a570713054dc05cdc6fddca3aef2764",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    },
+    "namedBoundary": {
+      "strict": {
+        "exit": 6,
+        "ms": 1249,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 10,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/strict",
+              "definitionDigest": "57cb7ae30ef523d044a5a423e8ecd5807166494d1a64bd58a536dde6d463575a",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "complete"
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "namedBoundary",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 10,
+                "column": 1
+              },
+              "end": {
+                "line": 10,
+                "column": 84
+              }
+            }
+          },
+          "relatedSources": ["cases/classes.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "namedBoundary",
+              "domain": "cases/classes.ts",
+              "source": "export function namedBoundary(world: Snapshot): number { return namedRead(world); }"
+            },
+            "evidence": {
+              "rootId": "cases/classes.ts:function:namedBoundary",
+              "nodes": [
+                {
+                  "id": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "type-alias",
+                  "name": "Snapshot",
+                  "domain": "cases/classes.ts",
+                  "source": "export type Snapshot = { hp: number };",
+                  "order": 0
+                },
+                {
+                  "id": "cases/classes.ts:function:namedRead",
+                  "kind": "function",
+                  "name": "namedRead",
+                  "domain": "cases/classes.ts",
+                  "source": "export function namedRead(world: Snapshot): number { return world.hp; }",
+                  "order": 1
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/classes.ts:function:namedBoundary",
+                  "to": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "expanded",
+                  "symbol": "Snapshot",
+                  "order": 0
+                },
+                {
+                  "from": "cases/classes.ts:function:namedBoundary",
+                  "to": "cases/classes.ts:function:namedRead",
+                  "kind": "expanded",
+                  "symbol": "namedRead",
+                  "order": 1
+                },
+                {
+                  "from": "cases/classes.ts:function:namedRead",
+                  "to": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "included",
+                  "symbol": "Snapshot",
+                  "order": 2
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "816ef4ec7a8565eae77661fcfa4ffeca9285f38dceee3c2e0aa6545f753e1e05",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      },
+      "body": {
+        "exit": 6,
+        "ms": 2289,
+        "stderr": "",
+        "output": {
+          "version": 1,
+          "operation": "rule-check",
+          "repository": "<scratch>",
+          "path": "cases/classes.ts",
+          "line": 10,
+          "provider": {
+            "provider": "jev",
+            "model": "jev-latest",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "requestSettings": {
+            "backend": "jev",
+            "apiBase": "https://api.typesafe.ai/v1",
+            "destination": "https://api.typesafe.ai/v1/systemone"
+          },
+          "effectiveRules": [
+            {
+              "id": "bedr/body",
+              "definitionDigest": "75f9e0ff6139ec049738735a7645084dc76c572ca83802fda50c46efbfba1121",
+              "threshold": 0.7
+            }
+          ],
+          "omissions": [],
+          "analysis": [
+            {
+              "status": "observed",
+              "path": "cases/classes.ts",
+              "analysis": {
+                "status": "complete"
+              }
+            }
+          ],
+          "results": [],
+          "declaration": {
+            "name": "namedBoundary",
+            "kind": "function",
+            "location": {
+              "start": {
+                "line": 10,
+                "column": 1
+              },
+              "end": {
+                "line": 10,
+                "column": 84
+              }
+            }
+          },
+          "relatedSources": ["cases/classes.ts"],
+          "input": {
+            "artifact": {
+              "kind": "function",
+              "name": "namedBoundary",
+              "domain": "cases/classes.ts",
+              "source": "export function namedBoundary(world: Snapshot): number { return namedRead(world); }"
+            },
+            "evidence": {
+              "rootId": "cases/classes.ts:function:namedBoundary",
+              "nodes": [
+                {
+                  "id": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "type-alias",
+                  "name": "Snapshot",
+                  "domain": "cases/classes.ts",
+                  "source": "export type Snapshot = { hp: number };",
+                  "order": 0
+                },
+                {
+                  "id": "cases/classes.ts:function:namedRead",
+                  "kind": "function",
+                  "name": "namedRead",
+                  "domain": "cases/classes.ts",
+                  "source": "export function namedRead(world: Snapshot): number { return world.hp; }",
+                  "order": 1
+                }
+              ],
+              "edges": [
+                {
+                  "from": "cases/classes.ts:function:namedBoundary",
+                  "to": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "expanded",
+                  "symbol": "Snapshot",
+                  "order": 0
+                },
+                {
+                  "from": "cases/classes.ts:function:namedBoundary",
+                  "to": "cases/classes.ts:function:namedRead",
+                  "kind": "expanded",
+                  "symbol": "namedRead",
+                  "order": 1
+                },
+                {
+                  "from": "cases/classes.ts:function:namedRead",
+                  "to": "cases/classes.ts:type-alias:Snapshot",
+                  "kind": "included",
+                  "symbol": "Snapshot",
+                  "order": 2
+                }
+              ]
+            },
+            "inputContract": {
+              "id": "direct-event/function/v1",
+              "completeness": "complete",
+              "projectionFingerprint": "816ef4ec7a8565eae77661fcfa4ffeca9285f38dceee3c2e0aa6545f753e1e05",
+              "rendererVersion": "candidate-semantic-evidence/1",
+              "rendererDigest": "6077bc7ba967c39b03247ef395c8f2de3588ff64890c08ec18ada3378426e5f4"
+            }
+          },
+          "status": "unavailable",
+          "classifierCalls": 0,
+          "reason": "credential-missing",
+          "explanation": "No request sent. Check BEDR_HAPSLAND_INTENTIONALLY_ABSENT, the project key file or native saved credentials as configured."
+        }
+      }
+    }
+  }
+}

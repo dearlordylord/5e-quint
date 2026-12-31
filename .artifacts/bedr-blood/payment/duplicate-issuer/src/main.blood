@@ -1,0 +1,25 @@
+namespace probe.payment
+
+pub fn main() -> u8 {
+    let original = probe.payment.slot(1)
+    let other = probe.payment.slot(1)
+    let first = probe.payment.begin(mut original)
+    let second = probe.payment.begin(mut other)
+    // Matching caller-supplied identity and generation allow the first handle
+    // to settle against another object. Linearity alone promises no provenance.
+    assert code(probe.payment.settle(mut other, move first, true)) == 1
+    assert probe.payment.remaining(original) == 1
+    assert probe.payment.remaining(other) == 0
+    assert code(probe.payment.settle(mut original, move second, true)) == 1
+    0
+}
+fn code(move outcome: probe.payment.Outcome) -> u64 {
+    match move outcome {
+        .Settled => 1,
+        .Rejected => 2,
+        .Retry { payment } => {
+            let probe.payment.Payment { caster: _, generation: _ } = move payment
+            3
+        },
+    }
+}

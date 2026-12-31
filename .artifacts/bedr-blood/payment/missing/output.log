@@ -1,0 +1,6 @@
+[access] rejected linear_not_consumed: linear value `pending` must be consumed before scope exit; a `linear` value must be consumed exactly once: pass it on to the function that consumes it (`close(move x)`, `send(move x)`), or return it (probe:probe.payment.main) at src/main.blood:5:19 (expr 4)
+ --> src/main.blood:5:19
+  |
+5 |     let pending = probe.payment.begin(mut slot)
+  hint: consume `pending` on every exit path (e.g. `close(move pending)` or return it)
+error: 1 definition(s) refused

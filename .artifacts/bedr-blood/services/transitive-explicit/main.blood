@@ -1,0 +1,8 @@
+namespace service_lab
+
+priv service Dice { fn roll() -> u64; }
+priv layer Fixed: Dice { fn roll() -> u64 { 4 } }
+priv fn roll() -> u64 { Dice.roll() }
+test "private functions need explicit rows too" {
+    assert provide { Fixed } { roll() } == 4
+}

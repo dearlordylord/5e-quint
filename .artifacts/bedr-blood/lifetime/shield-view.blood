@@ -1,0 +1,17 @@
+namespace shield_view;
+
+struct Armor { ac: u64 }
+struct Battle { targets: [Armor; 1] }
+
+fn shield(mut battle: Battle) {
+    battle.targets[0].ac += 5
+}
+
+pub fn main() {
+    let battle = Battle { targets: [Armor { ac: 15 }] }
+    let target: view Armor = battle.targets[0]
+    let roll = 16u64
+    assert roll >= target.ac
+    shield(mut battle)
+    assert roll < target.ac
+}

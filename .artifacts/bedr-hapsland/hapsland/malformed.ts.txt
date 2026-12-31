@@ -1,0 +1,4 @@
+export function broken(): number {
+  const ac = ;
+  return ac;
+}

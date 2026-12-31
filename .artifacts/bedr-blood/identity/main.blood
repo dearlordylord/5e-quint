@@ -1,0 +1,9 @@
+namespace identity
+
+fn admit(expected: u64, offered: u64) -> bool
+    requires expected == offered
+{ true }
+
+pub fn main() -> u8 {
+    if admit(1, 2) { 0 } else { 1 }
+}

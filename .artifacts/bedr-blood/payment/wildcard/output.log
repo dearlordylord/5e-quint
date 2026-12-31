@@ -1,0 +1,5 @@
+[access] rejected linear_not_consumed: a `linear` value must be consumed exactly once: pass it on to the function that consumes it (`close(move x)`, `send(move x)`), or return it (probe:probe.payment.main) at src/main.blood:6:18 (expr 8)
+ --> src/main.blood:6:18
+  |
+6 |     let _ = move pending
+error: 1 definition(s) refused

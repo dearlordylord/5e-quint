@@ -1,0 +1,5 @@
+namespace service_lab
+
+pub enum Missing { NoTarget }
+pub fn okay() -> bool fails { Missing } { true }
+test "tests infer fails" { assert okay()? }

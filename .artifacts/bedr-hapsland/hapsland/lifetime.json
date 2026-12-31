@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "bedr/lifetime",
+  "title": "Read current defenses after a Reaction",
+  "question": "Can this procedure use live battle data outside its lifetime or use an old AC to decide a hit after Shield?",
+  "criteria": {
+    "true": "Report a scoped live reader returned, retained or called after its scope, including indirect delayed callbacks when supported by the captured code. Report an AC read before Shield used to resolve the hit after Shield, even if copied into a scalar or a history object.",
+    "false": "A synchronous callback invoked inside the reader's scope is legal. Rereading AC after Shield is legal. A historical roll or old AC may be captured for history or logging and used in a deferred callback. History must not supply the current AC."
+  },
+  "message": "Check whether the callback and the AC read are still valid when used.",
+  "inputs": [
+    {
+      "languages": ["typescript"],
+      "kind": "function",
+      "requires": [
+        "signature",
+        "body",
+        "resolved-local-calls",
+        "resolved-outbound-types"
+      ]
+    }
+  ]
+}

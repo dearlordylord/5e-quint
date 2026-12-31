@@ -1,0 +1,13 @@
+namespace orb_live_callback;
+
+struct Battle { slots: u64 }
+
+fn settle_after_reaction(mut battle: Battle, eligible: () -> bool) -> bool {
+    battle.slots -= 1
+    eligible()
+}
+
+pub fn main() {
+    let battle = Battle { slots: 1 }
+    assert !settle_after_reaction(mut battle) { => battle.slots > 0 }
+}

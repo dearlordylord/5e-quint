@@ -1,0 +1,10 @@
+namespace noncapturing_callback;
+
+fn old_payment() -> fn() -> bool {
+    { => true }
+}
+
+pub fn main() {
+    let pay = old_payment()
+    assert pay()
+}

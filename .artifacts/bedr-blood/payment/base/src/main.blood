@@ -1,0 +1,31 @@
+namespace probe.payment
+
+pub fn main() -> u8 {
+    let slot = probe.payment.slot(1)
+    let pending = probe.payment.begin(mut slot)
+    let retry = probe.payment.settle(mut slot, move pending, false)
+    assert probe.payment.remaining(slot) == 1
+    match move retry {
+        .Retry { payment } => {
+            let result = probe.payment.settle(mut slot, move payment, true)
+            match move result {
+                .Settled => {
+                    assert probe.payment.remaining(slot) == 0
+                    0
+                },
+                .Rejected => 1,
+                .Retry { payment } => finish(mut slot, move payment),
+            }
+        },
+        .Settled => 2,
+        .Rejected => 3,
+    }
+}
+
+fn finish(mut slot: probe.payment.SpellSlot, move payment: probe.payment.Payment) -> u8 {
+    match move probe.payment.settle(mut slot, move payment, true) {
+        .Settled => 4,
+        .Rejected => 5,
+        .Retry { payment } => finish(mut slot, move payment),
+    }
+}

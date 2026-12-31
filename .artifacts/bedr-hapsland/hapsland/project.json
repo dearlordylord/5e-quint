@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "includes": ["cases/payment.ts", "cases/lifetime.ts"],
+  "contextIncludes": ["cases/**"],
+  "rules": [
+    { "path": "rules/payment.json", "includes": ["cases/payment.ts"] },
+    { "path": "rules/lifetime.json", "includes": ["cases/lifetime.ts"] }
+  ]
+}

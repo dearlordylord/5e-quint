@@ -1,0 +1,5 @@
+Package {
+    name: "service_lab"
+    version: "0.1.0"
+    entry: "service_lab.main"
+}

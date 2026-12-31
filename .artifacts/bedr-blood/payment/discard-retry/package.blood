@@ -1,0 +1,5 @@
+Package {
+    name: "probe"
+    src: "src"
+    entry: "probe.payment.main"
+}

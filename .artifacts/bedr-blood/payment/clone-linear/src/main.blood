@@ -1,0 +1,9 @@
+namespace probe.payment
+
+pub fn main() {
+    let slot = probe.payment.slot(1)
+    let pending = probe.payment.begin(mut slot)
+    let cloned = pending.clone()
+    let probe.payment.Payment { caster: _, generation: _ } = move pending
+    let probe.payment.Payment { caster: _, generation: _ } = move cloned
+}

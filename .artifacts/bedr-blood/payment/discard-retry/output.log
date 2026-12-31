@@ -1,0 +1,6 @@
+[access] rejected linear_not_consumed: linear value `result` must be consumed before scope exit; a `linear` value must be consumed exactly once: pass it on to the function that consumes it (`close(move x)`, `send(move x)`), or return it (probe:probe.payment.main) at src/main.blood:6:18 (expr 7)
+ --> src/main.blood:6:18
+  |
+6 |     let result = probe.payment.settle(mut slot, move pending, false)
+  hint: consume `result` on every exit path (e.g. `close(move result)` or return it)
+error: 1 definition(s) refused

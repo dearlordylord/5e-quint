@@ -1,0 +1,3542 @@
+{
+  "version": {
+    "exit": 0,
+    "ms": 2953,
+    "stderr": "",
+    "output": "0.1.8"
+  },
+  "rules": {
+    "exit": 0,
+    "ms": 2451,
+    "stderr": "",
+    "output": {
+      "version": 1,
+      "repository": "<scratch>",
+      "policy": {
+        "root": "<scratch>",
+        "includes": [
+          {
+            "value": "cases/payment.ts",
+            "origin": {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "includes"
+            },
+            "active": true
+          },
+          {
+            "value": "cases/lifetime.ts",
+            "origin": {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "includes"
+            },
+            "active": true
+          }
+        ],
+        "overriddenIncludes": [
+          {
+            "value": "**/*",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "includes"
+            },
+            "active": false
+          }
+        ],
+        "excludes": [],
+        "protectedExcludes": [
+          {
+            "value": ".git/**",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": ".git",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/.env",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/.env.*",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/*.key",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/*.pem",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/*.p12",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/*.pfx",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/credentials",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/credentials.*",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/secret",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/secrets",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/secret.*",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          },
+          {
+            "value": "**/secrets.*",
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "protectedExcludes"
+            },
+            "active": true
+          }
+        ],
+        "contextIncludes": [
+          {
+            "value": "cases/**",
+            "origin": {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "contextIncludes"
+            },
+            "active": true
+          }
+        ],
+        "overriddenContextIncludes": [
+          {
+            "value": "cases/payment.ts",
+            "origin": {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "includes"
+            },
+            "active": false
+          },
+          {
+            "value": "cases/lifetime.ts",
+            "origin": {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "includes"
+            },
+            "active": false
+          }
+        ],
+        "contextExcludes": [],
+        "languages": {
+          "value": ["typescript", "rust", "bend", "python", "go"],
+          "origin": {
+            "layer": "built-in",
+            "source": "built-in",
+            "field": "languages"
+          }
+        },
+        "credentialEnvVar": {
+          "value": "BEDR_HAPSLAND_INTENTIONALLY_ABSENT",
+          "origin": {
+            "layer": "user",
+            "source": "<scratch>/user.json",
+            "field": "credentialEnvVar"
+          }
+        },
+        "claudeFeedbackMode": {
+          "value": "advisory",
+          "origin": {
+            "layer": "built-in",
+            "source": "built-in",
+            "field": "claudeFeedbackMode"
+          }
+        },
+        "graphLimits": {
+          "version": 1,
+          "sourceBytes": {
+            "value": 2097152,
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "graphLimits.sourceBytes"
+            }
+          },
+          "treeBytes": {
+            "value": 20480,
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "graphLimits.treeBytes"
+            }
+          },
+          "files": {
+            "value": 16,
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "graphLimits.files"
+            }
+          },
+          "readBytes": {
+            "value": 12582912,
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "graphLimits.readBytes"
+            }
+          },
+          "outgoingEdges": {
+            "value": 16,
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "graphLimits.outgoingEdges"
+            }
+          },
+          "depth": {
+            "value": 4,
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "graphLimits.depth"
+            }
+          },
+          "work": {
+            "value": 128,
+            "origin": {
+              "layer": "built-in",
+              "source": "built-in",
+              "field": "graphLimits.work"
+            }
+          }
+        },
+        "layers": [
+          {
+            "name": "built-in",
+            "source": "built-in",
+            "document": {
+              "version": 1
+            }
+          },
+          {
+            "name": "user",
+            "source": "<scratch>/user.json",
+            "document": {
+              "version": 1,
+              "credentialEnvVar": "BEDR_HAPSLAND_INTENTIONALLY_ABSENT"
+            }
+          },
+          {
+            "name": "project",
+            "source": "<scratch>/.hapsland.jsonc",
+            "document": {
+              "version": 1,
+              "includes": ["cases/payment.ts", "cases/lifetime.ts"],
+              "contextIncludes": ["cases/**"],
+              "rules": [
+                {
+                  "path": "rules/payment.json",
+                  "includes": ["cases/payment.ts"]
+                },
+                {
+                  "path": "rules/lifetime.json",
+                  "includes": ["cases/lifetime.ts"]
+                }
+              ]
+            }
+          }
+        ],
+        "digest": "c4b56b504febea53662f65a05b00aa16cbe96c50dd7ba754bf114999721f1319"
+      },
+      "enabledCount": 2,
+      "rules": [
+        {
+          "id": "bedr/payment",
+          "title": "Settle exactly the cast's reservation",
+          "enabled": true,
+          "source": "<scratch>/rules/payment.json",
+          "path": "<scratch>/rules/payment.json",
+          "question": "Can this procedure mishandle the Payment for its cast or a Reaction handle on a reachable path?",
+          "criteria": {
+            "false": "The matching reservation is spent or released exactly once on each completed path. Mutually exclusive paths can use it independently. Retry keeps the same pending reservation untouched. A different cast can settle its own independent reservation. Missing evidence for a path is not itself a violation.",
+            "true": "Report a reachable completed path that leaves the required Payment open or settles it twice, a technical Retry that changes the reservation or spends it, or a settlement using a reservation for a different caster, cast occurrence or already closed declaration. Also report an accepted Reaction spent more than once or never spent. Simple aliases denote the same reservation. Follow available local calls and both branches of conditions. An old Orb reservation must never settle a later Shield even for the same caster."
+          },
+          "inputs": [
+            {
+              "languages": ["typescript"],
+              "kind": "function",
+              "requires": [
+                "signature",
+                "body",
+                "resolved-local-calls",
+                "resolved-outbound-types"
+              ]
+            }
+          ],
+          "filters": {
+            "includes": ["cases/payment.ts"]
+          },
+          "threshold": 0.7,
+          "message": "Trace the matching Payment through completion or Retry.",
+          "origin": {
+            "layer": "project",
+            "source": "<scratch>/.hapsland.jsonc",
+            "field": "rules[0].path"
+          },
+          "reference": {
+            "path": "rules/payment.json",
+            "includes": ["cases/payment.ts"],
+            "origin": {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "rules[0]"
+            }
+          },
+          "origins": [
+            {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "rules[0].path"
+            },
+            {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "rules[0].includes"
+            }
+          ]
+        },
+        {
+          "id": "bedr/lifetime",
+          "title": "Read current defenses after a Reaction",
+          "enabled": true,
+          "source": "<scratch>/rules/lifetime.json",
+          "path": "<scratch>/rules/lifetime.json",
+          "question": "Can this procedure use live battle data outside its lifetime or use an old AC to decide a hit after Shield?",
+          "criteria": {
+            "false": "A synchronous callback invoked inside the reader's scope is legal. Rereading AC after Shield is legal. A historical roll or old AC may be captured for history or logging and used in a deferred callback. History must not supply the current AC.",
+            "true": "Report a scoped live reader returned, retained or called after its scope, including indirect delayed callbacks when supported by the captured code. Report an AC read before Shield used to resolve the hit after Shield, even if copied into a scalar or a history object."
+          },
+          "inputs": [
+            {
+              "languages": ["typescript"],
+              "kind": "function",
+              "requires": [
+                "signature",
+                "body",
+                "resolved-local-calls",
+                "resolved-outbound-types"
+              ]
+            }
+          ],
+          "filters": {
+            "includes": ["cases/lifetime.ts"]
+          },
+          "threshold": 0.7,
+          "message": "Check whether the callback and the AC read are still valid when used.",
+          "origin": {
+            "layer": "project",
+            "source": "<scratch>/.hapsland.jsonc",
+            "field": "rules[1].path"
+          },
+          "reference": {
+            "path": "rules/lifetime.json",
+            "includes": ["cases/lifetime.ts"],
+            "origin": {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "rules[1]"
+            }
+          },
+          "origins": [
+            {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "rules[1].path"
+            },
+            {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "rules[1].includes"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "explain": {
+    "exit": 0,
+    "ms": 6123,
+    "stderr": "",
+    "output": {
+      "id": "bedr/lifetime",
+      "path": "cases/lifetime.ts",
+      "language": "typescript",
+      "inputs": [
+        {
+          "languages": ["typescript"],
+          "kind": "function",
+          "requires": [
+            "signature",
+            "body",
+            "resolved-local-calls",
+            "resolved-outbound-types"
+          ]
+        }
+      ],
+      "globalSelection": {
+        "path": "cases/lifetime.ts",
+        "selected": true,
+        "reason": "selected",
+        "matchingIncludes": [
+          {
+            "value": "cases/lifetime.ts",
+            "origin": {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "includes"
+            },
+            "active": true
+          }
+        ],
+        "matchingExcludes": []
+      },
+      "contextSelection": {
+        "path": "cases/lifetime.ts",
+        "selected": true,
+        "reason": "selected",
+        "matchingIncludes": [
+          {
+            "value": "cases/**",
+            "origin": {
+              "layer": "project",
+              "source": "<scratch>/.hapsland.jsonc",
+              "field": "contextIncludes"
+            },
+            "active": true
+          }
+        ],
+        "matchingExcludes": []
+      },
+      "configuredLanguages": {
+        "value": ["typescript", "rust", "bend", "python", "go"],
+        "origin": {
+          "layer": "built-in",
+          "source": "built-in",
+          "field": "languages"
+        }
+      },
+      "reasons": [
+        "Rule is enabled.",
+        "Changed-root global selection: selected.",
+        "Supporting-context selection: selected; context selection does not make a file a changed review root.",
+        "Configured root languages: typescript, rust, bend, python, go (built-in#languages).",
+        "Global pattern: cases/lifetime.ts (project <scratch>/.hapsland.jsonc#includes).",
+        "Detected language from path: typescript.",
+        "Path matches rule includes.",
+        "Language matches a declared input.",
+        "Static configuration explanation only. No source was parsed; declaration kind, evidence requirements and global file policy still govern dispatch."
+      ]
+    }
+  },
+  "evaluationPlan": {
+    "exit": 0,
+    "ms": 1360,
+    "stderr": "",
+    "output": {
+      "version": 1,
+      "operation": "plan",
+      "status": "planned",
+      "plan": {
+        "runId": "noul-semantic-controlled",
+        "scenarioIds": [
+          "isolated-meaningless_combinations",
+          "isolated-split_correlations",
+          "isolated-absence_confusion",
+          "isolated-bare_domain_value",
+          "isolated-name_wider_than_type",
+          "isolated-name_claims_resource",
+          "isolated-body_reaches_undeclared",
+          "full-enabled-batch",
+          "named-conditional-field-pair"
+        ],
+        "repetitions": 1,
+        "maximumAttemptsPerRequest": 3,
+        "plannedRequests": 36,
+        "worstCaseRequests": 108,
+        "budgetMaximumRequests": 1000,
+        "permitted": true,
+        "planDigest": "2c90367f4e825a7b1f936dd250124ad8af5c661968222b8ffb75f456be74c284"
+      }
+    }
+  },
+  "controlledEvaluation": {
+    "exit": 0,
+    "ms": 2926,
+    "stderr": "",
+    "output": {
+      "version": 1,
+      "operation": "run",
+      "status": "complete",
+      "plan": {
+        "runId": "noul-semantic-controlled",
+        "scenarioIds": [
+          "isolated-meaningless_combinations",
+          "isolated-split_correlations",
+          "isolated-absence_confusion",
+          "isolated-bare_domain_value",
+          "isolated-name_wider_than_type",
+          "isolated-name_claims_resource",
+          "isolated-body_reaches_undeclared",
+          "full-enabled-batch",
+          "named-conditional-field-pair"
+        ],
+        "repetitions": 1,
+        "maximumAttemptsPerRequest": 3,
+        "plannedRequests": 36,
+        "worstCaseRequests": 108,
+        "budgetMaximumRequests": 1000,
+        "permitted": true,
+        "planDigest": "2c90367f4e825a7b1f936dd250124ad8af5c661968222b8ffb75f456be74c284"
+      },
+      "report": {
+        "runId": "noul-semantic-controlled",
+        "suiteId": "bundled-noul-semantic",
+        "runDigest": "4b0fd0ddf326ee2ed52f508fa41668a22c5478d668f5f93038d07df9b2f84cf8",
+        "planDigest": "2c90367f4e825a7b1f936dd250124ad8af5c661968222b8ffb75f456be74c284",
+        "budget": {
+          "declaredMaximumRequests": 1000,
+          "plannedRequests": 36,
+          "worstCaseRequests": 108,
+          "observedRequests": 36,
+          "withinBudget": true,
+          "planPermitted": true
+        },
+        "acceptance": {
+          "requireTransportAvailable": true,
+          "requireConformance": true,
+          "requireSemanticPass": false,
+          "requireNoUnchecked": false
+        },
+        "releaseAccepted": true,
+        "deterministic": {
+          "total": 0,
+          "passed": 0,
+          "failed": 0,
+          "unchecked": 0,
+          "ambiguous": 0
+        },
+        "transport": {
+          "total": 36,
+          "passed": 36,
+          "failed": 0,
+          "unchecked": 0,
+          "ambiguous": 0
+        },
+        "conformance": {
+          "total": 36,
+          "passed": 36,
+          "failed": 0,
+          "unchecked": 0,
+          "ambiguous": 0
+        },
+        "semantic": {
+          "total": 28,
+          "passed": 2,
+          "failed": 1,
+          "unchecked": 24,
+          "ambiguous": 1
+        },
+        "crossBatch": {
+          "total": 56,
+          "passed": 36,
+          "failed": 0,
+          "unchecked": 20,
+          "ambiguous": 0
+        },
+        "unchecked": {
+          "total": 45,
+          "passed": 0,
+          "failed": 0,
+          "unchecked": 44,
+          "ambiguous": 1
+        },
+        "timing": {
+          "sampleCount": 36,
+          "totalDurationMs": 286.029694,
+          "minimumDurationMs": 0.0505,
+          "maximumDurationMs": 228.413936,
+          "meanDurationMs": 7.945269277777778,
+          "p50DurationMs": 0.227543,
+          "p95DurationMs": 15.926546
+        },
+        "coverage": {
+          "plannedScenarios": 9,
+          "observedScenarios": 9,
+          "plannedFixtures": 36,
+          "observedFixtures": 36,
+          "isolatedScenarios": 7,
+          "fullBatchScenarios": 1,
+          "namedInteractionScenarios": 1,
+          "plannedComparisons": 84,
+          "observedComparisons": 84,
+          "plannedExpectations": 4,
+          "observedExpectations": 4,
+          "uncheckedExpectations": 0,
+          "ambiguousExpectations": 1
+        },
+        "comparisons": [
+          {
+            "id": "expectation:isolated-meaningless_combinations:noul-conditional-field-positive:meaningless_combinations:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "failed",
+            "reason": "outside-expected-band"
+          },
+          {
+            "id": "cross-batch:full:isolated-meaningless_combinations:noul-conditional-field-positive:meaningless_combinations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-meaningless_combinations:noul-conditional-field-positive:meaningless_combinations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "expectation:isolated-meaningless_combinations:noul-conditional-field-negative:meaningless_combinations:1",
+            "relation": "semantic-band",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed"
+          },
+          {
+            "id": "cross-batch:full:isolated-meaningless_combinations:noul-conditional-field-negative:meaningless_combinations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-meaningless_combinations:noul-conditional-field-negative:meaningless_combinations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "expectation:isolated-meaningless_combinations:noul-conditional-field-negative-control:meaningless_combinations:1",
+            "relation": "semantic-band",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed"
+          },
+          {
+            "id": "cross-batch:full:isolated-meaningless_combinations:noul-conditional-field-negative-control:meaningless_combinations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-meaningless_combinations:noul-conditional-field-negative-control:meaningless_combinations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "expectation:isolated-meaningless_combinations:noul-conditional-field-ambiguous:meaningless_combinations:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "ambiguous",
+            "reason": "legacy payload semantics are not established by the source alone"
+          },
+          {
+            "id": "cross-batch:full:isolated-meaningless_combinations:noul-conditional-field-ambiguous:meaningless_combinations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-meaningless_combinations:noul-conditional-field-ambiguous:meaningless_combinations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "expectation:isolated-split_correlations:noul-conditional-field-positive:split_correlations:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-split_correlations:noul-conditional-field-positive:split_correlations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-split_correlations:noul-conditional-field-positive:split_correlations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "expectation:isolated-split_correlations:noul-conditional-field-negative:split_correlations:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-split_correlations:noul-conditional-field-negative:split_correlations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-split_correlations:noul-conditional-field-negative:split_correlations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "expectation:isolated-split_correlations:noul-conditional-field-negative-control:split_correlations:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-split_correlations:noul-conditional-field-negative-control:split_correlations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-split_correlations:noul-conditional-field-negative-control:split_correlations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "expectation:isolated-split_correlations:noul-conditional-field-ambiguous:split_correlations:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-split_correlations:noul-conditional-field-ambiguous:split_correlations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-split_correlations:noul-conditional-field-ambiguous:split_correlations:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "expectation:isolated-absence_confusion:noul-conditional-field-positive:absence_confusion:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-absence_confusion:noul-conditional-field-positive:absence_confusion:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-absence_confusion:noul-conditional-field-positive:absence_confusion:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-absence_confusion:noul-conditional-field-negative:absence_confusion:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-absence_confusion:noul-conditional-field-negative:absence_confusion:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-absence_confusion:noul-conditional-field-negative:absence_confusion:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-absence_confusion:noul-conditional-field-negative-control:absence_confusion:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-absence_confusion:noul-conditional-field-negative-control:absence_confusion:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-absence_confusion:noul-conditional-field-negative-control:absence_confusion:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-absence_confusion:noul-conditional-field-ambiguous:absence_confusion:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-absence_confusion:noul-conditional-field-ambiguous:absence_confusion:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-absence_confusion:noul-conditional-field-ambiguous:absence_confusion:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-bare_domain_value:noul-conditional-field-positive:bare_domain_value:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-bare_domain_value:noul-conditional-field-positive:bare_domain_value:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-bare_domain_value:noul-conditional-field-positive:bare_domain_value:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-bare_domain_value:noul-conditional-field-negative:bare_domain_value:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-bare_domain_value:noul-conditional-field-negative:bare_domain_value:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-bare_domain_value:noul-conditional-field-negative:bare_domain_value:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-bare_domain_value:noul-conditional-field-negative-control:bare_domain_value:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-bare_domain_value:noul-conditional-field-negative-control:bare_domain_value:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-bare_domain_value:noul-conditional-field-negative-control:bare_domain_value:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-bare_domain_value:noul-conditional-field-ambiguous:bare_domain_value:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-bare_domain_value:noul-conditional-field-ambiguous:bare_domain_value:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-bare_domain_value:noul-conditional-field-ambiguous:bare_domain_value:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-name_wider_than_type:noul-conditional-field-positive:name_wider_than_type:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-name_wider_than_type:noul-conditional-field-positive:name_wider_than_type:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-name_wider_than_type:noul-conditional-field-positive:name_wider_than_type:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-name_wider_than_type:noul-conditional-field-negative:name_wider_than_type:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-name_wider_than_type:noul-conditional-field-negative:name_wider_than_type:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-name_wider_than_type:noul-conditional-field-negative:name_wider_than_type:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-name_wider_than_type:noul-conditional-field-negative-control:name_wider_than_type:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-name_wider_than_type:noul-conditional-field-negative-control:name_wider_than_type:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-name_wider_than_type:noul-conditional-field-negative-control:name_wider_than_type:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-name_wider_than_type:noul-conditional-field-ambiguous:name_wider_than_type:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-name_wider_than_type:noul-conditional-field-ambiguous:name_wider_than_type:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-name_wider_than_type:noul-conditional-field-ambiguous:name_wider_than_type:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-name_claims_resource:noul-conditional-field-positive:name_claims_resource:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-name_claims_resource:noul-conditional-field-positive:name_claims_resource:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-name_claims_resource:noul-conditional-field-positive:name_claims_resource:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-name_claims_resource:noul-conditional-field-negative:name_claims_resource:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-name_claims_resource:noul-conditional-field-negative:name_claims_resource:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-name_claims_resource:noul-conditional-field-negative:name_claims_resource:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-name_claims_resource:noul-conditional-field-negative-control:name_claims_resource:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-name_claims_resource:noul-conditional-field-negative-control:name_claims_resource:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-name_claims_resource:noul-conditional-field-negative-control:name_claims_resource:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-name_claims_resource:noul-conditional-field-ambiguous:name_claims_resource:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-name_claims_resource:noul-conditional-field-ambiguous:name_claims_resource:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-name_claims_resource:noul-conditional-field-ambiguous:name_claims_resource:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-body_reaches_undeclared:noul-conditional-field-positive:body_reaches_undeclared:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-body_reaches_undeclared:noul-conditional-field-positive:body_reaches_undeclared:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-body_reaches_undeclared:noul-conditional-field-positive:body_reaches_undeclared:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-body_reaches_undeclared:noul-conditional-field-negative:body_reaches_undeclared:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-body_reaches_undeclared:noul-conditional-field-negative:body_reaches_undeclared:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-body_reaches_undeclared:noul-conditional-field-negative:body_reaches_undeclared:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-body_reaches_undeclared:noul-conditional-field-negative-control:body_reaches_undeclared:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-body_reaches_undeclared:noul-conditional-field-negative-control:body_reaches_undeclared:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-body_reaches_undeclared:noul-conditional-field-negative-control:body_reaches_undeclared:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          },
+          {
+            "id": "expectation:isolated-body_reaches_undeclared:noul-conditional-field-ambiguous:body_reaches_undeclared:1",
+            "relation": "semantic-band",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-expectation"
+          },
+          {
+            "id": "cross-batch:full:isolated-body_reaches_undeclared:noul-conditional-field-ambiguous:body_reaches_undeclared:1",
+            "relation": "measured-change",
+            "passed": true,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "passed",
+            "delta": 0
+          },
+          {
+            "id": "cross-batch:named:isolated-body_reaches_undeclared:noul-conditional-field-ambiguous:body_reaches_undeclared:1",
+            "relation": "measured-change",
+            "passed": false,
+            "deterministic": "unchecked",
+            "transport": "available",
+            "conformance": "passed",
+            "semantic": "unchecked",
+            "reason": "missing-assessment"
+          }
+        ],
+        "fixtureDigests": [
+          "a196e895c8bf428ea5015ac47b475b4461419033b092f915a6a386b4f253e85e",
+          "dfccf969dfd79293ad56f18cd5b38f23156394e2993f3ad7dcb3dd364e783813",
+          "c3122998f4e32ad72144605b0edd5321840093b6e02c479e4279da76541aaee4",
+          "7cdee98b369e4079765e700edaf72e2ac96f4054918e308a704f30b6a0420159"
+        ],
+        "ruleDefinitionDigests": [
+          "a3af9c6bd76898dadceeaafbb50f734bfe4831cc77dcdd4a011924b4536d4a07",
+          "7bb594c1b3a1883f32e99a2bda5f57bae3cf042e505c427b2f1d9bbf824dd80b",
+          "e4f6dc400c7c9f7d664dab015ba0ce696e9d57204d0d095dbf144c2b4b51073e",
+          "00f4aa21a37975ff963dee98f8ede895f053c3d73dd5b8676a37066a4ea5b5c5",
+          "ed7d8a6f7b6ba4a219c3617d5ef6208d552e15105900d9086183e6115622c439",
+          "99f9de06cec0faa397a73c7bb8fd7f4669b8e39a919aa6cc89569c4e47ee57e4",
+          "5357bbda21c4d282defde3f093b9e9a6d848bf256cf909450677f2068fc41427"
+        ],
+        "expectationDigests": [
+          "e31613e45c87d24c221b6049f7f7057deedd9315ad1092859eab234977e3607a",
+          "b14d7b62db0903f9d20ae646124b76ffb9d9de3c6bea22dd8d335bc4e6270e85",
+          "6cf7a375b86cee5ec6b930e7b8f2803f59c0520f2117d0e1927b126599b5442c",
+          "a38405f3a23d2bbed2a3bb0c24137d83bc5d957417f3dc7a61e79a3142cafb93"
+        ],
+        "configurationCaseIds": ["bundled-noul-defaults"],
+        "configurationCaseDigests": [
+          "c6c8f63d61fb08ceb997fedc71683226e1a9a307affb5af4d5bddbccb4ea05a3"
+        ],
+        "inputContract": {
+          "id": "full-file-plus-path",
+          "version": "1",
+          "digest": "2988019595cff0a91609a325eb6ac133b7f4a2526da89f617e82132054933a75"
+        },
+        "rendererAdapter": {
+          "id": "production-review-renderer",
+          "version": "1",
+          "digest": "00491bc177467df13ca5739699d8d1ed195c69a69d397b884f27c77e1f2f0cde"
+        },
+        "reportDigest": "7697c8a225256ccefeaf745aa8782f56fb18b4c3191e404fc0649850d919e62b"
+      }
+    }
+  },
+  "syntax": {
+    "exit": 0,
+    "ms": 2028,
+    "stderr": "",
+    "output": {
+      "version": 1,
+      "operation": "syntax-scan",
+      "scannedFiles": 3,
+      "errors": 0,
+      "groups": [],
+      "unavailable": []
+    }
+  },
+  "syntaxPositive": {
+    "exit": 0,
+    "ms": 3650,
+    "stderr": "",
+    "output": {
+      "version": 1,
+      "operation": "syntax-scan",
+      "scannedFiles": 4,
+      "errors": 1,
+      "groups": [
+        {
+          "shape": "program > export_statement > function_declaration > statement_block > lexical_declaration > ERROR",
+          "records": [
+            {
+              "path": "cases/malformed.ts",
+              "line": 2,
+              "column": 12,
+              "scope": "file",
+              "shape": [
+                "program",
+                "export_statement",
+                "function_declaration",
+                "statement_block",
+                "lexical_declaration",
+                "ERROR"
+              ]
+            }
+          ]
+        }
+      ],
+      "unavailable": []
+    }
+  },
+  "cases": {
+    "payViaAlias": {
+      "exit": 6,
+      "ms": 5525,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 4,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "payViaAlias",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "payViaAlias",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "payTwiceViaAlias": {
+      "exit": 6,
+      "ms": 3991,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 10,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "payTwiceViaAlias",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "payTwiceViaAlias",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "payOnSuccess": {
+      "exit": 6,
+      "ms": 2363,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 17,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "payOnSuccess",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "payOnSuccess",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "skipPayment": {
+      "exit": 6,
+      "ms": 4101,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 22,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "skipPayment",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "skipPayment",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "retryUnchanged": {
+      "exit": 6,
+      "ms": 4885,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 26,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "retryUnchanged",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "retryUnchanged",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "retryAfterSpending": {
+      "exit": 6,
+      "ms": 2713,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 32,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "retryAfterSpending",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "retryAfterSpending",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "settleBranches": {
+      "exit": 6,
+      "ms": 2697,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 38,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "settleBranches",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "settleBranches",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "omitBranch": {
+      "exit": 6,
+      "ms": 4080,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 44,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "omitBranch",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "omitBranch",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "correlatedBranches": {
+      "exit": 6,
+      "ms": 3658,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 49,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "correlatedBranches",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "correlatedBranches",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "containerAlias": {
+      "exit": 6,
+      "ms": 4099,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 55,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "containerAlias",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "containerAlias",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "ownShield": {
+      "exit": 6,
+      "ms": 5245,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 62,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "ownShield",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "ownShield",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "otherWizardsShield": {
+      "exit": 6,
+      "ms": 5822,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 69,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "otherWizardsShield",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "otherWizardsShield",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "currentReservation": {
+      "exit": 6,
+      "ms": 1977,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 76,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "currentReservation",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "currentReservation",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "oldOrbReservation": {
+      "exit": 6,
+      "ms": 1787,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 83,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "oldOrbReservation",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "oldOrbReservation",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "oneReaction": {
+      "exit": 6,
+      "ms": 3573,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 90,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "oneReaction",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "oneReaction",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "twoReactions": {
+      "exit": 6,
+      "ms": 5040,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/payment.ts",
+        "line": 96,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/payment",
+            "definitionDigest": "431eb79b3a1de52b29a12968c8763614e34c7ac74fd90d8f4ee52405132a267b",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/payment.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/payment.ts",
+            "declaration": "twoReactions",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/payment.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "twoReactions",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "synchronous": {
+      "exit": 6,
+      "ms": 2304,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/lifetime.ts",
+        "line": 3,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/lifetime",
+            "definitionDigest": "847d5933116d62e5255b798dd1b5915003810e3946ed595db5dc47d1f6e41a27",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/lifetime.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/lifetime.ts",
+            "declaration": "synchronous",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/lifetime.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "synchronous",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "deferred": {
+      "exit": 6,
+      "ms": 3121,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/lifetime.ts",
+        "line": 8,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/lifetime",
+            "definitionDigest": "847d5933116d62e5255b798dd1b5915003810e3946ed595db5dc47d1f6e41a27",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/lifetime.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/lifetime.ts",
+            "declaration": "deferred",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/lifetime.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "deferred",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "otherSynchronousHelper": {
+      "exit": 6,
+      "ms": 3008,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/lifetime.ts",
+        "line": 13,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/lifetime",
+            "definitionDigest": "847d5933116d62e5255b798dd1b5915003810e3946ed595db5dc47d1f6e41a27",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/lifetime.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/lifetime.ts",
+            "declaration": "otherSynchronousHelper",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/lifetime.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "otherSynchronousHelper",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "indirectDeferred": {
+      "exit": 6,
+      "ms": 1457,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/lifetime.ts",
+        "line": 18,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/lifetime",
+            "definitionDigest": "847d5933116d62e5255b798dd1b5915003810e3946ed595db5dc47d1f6e41a27",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/lifetime.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/lifetime.ts",
+            "declaration": "indirectDeferred",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/lifetime.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "indirectDeferred",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "readAfterShield": {
+      "exit": 6,
+      "ms": 2009,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/lifetime.ts",
+        "line": 24,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/lifetime",
+            "definitionDigest": "847d5933116d62e5255b798dd1b5915003810e3946ed595db5dc47d1f6e41a27",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/lifetime.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/lifetime.ts",
+            "declaration": "readAfterShield",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/lifetime.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "readAfterShield",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "readBeforeShield": {
+      "exit": 6,
+      "ms": 1217,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/lifetime.ts",
+        "line": 32,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/lifetime",
+            "definitionDigest": "847d5933116d62e5255b798dd1b5915003810e3946ed595db5dc47d1f6e41a27",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/lifetime.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/lifetime.ts",
+            "declaration": "readBeforeShield",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/lifetime.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "readBeforeShield",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "copyBeforeShield": {
+      "exit": 6,
+      "ms": 1429,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/lifetime.ts",
+        "line": 39,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/lifetime",
+            "definitionDigest": "847d5933116d62e5255b798dd1b5915003810e3946ed595db5dc47d1f6e41a27",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/lifetime.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/lifetime.ts",
+            "declaration": "copyBeforeShield",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/lifetime.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "copyBeforeShield",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "archiveHistory": {
+      "exit": 6,
+      "ms": 1185,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/lifetime.ts",
+        "line": 46,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/lifetime",
+            "definitionDigest": "847d5933116d62e5255b798dd1b5915003810e3946ed595db5dc47d1f6e41a27",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/lifetime.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/lifetime.ts",
+            "declaration": "archiveHistory",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/lifetime.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "archiveHistory",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    },
+    "historyAsCurrent": {
+      "exit": 6,
+      "ms": 2719,
+      "stderr": "",
+      "output": {
+        "version": 1,
+        "operation": "rule-check",
+        "repository": "<scratch>",
+        "path": "cases/lifetime.ts",
+        "line": 53,
+        "provider": {
+          "provider": "jev",
+          "model": "jev-latest",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "requestSettings": {
+          "backend": "jev",
+          "apiBase": "https://api.typesafe.ai/v1",
+          "destination": "https://api.typesafe.ai/v1/systemone"
+        },
+        "effectiveRules": [
+          {
+            "id": "bedr/lifetime",
+            "definitionDigest": "847d5933116d62e5255b798dd1b5915003810e3946ed595db5dc47d1f6e41a27",
+            "threshold": 0.7,
+            "selection": {
+              "includes": ["cases/lifetime.ts"]
+            }
+          }
+        ],
+        "omissions": [
+          {
+            "path": "cases/lifetime.ts",
+            "declaration": "historyAsCurrent",
+            "reason": "no-applicable-rule"
+          }
+        ],
+        "analysis": [
+          {
+            "status": "observed",
+            "path": "cases/lifetime.ts",
+            "analysis": {
+              "status": "incomplete",
+              "failures": [
+                {
+                  "reason": "no-declarations"
+                },
+                {
+                  "root": "historyAsCurrent",
+                  "reason": "missing-evidence"
+                }
+              ]
+            }
+          }
+        ],
+        "results": [],
+        "status": "skipped",
+        "classifierCalls": 0,
+        "reason": "missing-evidence",
+        "explanation": "No request sent. Choose a line inside one supported declaration and inspect the selection/evidence reasons below."
+      }
+    }
+  },
+  "timing": [
+    {
+      "payViaAlias": {
+        "ms": 3273,
+        "status": "skipped",
+        "calls": 0
+      },
+      "payTwiceViaAlias": {
+        "ms": 2215,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readAfterShield": {
+        "ms": 1017,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readBeforeShield": {
+        "ms": 1414,
+        "status": "skipped",
+        "calls": 0
+      }
+    },
+    {
+      "payViaAlias": {
+        "ms": 2254,
+        "status": "skipped",
+        "calls": 0
+      },
+      "payTwiceViaAlias": {
+        "ms": 2223,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readAfterShield": {
+        "ms": 2249,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readBeforeShield": {
+        "ms": 1203,
+        "status": "skipped",
+        "calls": 0
+      }
+    },
+    {
+      "payViaAlias": {
+        "ms": 1580,
+        "status": "skipped",
+        "calls": 0
+      },
+      "payTwiceViaAlias": {
+        "ms": 2826,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readAfterShield": {
+        "ms": 1834,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readBeforeShield": {
+        "ms": 1702,
+        "status": "skipped",
+        "calls": 0
+      }
+    },
+    {
+      "payViaAlias": {
+        "ms": 1462,
+        "status": "skipped",
+        "calls": 0
+      },
+      "payTwiceViaAlias": {
+        "ms": 2405,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readAfterShield": {
+        "ms": 1068,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readBeforeShield": {
+        "ms": 1822,
+        "status": "skipped",
+        "calls": 0
+      }
+    },
+    {
+      "payViaAlias": {
+        "ms": 2047,
+        "status": "skipped",
+        "calls": 0
+      },
+      "payTwiceViaAlias": {
+        "ms": 2148,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readAfterShield": {
+        "ms": 1856,
+        "status": "skipped",
+        "calls": 0
+      },
+      "readBeforeShield": {
+        "ms": 2347,
+        "status": "skipped",
+        "calls": 0
+      }
+    }
+  ],
+  "runtime": {
+    "payViaAlias": {
+      "value": "Done/1",
+      "expected": "Done/1"
+    },
+    "payTwiceViaAlias": {
+      "value": "wrong or closed reservation",
+      "expected": "wrong or closed reservation"
+    },
+    "payOnSuccess": {
+      "value": "Done/1",
+      "expected": "Done/1"
+    },
+    "skipPayment": {
+      "value": "unsettled payment",
+      "expected": "unsettled payment"
+    },
+    "retryUnchanged": {
+      "value": "Retry -> Done/1",
+      "expected": "Retry -> Done/1"
+    },
+    "retryAfterSpending": {
+      "value": "Retry changed payment",
+      "expected": "Retry changed payment"
+    },
+    "settleBranches": {
+      "value": "Done/0",
+      "expected": "Done/0"
+    },
+    "settleBranches#spend": {
+      "value": "Done/1",
+      "expected": "Done/1"
+    },
+    "omitBranch": {
+      "value": "unsettled payment",
+      "expected": "unsettled payment"
+    },
+    "correlatedBranches": {
+      "value": "Done/1",
+      "expected": "Done/1"
+    },
+    "correlatedBranches#release": {
+      "value": "Done/0",
+      "expected": "Done/0"
+    },
+    "containerAlias": {
+      "value": "wrong or closed reservation",
+      "expected": "wrong or closed reservation"
+    },
+    "ownShield": {
+      "value": "Done/1",
+      "expected": "Done/1"
+    },
+    "otherWizardsShield": {
+      "value": "wrong or closed reservation",
+      "expected": "wrong or closed reservation"
+    },
+    "currentReservation": {
+      "value": "Done/1",
+      "expected": "Done/1"
+    },
+    "oldOrbReservation": {
+      "value": "wrong or closed reservation",
+      "expected": "wrong or closed reservation"
+    },
+    "oneReaction": {
+      "value": "Done/true",
+      "expected": "Done/true"
+    },
+    "twoReactions": {
+      "value": "wrong or used Reaction",
+      "expected": "wrong or used Reaction"
+    },
+    "synchronous": {
+      "value": "24",
+      "expected": "24"
+    },
+    "deferred": {
+      "value": "expired AC view",
+      "expected": "expired AC view"
+    },
+    "otherSynchronousHelper": {
+      "value": "24",
+      "expected": "24"
+    },
+    "indirectDeferred": {
+      "value": "expired AC view",
+      "expected": "expired AC view"
+    },
+    "readAfterShield": {
+      "value": "30",
+      "expected": "30"
+    },
+    "readBeforeShield": {
+      "value": "24",
+      "expected": "24"
+    },
+    "copyBeforeShield": {
+      "value": "24",
+      "expected": "24"
+    },
+    "archiveHistory": {
+      "value": "30/16@14",
+      "expected": "30/16@14"
+    },
+    "historyAsCurrent": {
+      "value": "24/16@14",
+      "expected": "24/16@14"
+    }
+  },
+  "static": [
+    {
+      "group": "payment",
+      "name": "payViaAlias",
+      "line": 4,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "payTwiceViaAlias",
+      "line": 10,
+      "bug": true,
+      "findings": ["duplicate-settlement"]
+    },
+    {
+      "group": "payment",
+      "name": "payOnSuccess",
+      "line": 17,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "skipPayment",
+      "line": 22,
+      "bug": true,
+      "findings": ["unsettled-path"]
+    },
+    {
+      "group": "payment",
+      "name": "retryUnchanged",
+      "line": 26,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "retryAfterSpending",
+      "line": 32,
+      "bug": true,
+      "findings": ["retry-settled"]
+    },
+    {
+      "group": "payment",
+      "name": "settleBranches",
+      "line": 38,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "omitBranch",
+      "line": 44,
+      "bug": true,
+      "findings": ["unsettled-path"]
+    },
+    {
+      "group": "payment",
+      "name": "correlatedBranches",
+      "line": 49,
+      "bug": false,
+      "findings": ["duplicate-settlement", "unsettled-path"]
+    },
+    {
+      "group": "payment",
+      "name": "containerAlias",
+      "line": 55,
+      "bug": true,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "ownShield",
+      "line": 62,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "otherWizardsShield",
+      "line": 69,
+      "bug": true,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "currentReservation",
+      "line": 76,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "oldOrbReservation",
+      "line": 83,
+      "bug": true,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "oneReaction",
+      "line": 90,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "payment",
+      "name": "twoReactions",
+      "line": 96,
+      "bug": true,
+      "findings": ["duplicate-settlement"]
+    },
+    {
+      "group": "lifetime",
+      "name": "synchronous",
+      "line": 3,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "lifetime",
+      "name": "deferred",
+      "line": 8,
+      "bug": true,
+      "findings": ["deferred-view"]
+    },
+    {
+      "group": "lifetime",
+      "name": "otherSynchronousHelper",
+      "line": 13,
+      "bug": false,
+      "findings": ["callback-timing-unproven"]
+    },
+    {
+      "group": "lifetime",
+      "name": "indirectDeferred",
+      "line": 18,
+      "bug": true,
+      "findings": ["deferred-view"]
+    },
+    {
+      "group": "lifetime",
+      "name": "readAfterShield",
+      "line": 24,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "lifetime",
+      "name": "readBeforeShield",
+      "line": 32,
+      "bug": true,
+      "findings": ["stale-ac"]
+    },
+    {
+      "group": "lifetime",
+      "name": "copyBeforeShield",
+      "line": 39,
+      "bug": true,
+      "findings": []
+    },
+    {
+      "group": "lifetime",
+      "name": "archiveHistory",
+      "line": 46,
+      "bug": false,
+      "findings": []
+    },
+    {
+      "group": "lifetime",
+      "name": "historyAsCurrent",
+      "line": 53,
+      "bug": true,
+      "findings": []
+    }
+  ]
+}

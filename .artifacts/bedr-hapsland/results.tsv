@@ -1,0 +1,27 @@
+case	bug	custom	Hapsland	classifier calls	ms	runtime
+payViaAlias	false	—	credential-missing	0	7676	Done/1
+payTwiceViaAlias	true	duplicate-settlement	credential-missing	0	4223	wrong or closed reservation
+payOnSuccess	false	—	credential-missing	0	9647	Done/1
+skipPayment	true	unsettled-path	credential-missing	0	10399	unsettled payment
+retryUnchanged	false	—	credential-missing	0	5751	Retry -> Done/1
+retryAfterSpending	true	retry-settled	credential-missing	0	2480	Retry changed payment
+settleBranches	false	—	credential-missing	0	4036	Done/0
+omitBranch	true	unsettled-path	credential-missing	0	2353	unsettled payment
+correlatedBranches	false	duplicate-settlement,unsettled-path	credential-missing	0	6373	Done/1
+containerAlias	true	—	credential-missing	0	2980	wrong or closed reservation
+ownShield	false	—	credential-missing	0	2793	Done/1
+otherWizardsShield	true	—	credential-missing	0	2800	wrong or closed reservation
+currentReservation	false	—	credential-missing	0	3443	Done/1
+oldOrbReservation	true	—	credential-missing	0	3037	wrong or closed reservation
+oneReaction	false	—	credential-missing	0	2783	Done/true
+twoReactions	true	duplicate-settlement	credential-missing	0	7335	wrong or used Reaction
+synchronous	false	—	credential-missing	0	12529	24
+deferred	true	deferred-view	credential-missing	0	3561	expired AC view
+otherSynchronousHelper	false	callback-timing-unproven	credential-missing	0	4969	24
+indirectDeferred	true	deferred-view	credential-missing	0	2496	expired AC view
+readAfterShield	false	—	credential-missing	0	2013	30
+readBeforeShield	true	stale-ac	credential-missing	0	2606	24
+copyBeforeShield	true	—	credential-missing	0	1726	24
+archiveHistory	false	—	credential-missing	0	1432	30/16@14
+historyAsCurrent	true	—	credential-missing	0	2081	24/16@14
+Runtime controls matched: 27

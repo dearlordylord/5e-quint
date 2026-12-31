@@ -1,0 +1,28 @@
+namespace battle_snapshots;
+
+struct Armor { ac: u64 }
+struct Battle { targets: [Armor; 1], slots: u64 }
+
+fn shield(mut battle: Battle) {
+    battle.targets[0].ac += 5
+    battle.slots -= 1
+}
+
+fn quote_payment(eligible: () -> bool) -> bool { eligible() }
+
+pub fn main() {
+    let battle = Battle { targets: [Armor { ac: 15 }], slots: 1 }
+    let roll = 16u64
+    let pre_shield_ac = battle.targets[0].ac
+    let slots_before_reaction = battle.slots
+    assert roll >= pre_shield_ac
+    assert quote_payment() { => battle.slots > 0 }
+
+    shield(mut battle)
+
+    assert battle.targets[0].ac == 20
+    assert roll < battle.targets[0].ac
+    assert roll >= pre_shield_ac
+    assert !quote_payment() { => battle.slots > 0 }
+    assert quote_payment() { => slots_before_reaction > 0 }
+}

@@ -1,0 +1,13 @@
+[access] rejected call_aliases: call mutably borrows `battle` while another argument also uses it (borrowed at expr 8) — hoist one argument into a `let` before the call (script:orb_live_callback.main) at orb-live-callback.blood:12:13 (expr 5)
+  --> orb-live-callback.blood:12:13
+   |
+12 |     assert !settle_after_reaction(mut battle) { => battle.slots > 0 }
+ at orb-live-callback.blood:12:52 (expr 8): borrows `battle` here
+  --> orb-live-callback.blood:12:52
+   |
+12 |     assert !settle_after_reaction(mut battle) { => battle.slots > 0 }
+ at orb-live-callback.blood:12:13 (expr 5): mutably borrows `battle` here
+  --> orb-live-callback.blood:12:13
+   |
+12 |     assert !settle_after_reaction(mut battle) { => battle.slots > 0 }
+error: 1 definition(s) refused

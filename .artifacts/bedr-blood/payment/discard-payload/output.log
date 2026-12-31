@@ -1,0 +1,9 @@
+[check] rejected linear_not_consumed: a `linear` value must be consumed exactly once: pass it on to the function that consumes it (`close(move x)`, `send(move x)`), or return it (probe.payment.main) at src/main.blood:7:5 (expr 11)
+  --> src/main.blood:7:5
+   |
+ 7 |     match move result {
+ 8 |         .Settled => {},
+ 9 |         .Rejected => {},
+10 |         .Retry { payment: _ } => {},
+11 |     }
+error: 1 definition(s) refused

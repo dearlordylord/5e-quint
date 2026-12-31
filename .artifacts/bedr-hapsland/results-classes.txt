@@ -1,0 +1,10 @@
+classMethodRoot strict no-eligible-declaration
+classMethodRoot body no-eligible-declaration
+classType strict missing-evidence
+classType body credential-missing
+classMethod strict missing-evidence
+classMethod body credential-missing
+namedRead strict credential-missing cases/classes.ts
+namedRead body credential-missing cases/classes.ts
+namedBoundary strict credential-missing cases/classes.ts
+namedBoundary body credential-missing cases/classes.ts
