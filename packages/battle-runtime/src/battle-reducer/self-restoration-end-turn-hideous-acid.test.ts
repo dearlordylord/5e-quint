@@ -374,3 +374,89 @@ test.each(["damageFirst", "repeatFirst"] as const)(
     );
   },
 );
+
+// GH-1568: each wrong answer at a Self-Restoration End Turn is refused with
+// its reason, as at any other End Turn, and the question stays open.
+test("refuses a wrong order, die, save and choice with their reasons", () => {
+  const { state } = opening();
+  const end = (...fills: BattleFill[]) =>
+    endTurn({ state, actorId: spellTargetId, fills });
+  const ordering = requireResultHole(end(), "endTurnOccurrenceOrder");
+  const ids = ordering.occurrences.map(({ occurrenceId }) => occurrenceId);
+  const damage = ordering.occurrences.find(
+    ({ kind }) => kind === "spellTurnEndDamage",
+  );
+  if (damage === undefined)
+    throw new Error("Expected the delayed acid among the effects.");
+  const others = ordering.occurrences.filter((option) => option !== damage);
+  const order = (occurrenceIds: typeof ids): BattleFill => {
+    const [first, second, ...rest] = occurrenceIds;
+    if (first === undefined || second === undefined)
+      throw new Error("An order names at least two effects.");
+    return {
+      kind: "endTurnOccurrenceOrder",
+      holeId: ordering.holeId,
+      value: { occurrenceIds: [first, second, ...rest] },
+    };
+  };
+  const refused = (result: BattleResolutionResult, message: string) => {
+    expect(result).toMatchObject({ tag: "invalid", message });
+  };
+  const ORDER =
+    "The order of the effects that end with the turn must name each of them once.";
+  refused(end(order(ids.slice(1))), ORDER);
+  refused(end(order([...ids, damage.occurrenceId])), ORDER);
+
+  const damageFirst = order([
+    damage.occurrenceId,
+    ...others.map(({ occurrenceId }) => occurrenceId),
+  ]);
+  const roll = requireResultHole(end(damageFirst), "rolledDice");
+  refused(
+    end(damageFirst, damageRollFillWithGroups(roll, [[9, 9]])),
+    "filled die roll 9 is outside d4",
+  );
+  refused(
+    end(damageFirst, damageRollFillWithGroups(roll, [[2]])),
+    "filled dice count does not match current phase",
+  );
+  const rolled = damageRollFillWithGroups(roll, [[2, 2]]);
+  const save = requireResultHole(
+    end(damageFirst, rolled),
+    "savingThrowOutcome",
+  );
+  const wrongSave = savingThrowOutcomeFill(save, [
+    { targetId: laughterCasterId, succeeded: true, withoutRoll: true },
+  ]);
+  expect(end(damageFirst, rolled, wrongSave)).toMatchObject({
+    tag: "invalid",
+    message:
+      "save-gated condition repeat Saving Throw outcome must match the affected target exactly once.",
+  });
+  const saved = answer(save, true);
+  const choice = requireResultHole(
+    end(damageFirst, rolled, saved),
+    "selfRestorationChoice",
+  );
+  refused(
+    end(damageFirst, rolled, saved, {
+      kind: "selfRestorationChoice",
+      holeId: choice.holeId,
+      value: { kind: "remove", condition: "charmed" },
+    }),
+    "Self-Restoration can end only Frightened now.",
+  );
+  // The question is still open, and the right answer ends the turn.
+  expect(
+    requireResultHole(end(damageFirst, rolled, saved), "selfRestorationChoice")
+      .holeId,
+  ).toBe(choice.holeId);
+  const ended = resolved(
+    end(damageFirst, rolled, saved, {
+      kind: "selfRestorationChoice",
+      holeId: choice.holeId,
+      value: { kind: "decline" },
+    }),
+  );
+  expect(currentActing(ended.initiative)).toBe(spellCasterId);
+});

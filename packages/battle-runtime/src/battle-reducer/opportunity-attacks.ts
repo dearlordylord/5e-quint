@@ -210,11 +210,14 @@ import {
   NO_HIT_SPELL_CASTING,
 } from "./attack-hit-uses.ts";
 import {
-  attackFollowUpFillsAfterPrimaryDamage,
-  primaryAttackFills,
   resolveAttackHitUsesWithFollowUpAttacks,
   resolveAttackHitWorkAfterDamage,
 } from "./attack-main.ts";
+import {
+  answersAfterFirstAttackDamage,
+  firstAttackConcentrationSaves,
+  firstAttackPenaltyDice,
+} from "./attack-hit-answers.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 import {
   stateAfterVexWeaponDamage,
@@ -877,15 +880,10 @@ function firstAttackFillSet(
   fillSet: ResolvedAttackFillSet,
   fills: readonly BattleFill[],
 ): ResolvedAttackFillSet {
-  const first = new Set(primaryAttackFills(fills));
   return {
     ...fillSet,
-    concentrationSavingThrows: fillSet.concentrationSavingThrows.filter(
-      (fill) => first.has(fill),
-    ),
-    sourceDamageRollPenaltyRolls: fillSet.sourceDamageRollPenaltyRolls.filter(
-      (fill) => first.has(fill),
-    ),
+    concentrationSavingThrows: firstAttackConcentrationSaves(fills),
+    sourceDamageRollPenaltyRolls: firstAttackPenaltyDice(fills),
   };
 }
 
@@ -2265,7 +2263,7 @@ function resolveReactionAttackDamageTransaction(input: {
   const sharedContinuationFacts = {
     kind: "primaryAttackDamage" as const,
     attack,
-    fills: attackFollowUpFillsAfterPrimaryDamage(
+    fills: answersAfterFirstAttackDamage(
       reactionAttackFills(subject, resolutionInput.fills),
     ),
     hitAfterDamage: attackHitAfterDamage({
@@ -2649,7 +2647,7 @@ function reactionAttackReactionThenDamageDealtUses(
               subject: reactionAttackReplaySubject(resolutionInput),
               firstTargetId: subject.targetId,
               attack: input.attack,
-              fills: attackFollowUpFillsAfterPrimaryDamage(
+              fills: answersAfterFirstAttackDamage(
                 reactionAttackFills(subject, resolutionInput.fills),
               ),
               hitUsesAfterDamage,
@@ -2774,7 +2772,7 @@ function reactionAttackDamageDealtUses(
       subject: reactionAttackReplaySubject(resolutionInput),
       firstTargetId: subject.targetId,
       attack: input.attack,
-      fills: attackFollowUpFillsAfterPrimaryDamage(
+      fills: answersAfterFirstAttackDamage(
         reactionAttackFills(subject, resolutionInput.fills),
       ),
       handledInterruptTrigger: resolutionInput.handledInterruptTrigger,

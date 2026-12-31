@@ -25,7 +25,7 @@ module battleRuntimeRageSpellRestrictionTests {
     all {
       assert(not(raging.fighter.concentrating)),
       assert(not(raging.fighter.readiedSpellHeld)),
-      assert(releaseFighterReadiedSpell(raging) == raging),
+      assert(releaseFighterReadiedSpell(raging, false) == raging),
     }
   }
 }

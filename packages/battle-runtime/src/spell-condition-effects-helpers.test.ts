@@ -328,26 +328,23 @@ describe("spell condition effect source ownership", () => {
         "synthetic-unconscious-immunity",
       ),
     } as const).owner;
-    const allocation = allocateBattleEffectOccurrenceForCreature({
-      owner: immune,
-      effect: {
-        kind: "condition",
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          "synthetic-unconscious-unit-feature",
-        ),
-        sourceCombatantId: fighterId,
-        conditions: ["unconscious"],
-        end: { kind: "expiry" as const },
-        turnRestriction: null,
-        speed: null,
-        expiresAt: { kind: "startOfTurn", combatantId: goblinId },
-        turnStartDamage: null,
-      } as const,
-    });
-    const withEffect = battleCreatureWithActiveEffects(allocation.owner, [
-      ...allocation.owner.activeEffects,
-      allocation.effect,
-    ]);
+    const allocation = allocateActiveEffectForTest(immune, {
+      kind: "condition",
+      sourceProcedureRef: battleProcedureExecutionRefForTest(
+        "synthetic-unconscious-unit-feature",
+      ),
+      sourceCombatantId: fighterId,
+      conditions: ["unconscious"],
+      end: { kind: "expiry" as const },
+      turnRestriction: null,
+      speed: null,
+      expiresAt: { kind: "startOfTurn", combatantId: goblinId },
+      turnStartDamage: null,
+    } as const);
+    const withEffect = battleCreatureWithActiveEffects(
+      allocation.owner,
+      allocation.owner.activeEffects,
+    );
 
     expect(
       hasCondition(
@@ -378,26 +375,23 @@ describe("spell condition effect source ownership", () => {
         "synthetic-unconscious-immunity",
       ),
     } as const).owner;
-    const allocation = allocateBattleEffectOccurrenceForCreature({
-      owner: immune,
-      effect: {
-        kind: "condition",
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          "synthetic-unconscious-unit-feature",
-        ),
-        sourceCombatantId: fighterId,
-        conditions: ["unconscious"],
-        end: { kind: "expiry" as const },
-        turnRestriction: null,
-        speed: null,
-        expiresAt: { kind: "startOfTurn", combatantId: goblinId },
-        turnStartDamage: null,
-      } as const,
-    });
-    const withEffect = battleCreatureWithActiveEffects(allocation.owner, [
-      ...allocation.owner.activeEffects,
-      allocation.effect,
-    ]);
+    const allocation = allocateActiveEffectForTest(immune, {
+      kind: "condition",
+      sourceProcedureRef: battleProcedureExecutionRefForTest(
+        "synthetic-unconscious-unit-feature",
+      ),
+      sourceCombatantId: fighterId,
+      conditions: ["unconscious"],
+      end: { kind: "expiry" as const },
+      turnRestriction: null,
+      speed: null,
+      expiresAt: { kind: "startOfTurn", combatantId: goblinId },
+      turnStartDamage: null,
+    } as const);
+    const withEffect = battleCreatureWithActiveEffects(
+      allocation.owner,
+      allocation.owner.activeEffects,
+    );
 
     expect(
       hasCondition(

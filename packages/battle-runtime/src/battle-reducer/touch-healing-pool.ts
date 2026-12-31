@@ -342,6 +342,6 @@ function invalid(message: string): TouchIssue {
   return { tag: "invalid", message };
 }
 
-function conditionName(condition: Condition): string {
+export function conditionName(condition: Condition): string {
   return `${condition.charAt(0).toUpperCase()}${condition.slice(1)}`;
 }

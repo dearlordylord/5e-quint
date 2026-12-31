@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "8d0361cb8d9489f39e976b0cfa2bbb9bde6e861fb734576c6ae53dbfc590546b"
+        "sha256": "1ec3419e0252b0398f0858b779a47cc824af158c909a05e1d854c26e15cd800e"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "b2670e8845ff297678e014d03b7ccedcb7b07b20af3ec52720093a582ea82690"
+        "sha256": "247bedf03a6bede1132d48071860287e565b30ac91f67f8db4a5c0b30c811ce8"
       }
     ]
   },
@@ -572,6 +572,7 @@
     "packages/battle-runtime/battle-runtime-ray-of-enfeeblement-facts.qnt",
     "packages/battle-runtime/battle-runtime-ray-of-enfeeblement.qnt",
     "packages/battle-runtime/battle-runtime-reaction-window.qnt",
+    "packages/battle-runtime/battle-runtime-readied-spell-concentration.qnt",
     "packages/battle-runtime/battle-runtime-repeated-save-condition-control.qnt",
     "packages/battle-runtime/battle-runtime-replay-equivalence.qnt",
     "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt",
@@ -949,6 +950,7 @@
     "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts",
     "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/reaction-casting-time.test.ts",
+    "packages/battle-runtime/src/readied-spell-concentration.mbt.test.ts",
     "packages/battle-runtime/src/roll-modifier-active-effects.mbt.test.ts",
     "packages/battle-runtime/src/rolled-turn-behavior.test.ts",
     "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
@@ -1074,6 +1076,7 @@
     "packages/battle-runtime/battle-runtime-movement-cost-area.mbt.qnt",
     "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
     "packages/battle-runtime/battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-readied-spell-concentration.mbt.qnt",
     "packages/battle-runtime/battle-runtime-roll-modifier-active-effects.mbt.qnt",
     "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
     "packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt",
@@ -1098,13 +1101,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 171,
+      "semanticCore": 172,
       "bridge": 4,
       "mbtFixture": 7,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 194
+      "totalResolvedOwnerPaths": 195
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1184,6 +1187,7 @@
       "packages/battle-runtime/battle-runtime-ray-of-enfeeblement-facts.qnt",
       "packages/battle-runtime/battle-runtime-ray-of-enfeeblement.qnt",
       "packages/battle-runtime/battle-runtime-reaction-window.qnt",
+      "packages/battle-runtime/battle-runtime-readied-spell-concentration.qnt",
       "packages/battle-runtime/battle-runtime-repeated-save-condition-control.qnt",
       "packages/battle-runtime/battle-runtime-replay-equivalence.qnt",
       "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt",
@@ -1357,9 +1361,9 @@
   ],
   "pathCounts": {
     "obligationCount": 91,
-    "sourceOrPure": 373,
-    "parityOrFixture": 172,
-    "qntFixtureSpec": 50,
+    "sourceOrPure": 374,
+    "parityOrFixture": 173,
+    "qntFixtureSpec": 51,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

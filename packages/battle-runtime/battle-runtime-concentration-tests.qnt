@@ -42,7 +42,7 @@ module battleRuntimeConcentrationTests {
 
   run test_readied_spell_uses_concentration_until_release_or_next_turn = {
     val readied = readyFighterReadiedSpell(initialState)
-    val released = releaseFighterReadiedSpell(readied)
+    val released = releaseFighterReadiedSpell(readied, false)
     val expired = endTurn(endTurn(readied))
     all {
       assert(readied.fighter.concentrating),
@@ -50,6 +50,16 @@ module battleRuntimeConcentrationTests {
       assert(not(released.fighter.concentrating)),
       assert(not(released.fighter.readiedSpellHeld)),
       assert(not(expired.fighter.readiedSpellHeld)),
+    }
+  }
+
+  run test_released_spell_keeps_concentration_that_was_not_lost = {
+    val readied = readyFighterReadiedSpell(initialState)
+    val lost = { ...readied, fighter: { ...readied.fighter, concentrating: false } }
+    all {
+      assert(releaseFighterReadiedSpell(readied, true).fighter.concentrating),
+      assert(not(releaseFighterReadiedSpell(readied, true).fighter.readiedSpellHeld)),
+      assert(not(releaseFighterReadiedSpell(lost, true).fighter.concentrating)),
     }
   }
 

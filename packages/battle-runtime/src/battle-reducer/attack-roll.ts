@@ -1362,15 +1362,21 @@ function followUpAttackTargetChoices(
     .map(({ combatantId }) => combatantId);
 }
 
-/** Whether an attack on the target can be followed by one on another creature. */
+/**
+ * Whether an attack on the target can be followed by one on another creature.
+ * One that has begun goes on, also when a Reaction to it killed its target
+ * (ASSUMPTIONS.md A190), so it needs no other creature left to attack.
+ */
 function followUpAttackIsAllowed(
   state: BattleState,
   attackerId: CombatantId,
   targetId: CombatantId,
+  hasBegun: boolean | undefined,
 ): boolean {
   return (
     state.combatants.has(targetId) &&
-    followUpAttackTargetChoices(state, attackerId, targetId).length > 0 &&
+    (hasBegun === true ||
+      followUpAttackTargetChoices(state, attackerId, targetId).length > 0) &&
     !rolledTurnBehaviorAllowsOnlyOneMeleeAttack(state, attackerId)
   );
 }
@@ -1385,6 +1391,7 @@ export function huntersPreyHordeBreakerSelection(
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
+  hasBegun?: boolean,
 ): FollowUpAttackSelection | null {
   if (
     attack.kind !== "weapon" ||
@@ -1395,7 +1402,7 @@ export function huntersPreyHordeBreakerSelection(
     // Action, and the attack Horde Breaker follows has fired it (SRD
     // "Loading").
     attackFiresLoadingWeapon(attack) ||
-    !followUpAttackIsAllowed(state, attackerId, targetId)
+    !followUpAttackIsAllowed(state, attackerId, targetId, hasBegun)
   ) {
     return null;
   }
@@ -1535,9 +1542,10 @@ export function weaponMasteryCleaveSelection(
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
+  hasBegun?: boolean,
 ): FollowUpAttackSelection | null {
   if (
-    !followUpAttackIsAllowed(state, attackerId, targetId) ||
+    !followUpAttackIsAllowed(state, attackerId, targetId, hasBegun) ||
     state.currentTurnResources.weaponMasteryCleaveAttackersUsedThisTurn.includes(
       attackerId,
     )

@@ -103,7 +103,7 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
 
 /**
  * The casting at a hit that offers no spell to cast on the creature it hit (a
- * Reaction attack's, a follow-up attack's).
+ * Reaction attack's).
  */
 export const NO_HIT_SPELL_CASTING = {
   hitEffectSpellUses: [],

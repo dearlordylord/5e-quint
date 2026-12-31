@@ -7,6 +7,7 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { cancelsAction } from "./cancelled-action.test-support.ts";
+import { LeftToTableSchema } from "./character-departure.ts";
 import {
   accepted,
   type CharacterWishes,
@@ -16,6 +17,7 @@ import {
   attacksFrom,
   hits,
   landsFor,
+  misses,
   rolls,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
@@ -39,6 +41,7 @@ import { playsGoOnRecord } from "./table-plays.test-support.ts";
 type Surface = (typeof SURFACES)[number];
 
 const POTION = "magic_item_potion_of_gaseous_form";
+const SPEED_POTION = "magic_item_potion_of_speed";
 const USE_POTION = "Use Held Potion";
 const END_FORM = "End Misty Form (Bonus Action)";
 const CAST_FORM_END = "End Misty Form";
@@ -102,6 +105,7 @@ type OwnsPotion = () => Promise<boolean>;
 async function startsBattle(
   surface: Surface,
   table: Table,
+  potion: string,
 ): Promise<OwnsPotion> {
   const characterId = await createsCharacter(table, SORCERER);
   const changes = (tool: string, operation: Json) =>
@@ -113,7 +117,7 @@ async function startsBattle(
   const { instanceId } = Schema.decodeUnknownSync(GivenSchema)(
     await changes("give_magic_item", {
       kind: "giveMagicItem",
-      item: { kind: "itemInstance", unitId: POTION },
+      item: { kind: "itemInstance", unitId: potion },
     }),
   ).result.item;
   await changes("set_equipment_loadout", {
@@ -148,10 +152,11 @@ const plays =
   (
     surface: Surface,
     play: (table: Table, ownsPotion: OwnsPotion) => Promise<void>,
+    potion = POTION,
   ) =>
   () =>
     Table.openSaved(surface, async (table) => {
-      const ownsPotion = await startsBattle(surface, table);
+      const ownsPotion = await startsBattle(surface, table, potion);
       await play(table, ownsPotion);
     });
 
@@ -187,6 +192,35 @@ async function labels(table: Table) {
     new Set(acts.map(({ label, summary }) => `${label}: ${summary}`)).size,
   ).toBe(acts.length);
   return acts.map(({ label }) => label);
+}
+
+const LeavesSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      result: Schema.Struct({
+        tag: Schema.Literal("combatantRemoved"),
+        leftToTable: Schema.optionalKey(LeftToTableSchema),
+      }),
+    }),
+  }),
+});
+
+const EndedSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({ leftToTable: LeftToTableSchema }),
+  }),
+});
+
+/** The Sorcerer leaves the battle: the names of the effects left to the table. */
+async function sorcererLeaves(surface: Surface, table: Table) {
+  const { refused, text, json } = await table.call(
+    surface === "chatgpt" ? "remove_combatant" : "battle_lifecycle",
+    { operation: { kind: "removeCombatant", combatantId: CASTER } },
+  );
+  if (refused) throw new Error(text);
+  const { leftToTable } =
+    Schema.decodeUnknownSync(LeavesSchema)(json).operation.result.result;
+  return leftToTable?.effects.map(({ name }) => name) ?? [];
 }
 
 /** What this surface sends to end the turn, from before a question opened. */
@@ -350,6 +384,42 @@ describe.each(SURFACES)(
     );
 
     it(
+      "goes on for the Ogre after the Sorcerer who gave it leaves the battle",
+      plays(surface, async (table) => {
+        const misty = await usesPotion(table, swallows(givesTo(OGRE)));
+        await table.endTurn();
+        await table.endTurn();
+        const struck = await table.act(casts("Greatclub"), [
+          attacksFrom(CASTER, 5),
+          rolls(16),
+        ]);
+        await table.react(struck, "castTriggeredReactionSpell", []);
+        // Its Shield goes with it, and the potion isn't the table's to track.
+        expect(await sorcererLeaves(surface, table)).toEqual(["Shield"]);
+        await table.reopen();
+
+        const hit = await table.act(casts("End Turn"), []);
+        expect(creature(hit, CASTER)).toBeUndefined();
+        expect(speedOf(hit, OGRE)).toBe(10);
+        expect(hitPointsOf(hit, OGRE)).toBe(hitPointsOf(misty, OGRE));
+        expect(await labels(table)).toContain(END_FORM);
+        const solid = await endsForm(table);
+        expect(speedOf(solid, OGRE)).toBe(40);
+        const landing = await comesDown(table, {
+          kind: "cannotStopFall",
+          reactionSpellTargetFacts: [],
+        });
+        const landed = await table.act(casts("Resolve the fall landing"), [
+          landsFor(7),
+        ]);
+        expect(hitPointsOf(landed, OGRE)).toBe(
+          Number(hitPointsOf(landing, OGRE)) - 7,
+        );
+        await table.goesOn();
+      }),
+    );
+
+    it(
       "refuses each wrong recipient, and can be called off",
       plays(surface, async (table, ownsPotion) => {
         const before = await stateOf(table);
@@ -393,6 +463,52 @@ describe.each(SURFACES)(
         await table.goesOn();
         expect(await ownsPotion()).toBe(true);
       }),
+    );
+  },
+);
+
+// magic-items.md, "Potion of Speed": "you gain the effect of the _Haste_ spell for
+// 1 minute (no Concentration required)".
+describe.each(SURFACES)(
+  "a Potion of Speed played on the %s surface",
+  (surface) => {
+    it(
+      "goes on for the Ogre after the Sorcerer leaves on the turn it gave it",
+      plays(
+        surface,
+        async (table) => {
+          const quick = await usesPotion(table, swallows(givesTo(OGRE)));
+          expect(speedOf(quick, OGRE)).toBe(80);
+          expect(await sorcererLeaves(surface, table)).toEqual([]);
+          await table.reopen();
+
+          const clubs = () =>
+            table.act(casts("Greatclub"), [
+              attacksFrom(SECOND_OGRE, 5),
+              misses,
+            ]);
+          const first = await clubs();
+          expect(speedOf(first, OGRE)).toBe(80);
+          // Haste's additional action takes one more attack, and no third.
+          await clubs();
+          await expect(clubs()).rejects.toThrow("Not among");
+          const ended = await table.call("end_battle", {});
+          expect(ended.refused, ended.text).toBe(false);
+          // Nothing in the battle names the potion once its holder is gone.
+          expect(
+            Schema.decodeUnknownSync(EndedSchema)(ended.json).operation.result
+              .leftToTable.effects,
+          ).toEqual([
+            {
+              name: "Changed Speed, changed Armor Class, advantage on saving throws, extra action",
+              on: { combatantId: OGRE, displayName: "Ogre" },
+              from: { combatantId: CASTER },
+              timeLeft: "1 minute",
+            },
+          ]);
+        },
+        SPEED_POTION,
+      ),
     );
   },
 );
