@@ -54,6 +54,8 @@ export default defineConfig({
     ".worktrees/**",
     "_apalache-out/**",
     "formal/lean-battle-core/**",
+    // Recorded experiments: their reports and checksums name these exact bytes.
+    "docs/design/battle-execution/experiments/**",
   ],
   rules: {},
   overrides: [
