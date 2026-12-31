@@ -1,30 +1,40 @@
 import Dnd.Laws
 
 /-!
-The current action format gives every recipient the same body. These equations
-locate the missing separation between once-per-cast setup and per-target owed
-work; they do not add an execution phase or prove every possible encoding
-impossible. A source-effect absence guard cannot remember that an earlier body
-installed an effect which a response has since ended.
+The optional source effect runs before target frames are constructed. The
+per-target body remains shared by every recipient, so putting installation
+there still repeats it. An absence guard cannot remember an earlier effect
+which a response has since ended.
 -/
 
 namespace Dnd.CastSetupLaw
 
-/-- After successful resource payment, a shared cast with no announcements has
-only its shared-roll frame. No separate setup body runs at this phase. -/
+/-- Successful payment and synchronous source installation leave only the
+shared-roll frame when there are no announcements. -/
 theorem paid_shared_cast_has_only_volley {rs : RuleSet} {s : State}
     {a : CreatureId} {spec : ActionSpec} {targets : List CreatureId} {facts : Facts}
     (hp : (s.creature? a).any (·.lacks spec.later == none) = true)
     (hs : spec.shared ≠ []) (ha : spec.announces = none) (ht : targets ≠ []) :
     perform rs s a spec targets facts =
-      { s.updateCreature a (Creature.pay spec.later) with
+      { (s.updateCreature a (Creature.pay spec.later)).installSourceEffect a spec facts with
         stack := [.volley a spec.shared targets facts spec.body] } := by
   simp only [perform, hp, ite_true]
   rw [shared_frames hs ha ht]
 
-/-- Announcements can place work before the shared roll, but do so once per
-distinct recipient. This is an alternative frontier, not an already-existing
-once-per-cast body. Each spawn can expose responses before the later spawns. -/
+/-- With the authored field absent, the original paid-state frontier is exact. -/
+theorem paid_default_shared_cast_has_only_volley {rs : RuleSet} {s : State}
+    {a : CreatureId} {spec : ActionSpec} {targets : List CreatureId} {facts : Facts}
+    (hp : (s.creature? a).any (·.lacks spec.later == none) = true)
+    (hs : spec.shared ≠ []) (ha : spec.announces = none) (ht : targets ≠ [])
+    (he : spec.sourceEffect = none) :
+    perform rs s a spec targets facts =
+      { s.updateCreature a (Creature.pay spec.later) with
+        stack := [.volley a spec.shared targets facts spec.body] } := by
+  rw [paid_shared_cast_has_only_volley hp hs ha ht]
+  simp only [State.installSourceEffect, he]
+
+/-- Announcements place work before the shared roll once per distinct recipient.
+Each spawn can expose responses before the later spawns. -/
 theorem announcements_precede_shared_roll {rs : RuleSet} {s : State}
     {a : CreatureId} {spec : ActionSpec} {targets : List CreatureId} {facts : Facts}
     {tag : Nat} (hs : spec.shared ≠ []) (ha : spec.announces = some tag)
@@ -82,6 +92,7 @@ theorem absent_source_effect_guard {rs : RuleSet} {s : State} {ctx : Ctx}
   simp [RuleSet.holds, hc, hd, Circumstance.holds, Creature.like, hn]
 
 #print axioms paid_shared_cast_has_only_volley
+#print axioms paid_default_shared_cast_has_only_volley
 #print axioms announcements_precede_shared_roll
 #print axioms shared_answer_copies_setup
 #print axioms shared_answer_repeats_source_effect
