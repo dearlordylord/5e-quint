@@ -86,6 +86,35 @@ describe("reconstructReplayContinuationFills", () => {
   });
 });
 
+describe("an attack roll asked again once its duplicates are rolled for", () => {
+  test("joins the recorded fills once, though it arrives after that roll", () => {
+    const roll = {
+      kind: "attackRoll",
+      holeId: holeId("replay-roll"),
+      value: {
+        total: 12,
+        d20TestRoll: { tag: "single", naturalD20: DieRollResult(9) },
+      },
+    } satisfies BattleFill;
+    const duplicates = {
+      kind: "rolledDice",
+      holeId: holeId("replay-duplicates"),
+      value: [{ results: [DieRollResult(1)] }],
+    } satisfies BattleFill;
+    const damage = {
+      ...duplicates,
+      holeId: holeId("replay-damage"),
+    } satisfies BattleFill;
+
+    expect(
+      reconstructReplayContinuationFills(
+        [roll, duplicates],
+        [duplicates, { ...roll }, damage],
+      ),
+    ).toEqual([roll, duplicates, damage]);
+  });
+});
+
 describe("a recorded target that a ward moved", () => {
   const wardedId = combatantId("warded");
   const wardCasterId = combatantId("ward-caster");

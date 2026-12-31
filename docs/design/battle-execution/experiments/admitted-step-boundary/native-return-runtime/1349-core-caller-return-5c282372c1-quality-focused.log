@@ -1,0 +1,40 @@
+5c282372c1876c74ac3eb4d0ae78e4056902effe
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:59:43Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:59:44Z after 262ms
+
+> @ check:complexity /workspace/typescript/dnd-1349-core-live-read
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 448 existing violations across 199 files; new production functions must be at most 8.
+complexity_exit=0
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:00:02Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:00:02Z after 277ms
+
+> @ check:test-table-facts /workspace/typescript/dnd-1349-core-live-read
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+table_facts_exit=0
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:00:09Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:00:09Z after 251ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 4746[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 805[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Ready Ray returns only after an accepted miss (unasked damage) [33m 318[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 411[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 409[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 943[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 586[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 762[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 10:00:11
+[2m   Duration [22m 27.18s[2m (transform 15.94s, setup 0ms, import 22.24s, tests 4.75s, environment 0ms)[22m
+
+[offload] exit 0 after 55s on 16-core server
+exit=0

@@ -1,0 +1,9 @@
+--- a/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts
++++ b/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts
+@@ -1539,0 +1540,6 @@
++    console.info("Transaction after Ray save", {
++      tag: atTouchDamage.tag,
++      ...("issue" in atTouchDamage ? { issue: atTouchDamage.issue } : {}),
++      phase: atTouchDamage.resolution.session.state.subjectResolutionPhase.kind,
++      stack: atTouchDamage.resolution.session.state.interruptStack.map((entry) => entry.kind),
++    });

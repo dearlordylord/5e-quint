@@ -1,0 +1,185 @@
+v22.22.2
+10.29.3
+eff41dd23581729086a0d0ad8331ab0d37415121 a2a20ae02e9479671a675edfc3bd7b2ae5f52858 test(battle): freeze Spike Growth admission and response contrast
+[broad-workspace-check] waiting: pnpm at 2026-12-29T03:55:08Z holder: 2026-12-29T03:54:12Z pid=935591 event=mbt-proof-check command=vitest
+[broad-workspace-check] acquired: pnpm at 2026-12-29T03:55:08Z after 626ms
+Scope: all 15 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +775
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 775, reused 239, downloaded 0, added 0
+Progress: resolved 775, reused 540, downloaded 0, added 0
+Progress: resolved 775, reused 771, downloaded 0, added 0
+Progress: resolved 775, reused 772, downloaded 0, added 0
+Progress: resolved 775, reused 772, downloaded 0, added 1
+Progress: resolved 775, reused 772, downloaded 0, added 3
+Progress: resolved 775, reused 772, downloaded 0, added 4
+Progress: resolved 775, reused 772, downloaded 0, added 9
+Progress: resolved 775, reused 772, downloaded 0, added 10
+Progress: resolved 775, reused 772, downloaded 0, added 11
+Progress: resolved 775, reused 772, downloaded 0, added 12
+Progress: resolved 775, reused 772, downloaded 0, added 13
+Progress: resolved 775, reused 772, downloaded 0, added 14
+Progress: resolved 775, reused 772, downloaded 0, added 15
+Progress: resolved 775, reused 772, downloaded 0, added 18
+Progress: resolved 775, reused 772, downloaded 0, added 22
+Progress: resolved 775, reused 772, downloaded 0, added 31
+Progress: resolved 775, reused 772, downloaded 0, added 37
+Progress: resolved 775, reused 772, downloaded 0, added 47
+Progress: resolved 775, reused 772, downloaded 0, added 53
+Progress: resolved 775, reused 772, downloaded 0, added 56
+Progress: resolved 775, reused 772, downloaded 0, added 63
+Progress: resolved 775, reused 772, downloaded 0, added 68
+Progress: resolved 775, reused 772, downloaded 0, added 74
+Progress: resolved 775, reused 772, downloaded 0, added 79
+Progress: resolved 775, reused 772, downloaded 0, added 81
+Progress: resolved 775, reused 772, downloaded 0, added 82
+Progress: resolved 775, reused 772, downloaded 0, added 85
+Progress: resolved 775, reused 772, downloaded 0, added 90
+Progress: resolved 775, reused 772, downloaded 0, added 92
+Progress: resolved 775, reused 772, downloaded 0, added 93
+Progress: resolved 775, reused 772, downloaded 0, added 94
+Progress: resolved 775, reused 772, downloaded 0, added 95
+Progress: resolved 775, reused 772, downloaded 0, added 96
+Progress: resolved 775, reused 772, downloaded 0, added 104
+Progress: resolved 775, reused 772, downloaded 0, added 109
+Progress: resolved 775, reused 772, downloaded 0, added 110
+Progress: resolved 775, reused 772, downloaded 0, added 114
+Progress: resolved 775, reused 772, downloaded 0, added 123
+Progress: resolved 775, reused 772, downloaded 0, added 125
+Progress: resolved 775, reused 772, downloaded 0, added 126
+Progress: resolved 775, reused 772, downloaded 0, added 127
+Progress: resolved 775, reused 772, downloaded 0, added 128
+Progress: resolved 775, reused 772, downloaded 0, added 131
+Progress: resolved 775, reused 772, downloaded 0, added 133
+Progress: resolved 775, reused 772, downloaded 0, added 140
+Progress: resolved 775, reused 772, downloaded 0, added 162
+Progress: resolved 775, reused 772, downloaded 0, added 167
+Progress: resolved 775, reused 772, downloaded 0, added 169
+Progress: resolved 775, reused 772, downloaded 0, added 170
+Progress: resolved 775, reused 772, downloaded 0, added 171
+Progress: resolved 775, reused 772, downloaded 0, added 172
+Progress: resolved 775, reused 772, downloaded 0, added 173
+Progress: resolved 775, reused 772, downloaded 0, added 174
+Progress: resolved 775, reused 772, downloaded 0, added 175
+Progress: resolved 775, reused 772, downloaded 0, added 176
+Progress: resolved 775, reused 772, downloaded 0, added 179
+Progress: resolved 775, reused 772, downloaded 0, added 186
+Progress: resolved 775, reused 772, downloaded 0, added 197
+Progress: resolved 775, reused 772, downloaded 0, added 200
+Progress: resolved 775, reused 772, downloaded 0, added 204
+Progress: resolved 775, reused 772, downloaded 0, added 212
+Progress: resolved 775, reused 772, downloaded 0, added 214
+Progress: resolved 775, reused 772, downloaded 0, added 219
+Progress: resolved 775, reused 772, downloaded 0, added 221
+Progress: resolved 775, reused 772, downloaded 0, added 233
+Progress: resolved 775, reused 772, downloaded 0, added 247
+Progress: resolved 775, reused 772, downloaded 0, added 251
+Progress: resolved 775, reused 772, downloaded 0, added 252
+Progress: resolved 775, reused 772, downloaded 0, added 258
+Progress: resolved 775, reused 772, downloaded 0, added 279
+Progress: resolved 775, reused 772, downloaded 0, added 289
+Progress: resolved 775, reused 772, downloaded 0, added 292
+Progress: resolved 775, reused 772, downloaded 0, added 298
+Progress: resolved 775, reused 772, downloaded 0, added 317
+Progress: resolved 775, reused 772, downloaded 0, added 324
+Progress: resolved 775, reused 772, downloaded 0, added 332
+Progress: resolved 775, reused 772, downloaded 0, added 334
+Progress: resolved 775, reused 772, downloaded 0, added 352
+Progress: resolved 775, reused 772, downloaded 0, added 364
+Progress: resolved 775, reused 772, downloaded 0, added 366
+Progress: resolved 775, reused 772, downloaded 0, added 367
+Progress: resolved 775, reused 772, downloaded 0, added 385
+Progress: resolved 775, reused 772, downloaded 0, added 393
+Progress: resolved 775, reused 772, downloaded 0, added 422
+Progress: resolved 775, reused 772, downloaded 0, added 446
+Progress: resolved 775, reused 772, downloaded 0, added 462
+Progress: resolved 775, reused 772, downloaded 0, added 472
+Progress: resolved 775, reused 772, downloaded 0, added 507
+Progress: resolved 775, reused 772, downloaded 0, added 520
+Progress: resolved 775, reused 772, downloaded 0, added 538
+Progress: resolved 775, reused 772, downloaded 0, added 545
+Progress: resolved 775, reused 772, downloaded 0, added 557
+Progress: resolved 775, reused 772, downloaded 0, added 567
+Progress: resolved 775, reused 772, downloaded 0, added 569
+Progress: resolved 775, reused 772, downloaded 0, added 570
+Progress: resolved 775, reused 772, downloaded 0, added 571
+Progress: resolved 775, reused 772, downloaded 0, added 574
+Progress: resolved 775, reused 772, downloaded 0, added 575
+Progress: resolved 775, reused 772, downloaded 0, added 579
+Progress: resolved 775, reused 772, downloaded 0, added 580
+Progress: resolved 775, reused 772, downloaded 0, added 586
+Progress: resolved 775, reused 772, downloaded 0, added 589
+Progress: resolved 775, reused 772, downloaded 0, added 593
+Progress: resolved 775, reused 772, downloaded 0, added 597
+Progress: resolved 775, reused 772, downloaded 0, added 602
+Progress: resolved 775, reused 772, downloaded 0, added 608
+Progress: resolved 775, reused 772, downloaded 0, added 613
+Progress: resolved 775, reused 772, downloaded 0, added 616
+Progress: resolved 775, reused 772, downloaded 0, added 617
+Progress: resolved 775, reused 772, downloaded 0, added 624
+Progress: resolved 775, reused 772, downloaded 0, added 635
+Progress: resolved 775, reused 772, downloaded 0, added 637
+Progress: resolved 775, reused 772, downloaded 0, added 638
+Progress: resolved 775, reused 772, downloaded 0, added 643
+Progress: resolved 775, reused 772, downloaded 0, added 653
+Progress: resolved 775, reused 772, downloaded 0, added 655
+Progress: resolved 775, reused 772, downloaded 0, added 664
+Progress: resolved 775, reused 772, downloaded 0, added 665
+Progress: resolved 775, reused 772, downloaded 0, added 668
+Progress: resolved 775, reused 772, downloaded 0, added 669
+Progress: resolved 775, reused 772, downloaded 0, added 683
+Progress: resolved 775, reused 772, downloaded 0, added 697
+Progress: resolved 775, reused 772, downloaded 0, added 698
+Progress: resolved 775, reused 772, downloaded 0, added 700
+Progress: resolved 775, reused 772, downloaded 0, added 707
+Progress: resolved 775, reused 772, downloaded 0, added 711
+Progress: resolved 775, reused 772, downloaded 0, added 712
+Progress: resolved 775, reused 772, downloaded 0, added 720
+Progress: resolved 775, reused 772, downloaded 0, added 744
+Progress: resolved 775, reused 772, downloaded 0, added 746
+Progress: resolved 775, reused 772, downloaded 0, added 747
+Progress: resolved 775, reused 772, downloaded 0, added 759
+Progress: resolved 775, reused 772, downloaded 0, added 766
+Progress: resolved 775, reused 772, downloaded 0, added 768
+Progress: resolved 775, reused 772, downloaded 0, added 769
+Progress: resolved 775, reused 772, downloaded 0, added 770
+Progress: resolved 775, reused 772, downloaded 0, added 771
+Progress: resolved 775, reused 772, downloaded 0, added 772
+Progress: resolved 775, reused 772, downloaded 0, added 773
+Progress: resolved 775, reused 772, downloaded 0, added 774
+Progress: resolved 775, reused 772, downloaded 0, added 775
+Progress: resolved 775, reused 772, downloaded 0, added 775, done
+
+devDependencies:
++ @dnd/battle-runtime 0.0.0 <- packages/battle-runtime
++ @dnd/character-creation-runtime 0.0.0 <- packages/character-creation-runtime
++ @dnd/character-sheet-runtime 0.0.0 <- packages/character-sheet-runtime
++ @effect/ai-typesafe 4.1.4
++ @effect/platform-node 4.1.4
++ @informalsystems/quint 0.35.1
++ @modelcontextprotocol/sdk 1.29.0
++ @types/node 22.19.15
++ @typescript/native <- typescript 7.1.2
++ @typescript/native-7.0 <- typescript 7.0.2
++ @vitest/coverage-v8 4.1.11
++ effect 4.1.4
++ esbuild 0.27.4
++ fast-check 3.23.2
++ globals 16.5.0
++ husky 9.1.7
++ jscpd 4.0.8
++ lint-staged 16.4.0
++ madge 8.0.0
++ oxlint 1.99.0
++ oxlint-tsgolint 7.1.2000
++ prettier 3.8.1
++ redis 6.2.1
++ traits 0.5.16
++ tsx 4.21.0
++ turbo 2.9.5
++ typescript 5.9.3
++ vitest 4.1.11
+
+Done in 5m 27.9s using pnpm v10.29.3

@@ -1,0 +1,536 @@
+diff --git a/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts b/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts
+index a8fb11af6f..b471ed0813 100644
+--- a/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts
++++ b/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts
+@@ -71,7 +71,9 @@ function* spikesThenRay() {
+       bonus: 8,
+       flatDamage: 0,
+       baseDamage: { name: "Ray of Frost", dice: { count: 2, sides: 8 } },
+-      rollMode: aura ? "disadvantage" : undefined,
++      rollSources: aura
++        ? [{ source: "Holy Aura", mode: "disadvantage" }]
++        : [],
+     },
+     [shield],
+     () => "hit",
+diff --git a/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts b/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
+index bbede453b8..c54bee0c4c 100644
+--- a/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
++++ b/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
+@@ -32,7 +32,9 @@ function* spikeThenRay() {
+       bonus: 8,
+       flatDamage: 0,
+       baseDamage: { name: "Ray of Frost", dice: { count: 2, sides: 8 } },
+-      rollMode: liveAura ? "disadvantage" : undefined,
++      rollSources: liveAura
++        ? [{ source: "Holy Aura", mode: "disadvantage" }]
++        : [],
+     },
+     [shield],
+     () => "hit",
+diff --git a/docs/design/battle-execution/experiments/composition-series/scenarios.ts b/docs/design/battle-execution/experiments/composition-series/scenarios.ts
+index e906a00103..33aadfc52a 100644
+--- a/docs/design/battle-execution/experiments/composition-series/scenarios.ts
++++ b/docs/design/battle-execution/experiments/composition-series/scenarios.ts
+@@ -20,6 +20,7 @@ import { cunningStrikeTrip } from "../ordered-hit/cunning-strike-trip";
+ import { firesBurn } from "../ordered-hit/fires-burn";
+ import {
+   brutalStrike,
++  recklessAttack,
+   hellishRebuke,
+   holyAura,
+   shield,
+@@ -131,6 +132,7 @@ export type Scene = {
+ export function attackCase(scene: Scene): Scenario {
+   const { registration } = scene;
+   const rules = registration.map((id) => attackRules[id]);
++  if (registration.includes("brutal")) rules.push(recklessAttack);
+   const has = (rule: AttackRule) => registration.includes(rule);
+   const aura = has("aura") ? { id: "Aura I", dc: 17 } : undefined;
+   const initial: World = {
+@@ -142,13 +144,19 @@ export function attackCase(scene: Scene): Scenario {
+     },
+     sneakUsed: scene.sneakUsed ? 1 : undefined,
+   };
+-  const swing = {
++  const swing: Attack = {
+     ...attack,
+-    rollMode: has("aura")
+-      ? ("disadvantage" as const)
++    rollSources: has("aura")
++      ? [{ source: "Holy Aura", mode: "disadvantage" }]
+       : has("sneak")
+-        ? ("advantage" as const)
+-        : undefined,
++        ? [{ source: "Supplied shot advantage", mode: "advantage" }]
++        : [],
++    rollFacts: {
++      strengthBased: has("brutal"),
++      ownTurn: true,
++      recklessAttackUsed: has("brutal"),
++      brutalStrikeAvailable: has("brutal"),
++    },
+   };
+   const enrolled: Mechanic[] = ["attack", ...registration];
+   if (scene.ready !== undefined) enrolled.push("readyRay");
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/brutal-strike-roll-sources.ts b/docs/design/battle-execution/experiments/ordered-hit/brutal-strike-roll-sources.ts
+new file mode 100644
+index 0000000000..ad09cce6d4
+--- /dev/null
++++ b/docs/design/battle-execution/experiments/ordered-hit/brutal-strike-roll-sources.ts
+@@ -0,0 +1,165 @@
++import assert from "node:assert/strict";
++import {
++  resolveAttack,
++  run,
++  yesNo,
++  type Attack,
++  type Rules,
++  type World,
++} from "./core";
++import { brutalStrike, recklessAttack } from "./rules";
++
++const rollFacts = {
++  strengthBased: true,
++  ownTurn: true,
++  recklessAttackUsed: true,
++  brutalStrikeAvailable: true,
++};
++const attack: Attack = {
++  id: "swing",
++  attacker: "a",
++  target: "b",
++  bonus: 0,
++  flatDamage: 0,
++  baseDamage: { name: "weapon", dice: { count: 1, sides: 6 } },
++  rollFacts,
++};
++const creature = { hp: 30, maxHp: 30, ac: 15 };
++const world: World = {
++  creatures: { a: creature, b: creature, c: creature },
++  turn: 1,
++  losses: {},
++};
++const faerieFire: Rules = {
++  rollSources: ({ target }) => () =>
++    target === "b" ? [{ source: "Faerie Fire", mode: "advantage" }] : [],
++};
++const poisoned: Rules = {
++  rollSources: () => () => [{ source: "Poisoned", mode: "disadvantage" }],
++};
++
++const choice = "swing forgo Advantage for Brutal Strike (Hamstring Blow)?";
++const normal = "swing attack";
++const advantage = "swing attack (advantage)";
++const weapon = "swing damage weapon";
++const rider = "swing damage Brutal Strike";
++const acceptedQuestions = [choice, normal, weapon, rider];
++
++function strike(
++  rules: readonly Rules[],
++  answers: readonly unknown[],
++  swing = attack,
++  initial = world,
++) {
++  return run(
++    resolveAttack(swing, rules, (_hit, sources) => sources),
++    initial,
++    answers,
++  );
++}
++
++for (const [order, rules] of [
++  ["Reckless Attack then Faerie Fire", [brutalStrike, recklessAttack, faerieFire]],
++  ["Faerie Fire then Reckless Attack", [faerieFire, brutalStrike, recklessAttack]],
++] as const) {
++  const accepted = strike(rules, [true, [16], [4], [6]]);
++  assert.deepEqual(accepted.questions, acceptedQuestions, order);
++  assert.deepEqual(accepted.result, [
++    { name: "weapon", dice: [4] },
++    { name: "Brutal Strike", dice: [6] },
++  ]);
++  assert.deepEqual(accepted.world.losses, { swing: 10 });
++  assert.equal(accepted.world.creatures.b.hp, 20);
++  assert.equal(accepted.world.creatures.b.hamstringSpeedReduction, 15);
++
++  const declined = strike(rules, [false, [2, 16], [4]]);
++  assert.deepEqual(declined.questions, [choice, advantage, weapon], order);
++  assert.deepEqual(declined.world.losses, { swing: 4 });
++  assert.equal(declined.world.creatures.b.hamstringSpeedReduction, undefined);
++
++  const missed = strike(rules, [true, [2]]);
++  assert.deepEqual(missed.questions, [choice, normal], order);
++  assert.deepEqual(missed.world.losses, {});
++  assert.equal(missed.world.creatures.b.hamstringSpeedReduction, undefined);
++
++  const followup = strike(
++    rules,
++    [[2, 16], [4]],
++    {
++      ...attack,
++      id: "follow-up",
++      target: "c",
++      rollFacts: { ...rollFacts, brutalStrikeAvailable: false },
++    },
++    accepted.world,
++  );
++  assert.deepEqual(followup.questions, [
++    "follow-up attack (advantage)",
++    "follow-up damage weapon",
++  ]);
++  assert.deepEqual(followup.result, [{ name: "weapon", dice: [4] }]);
++  assert.deepEqual(followup.world.losses, { swing: 10, "follow-up": 4 });
++  assert.equal(followup.world.creatures.b.hp, 20);
++  assert.equal(followup.world.creatures.c.hp, 26);
++  assert.equal(followup.world.creatures.c.hamstringSpeedReduction, undefined);
++  console.log(`PASS ${order}: accept, decline, miss, second attack with spent use`);
++}
++
++const canceled = strike([recklessAttack, brutalStrike, poisoned], [[16], [4]]);
++assert.deepEqual(canceled.questions, [normal, weapon]);
++assert.deepEqual(canceled.world.losses, { swing: 4 });
++assert.equal(canceled.world.creatures.b.hamstringSpeedReduction, undefined);
++
++const faerieOnly = strike(
++  [recklessAttack, brutalStrike, faerieFire],
++  [[2, 16], [4]],
++  { ...attack, rollFacts: { ...rollFacts, recklessAttackUsed: false } },
++);
++assert.deepEqual(faerieOnly.questions, [advantage, weapon]);
++assert.deepEqual(faerieOnly.world.losses, { swing: 4 });
++assert.equal(faerieOnly.world.creatures.b.hamstringSpeedReduction, undefined);
++
++const mixedGrant: Rules = {
++  rollSources: () => () => [
++    { source: "Synthetic favorable circumstance", mode: "advantage" },
++    { source: "Synthetic adverse circumstance", mode: "disadvantage" },
++  ],
++};
++const combined = strike([mixedGrant], [[16], [4]]);
++assert.deepEqual(combined.questions, [normal, weapon]);
++assert.deepEqual(combined.world.losses, { swing: 4 });
++
++const unavailable: Rules = {
++  forgoAdvantage: {
++    eligible: () => () => false,
++    *choose() {
++      return assert.fail("An ineligible choice must be skipped");
++    },
++  },
++};
++const offered = strike(
++  [unavailable, brutalStrike, recklessAttack],
++  [true, [16], [4], [6]],
++);
++assert.deepEqual(offered.questions, acceptedQuestions);
++assert.deepEqual(offered.world.losses, { swing: 10 });
++
++const optionalForfeit: Rules = {
++  forgoAdvantage: {
++    eligible: () => () => true,
++    *choose() {
++      assert.equal(yield* yesNo("Synthetic first forfeit?"), false);
++      return { kind: "decline" };
++    },
++  },
++};
++const secondAccepted = strike(
++  [optionalForfeit, brutalStrike, recklessAttack, optionalForfeit],
++  [false, true, [16], [4], [6]],
++);
++assert.deepEqual(secondAccepted.questions, [
++  "Synthetic first forfeit?",
++  ...acceptedQuestions,
++]);
++assert.deepEqual(secondAccepted.world.losses, { swing: 10 });
++console.log("PASS canceled Reckless Attack, Faerie Fire without Reckless Attack, mixed grants from one rule, and multiple choice providers");
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/controls.sh b/docs/design/battle-execution/experiments/ordered-hit/controls.sh
+index a34862f84c..ac69279d3f 100755
+--- a/docs/design/battle-execution/experiments/ordered-hit/controls.sh
++++ b/docs/design/battle-execution/experiments/ordered-hit/controls.sh
+@@ -31,12 +31,12 @@ probe_fixture() {
+   ORDERED_HIT_PROBE_EXPECT_MISS="$1" pnpm exec tsx -e '
+ import assert from "node:assert/strict";
+ import { resolveAttack, run } from "./docs/design/battle-execution/experiments/ordered-hit/core.ts";
+-import { brutalStrike, shield, topple } from "./docs/design/battle-execution/experiments/ordered-hit/rules.ts";
++import { brutalStrike, recklessAttack, shield, topple } from "./docs/design/battle-execution/experiments/ordered-hit/rules.ts";
+ const miss = process.env.ORDERED_HIT_PROBE_EXPECT_MISS === "1";
+ const wizard = { hp: 22, maxHp: 22, ac: 15, reaction: true, slot: true };
+ const initial = { creatures: { striker: { hp: 25, maxHp: 25, ac: 15 }, target: wizard, ally: { hp: 25, maxHp: 25, ac: 15, reaction: true } }, turn: 1, losses: {} };
+-const maul = { id: "maul", attacker: "striker", target: "target", bonus: 8, flatDamage: 4, baseDamage: { name: "weapon", dice: { count: 2, sides: 6 } } };
+-const observed = run(resolveAttack(maul, [brutalStrike, shield, topple("ally")], () => "hit"), initial, miss ? [true, [8]] : [true, [8], true]);
++const maul = { rollFacts: { strengthBased: true, ownTurn: true, recklessAttackUsed: true, brutalStrikeAvailable: true }, id: "maul", attacker: "striker", target: "target", bonus: 8, flatDamage: 4, baseDamage: { name: "weapon", dice: { count: 2, sides: 6 } } };
++const observed = run(resolveAttack(maul, [brutalStrike, recklessAttack, shield, topple("ally")], () => "hit"), initial, miss ? [true, [8]] : [true, [8], true]);
+ const opening = ["maul forgo Advantage for Brutal Strike (Hamstring Blow)?", "maul attack"];
+ assert.deepEqual(observed.questions, miss ? opening : [...opening, "maul Shield?"]);
+ assert.equal(observed.result, undefined);
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/core.ts b/docs/design/battle-execution/experiments/ordered-hit/core.ts
+index ddd0a22224..a3abc123ca 100644
+--- a/docs/design/battle-execution/experiments/ordered-hit/core.ts
++++ b/docs/design/battle-execution/experiments/ordered-hit/core.ts
+@@ -1,3 +1,8 @@
++import {
++  combineD20TestRollMode,
++  D20TestRollModeSourcesMonoid,
++  mechanicalD20TestRollModeSources,
++} from "../../../../../packages/battle-runtime/src/d20-test-circumstance";
+ import {
+   isOrderedHitItemOrder,
+   resolveOrderedHit,
+@@ -196,6 +201,11 @@ export function heal(id: string, amount: number) {
+   });
+ }
+ 
++type RollContribution = Readonly<{
++  source: string;
++  mode: "advantage" | "disadvantage";
++}>;
++
+ export type Attack = Readonly<{
+   id: string;
+   attacker: string;
+@@ -204,7 +214,13 @@ export type Attack = Readonly<{
+   flatDamage: number;
+   baseDamage: DamageSource;
+   // Required facts for fixture placement are supplied by the caller.
+-  rollMode?: "advantage" | "disadvantage";
++  rollSources?: readonly RollContribution[];
++  rollFacts?: Readonly<{
++    strengthBased: boolean;
++    ownTurn: boolean;
++    recklessAttackUsed: boolean;
++    brutalStrikeAvailable: boolean;
++  }>;
+ }>;
+ export type Hit = Readonly<{ attack: Attack; total: number }>;
+ export type Dice = Readonly<{ count: number; sides: number }>;
+@@ -230,10 +246,18 @@ type DamageDieCost = Readonly<{
+   count: number;
+   choose: (hit: Hit) => Procedure<DamageConsequence | undefined>;
+ }>;
++type AdvantageDecision =
++  | { kind: "decline" }
++  | { kind: "forgoAdvantage"; damage: DamageRule };
++
++type AdvantageChoice = Readonly<{
++  eligible: (attack: Attack) => Query<World, boolean>;
++  choose: (attack: Attack) => Procedure<AdvantageDecision>;
++}>;
++
+ export type Rules = Readonly<{
+-  beforeRoll?: (
+-    attack: Attack,
+-  ) => Procedure<{ mode?: Attack["rollMode"]; damage?: DamageRule }>;
++  rollSources?: (attack: Attack) => Query<World, readonly RollContribution[]>;
++  forgoAdvantage?: AdvantageChoice;
+   defend?: (attack: Attack) => Procedure<void>;
+   offer?: (hit: Hit) => Procedure<Item | undefined>;
+   damage?: DamageRule;
+@@ -330,15 +354,24 @@ export function* resolveAttack<A>(
+   rules: readonly Rules[],
+   onHit: (hit: Hit, sources: readonly RolledSource[]) => A,
+ ): Procedure<A | undefined> {
+-  let mode = attack.rollMode;
++  const contributions = [...(attack.rollSources ?? [])];
++  for (const { rollSources } of rules) {
++    if (rollSources) contributions.push(...(yield* read(rollSources(attack))));
++  }
++  let mode = combineD20TestRollMode(
++    D20TestRollModeSourcesMonoid.combineAll(
++      contributions.map(({ mode }) => mechanicalD20TestRollModeSources(mode)),
++    ),
++  );
+   const damageRules: DamageRule[] = [];
+-  for (const rule of rules) {
+-    if (rule.damage) damageRules.push(rule.damage);
+-    if (rule.beforeRoll) {
+-      const choice = yield* rule.beforeRoll(attack);
+-      mode = choice.mode;
+-      if (choice.damage) damageRules.push(choice.damage);
+-    }
++  for (const { damage, forgoAdvantage } of rules) {
++    if (damage) damageRules.push(damage);
++    if (mode !== "advantage" || !forgoAdvantage) continue;
++    if (!(yield* read(forgoAdvantage.eligible(attack)))) continue;
++    const choice = yield* forgoAdvantage.choose(attack);
++    if (choice?.kind !== "forgoAdvantage") continue;
++    mode = "normal";
++    damageRules.push(choice.damage);
+   }
+   const rolled: RolledSource[] = [];
+   function damageItem(hit: Hit): Item {
+@@ -409,8 +442,8 @@ export function* resolveAttack<A>(
+   return yield* resolveOrderedHit<Operation, Hit, A | undefined>({
+     *roll() {
+       const rolls = yield* roll(
+-        `${attack.id} attack${mode ? ` (${mode})` : ""}`,
+-        mode ? 2 : 1,
++        `${attack.id} attack${mode === "normal" ? "" : ` (${mode})`}`,
++        mode === "normal" ? 1 : 2,
+         20,
+       );
+       const kept =
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/pressure.ts b/docs/design/battle-execution/experiments/ordered-hit/pressure.ts
+index b2df7e736b..9e65f7cc9f 100644
+--- a/docs/design/battle-execution/experiments/ordered-hit/pressure.ts
++++ b/docs/design/battle-execution/experiments/ordered-hit/pressure.ts
+@@ -54,11 +54,11 @@ const shot = {
+   attacker: "a",
+   target: "b",
+   bonus: 7,
+-  rollMode: "advantage",
++  rollSources: [{ source: "Supplied shot advantage", mode: "advantage" }],
+   flatDamage: 4,
+   baseDamage: { name: "weapon", dice: { count: 1, sides: 6 } },
+ } satisfies Attack;
+-const melee = { ...shot, id: "melee", rollMode: undefined };
++const melee = { ...shot, id: "melee", rollSources: undefined };
+ const meleeWorld: World = {
+   creatures: {
+     a: base,
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/roll-mode-probe.ts b/docs/design/battle-execution/experiments/ordered-hit/roll-mode-probe.ts
+index 499fc05911..285a279096 100644
+--- a/docs/design/battle-execution/experiments/ordered-hit/roll-mode-probe.ts
++++ b/docs/design/battle-execution/experiments/ordered-hit/roll-mode-probe.ts
+@@ -24,16 +24,12 @@ const world: World = {
+ };
+ 
+ // Facts supplied by the fixture: the target is affected and visible, and the
+-// attacker is Poisoned. These hooks return the contract's absolute modes.
++// attacker is Poisoned. Each circumstance supplies its own grant.
+ const faerieFire: Rules = {
+-  *beforeRoll() {
+-    return { mode: "advantage" };
+-  },
++  rollSources: () => () => [{ source: "Faerie Fire", mode: "advantage" }],
+ };
+ const poisoned: Rules = {
+-  *beforeRoll() {
+-    return { mode: "disadvantage" };
+-  },
++  rollSources: () => () => [{ source: "Poisoned", mode: "disadvantage" }],
+ };
+ 
+ function attempt(rules: readonly Rules[], dice: readonly number[]) {
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/rules.ts b/docs/design/battle-execution/experiments/ordered-hit/rules.ts
+index 60891e4ece..816f3f92a0 100644
+--- a/docs/design/battle-execution/experiments/ordered-hit/rules.ts
++++ b/docs/design/battle-execution/experiments/ordered-hit/rules.ts
+@@ -27,29 +27,44 @@ export const shield: Rules = {
+   },
+ };
+ 
++export const recklessAttack: Rules = {
++  rollSources: ({ rollFacts }) => () =>
++    rollFacts?.strengthBased && rollFacts.recklessAttackUsed
++      ? [{ source: "Reckless Attack", mode: "advantage" }]
++      : [],
++};
++
+ export const brutalStrike: Rules = {
+-  // Fixture already has Reckless Attack Advantage and eligibility for the use.
+-  *beforeRoll(attack) {
+-    if (
+-      !(yield* yesNo(
+-        `${attack.id} forgo Advantage for Brutal Strike (Hamstring Blow)?`,
+-      ))
+-    ) {
+-      return { mode: "advantage" };
+-    }
+-    return {
+-      *damage(hit) {
+-        return {
+-          source: { name: "Brutal Strike", dice: { count: 1, sides: 10 } },
+-          *afterDamage() {
+-            yield* update(hit.attack.target, (creature) => ({
+-              ...creature,
+-              hamstringSpeedReduction: 15,
+-            }));
+-          },
+-        };
+-      },
+-    };
++  forgoAdvantage: {
++    eligible: ({ rollFacts }) => () =>
++      rollFacts !== undefined &&
++      rollFacts.strengthBased &&
++      rollFacts.ownTurn &&
++      rollFacts.recklessAttackUsed &&
++      rollFacts.brutalStrikeAvailable,
++    *choose({ id }) {
++      if (
++        !(yield* yesNo(
++          `${id} forgo Advantage for Brutal Strike (Hamstring Blow)?`,
++        ))
++      ) {
++        return { kind: "decline" };
++      }
++      return {
++        kind: "forgoAdvantage",
++        *damage(hit) {
++          return {
++            source: { name: "Brutal Strike", dice: { count: 1, sides: 10 } },
++            *afterDamage() {
++              yield* update(hit.attack.target, (creature) => ({
++                ...creature,
++                hamstringSpeedReduction: 15,
++              }));
++            },
++          };
++        },
++      };
++    },
+   },
+ };
+ 
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/trial.ts b/docs/design/battle-execution/experiments/ordered-hit/trial.ts
+index 9145107077..4fb793e8df 100644
+--- a/docs/design/battle-execution/experiments/ordered-hit/trial.ts
++++ b/docs/design/battle-execution/experiments/ordered-hit/trial.ts
+@@ -23,6 +23,7 @@ import { cunningStrikeTrip } from "./cunning-strike-trip";
+ import { firesBurn } from "./fires-burn";
+ import {
+   brutalStrike,
++  recklessAttack,
+   chooseOrbType,
+   echoDie,
+   hellishRebuke,
+@@ -51,9 +52,15 @@ const maul: Attack = {
+   bonus: 8,
+   flatDamage: 4,
+   baseDamage: { name: "weapon", dice: { count: 2, sides: 6 } },
++  rollFacts: {
++    strengthBased: true,
++    ownTurn: true,
++    recklessAttackUsed: true,
++    brutalStrikeAvailable: true,
++  },
+ };
+ const wizard = { hp: 22, maxHp: 22, ac: 15, reaction: true, slot: true };
+-const barRules = [brutalStrike, shield, topple("ally")];
++const barRules = [recklessAttack, brutalStrike, shield, topple("ally")];
+ const collect = (_hit: unknown, sources: unknown) => sources;
+ const rebuke = hellishRebuke("target");
+ const barbarian = (initial: World, answers: unknown[], rules = barRules) =>
+@@ -245,7 +252,7 @@ const shot: Attack = {
+   id: "shot",
+   bonus: 7,
+   baseDamage: { name: "weapon", dice: { count: 1, sides: 6 } },
+-  rollMode: "advantage",
++  rollSources: [{ source: "Supplied shot advantage", mode: "advantage" }],
+ };
+ const sneakGrant = Symbol();
+ const sneak = sneakAttack(sneakGrant, 3);
+@@ -615,7 +622,11 @@ const wrongGrant = playGoliathShot(
+ assert.deepEqual(wrongGrant.result, [weaponDice, otherDice, fireDice]);
+ assert.deepEqual(wrongGrant.world.losses, { shot: 21 });
+ 
+-const fiend: Attack = { ...maul, id: "fiend", rollMode: "disadvantage" };
++const fiend: Attack = {
++  ...maul,
++  id: "fiend",
++  rollSources: [{ source: "Holy Aura", mode: "disadvantage" }],
++};
+ const protectedCleric = world({
+   hp: 40,
+   maxHp: 40,

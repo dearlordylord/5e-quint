@@ -1,0 +1,69 @@
+aarch64
+v24.22.3
+[mbt-proof-check] waiting: env at 2026-12-29T12:24:56Z holder: unknown
+[mbt-proof-check] acquired: env at 2026-12-29T12:24:56Z after 255ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-ready-shield-quint-payments/packages/battle-runtime
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+[mbt] battle-runtime-tactical-shift-core-return.mbt.qnt: 1 traces, cache miss 3903 ms, simulation 179 ms, replay 1106 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+[mbt] battle-runtime-tactical-shift-core-return.mbt.qnt: 1 traces, cache miss 3909 ms, simulation 142 ms, replay 606 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+[mbt] battle-runtime-tactical-shift-core-return.mbt.qnt: 1 traces, cache miss 3905 ms, simulation 147 ms, replay 503 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response
+[mbt] battle-runtime-core-caller-ray-response.mbt.qnt: 1 traces, cache miss 2309 ms, simulation 76 ms, replay 506 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initMiss)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initMiss)
+[mbt] battle-runtime-nested-core-ready-rays.mbt.qnt: 1 traces, cache miss 2735 ms, simulation 98 ms, replay 897 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initHit)
+[mbt] battle-runtime-nested-core-ready-rays.mbt.qnt: 1 traces, cache miss 2621 ms, simulation 86 ms, replay 926 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield)
+[mbt] battle-runtime-ready-ray-shield.mbt.qnt: 1 traces, cache miss 2622 ms, simulation 87 ms, replay 532 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield)
+[mbt] battle-runtime-ready-ray-shield.mbt.qnt: 1 traces, cache miss 2592 ms, simulation 83 ms, replay 563 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts (8 tests) 31153ms
+   ✓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)  5192ms
+   ✓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)  4657ms
+   ✓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)  4556ms
+   ✓ matches Quint when a Core caller waits for the Ready Ray response  2895ms
+   ✓ matches Quint when two selected Core Ready Rays nest (initMiss)  3732ms
+   ✓ matches Quint when two selected Core Ready Rays nest (initHit)  3634ms
+   ✓ matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield)  3242ms
+   ✓ matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield)  3239ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  12:24:58
+   Duration  55.57s (transform 17.30s, setup 0ms, import 24.20s, tests 31.15s, environment 0ms)

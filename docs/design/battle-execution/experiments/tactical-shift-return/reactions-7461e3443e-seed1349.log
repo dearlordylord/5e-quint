@@ -1,0 +1,15 @@
+
+> @dnd/battle-runtime@0.0.0 test:mbt:rule-core-reactions /tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime
+> . ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/rule-core-reactions.mbt.test.ts --bail=1
+
+[mbt-proof-check] waiting: vitest at 2026-12-29T05:46:13Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash;2026-12-29T05:45:36Z pid=1922199 event=broad-workspace-check command=bash
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 12 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: vitest at 2026-12-29T05:47:01Z after 48360ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:47:02
+   Duration  35.66s (transform 24.58s, setup 0ms, import 31.08s, tests 4.42s, environment 0ms)

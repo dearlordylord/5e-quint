@@ -1,0 +1,21 @@
+src/accepted-attack-roll-continuation.test.ts 1 passed
+src/battle-runtime-concentration-and-readied-spells.test.ts 15 passed
+src/battle-runtime-cunning-strike.test.ts 44 passed
+src/battle-runtime-deflect-attacks-redirect-boundaries.test.ts 17 passed
+src/battle-runtime-deflect-attacks.test.ts 12 passed
+src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts 9 passed
+src/battle-runtime-ranged-close-combat.test.ts 11 passed
+src/battle-runtime-reactions-ready-and-sight.test.ts 20 passed
+src/battle-runtime-readied-attack-transaction.test.ts 19 passed
+src/battle-runtime-transaction-admission.test.ts 8 passed
+src/battle-runtime-transaction-answer-ahead-of-roll.test.ts 2 passed
+src/battle-runtime-transaction-unwind.test.ts 26 passed
+src/battle-runtime-triggered-reaction-interrupt-boundaries.test.ts 3 passed
+src/cloudkill-turn-boundary-movement.test.ts 46 passed
+src/dragonborn-breath-weapon-runtime.test.ts 13 passed
+src/hellish-rebuke-reaction-spell.test.ts 26 passed
+src/heroic-inspiration-nested-ready.test.ts 2 passed
+src/interrupt-stack-resume.test.ts 4 passed
+Traceback (most recent call last):
+  File "<stdin>", line 38, in <module>
+AssertionError: Counter({"returns to the original Move through 'direct Ray'": 1, "returns to the original Move through 'nested Ready Move before Ray'": 1, 'offers Ready after Spike Growth consumes only Temporary HP in native Move': 1, 'refuses a retained Spike Growth whose casting is missing': 1, 'retains the scoped Move damage callee through Ready and a fresh crossing': 1, "shares the non-hit decision for 'positive HP loss'": 1, "shares the non-hit decision for 'zero damage from immunity'": 1, 'restores pending Spike before the same new crossing': 1, "returns Tactical Shift's earlier movement before the nested Ready Move": 1, 'restores ordinary Move ownership with an earlier Ready movement in the result': 1, 'reports a nested Ready Move without an Opportunity Attack': 1})

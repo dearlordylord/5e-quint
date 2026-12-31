@@ -1,0 +1,11 @@
+# Spike Growth Runtime admission
+
+Research `eff41dd23581729086a0d0ad8331ab0d37415121`, parent `a2a20ae02e9479671a675edfc3bd7b2ae5f52858`. Node 22.22.2, pnpm 10.29.3. See [expectations written before implementation](expectations.md), [exact replay commands](replay.sh) and [dependency installation log](install.log).
+
+The [native reference](reference-eff41dd235.log) exits 0 with three passing cases and the separate observer case filtered out. One case follows two admitted Moves during the mover's turn. The invalid 1d4 response after retention and restoration leaves 22 HP and 0 ft spent. Correcting to 2d4 [2,2] through the returned transaction reaches 18 HP and 10 ft spent. The first handle with the current settled session yields transactionSessionMismatch and produces no further movement. A second admitted Move asks the same roll hole ID and applies once, reaching 14 HP and 20 ft spent. The other cases each execute one Move from a different Temporary HP starting state. They verify 22 HP + 2 Temporary HP becoming 20 HP + 0 Temporary HP, and 22 HP + 6 Temporary HP becoming 22 HP + 2 Temporary HP.
+
+These are native Runtime state and continuation observations. They do not by themselves demonstrate the common receipt, selected shared Core, Quint-to-TypeScript MBT, public MCP, a fresh-process restore, or external publication semantics.
+
+The separate [observer counterexample](observer-eff41dd235.log) exits 1 at line 400. The Warlock had the admitted reaction spell, available Reaction, and unspent Pact Magic slots. Runtime opened the 2d4 Piercing roll from the live Druid-owned area. After [2,2], the expected pending afterDamage checkpoint differs for the first time: the Move settles with 18 HP, 10 ft spent, Reaction still available, and a null checkpoint. No pending question requested visibility or range. No unsolicited geometry, Rebuke answer, or second Move was submitted. This exposes the missing continuation for the native ground hazard given the Runtime's caster attribution. It does not decide the attribution rule for every hazard or establish whether a Reaction would be legal with unknown geometry. Ordinary HP agrees between the native control and the failing observer.
+
+The [tracked worktree status](git-status-eff41dd235.txt) is empty after the runs. The intentionally failing test remains on the isolated research branch.

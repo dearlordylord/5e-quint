@@ -1,0 +1,41 @@
+{
+  "seed": 1349,
+  "requestedSeededRuns": 20000,
+  "owners": {
+    "ordered-hit": {
+      "runs": 18022,
+      "passing": 18021,
+      "knownFailures": 1,
+      "unexpectedFailures": 0,
+      "interactions": 32,
+      "passingConfiguredSets": 32,
+      "configuredSetsWithFailures": 1,
+      "verifiedInteractionSets": 49,
+      "nestedRuns": 307,
+      "inputVariants": 1601,
+      "registrationOrders": 324,
+      "questions": 282,
+      "dialogues": 583,
+      "configuredSetsWithAllRunsPassing": 31
+    },
+    "fixture primitives": {
+      "runs": 2020,
+      "passing": 2018,
+      "knownFailures": 2,
+      "unexpectedFailures": 0,
+      "interactions": 6,
+      "passingConfiguredSets": 4,
+      "configuredSetsWithFailures": 2,
+      "verifiedInteractionSets": 4,
+      "nestedRuns": 0,
+      "inputVariants": 58,
+      "registrationOrders": 6,
+      "questions": 5,
+      "dialogues": 6,
+      "configuredSetsWithAllRunsPassing": 4
+    }
+  }
+}
+{"case":"observer+spikeDamage","known":"no general damage receipt","registration":[],"first":{"label":"no general damage receipt","actual":3,"expected":{"source":"ally","target":"target","amount":4,"loss":3}},"replay":[["Spike Growth dice for one 5-foot segment",[2,2]]],"answered":1}
+{"case":"attack+observer+rebuke","known":"observer misses non-hit damage","registration":["observer","rebuke"],"first":{"label":"observer misses non-hit damage","actual":[{"source":"striker","target":"target","loss":4,"hit":"swing"}],"expected":[{"source":"striker","target":"target","loss":4,"hit":"swing"},{"source":"target","target":"striker","loss":10}]},"replay":[["swing attack",[8]],["swing damage weapon",[4]],["swing Hellish Rebuke?",true],["swing Hellish Rebuke save succeeds",true],["swing Hellish Rebuke damage",[10,10]]],"answered":5}
+{"case":"admission","known":"author rename repeats damage after reload","registration":[],"first":{"label":"author rename repeats damage after reload","actual":14,"expected":18},"replay":[],"answered":0}

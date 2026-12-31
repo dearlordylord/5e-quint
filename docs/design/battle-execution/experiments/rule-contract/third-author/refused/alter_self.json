@@ -1,0 +1,203 @@
+{
+  "id": "alter_self",
+  "name": "Alter Self",
+  "srd": [
+    {
+      "at": "spells.md:323",
+      "quote": "Concentration, up to 1 hour"
+    },
+    {
+      "at": "spells.md:325",
+      "quote": "Choose one of the following options. Its effects last for the duration, during which you can take a Magic action to replace the option you chose with a different one."
+    },
+    {
+      "at": "spells.md:327",
+      "quote": "You can breathe underwater and gain a Swim Speed equal to your Speed."
+    },
+    {
+      "at": "spells.md:331",
+      "quote": "When you use your Unarmed Strike to deal damage with that new growth, it deals 1d6 damage of the type in parentheses instead of dealing the normal damage for your Unarmed Strike, and you use your spellcasting ability modifier for the attack and damage rolls rather than using Strength."
+    }
+  ],
+  "omits": [
+    "You sprout gills",
+    "You alter your appearance. (Nothing in a fight reads it.)"
+  ],
+  "spell": {
+    "level": 2,
+    "time": "action"
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "me"
+      },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "me",
+          "lasts": {
+            "kind": "concentration",
+            "upTo": {
+              "amount": 1,
+              "unit": "hour"
+            }
+          },
+          "statements": [
+            {
+              "kind": "choice_of_effects",
+              "changeable": {
+                "pay": ["action"]
+              },
+              "options": [
+                {
+                  "name": "Aquatic Adaptation",
+                  "statements": [
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "special_speed",
+                        "speed": "swim",
+                        "feet": {
+                          "kind": "own_speed"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Change Appearance",
+                  "statements": []
+                },
+                {
+                  "name": "Natural Weapons: claws",
+                  "statements": [
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "use_ability",
+                        "ability": "spellcasting",
+                        "on": ["attack_roll", "damage_roll"],
+                        "with": ["unarmed_strike"]
+                      }
+                    },
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "damage_die",
+                        "die": 6,
+                        "with": ["unarmed_strike"]
+                      }
+                    },
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "damage_type",
+                        "type": "slashing",
+                        "with": ["unarmed_strike"]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Natural Weapons: fangs",
+                  "statements": [
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "use_ability",
+                        "ability": "spellcasting",
+                        "on": ["attack_roll", "damage_roll"],
+                        "with": ["unarmed_strike"]
+                      }
+                    },
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "damage_die",
+                        "die": 6,
+                        "with": ["unarmed_strike"]
+                      }
+                    },
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "damage_type",
+                        "type": "piercing",
+                        "with": ["unarmed_strike"]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Natural Weapons: horns",
+                  "statements": [
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "use_ability",
+                        "ability": "spellcasting",
+                        "on": ["attack_roll", "damage_roll"],
+                        "with": ["unarmed_strike"]
+                      }
+                    },
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "damage_die",
+                        "die": 6,
+                        "with": ["unarmed_strike"]
+                      }
+                    },
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "damage_type",
+                        "type": "piercing",
+                        "with": ["unarmed_strike"]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Natural Weapons: hooves",
+                  "statements": [
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "use_ability",
+                        "ability": "spellcasting",
+                        "on": ["attack_roll", "damage_roll"],
+                        "with": ["unarmed_strike"]
+                      }
+                    },
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "damage_die",
+                        "die": 6,
+                        "with": ["unarmed_strike"]
+                      }
+                    },
+                    {
+                      "kind": "give",
+                      "effect": {
+                        "kind": "damage_type",
+                        "type": "bludgeoning",
+                        "with": ["unarmed_strike"]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

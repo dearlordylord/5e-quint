@@ -1,0 +1,9 @@
+composition-series: with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/design/battle-execution/experiments/composition-series/run.ts --seed 1349 --runs 512 --list-interactions
+ordered-hit-pressure: with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/pressure.ts
+diverse-pending-work: with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/design/battle-execution/experiments/composition-series/diverse-pending-work.ts --seed 1349 --runs 32
+ordered-hit-authority: with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/authority-trial.ts
+roll-mode-probe: with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/roll-mode-probe.ts
+brutal-strike-roll-sources: with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/brutal-strike-roll-sources.ts
+aura-shield-after-spikes: with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
+aura-replacement-ray-shield: with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts
+topple-prone-brutal-strike: with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec tsx docs/design/battle-execution/experiments/composition-series/topple-prone-brutal-strike.ts

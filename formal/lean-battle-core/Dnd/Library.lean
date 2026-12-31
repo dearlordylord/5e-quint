@@ -920,11 +920,26 @@ theorem unwind_stack (fs gs : List Frame) (s : State) :
       split
       · rfl
       · exact ih _ _
+  have install : ∀ (s : State) a spec facts,
+      ({ s with stack := gs } : State).installSourceEffect a spec facts =
+        { s.installSourceEffect a spec facts with stack := gs } := by
+    intro s a spec facts
+    have hc : ({ s with stack := gs } : State).creature? a = s.creature? a := rfl
+    unfold State.installSourceEffect
+    rw [hc]
+    split
+    · rfl
+    · split <;> rfl
   have cast : ∀ (s : State) a spec ts facts, perform rs { s with stack := gs } a spec ts facts =
       perform rs s a spec ts facts := by
     intro s a spec ts facts
     have hc : ({ s with stack := gs } : State).creature? a = s.creature? a := rfl
-    unfold perform; rw [hc]; split <;> rfl
+    unfold perform; rw [hc]; split
+    · dsimp only
+      rw [show ({ s with stack := gs } : State).updateCreature a (Creature.pay spec.later) =
+        { s.updateCreature a (Creature.pay spec.later) with stack := gs } from rfl, install]
+      rfl
+    · rfl
   unfold unwind
   induction fs generalizing s with
   | nil => rfl
@@ -1279,7 +1294,7 @@ def State.taker? (s : State) : Input → Option CreatureId
 /-- An input starts operations in `A` only. All inputs that ask for no action do. -/
 def Starts (rs : RuleSet) (s : State) (A : CreatureId → Op → Prop) (i : Input) : Prop :=
   ∀ id ts fs spec a, i.action? = some (id, ts, fs) → rs.action? id = some spec → s.taker? i = some a →
-    ∀ i ∈ spec.body, A a i.op
+    ∀ i ∈ spec.instructions, A a i.op
 
 /-- The operations that still have to run are in `A`. -/
 def Pending (rs : RuleSet) (A : CreatureId → Op → Prop) (s : State) : Prop :=
@@ -1287,7 +1302,7 @@ def Pending (rs : RuleSet) (A : CreatureId → Op → Prop) (s : State) : Prop :
     | .proc ctx todo => ∀ i ∈ todo, A ctx.source i.op
     | .offer _ spec _ => spec ∈ rs.reactions
     | .volley a _ _ _ body => ∀ i ∈ body, A a i.op
-    | .cast a spec _ _ => ∀ i ∈ spec.body, A a i.op
+    | .cast a spec _ _ => ∀ i ∈ spec.instructions, A a i.op
     | .window _ => True
 
 theorem Pending.of_idle {A : CreatureId → Op → Prop} (h : s.stack = []) : Pending rs A s := by
@@ -1511,7 +1526,8 @@ private theorem runAuto_rest (ctx : Ctx) (todo : List Instr) (s : State) :
 private theorem perform_grows (s : State) (a : CreatureId) (spec : ActionSpec) (ts : List CreatureId)
     (fs : Facts) : s.SameBody (perform rs s a spec ts fs) := by
   unfold perform; split
-  · exact (s.updateCreature_same a (f := Creature.pay spec.later) fun _ => rfl).control _ _
+  · exact ((s.updateCreature_same a (f := Creature.pay spec.later) fun _ => rfl).trans
+      ((s.updateCreature a (Creature.pay spec.later)).installSourceEffect_same a spec fs)).control _ _
   · exact (State.SameBody.refl s).control _ _
 
 private theorem unwindWith_grows {inner : State → State} (hin : ∀ s : State, s.Grows (inner s))
@@ -1553,14 +1569,24 @@ private theorem spawn_pending (hu : Reacts rs A) {ctx : Ctx} {t : Trigger} {f : 
   · exact hs
 
 private theorem perform_keeps (hk : Keeps A I) (hu : Reacts rs A) {a : CreatureId}
-    {spec : ActionSpec} {ts : List CreatureId} {facts : Facts} (hb : ∀ i ∈ spec.body, A a i.op)
+    {spec : ActionSpec} {ts : List CreatureId} {facts : Facts} (hb : ∀ i ∈ spec.instructions, A a i.op)
     (h : At j I s) : At j I (perform rs s a spec ts facts) ∧ Pending rs A (perform rs s a spec ts facts) := by
   unfold perform; split
-  · refine ⟨h.update _ (hk.pay _), fun f hf => ?_⟩
+  · have hp := h.update a (hk.pay spec.later)
+    have hs : At j I ((s.updateCreature a (Creature.pay spec.later)).installSourceEffect a spec facts) := by
+      unfold State.installSourceEffect
+      split
+      · exact hp
+      · rename_i k he
+        split
+        · exact hp
+        · exact hp.update a (fun c hc => hk.effect a k .source _ _ _ c
+            (hb { op := .applyEffect k .source } (by simp [ActionSpec.instructions, he])) hc)
+    refine ⟨hs, fun f hf => ?_⟩
     rcases mem_actionFrames hf with ⟨_, _, _, hf⟩ | ⟨_, rfl⟩ | ⟨_, _, rfl⟩
     · exact spawn_pending hu hf s f (by simp)
-    · exact hb
-    · exact hb
+    · exact fun i hi => hb i (List.mem_append_right _ hi)
+    · exact fun i hi => hb i (List.mem_append_right _ hi)
   · exact ⟨h, .of_idle rfl⟩
 
 private theorem unwindWith_keeps (hk : Keeps A I) (hu : Reacts rs A) {inner : State → State}
@@ -2094,7 +2120,9 @@ private theorem step_kept (hk : Keeps A I) (hu : Reacts rs A) {i : Input} (hr : 
     refine key _ ⟨hsame.round, hsame.turn⟩ ⟨hsame.order.symm, hsame.length⟩ (fun f hf => ?_) ?_
     · rcases mem_launch hf with ⟨m, ctx, t, hf⟩ | ⟨_, rfl⟩ | ⟨_, _, rfl⟩ | rfl
       · exact spawn_pending hu hf s f (by simp)
-      all_goals exact hst _ _ _ _ _ rfl hspec ha
+      · exact fun i hi => hst _ _ _ _ _ rfl hspec ha i (ActionSpec.mem_instructions_of_body hi)
+      · exact fun i hi => hst _ _ _ _ _ rfl hspec ha i (ActionSpec.mem_instructions_of_body hi)
+      · exact hst _ _ _ _ _ rfl hspec ha
     · simp only [State.paid, hspec, ha] at h
       unfold launch; dsimp only; split
       · exact h.drop hk a
@@ -2102,11 +2130,13 @@ private theorem step_kept (hk : Keeps A I) (hu : Reacts rs A) {i : Input} (hr : 
   | @legend r actor id targets _ spec ts fs rest hole _ _ hspec =>
     have hsame := launch_drops rs s r spec ts fs
     refine key _ ⟨hsame.round, hsame.turn⟩ ⟨hsame.order.symm, hsame.length⟩ (fun f hf => ?_) ?_
-    · have hbody : ∀ i ∈ spec.body, A r i.op := hst _ _ _ _ _ rfl hspec (by simp [State.taker?, hole])
+    · have hbody : ∀ i ∈ spec.instructions, A r i.op := hst _ _ _ _ _ rfl hspec (by simp [State.taker?, hole])
       rcases List.mem_append.mp hf with hf | hf
       · rcases mem_launch hf with ⟨m, ctx, t, hf⟩ | ⟨_, rfl⟩ | ⟨_, _, rfl⟩ | rfl
         · exact spawn_pending hu hf s f (by simp)
-        all_goals exact hbody
+        · exact fun i hi => hbody i (ActionSpec.mem_instructions_of_body hi)
+        · exact fun i hi => hbody i (ActionSpec.mem_instructions_of_body hi)
+        · exact hbody
       · exact hp f (by simp [hole, hf])
     · simp only [State.paid, hspec, hole] at h
       change At j I (launch rs s r spec ts fs)
@@ -2205,7 +2235,7 @@ theorem At.paid (hk : Keeps A I) (h : At j I s) (i : Input) : At j I (s.paid rs 
 
 /-- What every accepted input keeps lasts for the rest of the turn. -/
 theorem run_keeps (hrs : rs.WF) (hk : Keeps A I) (hu : Reacts rs A)
-    (ha : ∀ a ∈ rs.actions, ∀ i ∈ a.body, ∀ x, A x i.op) {is : List Input} (hr : s.Ready rs)
+    (ha : ∀ a ∈ rs.actions, ∀ i ∈ a.instructions, ∀ x, A x i.op) {is : List Input} (hr : s.Ready rs)
     (hrun : run rs s is = .ok s') (hsame : s.SameTurn s') (hp : Pending rs A s) (hj : Settled A I j s)
     (h : At j I s) (hq : ∀ m n c, I c → I (Creature.recover m n c) := by
       intro m n c h; first | exact True.intro | (unfold Creature.recover; split <;> exact h)) : At j I s' := by
@@ -2227,7 +2257,7 @@ end
 /-- What the passing of a turn also keeps lasts for the whole battle. -/
 theorem run_lasts (hrs : rs.WF) {A : CreatureId → Op → Prop} {I : Creature → Prop} {j : CreatureId}
     (hk : Keeps A I) (hu : Reacts rs A) (hb : ∀ {c d : Creature}, c.SameBody d → I c → I d)
-    (ha : ∀ a ∈ rs.actions, ∀ i ∈ a.body, ∀ x, A x i.op) {is : List Input} (hr : s.Ready rs)
+    (ha : ∀ a ∈ rs.actions, ∀ i ∈ a.instructions, ∀ x, A x i.op) {is : List Input} (hr : s.Ready rs)
     (hrun : run rs s is = .ok s') (hp : Pending rs A s) (hj : Settled A I j s) (h : At j I s)
     (hq : ∀ m n c, I c → I (Creature.recover m n c) := by
       intro m n c h; first | exact True.intro | (unfold Creature.recover; split <;> exact h)) :
@@ -2337,7 +2367,7 @@ def NoFill (r : Resource) (_ : CreatureId) (op : Op) : Prop := op.fills r = fals
 
 /-- No rule turns anything into `r`. `by decide` for a concrete rule set. -/
 def RuleSet.NeverFills (rs : RuleSet) (r : Resource) : Prop :=
-  (∀ a ∈ rs.actions, ∀ i ∈ a.body, i.op.fills r = false) ∧
+  (∀ a ∈ rs.actions, ∀ i ∈ a.instructions, i.op.fills r = false) ∧
   (∀ x ∈ rs.reactions, ∀ i ∈ x.body, i.op.fills r = false)
 
 instance (rs : RuleSet) (r : Resource) : Decidable (rs.NeverFills r) :=
@@ -2540,7 +2570,7 @@ instance (rs : RuleSet) (k : EffectKind) : Decidable (rs.NeverEnds k) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
 theorem all_spare (hrs : rs.WF) {k : EffectKind} (hend : rs.NeverEnds k) :
-    Reacts rs (Spares rs k) ∧ ∀ a ∈ rs.actions, ∀ i ∈ a.body, ∀ x, Spares rs k x i.op := by
+    Reacts rs (Spares rs k) ∧ ∀ a ∈ rs.actions, ∀ i ∈ a.instructions, ∀ x, Spares rs k x i.op := by
   have key : ∀ body : List Instr, (∀ k ∈ appliedEffects body, k ∈ rs.known) →
       (∀ i ∈ body, i.op.ends k = false) →
       ∀ i ∈ body, ∀ x, Spares rs k x i.op := by
@@ -2550,7 +2580,12 @@ theorem all_spare (hrs : rs.WF) {k : EffectKind} (hend : rs.NeverEnds k) :
     · exact h _ (List.mem_filterMap.mpr ⟨i, hi, by simp [hop]⟩)
     · simpa [Op.ends, hop] using h' i hi
   exact ⟨fun r hr => key _ (hrs.2.2.2.2.2.2.1 r hr) (hend.2 r hr),
-    fun a ha => key _ (hrs.2.2.2.2.2.1 a ha) (hend.1 a ha)⟩
+    fun a ha => key _ (hrs.2.2.2.2.2.1 a ha) (by
+      intro i hi
+      rcases List.mem_append.mp hi with hi | hi
+      · obtain ⟨e, _, rfl⟩ := List.mem_map.mp hi
+        rfl
+      · exact hend.1 a ha i hi)⟩
 
 /-- The passing of turns ends nothing that has no end. -/
 theorem tickAll_never {bs : List (CreatureId × Boundary)} {es : List EffectInstance} (he : e ∈ es) (hx : e.kind.expiry = .never) :
@@ -2612,7 +2647,7 @@ def NoGain (k : Counter) (_ : CreatureId) (op : Op) : Prop := op.grants k = fals
 
 /-- No rule hands out `k` during a turn. `by decide` for a concrete rule set. -/
 def RuleSet.NeverGrants (rs : RuleSet) (k : Counter) : Prop :=
-  (∀ a ∈ rs.actions, ∀ i ∈ a.body, i.op.grants k = false) ∧
+  (∀ a ∈ rs.actions, ∀ i ∈ a.instructions, i.op.grants k = false) ∧
   (∀ r ∈ rs.reactions, ∀ i ∈ r.body, i.op.grants k = false)
 
 instance (rs : RuleSet) (k : Counter) : Decidable (rs.NeverGrants k) :=
@@ -3143,7 +3178,7 @@ theorem legend_accepted (hrs : rs.WF) (hr : s.Ready rs) {id : ActionId} {ts : Li
   | roll _ _ ok => revert ok; cases ‹Need› <;> simp [Need.reject]
   | @legend r c _ _ _ spec _ _ rest hole may hc hspec leg meets pays =>
     have hleg : 0 < spec.cost.budget.legendary := by simpa [ActionSpec.legendary] using leg
-    have hreq := (hrs.1 spec (List.mem_of_find?_eq_some hspec)).2.2.2.2.2 hleg
+    have hreq := (hrs.1 spec (List.mem_of_find?_eq_some hspec)).2.2.2.2.2.1 hleg
     have hme := List.all_eq_true.mp meets _ hreq
     refine ⟨r, c, c.pay (spec.upfront fs), rest, hole, by simpa [State.meets] using hme, hc, ?_, ?_, ?_⟩
     · simp only [State.mayLegend, hc, Option.any_some, Bool.and_eq_true, beq_iff_eq] at may; exact may.1
@@ -3162,7 +3197,7 @@ theorem command_not_legendary (hrs : rs.WF) (hw : s.winner = none) {id : ActionI
   cases (step_ok_iff hw).mp h with
   | use _ ha _ hspec' meets =>
     cases hspec.symm.trans hspec'
-    have := List.all_eq_true.mp meets _ ((hrs.1 spec (List.mem_of_find?_eq_some hspec)).2.2.2.2.2 hleg)
+    have := List.all_eq_true.mp meets _ ((hrs.1 spec (List.mem_of_find?_eq_some hspec)).2.2.2.2.2.1 hleg)
     simp [State.meets, ha] at this
   | roll hole => rename_i hn ok; revert ok; cases ‹Need› <;> simp [Need.reject]
 

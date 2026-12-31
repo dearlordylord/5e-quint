@@ -1,0 +1,3 @@
+[31m[1mError[22m: Expected afterDamage decision, got settled.[39m
+AssertionError [ERR_ASSERTION]: A positive amount must notify after Temporary HP absorbs it
+client_loop: send disconnect: Broken pipe

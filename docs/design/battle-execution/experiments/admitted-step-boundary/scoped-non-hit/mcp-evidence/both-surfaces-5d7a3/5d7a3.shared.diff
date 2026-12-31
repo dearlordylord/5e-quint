@@ -1,0 +1,21 @@
+commit 6dbce0389fd3899012955505779e0fe1a8342a15
+Author:     Igor Loskutov <igor.loskutoff@gmail.com>
+AuthorDate: Tue Dec 29 15:46:34 2026 -0500
+Commit:     Igor Loskutov <igor.loskutoff@gmail.com>
+CommitDate: Tue Dec 29 15:46:34 2026 -0500
+
+    Diagnostic: suppress shared response on zero HP loss
+
+diff --git a/packages/battle-runtime/src/non-hit-damage.ts b/packages/battle-runtime/src/non-hit-damage.ts
+index 67a4264cf6..ad7234bf82 100644
+--- a/packages/battle-runtime/src/non-hit-damage.ts
++++ b/packages/battle-runtime/src/non-hit-damage.ts
+@@ -35,7 +35,7 @@ export function resolveNonHitDamage<
+   return {
+     tag: "resolved",
+     result:
+-      applied.receipt.amount > 0
++      applied.receipt.hpLoss > 0
+         ? host.respondToDamage(applied)
+         : host.withoutResponse(applied),
+   };

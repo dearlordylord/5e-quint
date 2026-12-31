@@ -1,0 +1,225 @@
+{
+  "id": "alter_self",
+  "name": "Alter Self",
+  "srd": [
+    {
+      "at": "spells.md:323",
+      "quote": "Concentration, up to 1 hour"
+    },
+    {
+      "at": "spells.md:325",
+      "quote": "Choose one of the following options. Its effects last for the duration, during which you can take a Magic action to replace the option you chose with a different one."
+    },
+    {
+      "at": "spells.md:327",
+      "quote": "You can breathe underwater and gain a Swim Speed equal to your Speed."
+    },
+    {
+      "at": "spells.md:331",
+      "quote": "When you use your Unarmed Strike to deal damage with that new growth, it deals 1d6 damage of the type in parentheses instead of dealing the normal damage for your Unarmed Strike, and you use your spellcasting ability modifier for the attack and damage rolls rather than using Strength."
+    }
+  ],
+  "omits": [
+    "You can breathe underwater and gain a Swim Speed equal to your Speed.",
+    "You alter your appearance.",
+    "it deals 1d6 damage of the type in parentheses, and you use your spellcasting ability modifier. (No word reaches the Unarmed Strike.)",
+    "during which you can take a Magic action to replace the option",
+    "The end at 0 Hit Points is no sentence of the spell. Concentration ends then anyway, and an effect must have a statement to begin."
+  ],
+  "spell": {
+    "level": 2,
+    "time": "action"
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "me"
+      },
+      "do": [
+        {
+          "kind": "choose",
+          "by": "me",
+          "options": [
+            {
+              "name": "Aquatic Adaptation",
+              "do": [
+                {
+                  "kind": "begin",
+                  "on": "me",
+                  "lasts": {
+                    "kind": "concentration",
+                    "upTo": {
+                      "amount": 1,
+                      "unit": "hour"
+                    }
+                  },
+                  "statements": [
+                    {
+                      "kind": "end",
+                      "when": [
+                        {
+                          "kind": "at_0_hit_points",
+                          "who": "me"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Change Appearance",
+              "do": [
+                {
+                  "kind": "begin",
+                  "on": "me",
+                  "lasts": {
+                    "kind": "concentration",
+                    "upTo": {
+                      "amount": 1,
+                      "unit": "hour"
+                    }
+                  },
+                  "statements": [
+                    {
+                      "kind": "end",
+                      "when": [
+                        {
+                          "kind": "at_0_hit_points",
+                          "who": "me"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Natural Weapons",
+              "do": [
+                {
+                  "kind": "choose",
+                  "by": "me",
+                  "options": [
+                    {
+                      "name": "claws",
+                      "do": [
+                        {
+                          "kind": "begin",
+                          "on": "me",
+                          "lasts": {
+                            "kind": "concentration",
+                            "upTo": {
+                              "amount": 1,
+                              "unit": "hour"
+                            }
+                          },
+                          "statements": [
+                            {
+                              "kind": "end",
+                              "when": [
+                                {
+                                  "kind": "at_0_hit_points",
+                                  "who": "me"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "fangs",
+                      "do": [
+                        {
+                          "kind": "begin",
+                          "on": "me",
+                          "lasts": {
+                            "kind": "concentration",
+                            "upTo": {
+                              "amount": 1,
+                              "unit": "hour"
+                            }
+                          },
+                          "statements": [
+                            {
+                              "kind": "end",
+                              "when": [
+                                {
+                                  "kind": "at_0_hit_points",
+                                  "who": "me"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "horns",
+                      "do": [
+                        {
+                          "kind": "begin",
+                          "on": "me",
+                          "lasts": {
+                            "kind": "concentration",
+                            "upTo": {
+                              "amount": 1,
+                              "unit": "hour"
+                            }
+                          },
+                          "statements": [
+                            {
+                              "kind": "end",
+                              "when": [
+                                {
+                                  "kind": "at_0_hit_points",
+                                  "who": "me"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "hooves",
+                      "do": [
+                        {
+                          "kind": "begin",
+                          "on": "me",
+                          "lasts": {
+                            "kind": "concentration",
+                            "upTo": {
+                              "amount": 1,
+                              "unit": "hour"
+                            }
+                          },
+                          "statements": [
+                            {
+                              "kind": "end",
+                              "when": [
+                                {
+                                  "kind": "at_0_hit_points",
+                                  "who": "me"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+case	bug	custom	Hapsland	classifier calls	ms	runtime
+payViaAlias	false	—	missing-evidence	0	5525	Done/1
+payTwiceViaAlias	true	duplicate-settlement	missing-evidence	0	3991	wrong or closed reservation
+payOnSuccess	false	—	missing-evidence	0	2363	Done/1
+skipPayment	true	unsettled-path	missing-evidence	0	4101	unsettled payment
+retryUnchanged	false	—	missing-evidence	0	4885	Retry -> Done/1
+retryAfterSpending	true	retry-settled	missing-evidence	0	2713	Retry changed payment
+settleBranches	false	—	missing-evidence	0	2697	Done/0
+omitBranch	true	unsettled-path	missing-evidence	0	4080	unsettled payment
+correlatedBranches	false	duplicate-settlement,unsettled-path	missing-evidence	0	3658	Done/1
+containerAlias	true	—	missing-evidence	0	4099	wrong or closed reservation
+ownShield	false	—	missing-evidence	0	5245	Done/1
+otherWizardsShield	true	—	missing-evidence	0	5822	wrong or closed reservation
+currentReservation	false	—	missing-evidence	0	1977	Done/1
+oldOrbReservation	true	—	missing-evidence	0	1787	wrong or closed reservation
+oneReaction	false	—	missing-evidence	0	3573	Done/true
+twoReactions	true	duplicate-settlement	missing-evidence	0	5040	wrong or used Reaction
+synchronous	false	—	missing-evidence	0	2304	24
+deferred	true	deferred-view	missing-evidence	0	3121	expired AC view
+otherSynchronousHelper	false	callback-timing-unproven	missing-evidence	0	3008	24
+indirectDeferred	true	deferred-view	missing-evidence	0	1457	expired AC view
+readAfterShield	false	—	missing-evidence	0	2009	30
+readBeforeShield	true	stale-ac	missing-evidence	0	1217	24
+copyBeforeShield	true	—	missing-evidence	0	1429	24
+archiveHistory	false	—	missing-evidence	0	1185	30/16@14
+historyAsCurrent	true	—	missing-evidence	0	2719	24/16@14
+Runtime controls matched: 27

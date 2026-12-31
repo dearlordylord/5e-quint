@@ -27,6 +27,9 @@ import {
   cuttingWordsResource,
   damageRollFillWithGroups,
   reactionModifierChoice,
+  requireResolved,
+  resolveBattleSubject,
+  withBardicInspirationDie,
 } from "./battle-runtime.test-support.ts";
 import { spawnedCompanionCurrentHitPoints } from "./companion-lifecycle-execution.ts";
 import { admitCompanionToBattleRuntime } from "./companion-presentation.ts";
@@ -40,6 +43,8 @@ import {
   type BattleState,
   type CombatantId,
 } from "./index.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
   castReactionSpell,
   castThroughReactions,
@@ -50,8 +55,12 @@ import {
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
-import { savingThrowOutcomeFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  bonusSpellAct,
+  savingThrowOutcomeFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const familiarId = combatantId("familiar");
@@ -80,7 +89,11 @@ function deliveryBattle(reactor: Reactor): BattleRuntimeSession {
     admitCompanionToBattleRuntime({
       session: spellBattle({
         cantrips: [spellRecord("chill_touch")],
-        preparedSpells: [findFamiliar, spellRecord("inflict_wounds")],
+        preparedSpells: [
+          findFamiliar,
+          spellRecord("inflict_wounds"),
+          spellRecord("sanctuary"),
+        ],
         casterHp: HIT_POINTS,
         casterMaxHp: HIT_POINTS,
         targetHp: HIT_POINTS,
@@ -148,6 +161,27 @@ const answersWith =
     if (hole.kind === "targetChoice") return touchesTarget(hole);
     if (hole.kind === "attackRoll")
       return attackRollFill(hole, { total, naturalD20: 10 });
+    if (hole.kind === "targetingSaveInterdictionOutcome")
+      return {
+        kind: hole.kind,
+        holeId: hole.holeId,
+        value: {
+          succeeded: false,
+          d20TestRoll: { tag: "single", naturalD20: DieRollResult(4) },
+          ...(hole.bardicInspirationDice === undefined
+            ? {}
+            : {
+                d20TestAddedDice: [
+                  {
+                    kind: "addDie",
+                    effectKind: "bardic_inspiration_die",
+                    dieRoll: DieRollResult(6),
+                    succeeded: true,
+                  },
+                ] as const,
+              }),
+        },
+      };
     if (hole.kind === "savingThrowOutcome")
       return savingThrowOutcomeFill(hole, [
         {
@@ -179,7 +213,7 @@ const hasReaction = (state: BattleState, id: CombatantId) =>
 /** Plays the delivery of this spell to its end, the way a host does. */
 function delivers(
   spell: string,
-  reactor: Reactor,
+  reactor: Reactor | BattleRuntimeSession,
   decide: (
     responderId: CombatantId,
     state: BattleState,
@@ -187,7 +221,7 @@ function delivers(
   saved: boolean,
   total = 25,
 ) {
-  const session = deliveryBattle(reactor);
+  const session = "state" in reactor ? reactor : deliveryBattle(reactor);
   const act = discoverBattleActs(session).find(
     (candidate) =>
       candidate.subject.tag === "spawnedCompanionTouchSpellProxy" &&
@@ -206,6 +240,32 @@ function delivers(
   expect(played.state.interruptStack).toEqual([]);
   expect(hasReaction(played.state, familiarId)).toBe(false);
   return played;
+}
+
+/** The caster holds a Bardic Inspiration die and has warded the target. */
+function wardedBattle(reactor: Reactor): BattleRuntimeSession {
+  const session = deliveryBattle(reactor);
+  const { subject, initialHoles } = bonusSpellAct({
+    session,
+    spellId: "sanctuary",
+  });
+  const warded = requireResolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject,
+      fills: [
+        spellTargetListFillForTest(
+          requireHole(initialHoles, "spellTargetList"),
+          spellCasterId,
+          spellTargetId,
+        ),
+      ],
+    }),
+  ).state;
+  return battleRuntimeSessionForTest({
+    ...session,
+    state: withBardicInspirationDie(warded, spellCasterId),
+  });
 }
 
 const HOSTS = [
@@ -287,4 +347,30 @@ describe.each(HOSTS)("a familiar's Touch spell, %s", (_host, saved) => {
     // The roll met the Armor Class; 3 less misses, and a miss deals nothing.
     expect(hitPointsOf(state, spellTargetId)).toBe(HIT_POINTS);
   });
+
+  // spells.md:4709, Sanctuary: "any creature who targets the warded creature with
+  // an attack roll or a damaging spell must succeed on a Wisdom saving throw".
+  // classes.md:858: "A Bardic Inspiration die is expended when it's rolled."
+  it.each([
+    ["taken", castReactionSpell, 0],
+    ["declined", nobodyReacts, 3],
+  ] as const)(
+    "remembers the die that beat the ward when Shield is %s",
+    (_shield, decide, damage) => {
+      const { state, windows } = delivers(
+        "chill_touch",
+        wardedBattle({ targetPreparedSpells: [spellRecord("shield")] }),
+        decide,
+        saved,
+        12,
+      );
+      expect(windows).toEqual([spellTargetId]);
+      expect(hitPointsOf(state, spellTargetId)).toBe(HIT_POINTS - damage);
+      expect(
+        state.combatants
+          .get(spellCasterId)
+          ?.activeEffects.some(({ kind }) => kind === "bardicInspirationDie"),
+      ).toBe(false);
+    },
+  );
 });

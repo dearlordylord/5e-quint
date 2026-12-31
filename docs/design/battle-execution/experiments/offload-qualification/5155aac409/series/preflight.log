@@ -1,0 +1,7 @@
+cwd=/tmp/1349-5155-mbt-qualification pid=1756079 ppid=1756078
+Wed Dec 30 01:07:17 UTC 2026
+Linux 6.1.0-59-arm64 aarch64
+v24.22.3
+10.29.3
+/home/node/.local/bin/dhall-to-json
+1.7.12

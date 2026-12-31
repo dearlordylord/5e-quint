@@ -82,7 +82,9 @@ theorem new_concentration_ends_old (hrs : rs.WF) {a j : CreatureId} {spec : Acti
     (hk : k ∈ appliedEffects spec.body) (hc : k.concentration = true)
     (h : (launch rs s a spec ts fs).creature? j = some c) :
     ∀ e ∈ c.effects, e.kind.concentration = true → e.source ≠ a :=
-  launch_drops_concentration (hrs.2.2.2.2.2.2.2.1.1 spec hspec k hk hc) h
+  launch_drops_concentration (hrs.2.2.2.2.2.2.2.1.1 spec hspec k (by
+    simp only [ActionSpec.instructions, appliedEffects, List.filterMap_append]
+    exact List.mem_append_right _ hk) hc) h
 
 /-- NOT FIXED, stated so that it is visible: one creature bears at most one casting of a
 kind. The second caster's casting replaces the first, so when the second one's Concentration

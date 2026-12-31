@@ -1,0 +1,60 @@
+8ad7637d240594b7d2c1fb2801e012f364ba7588
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:57:48Z holder: 2026-12-29T10:57:39Z pid=620906 event=mbt-proof-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:57:49Z after 287ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-nested-core-contract/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:00:16Z holder: 2026-12-29T10:59:51Z pid=634029 event=mbt-proof-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:00:17Z after 286ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-nested-core-contract/packages/battle-runtime[39m
+
+ [32m✓[39m src/battle-runtime-cunning-strike.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 5681[2mms[22m[39m
+   [33m[2m✓[22m[39m restore failed Cunning Strike then release Ray of Frost and finish outer attack [33m 322[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points [33m 752[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points [33m 439[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points [33m 431[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-unwind.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3112[2mms[22m[39m
+     [33m[2m✓[22m[39m retries rejected nested damage without rerolling the resumed outer attack [33m 576[2mms[22m[39m
+     [33m[2m✓[22m[39m unwinds Ready ordinary and nested interrupt holes to the parent frontier once [33m 521[2mms[22m[39m
+ [32m✓[39m src/hellish-rebuke-reaction-spell.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 714[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 8742[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 406[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke false [33m 881[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke true [33m 1011[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (decline) [33m 744[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (rollback) [33m 1744[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 389[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 420[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 947[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 559[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 753[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-readied-attack-transaction.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 8385[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (hellishRebuke) is over, and a drop is reported once [33m 491[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (cuttingWords) is over, and a drop is reported once [33m 435[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained true, stale save false) [33m 831[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained false, stale save false) [33m 825[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained true, stale save false) [33m 893[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save false) [33m 915[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save true) [33m 948[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained true, stale save false) [33m 796[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained false, stale save true) [33m 794[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-reactions-ready-and-sight.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 794[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 243[2mms[22m[39m
+ [32m✓[39m src/battle-reducer/interrupt-lifecycle.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 646[2mms[22m[39m
+ [32m✓[39m src/interrupt-stack-resume.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 177[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-triggered-reaction-interrupt-boundaries.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 178[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-admission.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 226[2mms[22m[39m
+ [32m✓[39m src/battle-reducer/replay-continuation.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-answer-ahead-of-roll.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 331[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m      Tests [22m [1m[32m207 passed[39m[22m[90m (207)[39m
+[2m   Start at [22m 11:00:18
+[2m   Duration [22m 53.71s[2m (transform 17.53s, setup 0ms, import 24.22s, tests 29.24s, environment 0ms)[22m
+
+[offload] exit 0 after 204s on 16-core server
+exit=0

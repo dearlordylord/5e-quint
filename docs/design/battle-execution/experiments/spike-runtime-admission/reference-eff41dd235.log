@@ -1,0 +1,12 @@
+eff41dd23581729086a0d0ad8331ab0d37415121 a2a20ae02e9479671a675edfc3bd7b2ae5f52858 test(battle): freeze Spike Growth admission and response contrast
+[broad-workspace-check] waiting: pnpm at 2026-12-29T04:00:46Z holder: 2026-12-29T03:56:12Z pid=952230 event=broad-workspace-check command=pnpm;2026-12-29T04:00:37Z pid=958949 event=mbt-proof-check command=vitest
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 6 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T04:01:40Z after 54011ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-spike-runtime-admission/packages/battle-runtime
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)
+   Start at  20:01:47
+   Duration  73.20s (transform 50.37s, setup 0ms, import 70.95s, tests 1.71s, environment 0ms)

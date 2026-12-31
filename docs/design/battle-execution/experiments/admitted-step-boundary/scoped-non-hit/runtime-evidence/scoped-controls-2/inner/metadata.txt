@@ -1,0 +1,323 @@
+4d4dc8597b71b839da1936eae68c887c3ccc6193
+c2857d1c539a3f4e31e90b2c964814e421ee5d6e
+ M packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+diff --git a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts b/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+index 7c9a2daa2..03a482964 100644
+--- a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
++++ b/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+@@ -2,6 +2,7 @@ import { statBlockId } from "@dnd/shared/game-facts";
+ import { DieRollResult, movementFeet } from "@dnd/shared/types";
+ import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
+ import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
++import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
+ import { Result } from "effect";
+ import { expect, test, vi } from "vitest";
+ import {
+@@ -41,6 +42,7 @@ import {
+   resource,
+   startBattleSessionRight,
+   statBlockAttackSubjectForTest,
++  statBlockCreatureInit,
+   statBlockCatalog,
+   supportedBattleUnitRef,
+   testCharacterD20Statistics,
+@@ -170,11 +172,34 @@ function readyChild(session: BattleRuntimeSession, trigger: string) {
+   return endTurn(endTurn(declared.session, childMoverId), ogreId);
+ }
+ 
++function piercingImmuneMoverSeed(tempHp: number) {
++  const base = assertStatBlockForTest(
++    statBlockCatalog,
++    statBlockId("stat_block_ogre"),
++  );
++  return statBlockCreatureInit({
++    combatantId: moverId,
++    initiative: 10,
++    currentHp: 22,
++    tempHp,
++    statBlock: {
++      ...base,
++      statBlock: {
++        ...base.statBlock,
++        immunities: decodeCreatureImmunityDeclarationSync({
++          damageTypes: ["piercing"],
++        }),
++      },
++    },
++  });
++}
++
+ function setUpMove(
+   withChild: boolean,
+   {
+     withTacticalShift = false,
+     moverTempHp = 0,
++    piercingImmuneMover = false,
+     childTrigger = "the mover visibly recoils from the thorns",
+   } = {},
+ ) {
+@@ -234,51 +259,53 @@ function setUpMove(
+             },
+           ]
+         : []),
+-      characterSeed({
+-        combatantId: moverId,
+-        displayName: withChild ? "Fighter" : "Mover",
+-        initiative: 10,
+-        attack: null,
+-        classLevels: [
+-          {
+-            className: withChild ? "fighter" : "wizard",
+-            level: withTacticalShift ? 5 : 3,
+-          },
+-        ],
+-        d20Statistics: testCharacterD20Statistics(
+-          withChild ? { con: 10, dex: 14 } : { con: 14, dex: 16 },
+-        ),
+-        currentHp: 22,
+-        tempHp: moverTempHp,
+-        maxHp: withTacticalShift ? 40 : 22,
+-        ...(withTacticalShift
+-          ? {
+-              resources: [resource()],
+-              characterUnitRefs: [
+-                supportedBattleUnitRef(
+-                  unitLibrary.requireUnit("fighter_tactical_shift"),
+-                ),
+-              ],
+-            }
+-          : {}),
+-        armorClass: {
+-          ...armor,
+-          abilityModifiers: {
+-            ...armor.abilityModifiers,
+-            dex: abilityModifier(withChild ? 2 : 3),
+-          },
+-          ...(withChild
+-            ? {
+-                base: {
+-                  kind: "armor",
+-                  category: "light",
+-                  formula: { kind: "light_dex", base: 11 },
+-                },
+-                armorTraining: new Set(["light" as const]),
+-              }
+-            : {}),
+-        },
+-      }),
++      piercingImmuneMover
++        ? piercingImmuneMoverSeed(moverTempHp)
++        : characterSeed({
++            combatantId: moverId,
++            displayName: withChild ? "Fighter" : "Mover",
++            initiative: 10,
++            attack: null,
++            classLevels: [
++              {
++                className: withChild ? "fighter" : "wizard",
++                level: withTacticalShift ? 5 : 3,
++              },
++            ],
++            d20Statistics: testCharacterD20Statistics(
++              withChild ? { con: 10, dex: 14 } : { con: 14, dex: 16 },
++            ),
++            currentHp: 22,
++            tempHp: moverTempHp,
++            maxHp: withTacticalShift ? 40 : 22,
++            ...(withTacticalShift
++              ? {
++                  resources: [resource()],
++                  characterUnitRefs: [
++                    supportedBattleUnitRef(
++                      unitLibrary.requireUnit("fighter_tactical_shift"),
++                    ),
++                  ],
++                }
++              : {}),
++            armorClass: {
++              ...armor,
++              abilityModifiers: {
++                ...armor.abilityModifiers,
++                dex: abilityModifier(withChild ? 2 : 3),
++              },
++              ...(withChild
++                ? {
++                    base: {
++                      kind: "armor",
++                      category: "light",
++                      formula: { kind: "light_dex", base: 11 },
++                    },
++                    armorTraining: new Set(["light" as const]),
++                  }
++                : {}),
++            },
++          }),
+     ],
+   });
+   const cast = spellAct({
+@@ -310,7 +337,7 @@ function setUpMove(
+     snapshotBattle(session.state).combatants.find(
+       ({ combatantId }) => combatantId === moverId,
+     )?.armorClass,
+-  ).toBe(13);
++  ).toBe(piercingImmuneMover ? 11 : 13);
+   const spike = requireCombatant(session.state, druidId).activeEffects.find(
+     (effect) =>
+       effect.kind === "areaMovementDistanceDamage" &&
+@@ -786,9 +813,12 @@ test("offers Ready after Spike Growth consumes only Temporary HP in native Move"
+   const { session, areaId } = setUpMove(false, { moverTempHp: 4 });
+   expect(requireCombatant(session.state, moverId).tempHp).toBe(4);
+   const crossing = throughSpike(session, areaId);
+-  const { session: pause } = transactionNextAnswerForTest(crossing.result);
++  const pause = crossing.result.resolution.session;
+   expectMover(pause.state, 22, 10, 30);
+   expect(requireCombatant(pause.state, moverId).tempHp).toBe(0);
++  expect(rayOffer(crossing.result).decisionHole.eligibleResponders).toEqual([
++    rayWizardId,
++  ]);
+   expect(currentInterruptCheckpoint(pause.state)).toMatchObject({
+     trigger: "afterDamage",
+     damageResult: {
+@@ -802,9 +832,6 @@ test("offers Ready after Spike Growth consumes only Temporary HP in native Move"
+   expect(currentInterruptCheckpoint(pause.state)).not.toHaveProperty(
+     "damageResult.hit",
+   );
+-  expect(rayOffer(crossing.result).decisionHole.eligibleResponders).toEqual([
+-    rayWizardId,
+-  ]);
+   expect(pause.state.readiedSpells.has(rayWizardId)).toBe(true);
+   expect(requireCombatant(pause.state, rayWizardId).reactionAvailable).toBe(
+     true,
+@@ -879,11 +906,12 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
+   const first = beginMove(session);
+   const dice = spikeDamageFill(first.moved, areaId);
+   const firstResponse = reply(first.moved, dice);
++  const firstState = firstResponse.resolution.session.state;
++  expectMover(firstState, 22, 10, 30);
++  expect(requireCombatant(firstState, moverId).tempHp).toBe(0);
+   const firstOffer = rayOffer(firstResponse);
+   const firstPause = transactionNextAnswerForTest(firstResponse);
+-  expectMover(firstPause.session.state, 22, 10, 30);
+-  expect(requireCombatant(firstPause.session.state, moverId).tempHp).toBe(0);
+-  expect(currentInterruptCheckpoint(firstPause.session.state)).toMatchObject({
++  expect(currentInterruptCheckpoint(firstState)).toMatchObject({
+     damageResult: {
+       sourceId: druidId,
+       targetId: moverId,
+@@ -899,14 +927,30 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
+     Result.fail("The selected Move damage dependency is unavailable."),
+   );
+   applications.length = 0;
+-  const restored = Result.getOrThrow(
+-    restoreBattleRuntimeContinuation(
+-      structuredClone(saved),
+-      undefined,
+-      undefined,
+-      dependencies,
+-    ),
++  const writer = vi.spyOn(
++    spellDamage,
++    "applyPreparedSlotSpellDamageWithResult",
+   );
++  const restored = (() => {
++    try {
++      const result = Result.getOrThrow(
++        restoreBattleRuntimeContinuation(
++          structuredClone(saved),
++          undefined,
++          undefined,
++          dependencies,
++        ),
++      );
++      const writes = writer.mock.calls.map(([state]) => {
++        const mover = requireCombatant(state, moverId);
++        return { hp: mover.hp, tempHp: mover.tempHp };
++      });
++      expect(writes).toEqual([{ hp: 22, tempHp: 4 }]);
++      return result;
++    } finally {
++      writer.mockRestore();
++    }
++  })();
+   if (restored.transaction === null)
+     throw new Error("Expected the restored Ready decision.");
+   expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+@@ -1025,6 +1069,75 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
+   ).toBe(druidId);
+ });
+ 
++test.for([
++  { label: "positive HP loss", immune: false, tempHp: 0, amount: 4, hp: 18 },
++  {
++    label: "zero damage from immunity",
++    immune: true,
++    tempHp: 4,
++    amount: 0,
++    hp: 22,
++  },
++])(
++  "shares the non-hit decision for $label",
++  ({ immune, tempHp, amount, hp }) => {
++    const { session, areaId } = setUpMove(false, {
++      moverTempHp: tempHp,
++      piercingImmuneMover: immune,
++    });
++    const implementationId = "lab1349/non-hit-move-damage";
++    const applied: number[] = [];
++    const callee: MoveDamageCallee = (request, host) =>
++      resolveNonHitDamage(request, {
++        ...host,
++        applyOnce(input) {
++          const result = host.applyOnce(input);
++          if (result) applied.push(result.receipt.amount);
++          return result;
++        },
++      });
++    const moveDamageDeployment = {
++      implementationId,
++      dependencies: new Map([[implementationId, callee]]),
++    };
++    const move = findAct(session, {
++      tag: "runtimeCommand",
++      command: "move",
++      actorId: moverId,
++    });
++    const movement = moveThroughSpikeFill(
++      findHole(move.initialHoles, "movement"),
++      areaId,
++    );
++    const crossing = settleBattleRuntimeTransaction({
++      session,
++      transaction: null,
++      operation: ordinary(move.subject, movement),
++      moveDamageDeployment,
++    });
++    const result = settleBattleRuntimeTransaction({
++      ...transactionNextAnswerForTest(crossing),
++      operation: ordinary(move.subject, spikeDamageFill(crossing, areaId)),
++      moveDamageDeployment,
++    });
++    expect(
++      requireCombatant(result.resolution.session.state, moverId),
++    ).toMatchObject({
++      hp,
++      tempHp,
++      movementSpentFeet: 10,
++    });
++    expect(applied).toEqual([amount]);
++    if (immune) {
++      expect(requireSettled(result).resolution.movements).toEqual([
++        expect.objectContaining({ moverId, movementCostFeet: 10 }),
++      ]);
++    } else {
++      rayOffer(result);
++    }
++  },
++);
++
+ test("restores pending Spike before the same new crossing", () => {
+   const { session, areaId } = setUpMove(false);
+   const first = throughSpike(session, areaId);
+v24.22.3
+10.29.3
+Linux 6.1.0-59-arm64 aarch64

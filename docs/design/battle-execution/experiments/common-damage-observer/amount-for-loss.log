@@ -1,0 +1,23 @@
+{
+  "seed": 1349,
+  "requestedSeededRuns": 0,
+  "owners": {
+    "fixture primitives": {
+      "runs": 1,
+      "passing": 0,
+      "knownFailures": 0,
+      "unexpectedFailures": 1,
+      "interactions": 1,
+      "configuredSetsWithAnyPassingRun": 0,
+      "configuredSetsWithFailures": 1,
+      "verifiedInteractionSets": 0,
+      "nestedRuns": 0,
+      "inputVariants": 1,
+      "registrationOrders": 1,
+      "questions": 1,
+      "dialogues": 1,
+      "configuredSetsWithAllRunsPassing": 0
+    }
+  }
+}
+{"case":"observer+spikeDamage","registration":["observer"],"first":{"label":"Spike Growth damage result","actual":{"id":"spikes","source":"ally","target":"target","amount":4,"hpLoss":4},"expected":{"id":"spikes","source":"ally","target":"target","amount":4,"hpLoss":3}},"replay":[["Spike Growth dice for one 5-foot segment",[2,2]]],"answered":1}

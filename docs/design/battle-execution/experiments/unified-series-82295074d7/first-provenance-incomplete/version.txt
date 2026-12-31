@@ -1,0 +1,3 @@
+PATH=/home/node/.local/share/mise/installs/node/22/bin:$PATH
+v20.20.1
+10.29.3

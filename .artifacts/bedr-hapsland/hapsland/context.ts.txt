@@ -1,0 +1,13 @@
+import { fromTs } from "./context-helper.ts";
+import { fromJs } from "./context-helper.js";
+import { extensionless } from "./context-helper";
+
+function localHelper(n: number): number { return n + 1; }
+
+export function selfContained(n: number): number { return n + 1; }
+export function namedLocal(n: number): number { return localHelper(n); }
+export function tsImport(n: number): number { return fromTs(n); }
+export function jsImport(n: number): number { return fromJs(n); }
+export function noExtension(n: number): number { return extensionless(n); }
+export function method(input: { run(): number }): number { return input.run(); }
+export function callback(input: (cb: () => number) => number): number { return input(() => 1); }

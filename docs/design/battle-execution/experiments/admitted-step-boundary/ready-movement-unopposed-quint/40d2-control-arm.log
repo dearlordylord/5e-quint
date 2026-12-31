@@ -1,0 +1,70 @@
+[offload] dependencies installed in 4s
+aarch64
+v24.22.3
+40d2707d920e50ba029545dd3c44352ce8dbfd67
+6f49f22243d0e5f5a8c571a619b79c7490ac4afa
+ef19b369acf2c94cdfd3bd37243500a7e4c45743
+4e70e62fab276fcb9b3ac88051d7a00e2a70ada4
+ad856bae74cac97cc9d40c5d52fd77f0f8c4dcda
+2716a68ecca0a35c0f8c9489cb30307b437c6393
+bbb4759f9b6c37b53a99ac5ccb3ec921619c07e3
+[mbt-proof-check] waiting: pnpm at 2026-12-29T15:08:16Z holder: 2026-12-29T15:02:29Z pid=1752061 event=broad-workspace-check command=pnpm
+[mbt-proof-check] acquired: pnpm at 2026-12-29T15:08:17Z after 266ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-ready-movement-unopposed-control/packages/battle-runtime[39m
+
+[90mstderr[2m | src/ready-movement-unopposed.mbt.test.ts[2m > [22m[2mreports a Ready movement without Opportunity Attack when the original Move completes
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstderr[2m | src/ready-movement-unopposed.mbt.test.ts[2m > [22m[2mreports a Ready movement without Opportunity Attack when the original Move completes
+[22m[39m[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ready-movement-unopposed.mbt.test.ts
+
+ [31m❯[39m src/ready-movement-unopposed.mbt.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 3421[2mms[22m[39m
+[31m   [31m×[31m reports a Ready movement without Opportunity Attack when the original Move completes[39m[33m 3374[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ready-movement-unopposed.mbt.test.ts[2m > [22mreports a Ready movement without Opportunity Attack when the original Move completes
+[31m[1mTraceReplayError[22m: Action handler failed: AssertionError: expected undefined to match object { movementCostFeet: 5, …(2) }[39m
+[90m [2m❯[22m traceReplayError ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:[2m46:2[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:[2m66:47[22m[39m
+[90m [2m❯[22m OnFailureImpl.~effect/Effect/failureCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m2750:61[22m[39m
+[90m [2m❯[22m ExitPrimitive.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/core.ts:[2m628:20[22m[39m
+
+[90m [2m❯[22m FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m709:43[22m[39m
+[90m [2m❯[22m FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m637:22[22m[39m
+[90m [2m❯[22m FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m626:28[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m1224:16[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:[2m1158:13[22m[39m
+
+[31m[1mCaused by: AssertionError[22m: expected undefined to match object { movementCostFeet: 5, …(2) }[39m
+
+[32m- Expected:[39m
+{
+  "movementCostFeet": 5,
+  "provokedOpportunityAttacks": [],
+  "spendsTurnMovement": false,
+}
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m Object.rollCold [as handler] src/ready-movement-unopposed.mbt.test.ts:[2m680:66[22m[39m
+[90m [2m❯[22m Object.handler ../shared/src/mbt-runner.test-support.ts:[2m261:25[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/dist/simple.js:[2m36:67[22m[39m
+[90m [2m❯[22m MixedScheduler.<anonymous> ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:[2m819:3[22m[39m
+[90m [2m❯[22m AsyncImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:[2m854:38[22m[39m
+[90m [2m❯[22m FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:[2m493:99[22m[39m
+[90m [2m❯[22m FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:[2m426:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 15:08:18
+[2m   Duration [22m 25.77s[2m (transform 15.86s, setup 0ms, import 22.12s, tests 3.42s, environment 0ms)[22m
+
+RUST_STRICT_REACH
+4e70e62fab276fcb9b3ac88051d7a00e2a70ada4
+[offload] exit 1 after 28s on 16-core server
+[offload] changed files brought back

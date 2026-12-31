@@ -1,0 +1,43 @@
+[offload] dependencies installed in 4s
+aarch64
+v24.22.3
+db2de72044e4be16aed353453d58b464213af049
+15a6f7b1ab1e4abb499d6a737996b73768eea204
+ef19b369acf2c94cdfd3bd37243500a7e4c45743
+1933cb530f6a5e8083dcad5461fc29bf0dcd3ed5
+ad856bae74cac97cc9d40c5d52fd77f0f8c4dcda
+ad856bae74cac97cc9d40c5d52fd77f0f8c4dcda
+2716a68ecca0a35c0f8c9489cb30307b437c6393
+bbb4759f9b6c37b53a99ac5ccb3ec921619c07e3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T15:02:36Z holder: 2026-12-29T15:02:29Z pid=1752061 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T15:02:37Z after 246ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-ready-movement-unopposed-ef19/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+FULL_RUNTIME_TYPES_EXIT=0
+[mbt-proof-check] waiting: pnpm at 2026-12-29T15:05:16Z holder: 2026-12-29T15:02:29Z pid=1752061 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 22 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T15:07:18Z after 122228ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-ready-movement-unopposed-ef19/packages/battle-runtime[39m
+
+[90mstderr[2m | src/ready-movement-unopposed.mbt.test.ts[2m > [22m[2mreports a Ready movement without Opportunity Attack when the original Move completes
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstdout[2m | src/ready-movement-unopposed.mbt.test.ts[2m > [22m[2mreports a Ready movement without Opportunity Attack when the original Move completes
+[22m[39m[mbt] battle-runtime-ready-movement-unopposed.mbt.qnt: 1 traces, cache miss 2243 ms, simulation 107 ms, replay 1110 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ready-movement-unopposed.mbt.test.ts
+
+ [32m✓[39m src/ready-movement-unopposed.mbt.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3466[2mms[22m[39m
+   [33m[2m✓[22m[39m reports a Ready movement without Opportunity Attack when the original Move completes [33m 3464[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 15:07:19
+[2m   Duration [22m 26.04s[2m (transform 16.13s, setup 0ms, import 22.38s, tests 3.47s, environment 0ms)[22m
+
+RUST_STRICT_REACH
+{"file":"packages/battle-runtime/src/ready-movement-unopposed.mbt.test.ts","actions":["initUnopposedChild","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startFirst","enterFirst","rollFirstSpike","reportChild","releaseChild","enterUnopposedChild","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"],"reached":["initUnopposedChild","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startFirst","enterFirst","rollFirstSpike","reportChild","releaseChild","enterUnopposedChild","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"]}
+1933cb530f6a5e8083dcad5461fc29bf0dcd3ed5
+[offload] exit 0 after 310s on 16-core server
+[offload] changed files brought back

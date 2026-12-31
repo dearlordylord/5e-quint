@@ -1,0 +1,17 @@
+[offload] dependencies installed in 4s
+16f8064c717a400a7171bbb2b4b3e31bac8b0d14
+a9e37d6241976f0ce2e105ba38b763675f738da8
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:44:51Z holder: 2026-12-29T14:44:29Z pid=1648918 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:44:51Z after 260ms
+
+> @dnd/mcp@ generate:continuation-codec /tmp/dnd-1349-move-codec16f-luna/packages/mcp
+> node scripts/continuation-codec.mjs
+
+{"descriptors":13780,"refinements":65,"bytes":2390815}
+ M packages/mcp/src/play-session-continuation-descriptor.gen.ts
+ packages/mcp/src/play-session-continuation-descriptor.gen.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[offload] exit 0 after 27s on 16-core server
+[offload] changed files brought back

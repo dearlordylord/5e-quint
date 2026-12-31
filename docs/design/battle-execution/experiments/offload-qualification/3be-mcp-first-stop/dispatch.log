@@ -1,0 +1,57 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T17:23:00Z holder: 2026-12-29T17:22:27Z pid=367866 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 10 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T17:23:25Z after 25127ms
+
+ RUN  v4.1.11 /tmp/1349-runtime-3be/packages/mcp
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  12:23:26
+   Duration  323.68s (transform 7.86s, setup 0ms, import 12.56s, tests 311.02s, environment 0ms)
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T17:28:50Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T17:28:50Z after 46ms
+
+ RUN  v4.1.11 /tmp/1349-runtime-3be/packages/mcp
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  12:28:50
+   Duration  97.02s (transform 6.53s, setup 0ms, import 10.68s, tests 86.28s, environment 0ms)
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T17:30:27Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T17:30:28Z after 45ms
+
+ RUN  v4.1.11 /tmp/1349-runtime-3be/packages/mcp
+
+ ❯ src/trip-ray-rebuke-public.test.ts (4 tests | 1 failed) 11990ms
+   × regular preserves Trip's damage response through a selected Core Ray and SQLite reopen 11989ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/trip-ray-rebuke-public.test.ts > regular preserves Trip's damage response through a selected Core Ray and SQLite reopen
+AssertionError: Expected rolledDice, got {"kind":"interruptDecision","decisionHole":{"holeId":"battle:interrupt:decision","trigger":"attackHit","eligibleResponders":["trip-rogue"]},"choices":[{"choice":{"modifier":{"kind":"attackDamageReduction","procedureRef":"{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:trip-ray-rebuke-public\\\",\\\"combatantId\\\":\\\"trip-rogue\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":4}","reduction":{"kind":"halfDamage"}},"initialHoles":[]}}]}
+
+simple
+
+ ❯ ask src/trip-ray-rebuke-public.test.ts:521:3
+    519|   const { frontier } = envelope(played);
+    520|   const result = frontier.holes?.find((question) => question.kind === …
+    521|   assert(result, `Expected ${kind}, got ${JSON.stringify(frontier)}`);
+       |   ^
+    522|   return result;
+    523| }
+ ❯ reply src/trip-ray-rebuke-public.test.ts:126:22
+ ❯ playTripRayRebuke src/trip-ray-rebuke-public.test.ts:382:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (4)
+   Start at  12:30:28
+   Duration  21.64s (transform 5.76s, setup 0ms, import 9.59s, tests 11.99s, environment 0ms)
+

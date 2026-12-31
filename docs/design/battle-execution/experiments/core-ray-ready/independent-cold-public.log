@@ -1,0 +1,50 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-29T01:36:56Z holder: 2026-12-29T01:30:17Z pid=3472381 event=broad-workspace-check command=pnpm;2026-12-29T01:36:43Z pid=3534725 event=mbt-proof-check command=bash
+[mbt-proof-check] position 2 in the queue of this machine
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 12 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T01:37:29Z after 33822ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-core-cold-independent/packages/mcp
+
+(node:3618662) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route native)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route declined)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-miss)
+(node:3623361) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3633162) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold)
+{
+  surface: 'regular',
+  producerPid: 3623361,
+  producerSignal: 'SIGKILL',
+  consumerPid: 3633162,
+  retainedRevision: 10
+}
+
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold) 99164ms
+(node:3646969) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3657702) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route core-cold)
+{
+  surface: 'chatgpt',
+  producerPid: 3646969,
+  producerSignal: 'SIGKILL',
+  consumerPid: 3657702,
+  retainedRevision: 11
+}
+
+ ✓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route core-cold) 161802ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 8 skipped (10)
+   Start at  17:37:30
+   Duration  279.26s (transform 12.39s, setup 0ms, import 18.10s, tests 260.97s, environment 0ms)

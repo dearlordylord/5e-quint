@@ -1,0 +1,23 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/self-bonus-action-healing.ts b/packages/battle-runtime/src/battle-reducer/self-bonus-action-healing.ts
+index c50a0d10fd..e63bb08c78 100644
+--- a/packages/battle-runtime/src/battle-reducer/self-bonus-action-healing.ts
++++ b/packages/battle-runtime/src/battle-reducer/self-bonus-action-healing.ts
+@@ -86,16 +86,8 @@ export function finishBonusActionHealingMovement(
+       "Healing movement requires the original self-healing feature.",
+     );
+   }
+-  const { healingRoll, movement } = completion;
+-  const healed =
+-    healingRoll === undefined
+-      ? state
+-      : applySelfBonusActionHealing(
+-          state,
+-          owner.actor,
+-          owner.feature,
+-          healingRoll,
+-        );
++  const { movement } = completion;
++  const healed = state;
+   return {
+     tag: "resolved" as const,
+     state: healed,

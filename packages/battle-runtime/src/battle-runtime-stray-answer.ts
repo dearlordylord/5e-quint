@@ -1,12 +1,13 @@
 // The one owner of the refusal of a stray answer, which no question asks for. For a
 // Reaction that is any answer, sent with its choice or later. For any other act it is
-// a die that lowers damage (Resistance's d4, Ray of Enfeeblement's d8). In every act
-// it is also a decision to use Cleave or Horde Breaker sent before the attack ahead
-// of it has all its dice.
+// a die that lowers damage (Resistance's d4, Ray of Enfeeblement's d8) or the roll for
+// Mirror Image's duplicates. In every act it is also a decision to use Cleave or Horde
+// Breaker sent before the attack ahead of it has all its dice.
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { isFollowUpAttackDecisionFill } from "./battle-reducer/attack-hit-answers.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { isLoweringDieRollFill } from "./battle-reducer/damage-helpers.ts";
+import { isDuplicateHitInterceptionDuplicateRollFill } from "./battle-reducer/duplicate-hit-interception.ts";
 import { battleHoleAcceptsFill } from "./battle-reducer/hole-helpers.ts";
 import type {
   BattleFill,
@@ -16,7 +17,11 @@ import type {
 import type { BattleRuntimeResolutionResult } from "./battle-session-execution.ts";
 import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
 
-type StrayAnswer = "reactionAnswer" | "loweringDie" | "followUpDecision";
+type StrayAnswer =
+  | "reactionAnswer"
+  | "loweringDie"
+  | "duplicatesRoll"
+  | "followUpDecision";
 
 const MESSAGES = {
   reactionAnswer: {
@@ -30,6 +35,12 @@ const MESSAGES = {
     aheadOfReaction:
       "A Reaction comes before the damage. Send the die that lowers it, Resistance's 1d4 or Ray of Enfeeblement's 1d8, when it is asked.",
   },
+  duplicatesRoll: {
+    notAsked:
+      "No open question asks for this roll for Mirror Image's duplicates. Answer the open question, and send the roll when a hit asks for it.",
+    aheadOfReaction:
+      "A Reaction comes before this roll for Mirror Image's duplicates. Send the answers up to it now, and the roll when a hit asks for it.",
+  },
   followUpDecision: {
     notAsked:
       "No open question asks for this decision about Cleave or Horde Breaker. Answer the open question, and send the decision when it is asked.",
@@ -42,6 +53,8 @@ const MESSAGES = {
 >;
 
 export const STRAY_REACTION_ANSWER_MESSAGE = MESSAGES.reactionAnswer.notAsked;
+export const DUPLICATES_ROLL_NOT_ASKED_MESSAGE =
+  MESSAGES.duplicatesRoll.notAsked;
 export const FOLLOW_UP_DECISION_NOT_ASKED_MESSAGE =
   MESSAGES.followUpDecision.notAsked;
 export const FOLLOW_UP_DECISION_AHEAD_OF_REACTION_MESSAGE =
@@ -92,14 +105,26 @@ function strayAnswer(
   const questions =
     frontier.kind === "holes" ? [...offered, ...frontier.holes] : offered;
   const stop = canonicalStructuralKey(frontier);
-  const isStray = fills.some(
-    (fill, index) =>
-      (isReaction || isLoweringDieRollFill(fill)) &&
+  for (const [index, fill] of fills.entries()) {
+    const stray = isReaction ? "reactionAnswer" : unaskedRoll(fill);
+    if (
+      stray !== null &&
       !answersFirst(questions, fills, index) &&
-      stopsAt(stop, resolveWith(fills.filter((_, other) => other !== index))),
-  );
-  if (!isStray) return null;
-  return isReaction ? "reactionAnswer" : "loweringDie";
+      stopsAt(stop, resolveWith(fills.filter((_, other) => other !== index)))
+    )
+      return stray;
+  }
+  return null;
+}
+
+/** The rolls that no act may keep when no question asks for them. */
+function unaskedRoll(
+  fill: BattleFill,
+): Extract<StrayAnswer, "loweringDie" | "duplicatesRoll"> | null {
+  if (fill.kind !== "rolledDice") return null;
+  if (isDuplicateHitInterceptionDuplicateRollFill(fill))
+    return "duplicatesRoll";
+  return isLoweringDieRollFill(fill) ? "loweringDie" : null;
 }
 
 /**
@@ -108,7 +133,8 @@ function strayAnswer(
  * so a die of that attack that comes after it would never be found. A Reaction to
  * the damage comes after all those dice, so the decision may wait behind it. That
  * doesn't cover a message that begins with the damaged creature's Concentration
- * save: its decision is accepted here, and refused once the Reaction is over.
+ * save: its decision is accepted here, but isn't kept, and is asked again once the
+ * Reaction is over.
  */
 function sendsFollowUpDecisionEarly({
   offered,

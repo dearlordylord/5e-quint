@@ -1,0 +1,22 @@
+{
+  "seed": 1349,
+  "requestedSeededRuns": 0,
+  "owners": {
+    "fixture primitives": {
+      "runs": 1,
+      "passing": 1,
+      "knownFailures": 0,
+      "unexpectedFailures": 0,
+      "interactions": 1,
+      "configuredSetsWithAnyPassingRun": 1,
+      "configuredSetsWithFailures": 0,
+      "verifiedInteractionSets": 1,
+      "nestedRuns": 0,
+      "inputVariants": 1,
+      "registrationOrders": 1,
+      "questions": 1,
+      "dialogues": 1,
+      "configuredSetsWithAllRunsPassing": 1
+    }
+  }
+}

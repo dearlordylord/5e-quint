@@ -1,0 +1,1 @@
+pnpm exec quint typecheck packages/battle-runtime/battle-runtime-scoped-nonhit-move.mbt.qnt 

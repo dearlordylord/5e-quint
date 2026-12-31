@@ -1,0 +1,32 @@
+{
+  "id": "mastery_push",
+  "name": "Push",
+  "srd": [
+    {
+      "at": "equipment.md:104",
+      "quote": "If you hit a creature with this weapon, you can push the creature up to 10 feet straight away from yourself if it is Large or smaller."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "attack_hit",
+        "attacker": "me",
+        "target": "anyone",
+        "weapon": "this_item"
+      },
+      "if": [{ "kind": "is_large_or_smaller", "who": "target" }],
+      "do": [
+        {
+          "kind": "push",
+          "who": "target",
+          "awayFrom": "me",
+          "upTo": 10,
+          "by": "me"
+        }
+      ]
+    }
+  ]
+}

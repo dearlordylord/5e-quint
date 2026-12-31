@@ -1,0 +1,11 @@
+namespace orb_escaping_callback;
+
+fn old_payment() -> fn() -> bool {
+    let pre_reaction_slots = 1u64
+    { => pre_reaction_slots > 0 }
+}
+
+pub fn main() {
+    let pay = old_payment()
+    assert pay()
+}

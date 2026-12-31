@@ -1,0 +1,41 @@
+namespace probe.payment
+
+pub linear struct Payment {
+    priv caster: u64,
+    priv generation: u64,
+}
+
+pub linear enum Outcome {
+    pub Settled
+    pub Rejected
+    pub Retry { payment: Payment }
+}
+
+pub struct SpellSlot {
+    priv caster: u64,
+    priv generation: u64,
+    priv slots: u64,
+}
+
+pub fn slot(caster: u64) -> SpellSlot {
+    SpellSlot { caster, generation: 0, slots: 1 }
+}
+
+pub fn begin(mut slot: SpellSlot) -> Payment {
+    slot.generation = slot.generation + 1
+    Payment { caster: slot.caster, generation: slot.generation }
+}
+
+pub fn remaining(slot: SpellSlot) -> u64 { slot.slots }
+
+pub fn settle(mut slot: SpellSlot, move payment: Payment, ready: bool) -> Outcome {
+    if !ready {
+        return .Retry { payment: move payment }
+    }
+    let Payment { caster, generation } = move payment
+    if caster != slot.caster || generation != slot.generation || slot.slots == 0 {
+        return .Rejected
+    }
+    slot.slots = slot.slots - 1
+    .Settled
+}

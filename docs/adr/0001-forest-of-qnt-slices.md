@@ -22,5 +22,19 @@ proof, or trace emission alone does not establish readiness. These are admission
 requirements, not a claim that every join is implemented. Proof-only, vocabulary,
 and witness-protocol leaves have distinct roles.
 
+## What can a second interpreter check?
+
+[Lean battle histories](../design/battle-execution/verification.md#what-does-lean-tell-us-about-a-replacement-interpreter)
+can show whether a law reaches a disputed interaction. For example, Lean
+could interrupt Bane between recipients and reinstall an ended penalty.
+The production route and its Quint slice consume the grouped outcomes.
+An execution allowed by one model can be absent from the other. Compare
+the available decisions before attributing a discrepancy to production.
+
+This leaves [target-owned MBT](../../ARCHITECTURE.md#executable-owners)
+in place. Sharing an incorrect translation could make two interpreters
+agree. Rule coverage and the portability of the execution design remain
+separate questions.
+
 The [typed witness protocol](../../packages/battle-runtime/battle-runtime-witness-protocol.qnt)
 owns the current witness representation.

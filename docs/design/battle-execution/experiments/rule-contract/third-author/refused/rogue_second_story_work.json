@@ -1,0 +1,35 @@
+{
+  "id": "rogue_second_story_work",
+  "name": "Second-Story Work",
+  "srd": [
+    {
+      "at": "classes.md:7147",
+      "quote": "_Climber._ You gain a Climb Speed equal to your Speed."
+    },
+    {
+      "at": "classes.md:7149",
+      "quote": "_Jumper._ You can determine your jump distance using your Dexterity rather than your Strength."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "special_speed",
+        "speed": "climb",
+        "feet": {
+          "kind": "own_speed"
+        }
+      }
+    },
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "use_ability",
+        "ability": "dex",
+        "on": ["jump_distance"]
+      }
+    }
+  ]
+}

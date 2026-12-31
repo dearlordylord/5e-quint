@@ -1,0 +1,31 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ {}
+- {
+-   shot: 23
+- }
+
+    at <anonymous> (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:424:16)
+    at <anonymous> (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:359:7)
+    at run (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/core.ts:110:9)
+    at playGoliathShot (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:349:10)
+    at assert (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:407:20)
+    at Object.<anonymous> (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:658:1)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object.transformer (/tmp/dnd-1349-combined-independent/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {},
+  expected: { shot: 23 },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

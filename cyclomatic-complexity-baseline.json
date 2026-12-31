@@ -238,9 +238,6 @@
     "packages/battle-runtime/src/battle-reducer/reducer-route.ts": {
       "module/binding:battleReducerRouteEventsForDiscoveredAct/call:terminalRouteCandidate:argument-0": 9
     },
-    "packages/battle-runtime/src/battle-reducer/replay-continuation.ts": {
-      "module/binding:resolveReplayContinuationFromState": 9
-    },
     "packages/battle-runtime/src/battle-reducer/resolution-admission.ts": {
       "module/binding:admitUnitSubject": 12
     },
@@ -402,7 +399,7 @@
       "module/binding:resolveBonusActionDashSpellAct": 11,
       "module/binding:resolveBonusActionSpellAct": 25,
       "module/binding:resolveSpellActInternal": 151,
-      "module/binding:resolveSpellActInternal/call:iife:argument--1": 38
+      "module/binding:resolveSpellActInternal/call:iife:argument--1": 33
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
       "module/binding:spatialMeleeSpellAttackProxyPositionInvalidReason": 10,

@@ -1,0 +1,1 @@
+{"file":"packages/battle-runtime/src/tactical-shift-core-return.mbt.test.ts","actions":["initRayDamageQuestion","doAnswerRayDamage","doRestoreRebuke","doRejectStaleRayDamage","doDeclineRebuke","doFighterEndTurn"],"reached":["initRayDamageQuestion","doAnswerRayDamage","doRestoreRebuke","doRejectStaleRayDamage","doDeclineRebuke","doFighterEndTurn"]}

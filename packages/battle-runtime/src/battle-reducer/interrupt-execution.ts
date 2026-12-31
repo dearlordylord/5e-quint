@@ -63,6 +63,7 @@ import type { BattleObserverSenses } from "./observer-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { claimPendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
+import { casterCanReleaseReadiedSpell } from "./readied-spell-hold.ts";
 import {
   readiedMovementInitialHoles,
   readiedSpellInitialHoles,
@@ -1135,13 +1136,9 @@ export function readiedSpellReactionChoices(
 ): readonly BattleInterruptProcedureChoice[] {
   const readiedChoices = [...state.readiedSpells].flatMap(
     ([casterId, readiedSpell]) => {
-      const reactor = state.combatants.get(casterId);
       if (
         readiedSpell.trigger !== trigger ||
-        reactor === undefined ||
-        // A creature in the form a spell gave it can't cast spells.
-        reactor.trueForm !== undefined ||
-        !combatantCanTakeReactions(state, reactor)
+        !casterCanReleaseReadiedSpell(state, casterId)
       ) {
         return [];
       }

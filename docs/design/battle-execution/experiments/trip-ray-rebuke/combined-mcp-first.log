@@ -1,0 +1,54 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T04:10:07Z holder: 2026-12-29T04:07:50Z pid=1027479 event=broad-workspace-check command=bash
+[broad-workspace-check] position 1 in the queue of this machine, needs 44 GiB: 6 of 44 GiB and 1 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T04:13:08Z after 180417ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-mcp-independent/packages/mcp
+
+(node:1072966) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route native) 8562ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route declined) 10949ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route selected) 45414ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route selected) 26832ms
+ ✓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save failed, route selected) 23413ms
+ ✓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route selected) 36795ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core) 55635ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-miss) 20780ms
+(node:1091775) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold) 90893ms
+   → MCP error -32001: Request timed out
+ · src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route core-cold)
+ · src/trip-ray-rebuke-public.test.ts > regular preserves Trip's damage response through a selected Core Ray and SQLite reopen
+ · src/trip-ray-rebuke-public.test.ts > chatgpt preserves Trip's damage response through a selected Core Ray and SQLite reopen
+ · src/trip-ray-rebuke-public.test.ts > regular restores Trip's damage response when the Warlock starts with 10 Temporary Hit Points
+ · src/trip-ray-rebuke-public.test.ts > regular restores Trip's damage response when the Warlock starts with 18 Temporary Hit Points
+ · src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster accept Shield during slotted Grease
+ · src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster decline Shield during slotted Grease
+ · src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets other-shield-caster accept Shield during slotted Grease
+ · src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster accept Shield during free Grease
+ · src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster accept Shield during slotted Grease
+ · src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster decline Shield during slotted Grease
+ · src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets other-shield-caster accept Shield during slotted Grease
+ · src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster accept Shield during free Grease
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold)
+McpError: MCP error -32001: Request timed out
+ ❯ Function.fromError ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.30.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/types.ts:2330:15
+ ❯ Timeout.timeoutHandler ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.30.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/shared/protocol.ts:1216:57
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: -32001, data: { timeout: 90000 } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 skipped (3)
+      Tests  1 failed | 8 passed (22)
+   Start at  20:13:09
+   Duration  354.07s (transform 24.69s, setup 0ms, import 34.48s, tests 319.37s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-trip-ray-mcp-independent/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/selected-ray-public-admission.test.ts src/suspended-grease-shield-play.test.ts src/trip-ray-rebuke-public.test.ts --maxWorkers=1 --bail=1 --reporter=verbose

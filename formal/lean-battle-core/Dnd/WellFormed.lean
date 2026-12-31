@@ -147,6 +147,18 @@ def bodyWF (rank : Nat) (body : List Instr) (shared cancel : Bool := false) : Pr
   (∀ i ∈ body, i.op.diceWF = true ∧ i.op.gainsBelow rank = true) ∧
     wellScoped false false shared cancel false body = true
 
+/-- Source setup is one passive, independent ongoing spell effect. -/
+def ActionSpec.sourceWF (a : ActionSpec) : Prop :=
+  match a.sourceEffect with
+  | none => True
+  | some k => a.magic.casts = true ∧ k.conditions = [] ∧ k.bars = [] ∧
+    k.lingers = false ∧ k.during = none ∧ k.pins = [] ∧ k.tethered = false ∧ k.clinging = false ∧
+    (k.concentration = true → a.concentration = true)
+
+instance (a : ActionSpec) : Decidable a.sourceWF := by
+  unfold ActionSpec.sourceWF
+  split <;> infer_instance
+
 /-- A price, and gains of a lower rank only. -/
 def ActionSpec.WF (a : ActionSpec) : Prop :=
   0 < a.cost.rank ∧ 0 < a.targeting.max ∧ bodyWF a.cost.rank a.body (a.shared != []) ∧
@@ -154,7 +166,7 @@ def ActionSpec.WF (a : ActionSpec) : Prop :=
     -- Casting costs something even if the spell is countered and its slot is kept.
     (a.magic.casts = true → 0 < Cost.rank { a.cost with resource := none }) ∧
     -- Nobody takes a legendary action in its own turn.
-    (0 < a.cost.budget.legendary → .othersTurn ∈ a.requires)
+    (0 < a.cost.budget.legendary → .othersTurn ∈ a.requires) ∧ a.sourceWF
 
 /-- Is it paid for? If not, it is a consequence or a free choice. -/
 def ReactionSpec.paid (r : ReactionSpec) : Bool := !r.forced && 0 < r.cost.rank
@@ -198,7 +210,7 @@ def appliedEffects (body : List Instr) : List EffectKind :=
 earlier Concentration may start another. An answer has no such flag, so it ends the earlier one in its body, before it applies
 anything. -/
 def concentrationWF (rs : RuleSet) : Prop :=
-  (∀ a ∈ rs.actions, ∀ k ∈ appliedEffects a.body, k.concentration = true → a.concentration = true) ∧
+  (∀ a ∈ rs.actions, ∀ k ∈ appliedEffects a.instructions, k.concentration = true → a.concentration = true) ∧
   (∀ r ∈ rs.reactions, ∀ k ∈ appliedEffects r.body, k.concentration = true →
     ∃ i ∈ r.body.takeWhile (fun i => (appliedEffects [i]).isEmpty), i.op = .endConcentration .source)
 
@@ -228,7 +240,7 @@ def RuleSet.WF (rs : RuleSet) : Prop :=
   (∀ a ∈ rs.actions, a.WF) ∧ (∀ r ∈ rs.reactions, r.WF) ∧
   (rs.actions.map (·.id)).Nodup ∧ (rs.reactions.map (·.id)).Nodup ∧
   (rs.known.map (·.id)).Nodup ∧
-  (∀ a ∈ rs.actions, ∀ k ∈ appliedEffects a.body, k ∈ rs.known) ∧
+  (∀ a ∈ rs.actions, ∀ k ∈ appliedEffects a.instructions, k ∈ rs.known) ∧
   (∀ r ∈ rs.reactions, ∀ k ∈ appliedEffects r.body, k ∈ rs.known) ∧ concentrationWF rs ∧
   startsWF rs
 

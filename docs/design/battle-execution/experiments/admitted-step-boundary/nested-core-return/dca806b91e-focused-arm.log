@@ -1,0 +1,28 @@
+dca806b91e540ea9ef720ac5356e57d6778c2b6f
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:51:39Z holder: 2026-12-29T10:50:43Z pid=596981 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:51:39Z after 260ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-nested-core-contract/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 8586[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 834[2mms[22m[39m
+   [33m[2m✓[22m[39m a second selected Ready Ray can begin while the first Core Ray waits [33m 310[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke false [33m 996[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke true [33m 669[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (decline) [33m 772[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (rollback) [33m 1528[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 363[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 370[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 862[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 542[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 716[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 10:51:40
+[2m   Duration [22m 31.10s[2m (transform 16.00s, setup 0ms, import 22.33s, tests 8.59s, environment 0ms)[22m
+
+[offload] exit 0 after 33s on 16-core server
+exit=0

@@ -1,0 +1,59 @@
+[offload] dependencies installed in 5s
+c9158d5670fce044e6c3f40aeaaaa260b817fff6
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: bash at 2026-12-29T13:16:02Z holder: 2026-12-29T13:14:17Z pid=1158219 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T13:16:02Z after 267ms
+
+> @dnd/mcp@ typecheck /workspace/typescript/dnd-1349-unified-public-qualification/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /workspace/typescript/dnd-1349-unified-public-qualification/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-unified-public-qualification/packages/mcp[39m
+
+ [32m✓[39m src/tactical-shift-return-public.test.ts[2m > [22mregular restores a readied Core Ray and returns to Tactical Shift's pending healing[33m 26008[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-return-public.test.ts[2m > [22mchatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing[33m 27435[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-return-public.test.ts[2m > [22mnative Rebuke on regular survives reopening a selected Core Ray[33m 37006[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-return-public.test.ts[2m > [22mnative Rebuke on chatgpt survives reopening a selected Core Ray[33m 42114[2mms[22m[39m
+ [32m✓[39m src/ready-ray-shield-public.test.ts[2m > [22mregular restores free Shield against a Core Ready Ray and finishes Tactical Shift[33m 24884[2mms[22m[39m
+ [32m✓[39m src/ready-ray-shield-public.test.ts[2m > [22mchatgpt restores free Shield against a Core Ready Ray and finishes Tactical Shift[33m 26163[2mms[22m[39m
+[90mstdout[2m | src/two-core-rays-cold-public.test.ts[2m > [22m[2mtwo selected Core Rays on regular reopen the second Rebuke in a new process
+[22m[39m{
+  surface: [32m'regular'[39m,
+  producerPid: [33m1242756[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m1266447[39m,
+  retainedRevision: [33m72[39m,
+  fighterHpBefore: [33m33[39m,
+  fighterHpAfter: [33m39[39m
+}
+
+ [32m✓[39m src/two-core-rays-cold-public.test.ts[2m > [22mtwo selected Core Rays on regular reopen the second Rebuke in a new process[33m 163479[2mms[22m[39m
+[90mstdout[2m | src/two-core-rays-cold-public.test.ts[2m > [22m[2mtwo selected Core Rays on chatgpt reopen the second Rebuke in a new process
+[22m[39m{
+  surface: [32m'chatgpt'[39m,
+  producerPid: [33m1280303[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m1300271[39m,
+  retainedRevision: [33m74[39m,
+  fighterHpBefore: [33m33[39m,
+  fighterHpAfter: [33m39[39m
+}
+
+ [32m✓[39m src/two-core-rays-cold-public.test.ts[2m > [22mtwo selected Core Rays on chatgpt reopen the second Rebuke in a new process[33m 153662[2mms[22m[39m
+ [32m✓[39m src/two-core-rays-public.test.ts[2m > [22mtwo selected Core Rays on regular restore at the second Wizard's roll[33m 54093[2mms[22m[39m
+ [32m✓[39m src/two-core-rays-public.test.ts[2m > [22mtwo selected Core Rays on chatgpt restore at the second Wizard's roll[33m 54633[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 13:18:22
+[2m   Duration [22m 643.23s[2m (transform 21.71s, setup 0ms, import 33.53s, tests 609.48s, environment 0ms)[22m
+
+[offload] exit 0 after 784s on 16-core server
+[offload] changed files brought back

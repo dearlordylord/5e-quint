@@ -2,6 +2,24 @@
 
 Use whole battles to find mistakes that survive isolated rule checks. Count a new production finding only when someone can replay it on a named revision and explain the expected result from the SRD or a documented ruling. [Quint MBT](../../ARCHITECTURE.md#executable-owners) continues to check the production implementation against the rule slices.
 
+## Choosing a research question
+
+Start with a decision about a rule or an interaction. State what observation
+would change the decision. Report the smallest case that distinguishes the
+alternatives, the evidence and its limits. Keep record counts in translator
+maintenance reports. A translated spell may expose only its cost.
+
+Ask what would still hold in a game without Shield. For example, a private
+Reaction grants +3 AC to a defender at AC 10. An ordinary total of 12 must
+miss and 13 must hit after the Reaction. A proof about Shield's +5 alone
+cannot establish that the interpreter reads the supplied bonus. A comparison
+that feeds both engines the same mistranslated bonus can also miss the error.
+
+Separate the law from the execution choices used to test it. Say which
+choices the result depends on and what Quint already specifies. A small
+experiment can settle a local question while the feasibility of a complete
+independent SDK remains open.
+
 ## Current decision · Independent checks for BEDR
 
 The BEDR planner commissions checks and decides what a result changes. Use [the delegation brief](BEDR-VERIFICATION.md) and [the execution laws](EXECUTION-LAWS.md). The work continues across planner changes. The verifier can run a check without a permanent Lean session.
@@ -12,9 +30,26 @@ The BEDR planner commissions checks and decides what a result changes. Use [the 
 
 The planner’s independent review compared source and existing evidence against Lean at `c685776798` with zero new runs. Skipping the post-Shield check broke the expected misses. The E1 control ran on `3b918a28d1`. Only a local variable name in a separate test changed before the reviewed E1 revision. This comparison leaves bonus derivation, caller return, exactly-once payment and the broader architecture choice open. Reuse this evidence until the decision or relevant execution path changes.
 
-**Wave 16 decision.** [The interrupted attack check](oracle/reports/2026-12-30-wave16-continuation-retry.md) distinguishes rejected-request policy, token ownership and execution route. On master, the mixed request retains the order but asks for it again ([#1805](https://github.com/dearlordylord/5e-quint/issues/1805)). Splitting the requests gives the correct next question. Both E1 routes retain the accepted order but publish a stale question; an empty reply on the returned owner refreshes it and completes the attack without another order or Shield payment. Actual retry on the preceding owner works on replay at E1 and fc97, but E1 direct returns `foreignTransaction`. Nine additional policy histories yield eight completed attacks and one consumed-token refusal; this is not nine completed battles or universal equivalence. A scoped native prefix law passes author and independent kernel checks, with Brutal and partial batches unsupported. Decide atomic last-request rejection versus accepted-prefix recovery before promoting direct under Oracle's old-owner caller. Successful trace grouping is a separate constraint. No production or API change is made.
+**Wave 16 decision.** [The interrupted attack check](oracle/reports/2026-12-30-wave16-continuation-retry.md) distinguishes rejected-request policy, token ownership and execution route. On the tested master revision `fc97aeaefa`, the mixed request retained the order but asked for it again ([#1805](https://github.com/dearlordylord/5e-quint/issues/1805)). Splitting the requests gives the correct next question. Both E1 routes retain the accepted order but publish a stale question; an empty reply on the returned owner refreshes it and completes the attack without another order or Shield payment. Actual retry on the preceding owner works on replay at E1 and fc97, but E1 direct returns `foreignTransaction`. Nine additional policy histories yield eight completed attacks and one consumed-token refusal; this is not nine completed battles or universal equivalence. A scoped native prefix law passes author and independent kernel checks, with Brutal and partial batches unsupported. Decide atomic last-request rejection versus accepted-prefix recovery before promoting direct under Oracle's old-owner caller. Successful trace grouping is a separate constraint. No production or API change is made.
 
 ## Completed campaigns
+
+[Wave24](oracle/reports/2026-12-31-wave24-lifetime-distinction.md) proves that genuine loss and never-established Bane histories reach equal full internal States and continuations for the same recipient. No current Guard can recover the lost distinction. An oracle event-local continuation rewrite handles that bounded pair without new metadata and preserves exact controls/costs. Source-only filtering fails for fresh same-source work; native pending-command rejection does not justify a general ownership claim. Next test a bounded implementation at the real continuation owner, with explicit route and reestablishment limits.
+
+[Wave23](oracle/reports/2026-12-31-wave23-target-lifetime.md) reaches a separate Bane lifetime defect under synthetic Lean interruption: earlier curses clear, later recipients recreate penalties from the ended casting. Owed saves and payment remain. First-success/later-failure rejects an effect-presence guard. Production groups all outcomes atomically; postcast keep/break controls behave correctly. No product defect or repair is claimed. Decide pending target effects' lifetime authority before extending semantics.
+
+[Wave22](oracle/reports/2026-12-31-wave22-source-install.md) implements an isolated optional once-per-cast source hook. Corrected Moonbeam histories finish both initial saves without restoring an ended beam; intact, empty-area and Fireball controls remain. Generic laws and synthetic cancellation/eligibility controls qualify the bounded contract. Production, translator and MBT are unchanged; supervisor review precedes acceptance.
+
+[Wave21](oracle/reports/2026-12-31-wave21-cast-setup.md) locates the missing direct owner for once-per-cast setup after successful payment. Checked equations show the whole body copied per recipient and announcements generated per distinct target. The Moonbeam counterexample remains unchanged because no new phase was authorized. Empty-cast, later half-damage and an independent Fireball contrast keep the boundary concrete. Bane target-side lifetime and translated anchored setup remain source-only risks. Next decide the setup phase contract before repairing owners; no production or MBT result is inferred.
+
+[Wave20](oracle/reports/2026-12-31-wave20-begun-work.md) separates already committed immediate damage from a lasting Concentration source. A scoped law preserves the payload, while a public native two-target Moonbeam cast recreates the ended beam before its next target's save. The one-target contrast stays ended; the extra source causes another later save. No interpreter fix or production inference. Cloudkill remains a separate known production limitation under #1333. Next decide how cast-level setup is kept separate from remaining target work, after auditing the same pattern in adjacent handwritten modules.
+
+[Wave 19](oracle/reports/2026-12-31-wave19-later-eligibility.md) separates a queued, unpaid Bonus Action from an accepted weapon hit. Its scoped condition-to-offer law and public qualification are recorded in the report. Existing production low-HP and lawful controls pass: the offer remains visible but live refusal blocks casting, preserves its unspent resources and lets the original hit finish. The Quint Smite gate already exists; its order/suspension slice has a different scope. No product change or confirmed production defect. Next audit a casting already accepted before its own interruption, rather than repeat this gate.
+
+[Wave 18](oracle/reports/2026-12-31-wave18-effect-order.md) proves when two separated effect applications preserve whether a retained ordinary attack owes damage after both. Selection is derived rather than equal final AC assumed. Four legal public Lean paths include a checked law instance and an explicit synthetic shared-name counterexample. Complete message equality and intermediate observations are excluded. Two existing production Guidance tests and battle-runtime typecheck pass; fixture insertion does not establish a legal overlapping-cast pair. No production defect is confirmed. Next investigate legality revalidation after an accepted effect, not more arithmetic variants.
+
+
+[Wave 17](oracle/reports/2026-12-31-wave17-reactive-armor.md) connects the effective AC after a defensive Reaction to the next question in a pending ordinary weapon attack. With no Shield in the Lean ruleset, a synthetic +3 Reaction changes a total of 12 from a hit to a miss against AC 10. A total of 13 still asks for damage. A weaker +1 from the same spell leaves the effective AC at 13. The law assumes the roll survives the interruption. The public examples establish that for these paths in Lean only.
 
 [Wave 14](oracle/reports/2026-12-30-wave14-cost-audit.md) is a static stopping decision, with zero new runtime or proof executions. Three independent audits found a small unexecuted payer-control shape; the existing exact B debit assertion already detects its replacement error. Higher-level Rebuke after LR remains unqualified and native upcasting unsupported. The Wave 13 runtime fixture used `spellcasting`, so its report now avoids a Pact Magic parity claim.
 

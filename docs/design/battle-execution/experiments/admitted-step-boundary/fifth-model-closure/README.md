@@ -1,0 +1,19 @@
+# Standalone fifth movement model
+
+The fifth Ready movement model on `3be48e97026a238354890e0de29fb355a39c3d24`, tree `9a912220afafe93b2064ebfdfce61892e3bfe47f`, no longer imports another stateful MBT model. It imports the same stateless movement, attack and persistent-area rule calculations directly. The only changed source file is `packages/battle-runtime/battle-runtime-ready-movement-unopposed.mbt.qnt`. The TypeScript driver, other four models and drivers, Runtime, generated files and guards are unchanged from e04.
+
+The [independent expectations](independent-expectations.md) were frozen against e04 before the reviewer saw the candidate. [Independent review](independent-review.md) allows the narrow change: all 23 action definitions match, the specialized initializer has the same values, and the discarded Opportunity Attack phase cannot be reached in this scene. Runtime execution and the producer-only mutation remain separate gates.
+
+[Local guarded checks](checks-installed-quint.log) pass inventory, MBT driver closure, proof closure, Quint typing and a Rust model walk through End Turn. All 1,090 QNT files remain reachable. The [first attempt](checks.log) failed to locate Quint in the fresh worktree. The repeat used the repository's installed Quint 0.35.1 through `NODE_PATH`, with the same lockfile. No project file changed to resolve the dependency. These runs used the ordinary Linux resource locks in the Mac-hosted container after the offload server was removed.
+
+The [comparison script](compare-traces.py) compares Rust ITF states from e04 and the repaired model at seed 1349, one sample and 23 steps. [Its output](trace-comparison.log) confirms equality of all 24 states, including initialization, all 23 actions and every recorded choice. The terminal participant is Druid. Fighter has 11 HP, speed 20 and 20 feet of movement spent; the Ogre's Reaction remains available. This model comparison does not replace replay against actual Runtime.
+
+Reproduce the guarded commands with [checks.sh](checks.sh), providing installed dependencies as recorded in the successful log. Preserve both the original failed attempt and the successful repeat. The previous [e04 closure failure](https://github.com/dearlordylord/5e-quint/blob/34ed9f993ba2614020925b348cd92e61b8348415/docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/quint-guards.md) remains historical evidence. This result does not switch production or complete the same-revision qualification.
+
+## Actual Runtime comparison and producer-only control
+
+After full Runtime types passed on exact `3be48e9702`, [the strict Runtime replay](positive.log) passed one Rust trace with all 23 post-initialization transitions. Its [reach receipt](positive-reach.jsonl) ends in `endMover`. The original and corrected answer operate on the restored selected Ray, the original Move publishes both movements, the second Move damages once, and End Turn advances to Druid. Source status remains clean.
+
+The [producer-only control](control.patch) at `4041f2ad133282a41e132461e666880a1d539dd9`, tree `dbd00e3094141e5de2d98d684e34f9bbc65254b2`, removes exactly seven lines publishing completed movement from direct Ready release. [The unchanged driver fails](control.log) at step 19, `rollCold`, when it expects the Ready mover's 5-foot movement and receives `undefined`. Correct HP and costs therefore cannot hide the missing child result. The control exits 1 and emits no completed reach row. [Model and driver blobs](runtime-model-driver-blobs.log) match in the positive and control. Both checkouts remain clean.
+
+Reproduce with [strict-replay.sh](strict-replay.sh) on each recorded revision after dependency installation. The positive exits 0 and the control exits 1 at the documented missing movement. These are one strict scenario and one causal control, not two passing gameplay scenarios. The broader 53-replay and public/regeneration qualification remains separate.

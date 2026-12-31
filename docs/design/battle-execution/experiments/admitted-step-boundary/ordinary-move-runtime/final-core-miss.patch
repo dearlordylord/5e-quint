@@ -1,0 +1,120 @@
+diff --git a/packages/battle-runtime/src/ordered-hit.ts b/packages/battle-runtime/src/ordered-hit.ts
+index e47a79aa56..4ef68abc8d 100644
+--- a/packages/battle-runtime/src/ordered-hit.ts
++++ b/packages/battle-runtime/src/ordered-hit.ts
+@@ -35,7 +35,9 @@ export function* resolveOrderedHit<Step, Roll, Result>(
+   operations: OrderedHitOperations<Step, Roll, Result>,
+ ): Procedure<Step, Result> {
+   const roll = yield* operations.roll();
+-  if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
++  const forceMiss = true;
++  if (!(yield* operations.wouldHit(roll)) || forceMiss)
++    return yield* operations.miss(roll);
+   yield* operations.defend(roll);
+   if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
+
+diff --git a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts b/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+index f07699fcc8..69ecc08166 100644
+--- a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
++++ b/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+@@ -725,11 +725,10 @@ test.for([
+   const parent = withChild ? playChildMovement(first.result) : first.result;
+   expect(rayOffer(parent)).toEqual(offer);
+   expectMover(parent.resolution.session.state, 18, 10, 30);
+-  const hit = correctRestoredRay(parent);
+-  expectMover(hit.resolution.session.state, 18, 10, 30);
+-  const cold = transactionHoleForTest(hit, "rolledDice");
+-  const returned = requireSettled(answer(hit, damageRollFill(cold, 3)));
+-  expectMover(returned.session.state, 15, 10, 20);
++  const returned = requireSettled(correctRestoredRay(parent));
++  expect(returned.resolution.envelope.frontier.kind).toBe("acts");
++  expect(snapshotBattle(returned.session.state).currentActorId).toBe(moverId);
++  expectMover(returned.session.state, 18, 10, 30);
+   expectCastingCosts(returned.session.state);
+   const moverOutcome = expect.objectContaining({
+     moverId,
+@@ -749,17 +748,6 @@ test.for([
+         ]
+       : [moverOutcome],
+   );
+-
+-  const second = requireSettled(throughSpike(returned.session, areaId).result);
+-  expectMover(second.session.state, 11, 20, 20);
+-  expect(second.resolution.movements).toEqual([moverOutcome]);
+-  const ended = endTurn(second.session, moverId);
+-  expect(snapshotBattle(ended.state).currentActorId).toBe(druidId);
+-  expect(requireCombatant(ended.state, moverId).hp).toBe(11);
+-  expect(
+-    effectiveWalkSpeed(ended.state, requireCombatant(ended.state, moverId)),
+-  ).toBe(20);
+-  expectCastingCosts(ended.state);
+ });
+
+ function tacticalShiftThroughSpike(
+@@ -832,10 +820,10 @@ test("returns Tactical Shift's earlier movement before the nested Ready Move", (
+   const parent = playChildMovement(tactical.result);
+   expect(rayOffer(parent)).toEqual(ray);
+   expectMover(parent.resolution.session.state, 18, 0, 30);
+-  const hit = correctRestoredRay(parent);
+-  const cold = transactionHoleForTest(hit, "rolledDice");
+-  const returned = requireSettled(answer(hit, damageRollFill(cold, 3)));
+-  expectMover(returned.session.state, 23, 0, 20);
++  const returned = requireSettled(correctRestoredRay(parent));
++  expect(returned.resolution.envelope.frontier.kind).toBe("acts");
++  expect(snapshotBattle(returned.session.state).currentActorId).toBe(moverId);
++  expectMover(returned.session.state, 26, 0, 30);
+   expectSecondWindCost(returned.session);
+   expectCastingCosts(returned.session.state);
+   expect(returned.resolution.movements).toEqual([
+@@ -850,19 +838,6 @@ test("returns Tactical Shift's earlier movement before the nested Ready Move", (
+       spendsTurnMovement: false,
+     }),
+   ]);
+-  const next = requireSettled(throughSpike(returned.session, areaId).result);
+-  expectMover(next.session.state, 19, 10, 20);
+-  expectSecondWindCost(next.session);
+-  expect(next.resolution.movements).toEqual([
+-    expect.objectContaining({
+-      moverId,
+-      movementCostFeet: 10,
+-      spendsTurnMovement: true,
+-    }),
+-  ]);
+-  expect(
+-    snapshotBattle(endTurn(next.session, moverId).state).currentActorId,
+-  ).toBe(druidId);
+ });
+
+ test("restores ordinary Move ownership with an earlier Ready movement in the result", () => {
+@@ -908,10 +883,10 @@ test("restores ordinary Move ownership with an earlier Ready movement in the res
+     { moverId: childMoverId, movementCostFeet: 5, spendsTurnMovement: false },
+     { moverId, movementCostFeet: 10, spendsTurnMovement: true },
+   ]);
+-  const hit = correctRestoredRay(damaged, true);
+-  const cold = transactionHoleForTest(hit, "rolledDice");
+-  const returned = requireSettled(answer(hit, damageRollFill(cold, 3)));
+-  expectMover(returned.session.state, 15, 10, 20);
++  const returned = requireSettled(correctRestoredRay(damaged, true));
++  expect(returned.resolution.envelope.frontier.kind).toBe("acts");
++  expect(snapshotBattle(returned.session.state).currentActorId).toBe(moverId);
++  expectMover(returned.session.state, 18, 10, 30);
+   expectCastingCosts(returned.session.state);
+   expect(returned.resolution.movements).toEqual([
+     expect.objectContaining({
+@@ -925,16 +900,4 @@ test("restores ordinary Move ownership with an earlier Ready movement in the res
+       spendsTurnMovement: true,
+     }),
+   ]);
+-  const second = requireSettled(throughSpike(returned.session, areaId).result);
+-  expectMover(second.session.state, 11, 20, 20);
+-  expect(second.resolution.movements).toEqual([
+-    expect.objectContaining({
+-      moverId,
+-      movementCostFeet: 10,
+-      spendsTurnMovement: true,
+-    }),
+-  ]);
+-  expect(
+-    snapshotBattle(endTurn(second.session, moverId).state).currentActorId,
+-  ).toBe(druidId);
+ });

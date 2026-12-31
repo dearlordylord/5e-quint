@@ -1,0 +1,140 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T10:09:28Z holder: 2026-12-29T10:08:09Z pid=499713 event=broad-workspace-check command=env;2026-12-29T10:09:04Z pid=505621 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-29T10:09:54Z after 26379ms
+3d0f9861ca31520b40ce58edf79f0ef3b726100b
+bedr-offload-1
+v24.22.3
+10.29.3
+{
+  "diagnostics": [],
+  "number_of_files": 1,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 2.2974340890000002,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+
+> @dnd/battle-runtime@0.0.0 test /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/cloudkill-turn-boundary-movement.test.ts -t 'Command Drop returns through|preserves Command Drop outcomes through interrupted' --maxWorkers=1 --bail=1
+
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+
+ ✓ src/cloudkill-turn-boundary-movement.test.ts (46 tests | 43 skipped) 1901ms
+     ✓ Command Drop returns through a restored damage response (native Ray)  897ms
+     ✓ Command Drop returns through a restored damage response (selected Core Ray)  720ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 43 skipped (46)
+   Start at  10:10:04
+   Duration  25.57s (transform 16.75s, setup 0ms, import 23.44s, tests 1.90s, environment 0ms)
+
+diff --git a/packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts b/packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts
+index 3b9426c3b..c630ccd40 100644
+--- a/packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts
++++ b/packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts
+@@ -4736,7 +4736,7 @@ describe("Cloudkill source-turn movement", () => {
+         },
+       };
+       const released =
+-        dependencies === undefined
++        true
+           ? settleBattleRuntimeTransaction(release)
+           : settleBattleRuntimeTransactionWithProcedure({
+               ...release,
+
+> @dnd/battle-runtime@0.0.0 test /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/cloudkill-turn-boundary-movement.test.ts -t 'Command Drop returns through a restored damage response \(selected Core Ray\)' --maxWorkers=1 --bail=1
+
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+
+ ❯ src/cloudkill-turn-boundary-movement.test.ts (46 tests | 1 failed | 45 skipped) 740ms
+     ↓ ticks only the duration cohort present before a direct round-wrap boundary
+     ↓ does not age duration state first observed after an interrupted round-wrap occurrence
+     ↓ does not age fresh same-shape duration occurrences that replace the checkpoint cohort
+     ↓ does not execute a fresh same-shape damage-and-save occurrence in a removed checkpoint slot
+     ↓ ages duration occurrences whose checkpoint identity survives state mutation
+     ↓ lets the turn owner order simultaneous source-start damage and Cloudkill movement
+     ↓ orders each start-turn Temporary Hit Point grant against Cloudkill movement
+     ↓ lets the recipient keep or replace an existing Temporary Hit Point pool
+     ↓ executes reverse-storage Temporary Hit Point grants around movement
+     ↓ offers chosen Cloudkill movement before an exact start-turn damage occurrence
+     ↓ preserves reverse storage order across a damage-movement-damage permutation
+     ↓ resolves two Cloudkill movement occurrences one complete frontier at a time
+     ↓ a moving Cloudkill needs the table's facts about another Cloudkill's area
+     ↓ a moving Cloudkill skips a creature a more recent Cloudkill also holds
+     ↓ a moving Cloudkill saves a creature once the casting outranking it there ends
+     ↓ the table's same-spell facts compare equal in any order
+     ↓ applies an exact Temporary Hit Point occurrence between two movements
+     ↓ opens the fixed-distance movement frontier only at the source's start-turn boundary
+     ↓ reads the movement distance from the retained source procedure
+     ↓ does not schedule source-turn translation for a same-source stationary persistent area
+     ↓ does not schedule source-turn translation for a same-source collisionReposition persistent area
+     ↓ does not schedule source-turn translation for a same-source directedReposition persistent area
+     ↓ advances exactly one turn after the table supplies movement facts
+     ↓ refuses a creature that isn't on the battlefield among those the cloud reaches
+     ↓ keeps turn advancement suspended while movement-affected creatures resolve their saves
+     ↓ applies movement-triggered save damage before advancing exactly once
+     ↓ rejects duplicate, wrong-phase, and stale movement fills
+     ↓ requires a fresh movement exactly once on every later source turn
+     ↓ does not accept a prior-round movement consequence fill
+     ↓ replays an interrupted movement save without advancing or reopening it
+     ↓ resumes movement one through Temporary Hit Points to movement two in the retained order
+     ↓ offers the chosen movement occurrence before another source start-turn effect
+     ↓ opens independent failed-save windows for two movement-affected targets
+     ↓ cancels remaining movement targets when source damage ends Cloudkill Concentration
+     ↓ later movement saves use the prefix state after an earlier target loses its readied spell
+     ↓ preserves and resolves movement interrupt replay through delegated Command End Turn
+     ↓ ends a flight past an Opportunity Attack into a Cloudkill's movement
+     ↓ preserves Command Drop outcomes through interrupted Cloudkill movement replay
+     ↓ Command Drop returns through a restored damage response (native Ray)
+     × Command Drop returns through a restored damage response (selected Core Ray) 723ms
+     ↓ preserves a known-empty Command Drop outcome through interrupted movement replay
+     ↓ resolves Grease before advancing End Turn into Cloudkill movement
+     ↓ cancels remaining movement damage and advances once when an accepted reaction ends source Concentration
+     ↓ applies deferred source-start effects once when a movement reaction ends Cloudkill
+     ↓ rejects the former anytime movement-save command
+     ↓ movement holes and generated table facts round-trip through the battle codecs
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/cloudkill-turn-boundary-movement.test.ts > Cloudkill source-turn movement > Command Drop returns through a restored damage response (selected Core Ray)
+AssertionError: expected [] to deeply equal [ { kind: 'applyDamage', …(3) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "amount": 4,
+-     "kind": "applyDamage",
+-     "sourceId": "drop-ready-wizard",
+-     "targetId": "unit-profile-spell-target",
+-   },
+- ]
++ []
+
+ ❯ src/cloudkill-turn-boundary-movement.test.ts:4813:34
+    4811|               },
+    4812|             ];
+    4813|       expect(coreDamageRequests).toEqual(expectedDamageRequests);
+       |                                  ^
+    4814|       expect(coreReturns).toEqual([]);
+    4815|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 45 skipped (46)
+   Start at  10:10:30
+   Duration  23.37s (transform 16.06s, setup 0ms, import 22.40s, tests 740ms, environment 0ms)
+
+/workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 test: `vitest run --exclude "**/*.mbt.test.ts" src/cloudkill-turn-boundary-movement.test.ts -t 'Command Drop returns through a restored damage response \(selected Core Ray\)' --maxWorkers=1 --bail=1`
+Exit status 1
+native substitution exit=1

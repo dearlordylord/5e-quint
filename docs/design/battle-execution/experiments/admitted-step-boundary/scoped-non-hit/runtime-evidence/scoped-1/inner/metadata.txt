@@ -1,0 +1,936 @@
+4d4d5de592ffaf529fcf1d469d84b151cc5bdb97
+77518fe87ba2c17158847222b52eecc4a17ddf22
+ M packages/battle-runtime/src/battle-execution-composition.ts
+ M packages/battle-runtime/src/battle-reducer/dispatcher.ts
+ M packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+ M packages/battle-runtime/src/battle-runtime-transaction.ts
+ M packages/battle-runtime/src/battle-session-execution.ts
+ M packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+?? packages/battle-runtime/src/move-damage-deployment.ts
+?? packages/battle-runtime/src/non-hit-damage.ts
+diff --git a/packages/battle-runtime/src/battle-execution-composition.ts b/packages/battle-runtime/src/battle-execution-composition.ts
+index 3b6513f84..968cd5d6f 100644
+--- a/packages/battle-runtime/src/battle-execution-composition.ts
++++ b/packages/battle-runtime/src/battle-execution-composition.ts
+@@ -1,3 +1,4 @@
++import type { MoveDamageCallee } from "./move-damage-deployment.ts";
+ import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
+ import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
+ import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
+@@ -90,6 +91,7 @@ export function resolveAdmittedBattleSubject(
+   input: AdmittedBattleResolutionInput,
+   options: BattleInterruptRouteOptions = {},
+   procedureRoute?: BattleProcedureRoute,
++  moveDamageCallee?: MoveDamageCallee,
+ ): BattleResolutionResult {
+   const executionRegistry = spellProcedureExecutionRegistry();
+   return battleResolutionWithExecutionSnapshot(
+@@ -100,6 +102,7 @@ export function resolveAdmittedBattleSubject(
+       BATTLE_ATTACK_ROUTE_RESOLVERS,
+       options,
+       procedureRoute,
++      moveDamageCallee,
+     ),
+     "handledInterruptTrigger" in options
+       ? options.handledInterruptTrigger
+diff --git a/packages/battle-runtime/src/battle-reducer/dispatcher.ts b/packages/battle-runtime/src/battle-reducer/dispatcher.ts
+index 843edb498..f8dbdba58 100644
+--- a/packages/battle-runtime/src/battle-reducer/dispatcher.ts
++++ b/packages/battle-runtime/src/battle-reducer/dispatcher.ts
+@@ -1,3 +1,4 @@
++import type { MoveDamageCallee } from "../move-damage-deployment.ts";
+ import { paidAttackBurstCast } from "./attack-burst-progress.ts";
+ import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
+ import { bindCorePause, isDeferredCoreReturn } from "../battle-core-wait.ts";
+@@ -325,6 +326,7 @@ import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
+ import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
+ 
+ type ResolveBattleSubjectInternalOptions = {
++  readonly moveDamageCallee?: MoveDamageCallee;
+   readonly procedureRoute?: BattleProcedureRoute;
+   readonly executionRegistry: SpellProcedureExecutionRegistry;
+   readonly attackResolvers: BattleAttackRouteResolvers;
+@@ -588,8 +590,10 @@ export function resolveAdmittedBattleSubject(
+   attackResolvers: BattleAttackRouteResolvers,
+   interruptRouteOptions: BattleInterruptRouteOptions = {},
+   procedureRoute?: BattleProcedureRoute,
++  moveDamageCallee?: MoveDamageCallee,
+ ): BattleResolutionResult {
+   return resolveBattleSubjectInternal(input, {
++    ...optionalProperty("moveDamageCallee", moveDamageCallee),
+     executionRegistry,
+     attackResolvers,
+     interruptRouteOptions,
+@@ -2012,6 +2016,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
+     if (isMovementSubject(subject)) {
+       return resolveMovementSubject({
+         ...input,
++        ...optionalProperty("moveDamageCallee", options.moveDamageCallee),
+         subject,
+         ...handledInterruptRouteOption,
+       });
+diff --git a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+index 20f938552..c6183102e 100644
+--- a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
++++ b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+@@ -8,6 +8,10 @@ import {
+   frightenedSourceApproachIssue,
+   type FrightenedRouteLimit,
+ } from "./frightened-approach.ts";
++import type {
++  MoveDamageCallee,
++  MoveDamageHost,
++} from "../move-damage-deployment.ts";
+ import { optionalProperty } from "../optional-property.ts";
+ import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
+ import {
+@@ -22,7 +26,11 @@ import {
+   holeId,
+   holeInstanceKey,
+ } from "@dnd/shared-algebras/runtime-hole-algebra";
+-import { MovementFeet, movementFeet } from "@dnd/shared/types";
++import {
++  damageAmount as toDamageAmount,
++  MovementFeet,
++  movementFeet,
++} from "@dnd/shared/types";
+ import { Match } from "effect";
+ import {
+   attackExecutionSelectionForOption,
+@@ -186,6 +194,7 @@ export function resolveMovementProcedure(
+   > & {
+     readonly subject: MovementProcedureSubject;
+     readonly handledInterruptTrigger?: BattleInterruptTrigger;
++    readonly moveDamageCallee?: MoveDamageCallee;
+   },
+ ): BattleResolutionResult {
+   return Match.value(input.subject).pipe(
+@@ -221,6 +230,7 @@ function resolveMoveCommand(
+       { readonly command: "move" }
+     >;
+     readonly handledInterruptTrigger?: BattleInterruptTrigger;
++    readonly moveDamageCallee?: MoveDamageCallee;
+   },
+ ): BattleResolutionResult {
+   if (!canSpendMovement(input.state.currentTurnResources)) {
+@@ -301,6 +311,7 @@ function resolveMoveCommand(
+     subject: input.subject,
+     movement: movement.movement,
+     remainingFills: input.fills.slice(1),
++    ...optionalProperty("moveDamageCallee", input.moveDamageCallee),
+   });
+ }
+ 
+@@ -1480,11 +1491,17 @@ function settledMovementDamageRequests(
+     : areaMovementDistanceDamageRequests(after, movement);
+ }
+ 
++type PreparedMoveDamage = {
++  readonly request: Parameters<MoveDamageCallee>[0];
++  readonly apply: () => ReturnType<MoveDamageHost["applyOnce"]>;
++};
++
+ export function resolveMovementEffectsAfterMovement(input: {
+   readonly state: BattleState;
+   readonly subject: BattleSubject;
+   readonly movement: BattleResolvedMovement;
+   readonly extraFills: readonly BattleFill[];
++  readonly prepareDamage?: (damage: PreparedMoveDamage) => void;
+ }): MovementEffectsAfterMovementResult {
+   const rolledDiceFills = input.extraFills.filter(
+     (fill): fill is Extract<BattleFill, { readonly kind: "rolledDice" }> =>
+@@ -1635,25 +1652,51 @@ export function resolveMovementEffectsAfterMovement(input: {
+     );
+     if (dispositions.tag !== "answered") return dispositions;
+ 
+-    const applied = applyPreparedSlotSpellDamageWithResult(
+-      nextState,
+-      request.targetId,
+-      damage,
+-      {
+-        damageSourceId: request.effect.sourceCombatantId,
+-        ...concentration.answers,
+-        ...dispositions.answers,
+-        saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
+-        spatialFacts: [],
+-      },
+-    );
+-    if (applied.damageResult !== undefined)
+-      damageResults.push(applied.damageResult);
+-    nextState = stateWithLaterSpellDamageRollAbilityModifierUses(
+-      applied.state,
+-      request.effect,
+-      damageFill,
+-    );
++    const sourceId = request.effect.sourceCombatantId;
++    const { targetId } = request;
++    const damageState = nextState;
++    const apply = () => {
++      const applied = applyPreparedSlotSpellDamageWithResult(
++        damageState,
++        targetId,
++        damage,
++        {
++          damageSourceId: sourceId,
++          ...concentration.answers,
++          ...dispositions.answers,
++          saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
++          spatialFacts: [],
++        },
++      );
++      return {
++        ...applied,
++        state: stateWithLaterSpellDamageRollAbilityModifierUses(
++          applied.state,
++          request.effect,
++          damageFill,
++        ),
++      };
++    };
++    if (
++      input.prepareDamage &&
++      requests.length === 1 &&
++      targetId === input.movement.moverId
++    ) {
++      input.prepareDamage({
++        request: { sourceId, targetId, amount: toDamageAmount(damageAmount) },
++        apply() {
++          const { state, damageResult } = apply();
++          if (damageResult === undefined || damageResult.sourceId !== sourceId)
++            return undefined;
++          return { state, receipt: { ...damageResult, sourceId } };
++        },
++      });
++    } else {
++      const applied = apply();
++      if (applied.damageResult !== undefined)
++        damageResults.push(applied.damageResult);
++      nextState = applied.state;
++    }
+   }
+   return finishMovementDamage({
+     state: input.state,
+@@ -1699,21 +1742,131 @@ export function resolveMoveAfterMovement(input: {
+   readonly subject: BattleSubject;
+   readonly movement: BattleResolvedMovement;
+   readonly remainingFills: readonly BattleFill[];
++  readonly moveDamageCallee?: MoveDamageCallee;
+ }): BattleResolutionResult {
++  const preparation: { damage?: PreparedMoveDamage } = {};
++  const { subject, movement, moveDamageCallee } = input;
++  const prepareDamage =
++    moveDamageCallee !== undefined &&
++    subject.tag === "runtimeCommand" &&
++    subject.command === "move" &&
++    movement.carriedCreaturePlacement === undefined &&
++    movement.provokedOpportunityAttacks.length === 0 &&
++    movement.spendsTurnMovement &&
++    movement.movementCostFeet > 0
++      ? (damage: PreparedMoveDamage) => {
++          preparation.damage = damage;
++        }
++      : undefined;
+   const movementEffects = resolveMovementEffectsAfterMovement({
+     state: input.state,
+-    subject: input.subject,
+-    movement: input.movement,
++    subject,
++    movement,
+     extraFills: input.remainingFills,
++    ...optionalProperty("prepareDamage", prepareDamage),
+   });
+-  if (movementEffects.tag !== "resolved") {
+-    return movementEffects;
++  if (movementEffects.tag !== "resolved") return movementEffects;
++  if (preparation.damage && moveDamageCallee) {
++    const extraFills = remainingMoveFillIssue(
++      input.state,
++      movementEffects.remainingFills,
++    );
++    if (extraFills) return extraFills;
++    return settlePreparedMoveDamage(
++      input,
++      preparation.damage,
++      moveDamageCallee,
++    );
+   }
+-  return settledMoveResult({
+-    state: input.state,
+-    movement: input.movement,
+-    movementEffects,
+-    subject: input.subject,
++  return settledMoveResult({ ...input, movementEffects });
++}
++
++function settlePreparedMoveDamage(
++  {
++    state: initial,
++    subject,
++    movement,
++  }: Parameters<typeof resolveMoveAfterMovement>[0],
++  prepared: PreparedMoveDamage,
++  callee: MoveDamageCallee,
++): BattleResolutionResult {
++  let pending: PreparedMoveDamage | undefined = prepared;
++  const result = callee(prepared.request, {
++    applyOnce(request) {
++      const accepted = pending;
++      pending = undefined;
++      if (
++        accepted === undefined ||
++        request.sourceId !== accepted.request.sourceId ||
++        request.targetId !== accepted.request.targetId ||
++        request.amount !== accepted.request.amount
++      )
++        return undefined;
++      return accepted.apply();
++    },
++    withoutResponse({ state }) {
++      return settledMoveResult({
++        state: initial,
++        movement,
++        movementEffects: {
++          tag: "resolved",
++          state,
++          remainingFills: [],
++          damageResults: [],
++        },
++      });
++    },
++    respondToDamage({ state, receipt }) {
++      const [completedMovement] =
++        settledMoveOutcomes(initial, state, movement) ?? [];
++      return openMoveDamageResponse(state, subject, completedMovement, receipt);
++    },
++  });
++  return result.tag === "resolved"
++    ? result.result
++    : invalidResult(
++        initial,
++        "invalidFill",
++        "The prepared Move damage application was refused.",
++      );
++}
++
++function remainingMoveFillIssue(
++  state: BattleState,
++  fills: readonly BattleFill[],
++) {
++  return fills.length === 0
++    ? undefined
++    : invalidResult(
++        state,
++        "invalidFill",
++        "Move only accepts Movement, area movement-distance damage damage, Concentration, and damage disposition fills.",
++      );
++}
++
++function openMoveDamageResponse(
++  state: BattleState,
++  subject: BattleSubject,
++  movement: BattleMovementOutcome | undefined,
++  damage: BattleDamageResult & { sourceId: CombatantId },
++) {
++  return openAfterDamageSequenceInterruptWindow({
++    state,
++    subject,
++    ...optionalProperty("completedMovement", movement),
++    events: [
++      {
++        damageSourceId: damage.sourceId,
++        damagedId: damage.targetId,
++        damageAmount: damage.amount,
++        damageResult: damage,
++        reactionSpellTargetFacts: [],
++      },
++    ],
++    objectDamages: [],
++    objectIgnitions: [],
++    droppedObjects: [],
++    handledInterruptTrigger: undefined,
+   });
+ }
+ 
+@@ -1731,15 +1884,13 @@ export function settledMoveResult(input: {
+   >;
+ }): BattleResolutionResult {
+   const { movementEffects } = input;
+-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+-  if (movementEffects.remainingFills.length > 0) {
+-    return invalidResult(
+-      input.state,
+-      "invalidFill",
+-      "Move only accepts Movement, area movement-distance damage damage, Concentration, and damage disposition fills.",
+-    );
+-  }
+-  /* v8 ignore stop -- @preserve */
++  /* v8 ignore start @preserve -- Malformed resolution input. */
++  const issue = remainingMoveFillIssue(
++    input.state,
++    movementEffects.remainingFills,
++  );
++  if (issue) return issue;
++  /* v8 ignore stop @preserve */
+   const movements = settledMoveOutcomes(
+     input.state,
+     movementEffects.state,
+diff --git a/packages/battle-runtime/src/battle-runtime-transaction.ts b/packages/battle-runtime/src/battle-runtime-transaction.ts
+index 064f46612..5bd137d38 100644
+--- a/packages/battle-runtime/src/battle-runtime-transaction.ts
++++ b/packages/battle-runtime/src/battle-runtime-transaction.ts
+@@ -1,3 +1,8 @@
++import type {
++  MoveDamageCallee,
++  MoveDamageDependencies,
++  MoveDamageDeployment,
++} from "./move-damage-deployment.ts";
+ import { selfBonusActionHealingOwner } from "./battle-reducer/self-bonus-action-healing.ts";
+ import { randomUUID } from "node:crypto";
+ import type {
+@@ -420,7 +425,10 @@ type CreatureFallsTransactionInput = {
+ type PendingTransactionOperation = (
+   | BattleRuntimeTransactionOperation
+   | ({ readonly kind: "creatureFalls" } & CreatureFallsTransactionInput)
+-) & { readonly procedureSelection?: BattleProcedureSelection };
++) & {
++  readonly procedureSelection?: BattleProcedureSelection;
++  readonly moveDamageImplementationId?: string;
++};
+ 
+ type PendingTransactionReplay<Session> = {
+   readonly rootSession: Session;
+@@ -2081,6 +2089,7 @@ export function restoreBattleRuntimeContinuation(
+   continuation: BattleRuntimeContinuation,
+   statBlockCatalog?: BattleStatBlockExecutionCatalog,
+   procedureDependencies: BattleProcedureDependencies = new Map(),
++  moveDamageDependencies: MoveDamageDependencies = new Map(),
+ ): Result.Result<
+   {
+     readonly session: BattleRuntimeSession;
+@@ -2089,6 +2098,12 @@ export function restoreBattleRuntimeContinuation(
+   string
+ > {
+   return Result.gen(function* () {
++    const moveDamageImplementationId =
++      continuation.pendingReplay?.operations[0]?.moveDamageImplementationId;
++    const moveDamageCallee = yield* boundMoveDamageCallee(
++      moveDamageImplementationId,
++      moveDamageDependencies,
++    );
+     for (const retained of continuation.sessions) {
+       yield* validateRetainedSession(retained);
+     }
+@@ -2209,6 +2224,7 @@ export function restoreBattleRuntimeContinuation(
+       }
+       const evaluated = resolvePendingTransactionSubject({
+         transaction: { baseSession, currentSession },
++        ...optionalProperty("moveDamageCallee", moveDamageCallee),
+         ...optionalProperty("procedureRoute", procedureRoute),
+         subject: retained.subject,
+         acceptedFills: retained.fills,
+@@ -2332,6 +2348,15 @@ export function restoreBattleRuntimeContinuation(
+         rootSession,
+         operations,
+         procedureDependencies,
++        ...optionalProperty(
++          "moveDamageDeployment",
++          moveDamageImplementationId === undefined
++            ? undefined
++            : {
++                implementationId: moveDamageImplementationId,
++                dependencies: moveDamageDependencies,
++              },
++        ),
+         ...optionalProperty("statBlockCatalog", statBlockCatalog),
+       });
+     }
+@@ -2409,6 +2434,7 @@ function restorePendingReplayRoot(
+ }
+ 
+ function replayPendingTransaction(input: {
++  readonly moveDamageDeployment?: MoveDamageDeployment;
+   readonly procedureDependencies: BattleProcedureDependencies;
+   readonly continuation: BattleRuntimeContinuation;
+   readonly rootSession: BattleRuntimeSession;
+@@ -2434,7 +2460,16 @@ function replayPendingTransaction(input: {
+             ...catalog,
+           })
+         : replaySelectedProcedureOperation(
+-            { operation, session, transaction, ...catalog },
++            {
++              operation,
++              session,
++              transaction,
++              ...catalog,
++              ...optionalProperty(
++                "moveDamageDeployment",
++                input.moveDamageDeployment,
++              ),
++            },
+             input.procedureDependencies,
+           );
+     if (step.tag !== "needsHoles")
+@@ -3080,6 +3115,7 @@ function rememberPendingTransactionStep(
+     readonly session: BattleRuntimeSession;
+     readonly transaction: BattlePendingTransaction | null;
+     readonly procedureSelection?: BattleProcedureSelection;
++    readonly moveDamageImplementationId?: string;
+   },
+   operation: PendingTransactionOperation,
+   result: BattleRuntimeTransactionResult,
+@@ -3098,6 +3134,12 @@ function rememberPendingTransactionStep(
+     {
+       ...operation,
+       ...optionalProperty("procedureSelection", input.procedureSelection),
++      ...optionalProperty(
++        "moveDamageImplementationId",
++        input.transaction === null
++          ? input.moveDamageImplementationId
++          : undefined,
++      ),
+     },
+   );
+   if (replay !== undefined) pendingTransactionReplay.set(next, replay);
+@@ -3214,6 +3256,7 @@ export function settleBattleRuntimeTransaction(input: {
+   readonly transaction: BattlePendingTransaction | null;
+   readonly operation: BattleRuntimeTransactionOperation;
+   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
++  readonly moveDamageDeployment?: MoveDamageDeployment;
+   readonly interruptProcedureDeployment?: BattleInterruptProcedureDeployment;
+ }): BattleRuntimeTransactionResult {
+   return settleTransactionOperation(input);
+@@ -3322,6 +3365,19 @@ function settleTransactionOperation(
+   const admission = admitTransactionOperationForSettlement(input);
+   if (Result.isFailure(admission)) return admission.failure;
+   const { operation, pendingData } = admission.success;
++  const moveDamageImplementationId = moveDamageImplementationForOperation(
++    input,
++    operation,
++  );
++  const moveDamage = boundMoveDamageCallee(
++    moveDamageImplementationId,
++    input.moveDamageDeployment?.dependencies,
++  );
++  if (Result.isFailure(moveDamage))
++    return transactionDefectResult(
++      invalidTransactionResolution(input.session, moveDamage.failure),
++      { tag: "selectedProcedureDependencyUnavailable" },
++    );
+   const selected = selectInterruptProcedure(input, operation);
+   if (Result.isFailure(selected))
+     return transactionDefectResult(
+@@ -3345,13 +3401,47 @@ function settleTransactionOperation(
+     selected.success,
+   );
+   return settleAdmittedOperation(
+-    { ...routedInput, pendingData },
++    {
++      ...routedInput,
++      pendingData,
++      ...optionalProperty(
++        "moveDamageImplementationId",
++        moveDamageImplementationId,
++      ),
++      ...optionalProperty("moveDamageCallee", moveDamage.success),
++    },
+     operation,
+     invocation,
+     coreWait,
+   );
+ }
+ 
++function moveDamageImplementationForOperation(
++  input: Omit<OperationToResolve, "pendingData">,
++  operation: BattleRuntimeTransactionOperation,
++): string | undefined {
++  if (input.transaction !== null) {
++    return pendingTransactionReplay.get(input.transaction)?.operations[0]
++      .moveDamageImplementationId;
++  }
++  return operation.kind === "ordinarySubject" &&
++    operation.subject.tag === "runtimeCommand" &&
++    operation.subject.command === "move"
++    ? input.moveDamageDeployment?.implementationId
++    : undefined;
++}
++
++function boundMoveDamageCallee(
++  id: string | undefined,
++  dependencies: MoveDamageDependencies | undefined,
++): Result.Result<MoveDamageCallee | undefined, string> {
++  if (id === undefined) return Result.succeed(undefined);
++  const callee = dependencies?.get(id);
++  return callee === undefined
++    ? Result.fail("The selected Move damage dependency is unavailable.")
++    : Result.succeed(callee);
++}
++
+ type DeferredCoreReturn = Extract<
+   BattleOperationEvaluation,
+   { readonly kind: "deferredCoreReturn" }
+@@ -4200,6 +4290,9 @@ function acceptedOperationBeforeInvalid(input: OperationToResolve): {
+ }
+ 
+ type OperationToResolve = {
++  readonly moveDamageDeployment?: MoveDamageDeployment;
++  readonly moveDamageImplementationId?: string;
++  readonly moveDamageCallee?: MoveDamageCallee;
+   readonly interruptProcedureDeployment?: BattleInterruptProcedureDeployment;
+   readonly procedureSelection?: BattleProcedureSelection;
+   readonly procedureRoute?: BattleProcedureRoute;
+@@ -4488,6 +4581,7 @@ function resolveOperationAnswers(
+             session: input.session,
+             subject,
+             fills,
++            ...optionalProperty("moveDamageCallee", input.moveDamageCallee),
+             ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
+           }),
+         };
+@@ -4522,6 +4616,7 @@ function resolveOperationAnswers(
+             }
+             return resolvePendingTransactionSubject({
+               transaction: pending,
++              ...optionalProperty("moveDamageCallee", input.moveDamageCallee),
+               ...optionalProperty("procedureRoute", input.procedureRoute),
+               subject: pending.subject,
+               acceptedFills: pending.fills,
+@@ -4549,6 +4644,7 @@ function resolveOperationAnswers(
+ }
+ 
+ function resolvePendingTransactionSubject(input: {
++  readonly moveDamageCallee?: MoveDamageCallee;
+   readonly procedureRoute?: BattleProcedureRoute;
+   readonly transaction: Pick<
+     BattlePendingTransactionData,
+@@ -4574,6 +4670,7 @@ function resolvePendingTransactionSubject(input: {
+         );
+   return evaluateBattleRuntimeSubjectForReplay({
+     session,
++    ...optionalProperty("moveDamageCallee", input.moveDamageCallee),
+     ...optionalProperty("procedureRoute", input.procedureRoute),
+     subject: input.subject,
+     fills: preparePendingSubjectFills({
+diff --git a/packages/battle-runtime/src/battle-session-execution.ts b/packages/battle-runtime/src/battle-session-execution.ts
+index 733657350..95305f652 100644
+--- a/packages/battle-runtime/src/battle-session-execution.ts
++++ b/packages/battle-runtime/src/battle-session-execution.ts
+@@ -1,3 +1,4 @@
++import type { MoveDamageCallee } from "./move-damage-deployment.ts";
+ // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
+ import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
+ import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+@@ -86,6 +87,7 @@ import {
+ } from "./d20-test-circumstance.ts";
+ 
+ export type BattleRuntimeResolutionInput = {
++  readonly moveDamageCallee?: MoveDamageCallee;
+   readonly procedureRoute?: BattleProcedureRoute;
+   readonly session: BattleRuntimeSession;
+   readonly subject: BattleSubject;
+@@ -504,6 +506,7 @@ export function resolveBattleRuntimeSubject(
+ 
+ /** Resolve the accepted prefix and new fills owned by a transaction layer. */
+ type BattleRuntimeReplayInput = {
++  readonly moveDamageCallee?: MoveDamageCallee;
+   readonly procedureRoute?: BattleProcedureRoute;
+   readonly session: BattleRuntimeSession;
+   readonly subject: BattleSubject;
+@@ -577,6 +580,7 @@ export function evaluateBattleRuntimeSubjectForReplay(
+       },
+       input.handledInterruptOccurrence,
+       input.procedureRoute,
++      input.moveDamageCallee,
+     ),
+     "ordinary",
+     input,
+@@ -1163,6 +1167,7 @@ function resolveBattleSubjectWithInterruptRoute(
+   input: BattleResolutionInput,
+   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
+   procedureRoute?: BattleProcedureRoute,
++  moveDamageCallee?: MoveDamageCallee,
+ ): BattleResolutionResult {
+   return resolveWithSavingThrowOutcomeCheck({
+     fills: input.fills,
+@@ -1171,6 +1176,7 @@ function resolveBattleSubjectWithInterruptRoute(
+         { ...input, fills },
+         handledInterruptOccurrence,
+         procedureRoute,
++        moveDamageCallee,
+       ),
+     invalid: (message) => ({
+       tag: "invalid",
+@@ -1185,6 +1191,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
+   input: BattleResolutionInput,
+   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
+   procedureRoute?: BattleProcedureRoute,
++  moveDamageCallee?: MoveDamageCallee,
+ ): BattleResolutionResult {
+   const phase = input.state.subjectResolutionPhase;
+   const reportsReadyTrigger = isBattleReadyTriggerReportSubject(input.subject);
+@@ -1210,6 +1217,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
+     };
+   }
+   const mechanical = resolveSubjectMechanicalContinuation({
++    ...optionalProperty("moveDamageCallee", moveDamageCallee),
+     ...optionalProperty("procedureRoute", procedureRoute),
+     input: admission.input,
+     phase,
+@@ -1237,6 +1245,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
+ }
+ 
+ function resolveSubjectMechanicalContinuation(input: {
++  readonly moveDamageCallee?: MoveDamageCallee;
+   readonly procedureRoute?: BattleProcedureRoute;
+   readonly input: Parameters<typeof resolveAdmittedBattleSubject>[0];
+   readonly phase: BattleState["subjectResolutionPhase"];
+@@ -1253,6 +1262,7 @@ function resolveSubjectMechanicalContinuation(input: {
+       input.input,
+       input.routeOptions,
+       input.procedureRoute,
++      input.moveDamageCallee,
+     );
+   const movement = phase.admittedMovement;
+   // A transaction gives all the answers of its subject again, also those up to
+diff --git a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts b/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+index 0684d88e5..d3cc2128d 100644
+--- a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
++++ b/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+@@ -56,6 +56,8 @@ import type { BattleSubject } from "./battle-subjects.ts";
+ import { combatantId } from "./identity.ts";
+ import { initiativeScore, snapshotBattle } from "./index.ts";
+ import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
++import type { MoveDamageCallee } from "./move-damage-deployment.ts";
++import { resolveNonHitDamage } from "./non-hit-damage.ts";
+ import { spikeGrowthUnitId } from "./unit-profile-admission-catalog.test-support.ts";
+ import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+ import {
+@@ -804,7 +806,9 @@ test("offers Ready after Spike Growth consumes only Temporary HP in native Move"
+     rayWizardId,
+   ]);
+   expect(pause.state.readiedSpells.has(rayWizardId)).toBe(true);
+-  expect(requireCombatant(pause.state, rayWizardId).reactionAvailable).toBe(true);
++  expect(requireCombatant(pause.state, rayWizardId).reactionAvailable).toBe(
++    true,
++  );
+   const druid = requireCombatant(pause.state, druidId);
+   expect(druid.concentration).not.toBeNull();
+   if (druid.origin.kind !== "character") throw new Error("Expected the Druid.");
+@@ -813,6 +817,213 @@ test("offers Ready after Spike Growth consumes only Temporary HP in native Move"
+   );
+ });
+ 
++test("retains the scoped Move damage callee through Ready and a fresh crossing", () => {
++  const { session, areaId } = setUpMove(false, { moverTempHp: 4 });
++  const applications: { hp: number; tempHp: number }[] = [];
++  let poison = false;
++  let checkDuplicate = true;
++  const implementationId = "lab1349/non-hit-move-damage";
++  const callee: MoveDamageCallee = (request, host) => {
++    if (poison) return { tag: "rejected" };
++    return resolveNonHitDamage(request, {
++      ...host,
++      applyOnce(accepted) {
++        const applied = host.applyOnce(accepted);
++        if (applied !== undefined) {
++          const mover = requireCombatant(applied.state, moverId);
++          applications.push({ hp: mover.hp, tempHp: mover.tempHp });
++        }
++        if (checkDuplicate) expect(host.applyOnce(accepted)).toBeUndefined();
++        return applied;
++      },
++    });
++  };
++  const dependencies = new Map([[implementationId, callee]]);
++  const moveDamageDeployment = { implementationId, dependencies };
++  function settle(input: Parameters<typeof settleBattleRuntimeTransaction>[0]) {
++    return settleBattleRuntimeTransaction({ ...input, moveDamageDeployment });
++  }
++  function beginMove(current: BattleRuntimeSession) {
++    const move = findAct(current, {
++      tag: "runtimeCommand",
++      command: "move",
++      actorId: moverId,
++    });
++    const fill = moveThroughSpikeFill(
++      findHole(move.initialHoles, "movement"),
++      areaId,
++    );
++    return {
++      moved: settle({
++        session: current,
++        transaction: null,
++        operation: ordinary(move.subject, fill),
++      }),
++      subject: move.subject,
++    };
++  }
++  function reply(
++    result: BattleRuntimeTransactionResult,
++    ...fills: BattleFill[]
++  ) {
++    const { session, transaction } = transactionNextAnswerForTest(result);
++    const frontier = result.resolution.envelope.frontier;
++    if (frontier.kind !== "holes")
++      throw new Error("Expected an ordinary question.");
++    return settle({
++      session,
++      transaction,
++      operation: ordinary(frontier.replaySubject, ...fills),
++    });
++  }
++  const first = beginMove(session);
++  const dice = spikeDamageFill(first.moved, areaId);
++  const firstResponse = reply(first.moved, dice);
++  const firstOffer = rayOffer(firstResponse);
++  const firstPause = transactionNextAnswerForTest(firstResponse);
++  expectMover(firstPause.session.state, 22, 10, 30);
++  expect(requireCombatant(firstPause.session.state, moverId).tempHp).toBe(0);
++  expect(
++    currentInterruptCheckpoint(firstPause.session.state)?.damageResult,
++  ).toEqual({
++    sourceId: druidId,
++    targetId: moverId,
++    amount: 4,
++    hpLoss: 0,
++  });
++  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
++  const saved = Result.getOrThrow(
++    retainBattleRuntimeContinuation(firstPause.session, firstPause.transaction),
++  );
++  expect(restoreBattleRuntimeContinuation(structuredClone(saved))).toEqual(
++    Result.fail("The selected Move damage dependency is unavailable."),
++  );
++  applications.length = 0;
++  const restored = Result.getOrThrow(
++    restoreBattleRuntimeContinuation(
++      structuredClone(saved),
++      undefined,
++      undefined,
++      dependencies,
++    ),
++  );
++  if (restored.transaction === null)
++    throw new Error("Expected the restored Ready decision.");
++  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
++  expect(restored.session.state).toEqual(firstPause.session.state);
++  expect(
++    battlePendingTransactionEnvelopeForSession(
++      restored.transaction,
++      restored.session,
++    ),
++  ).toEqual(
++    battlePendingTransactionEnvelopeForSession(
++      firstPause.transaction,
++      firstPause.session,
++    ),
++  );
++  const refused = settle({
++    ...restored,
++    operation: ordinary(first.subject, dice),
++  });
++  if (refused.tag !== "invalid" || refused.transaction === null)
++    throw new Error(
++      "Expected the duplicate answer to preserve the Ready decision.",
++    );
++  const returned = requireSettled(
++    settle({
++      session: refused.resolution.session,
++      transaction: refused.transaction,
++      operation: {
++        kind: "interruptDecision",
++        fill: interruptDecisionFill(firstOffer.decisionHole, {
++          kind: "decline",
++          responderId: rayWizardId,
++        }),
++      },
++    }),
++  );
++  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
++  expectMover(returned.session.state, 22, 10, 30);
++  expect(returned.resolution.movements).toEqual([
++    expect.objectContaining({
++      moverId,
++      movementCostFeet: 10,
++      spendsTurnMovement: true,
++    }),
++  ]);
++  expect(returned.session.state.readiedSpells.has(rayWizardId)).toBe(true);
++  checkDuplicate = false;
++
++  const control = beginMove(returned.session);
++  poison = true;
++  const poisoned = reply(control.moved, spikeDamageFill(control.moved, areaId));
++  expect(poisoned.tag).toBe("invalid");
++  if (poisoned.resolution.tag !== "invalid")
++    throw new Error("Expected the poison callee to refuse.");
++  expect(poisoned.resolution.message).toBe(
++    "The prepared Move damage application was refused.",
++  );
++  expectMover(poisoned.resolution.session.state, 22, 10, 30);
++  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
++  poison = false;
++
++  const second = beginMove(returned.session);
++  const secondResponse = reply(
++    second.moved,
++    spikeDamageFill(second.moved, areaId),
++  );
++  const ray = rayOffer(secondResponse);
++  expectMover(secondResponse.resolution.session.state, 18, 20, 30);
++  expect(
++    currentInterruptCheckpoint(secondResponse.resolution.session.state)
++      ?.damageResult,
++  ).toEqual({
++    sourceId: druidId,
++    targetId: moverId,
++    amount: 4,
++    hpLoss: 4,
++  });
++  const release = settle({
++    ...transactionNextAnswerForTest(secondResponse),
++    operation: {
++      kind: "interruptDecision",
++      fill: interruptDecisionFill(ray.decisionHole, {
++        kind: "resolve",
++        responderId: rayWizardId,
++        choice: {
++          kind: "releaseReadiedSpell",
++          procedureRef: ray.subject.procedureRef,
++          fills: [],
++        },
++      }),
++    },
++  });
++  const target = transactionHoleForTest(release, "targetChoice");
++  const aimed = reply(
++    release,
++    spellTargetFill(target, "ray_of_frost", rayWizardId, moverId),
++  );
++  const attack = transactionHoleForTest(aimed, "attackRoll");
++  const hit = reply(
++    aimed,
++    attackRollFill(attack, { naturalD20: 10, total: 15 }),
++  );
++  const finished = requireSettled(
++    reply(hit, damageRollFill(transactionHoleForTest(hit, "rolledDice"), 4)),
++  );
++  expectMover(finished.session.state, 14, 20, 20);
++  expectCastingCosts(finished.session.state);
++  expect(finished.resolution.movements).toEqual(returned.resolution.movements);
++  expect(applications).toEqual([
++    { hp: 22, tempHp: 0 },
++    { hp: 18, tempHp: 0 },
++  ]);
++  expect(
++    snapshotBattle(endTurn(finished.session, moverId).state).currentActorId,
++  ).toBe(druidId);
++});
++
+ test("restores pending Spike before the same new crossing", () => {
+   const { session, areaId } = setUpMove(false);
+   const first = throughSpike(session, areaId);
+bee8d7b8ae3e3f55cc7fc40773d54343806fc65a1f210c0abe8d944a90ce6e4b  packages/battle-runtime/src/non-hit-damage.ts
+143ff2219537a3411d470eb97e00eff12174aa0e89bf394df3f6392e14291cae  packages/battle-runtime/src/move-damage-deployment.ts
+v24.22.3
+10.29.3
+Linux 6.1.0-59-arm64 aarch64

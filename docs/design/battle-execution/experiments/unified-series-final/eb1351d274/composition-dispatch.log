@@ -1,0 +1,11 @@
+[offload] dependencies installed in 5s
+eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe
+[broad-workspace-check] waiting: bash at 2026-12-29T14:10:25Z holder: 2026-12-29T14:05:26Z pid=1496762 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T14:10:25Z after 231ms
+composition-series 0
+ordered-hit-pressure 0
+diverse-pending-work 0
+ordered-hit-authority 0
+exit 0
+[offload] exit 0 after 10s on 16-core server
+[offload] changed files brought back

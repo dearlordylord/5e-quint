@@ -1,0 +1,18 @@
+namespace probe.payment
+
+pub fn main() {
+    let slot = probe.payment.slot(1)
+    let pending = probe.payment.begin(mut slot)
+    consume(probe.payment.settle(mut slot, move pending, true))
+    consume(probe.payment.settle(mut slot, move pending, true))
+}
+fn consume(move result: probe.payment.Outcome) {
+    match move result {
+        .Settled => {},
+        .Rejected => {},
+        .Retry { payment } => discard_for_probe(move payment),
+    }
+}
+fn discard_for_probe(move payment: probe.payment.Payment) {
+    let probe.payment.Payment { caster: _, generation: _ } = move payment
+}

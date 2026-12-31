@@ -1,0 +1,8 @@
+b2ac5224ec68b40fb3a533e9c25f866924b34486
+d0bbd83729638b76448e4bf5f929199096a9204b
+v24.22.3
+10.29.3
+Linux 6.1.0-59-arm64 aarch64
+faf16f479e9af7ea636d4d71198937a89cf54cf6f21205f3cd002ac1937f98c9  packages/battle-runtime/battle-runtime-scoped-nonhit-move.mbt.qnt
+e6880567a81d1eeec8993518f9e27b52be269e907994bd9819d3696ff4fbd524  packages/battle-runtime/src/scoped-nonhit-move.mbt.test.ts
+bee8d7b8ae3e3f55cc7fc40773d54343806fc65a1f210c0abe8d944a90ce6e4b  packages/battle-runtime/src/non-hit-damage.ts

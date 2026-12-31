@@ -1,0 +1,49 @@
+[offload] dependencies installed in 4s
+d055a687ef58b2ecb9be434252003cdfc68a790e
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:39:09Z holder: 2026-12-29T09:38:24Z pid=386009 event=broad-workspace-check command=pnpm;2026-12-29T09:38:55Z pid=387895 event=mbt-proof-check command=env
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:39:20Z after 11634ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-return-controls/packages/battle-runtime[39m
+
+ [31m❯[39m src/tactical-shift-core-return.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 568[2mms[22m[39m
+   [2m[90m↓[39m[22m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage
+   [2m[90m↓[39m[22m selected Ready Ray can read the Fighter's HP after applying damage
+[31m   [31m×[31m a Core caller of selected Ready Ray waits for the Fighter's response (decline)[39m[33m 566[2mms[22m[39m
+   [2m[90m↓[39m[22m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke)
+   [2m[90m↓[39m[22m a Core caller of selected Ready Ray waits for the Fighter's response (throw)
+   [2m[90m↓[39m[22m restored Ready Ray asks for its response once and another Ready Ray applies independently
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (decline)
+[31m[1mAssertionError[22m: expected [ 'damage' ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "damage",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/tactical-shift-core-return.test.ts:[2m710:51[22m[39m
+    [90m708|[39m     [34mexpect[39m([34msecondWindUses[39m(pending[33m.[39msession))[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+    [90m709|[39m     [34mexpect[39m(damageApplications)[33m.[39m[34mtoEqual[39m([[32m"damage"[39m])[33m;[39m
+    [90m710|[39m     [34mexpect[39m(parentSteps[33m.[39m[34mmap[39m((step) [33m=>[39m step[33m.[39mstage))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                                                   [31m^[39m
+    [90m711|[39m
+    [90m712|[39m     [35mconst[39m retained [33m=[39m [33mResult[39m[33m.[39m[34mgetOrThrow[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m5 skipped[39m[90m (6)[39m
+[2m   Start at [22m 09:39:22
+[2m   Duration [22m 22.81s[2m (transform 15.91s, setup 0ms, import 22.05s, tests 568ms, environment 0ms)[22m
+
+[offload] exit 1 after 37s on 16-core server
+exit=1

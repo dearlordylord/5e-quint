@@ -1,0 +1,32 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T04:02:45Z holder: 2026-12-29T04:00:37Z pid=958949 event=mbt-proof-check command=vitest;2026-12-29T04:01:40Z pid=1000490 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 44 GiB: 6 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] position 1 in the queue of this machine, needs 44 GiB: 3 of 44 GiB and 1 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T04:03:13Z after 27531ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-current-replay/packages/battle-runtime
+
+stdout | src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Action"}
+{"maintained":true,"route":"Action","cold":8,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false}]}
+
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Action"}
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Action"} 1933ms
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Quickened"}
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Quickened"}
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Seeking"}
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Seeking"}
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > Seeking replacementMiss finishes the paid cast without Ray or another reroll
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > Seeking decline finishes the paid cast without Ray or another reroll
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > damage validator refuses a well-shaped roll carrying the attack hole identity
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > invocation rejects foreign owners, foreign tokens and a consumed step token
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > native child returns once and retires its invocation before Touch damage
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > native child return releases a grapple when Ray incapacitates its holder
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":false}
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate Ray returns to native Touch {"maintained":true,"restoreRay":false}
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":true}
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate Ray returns to native Touch {"maintained":true,"restoreRay":true}
+ ↓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate refuses the corrected save after recovery
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 16 skipped (17)
+   Start at  20:03:15
+   Duration  40.62s (transform 30.46s, setup 0ms, import 38.36s, tests 1.93s, environment 0ms)

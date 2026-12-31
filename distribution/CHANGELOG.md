@@ -663,6 +663,17 @@
   a familiar delivered. When Sanctuary turns such a spell to a new target, the
   question asks for the familiar's fact (`spawnedCompanionTouchSpellTarget`) and
   cover, not the caster's.
+- Breaking: a readied spell that hits with its one attack roll when it is released,
+  such as Guiding Bolt or Fire Bolt, now offers the Reactions to that hit, such as
+  Shield and Cutting Words. A host must answer this `attackHit` question before the
+  spell's damage is asked, as for a spell cast on the caster's own turn. A target
+  with Mirror Image has its duplicates rolled first, also when the spell is released
+  at another spell's hit; that spell goes on with the rolls it already has. A released
+  Chromatic Orb offered the Reactions to its first hit, but Cutting Words didn't lower
+  the roll; now it does, and the hit after a leap offers them too.
+- Breaking: the act that releases a readied spell outside a Reaction window, "Release
+  Fire Bolt with a Reaction.", now spends its caster's Reaction. A caster without one
+  isn't offered the act, and it is refused.
 - Fixed: a battle could get stuck when a readied spell was released and its target
   was out of range or behind Total Cover. The true facts now end the release: the
   Reaction stays unspent, the spell stays readied with its Concentration, and the
@@ -1012,8 +1023,22 @@
   takes its 1d8 when the first attack missed.
 - Fixed: a battle could get stuck when a weapon or an Unarmed Strike hit a creature
   with Mirror Image, no duplicate took the hit, and a Reaction to it was offered,
-  such as Shield or Cutting Words, whether or not it was taken. The attack now deals
-  its damage.
+  such as Shield or Cutting Words, whether or not it was taken. The attack now goes
+  on.
+- Fixed: a battle could get stuck when Shield or Cutting Words turned a spell's hit
+  past Mirror Image into a miss, such as Chromatic Orb's, and the caster added a die to
+  the roll, such as Bardic Inspiration's.
+- Breaking: a roll for Mirror Image's duplicates that an SDK host sends before a hit
+  asks for it is refused at once, with what to do, also when only a Reaction window
+  comes before that hit. Sent before Cleave's or Horde Breaker's attack on a
+  creature without duplicates, it used to block the battle.
+- Fixed: what a Reaction to an attack's hit gives the next attack roll, such as a
+  readied Guiding Bolt's Advantage, stays for the next roll. The attack that was
+  reacted to used it up, although its roll was already made.
+- Fixed: a hit of Chromatic Orb uses up the Advantage that was there for the next
+  attack against its target, such as Guiding Bolt's, also when nobody can react to it.
+- Fixed: Cutting Words can be used on a hit that the Boon of Combat Prowess made of
+  a miss. It was offered and then refused.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target

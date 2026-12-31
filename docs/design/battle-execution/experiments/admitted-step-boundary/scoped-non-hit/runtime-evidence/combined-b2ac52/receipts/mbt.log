@@ -1,0 +1,19 @@
+[mbt-proof-check] waiting: env at 2026-12-29T19:36:17Z holder: unknown
+[mbt-proof-check] acquired: env at 2026-12-29T19:36:17Z after 256ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-core-nonhit-scoped-move/packages/battle-runtime[39m
+
+[90mstderr[2m | src/scoped-nonhit-move.mbt.test.ts[2m > [22m[2mmatches Quint for selected non-hit Move, decline, fresh Move and Core Ray
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstdout[2m | src/scoped-nonhit-move.mbt.test.ts[2m > [22m[2mmatches Quint for selected non-hit Move, decline, fresh Move and Core Ray
+[22m[39m[mbt] battle-runtime-scoped-nonhit-move.mbt.qnt: 1 traces, cache miss 2381 ms, simulation 99 ms, replay 695 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/scoped-nonhit-move.mbt.test.ts
+
+ [32m✓[39m src/scoped-nonhit-move.mbt.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3181[2mms[22m[39m
+   [33m[2m✓[22m[39m matches Quint for selected non-hit Move, decline, fresh Move and Core Ray [33m 3179[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 19:36:18
+[2m   Duration [22m 26.76s[2m (transform 16.74s, setup 0ms, import 23.38s, tests 3.18s, environment 0ms)[22m
+

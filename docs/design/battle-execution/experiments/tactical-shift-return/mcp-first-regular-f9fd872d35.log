@@ -1,0 +1,21 @@
+[offload] dependencies installed in 5s
+server=bedr-offload-1 source=f9fd872d356de4bd45db34d210a595c1a37a6c04 snapshot=3ab31e60447bc9a1fcbded76304fb233a42b900f
+v22.22.2
+10.29.3
+{"kind":"plan","base":"f6c736a1d6283aeebffbf1acca5d26efe3cbaae8","revision":"f9fd872d356de4bd45db34d210a595c1a37a6c04","changedPaths":["packages/mcp/src/tactical-shift-return-public.test.ts"],"earlyTests":[],"unownedPaths":[],"packages":[{"name":"@dnd/app","directory":"packages/app","reason":"downstream-consumer","hasTests":true},{"name":"@dnd/mcp","directory":"packages/mcp","reason":"changed-package","hasTests":true}],"typechecks":[{"package":"@dnd/app","cwd":"packages/app","argv":["pnpm","--filter","@dnd/app","run","typecheck"]},{"package":"@dnd/mcp","cwd":"packages/mcp","argv":["pnpm","--filter","@dnd/mcp","run","typecheck"]}],"typecheckExecution":{"strategy":"packages","commands":[{"package":"@dnd/app","cwd":"packages/app","argv":["pnpm","--filter","@dnd/app","run","typecheck"]},{"package":"@dnd/mcp","cwd":"packages/mcp","argv":["pnpm","--filter","@dnd/mcp","run","typecheck"]}]},"lints":[{"cwd":".","underBroadArgv":["node","scripts/run-oxlint.mjs","packages/mcp/src/tactical-shift-return-public.test.ts"],"argv":["pnpm","lint:oxlint","packages/mcp/src/tactical-shift-return-public.test.ts"]}],"tests":[{"package":"@dnd/app","cwd":"packages/app","argv":["pnpm","--filter","@dnd/app","run","test"]},{"package":"@dnd/mcp","cwd":"packages/mcp","argv":["pnpm","--filter","@dnd/mcp","run","test"]}]}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:20:47Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:20:47Z after 259ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp[39m
+
+(node:27540) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m src/tactical-shift-return-public.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 30459[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 30457[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (2)[39m
+[2m   Start at [22m 06:20:49
+[2m   Duration [22m 61.50s[2m (transform 19.37s, setup 0ms, import 30.79s, tests 30.46s, environment 0ms)[22m
+
+[offload] exit 0 after 66s on 16-core server

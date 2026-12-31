@@ -1,0 +1,60 @@
+{
+  "id": "magic_missile",
+  "name": "Magic Missile",
+  "srd": [
+    {
+      "at": "spells.md:3655",
+      "quote": "A dart deals 1d4 + 1 Force damage to its target."
+    }
+  ],
+  "omits": [
+    "You create three glowing darts of magical force. (All three strike the one target and are one instance of damage here.)",
+    "The spell creates one more dart for each spell slot level above 1."
+  ],
+  "spell": {
+    "level": 1,
+    "time": "action",
+    "targets": {
+      "who": "anyone",
+      "upTo": 1,
+      "if": [
+        {
+          "kind": "sees",
+          "who": "me",
+          "whom": "target"
+        },
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 120
+        }
+      ]
+    }
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "anyone"
+      },
+      "do": [
+        {
+          "kind": "damage",
+          "dealer": "me",
+          "to": "target",
+          "amount": {
+            "kind": "dice",
+            "count": 3,
+            "sides": 4,
+            "plus": 3
+          },
+          "type": "force"
+        }
+      ]
+    }
+  ]
+}

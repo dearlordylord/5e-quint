@@ -1,0 +1,44 @@
+{
+  "id": "savage_attacker",
+  "name": "Savage Attacker with a Greatsword, written as extra damage",
+  "srd": [
+    {
+      "at": "feats.md:49",
+      "quote": "Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target."
+    }
+  ],
+  "omits": [
+    "Once per turn",
+    "use either roll. Here both rolls count.",
+    "the weapon's damage dice. Here always 2d6."
+  ],
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "attack_hit",
+        "attacker": "me",
+        "target": "anyone",
+        "weapon": "any"
+      },
+      "may": {
+        "by": "me",
+        "pay": "nothing"
+      },
+      "do": [
+        {
+          "kind": "damage",
+          "dealer": "me",
+          "to": "target",
+          "amount": {
+            "kind": "dice",
+            "count": 2,
+            "sides": 6,
+            "plus": 0
+          },
+          "type": "weapon_damage_type"
+        }
+      ]
+    }
+  ]
+}

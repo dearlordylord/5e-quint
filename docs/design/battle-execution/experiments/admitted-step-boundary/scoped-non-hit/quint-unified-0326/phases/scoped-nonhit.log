@@ -1,0 +1,17 @@
+
+ RUN  v4.1.11 /tmp/1349-core-quint-0326/packages/battle-runtime
+
+stderr | src/scoped-nonhit-move.mbt.test.ts > matches Quint for selected non-hit Move, decline, fresh Move and Core Ray
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/scoped-nonhit-move.mbt.test.ts > matches Quint for selected non-hit Move, decline, fresh Move and Core Ray
+[mbt] battle-runtime-scoped-nonhit-move.mbt.qnt: 1 traces, cache miss 2409 ms, simulation 99 ms, replay 693 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/scoped-nonhit-move.mbt.test.ts
+
+ ✓ src/scoped-nonhit-move.mbt.test.ts > matches Quint for selected non-hit Move, decline, fresh Move and Core Ray 3204ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:32:39
+   Duration  27.00s (transform 16.90s, setup 0ms, import 23.60s, tests 3.21s, environment 0ms)
+
+JSON report written to /srv/logs/1349-next-unified-mbt-0326f3a8a1623f0681ee8d0e7e101f220b37bd9b-first/scoped-nonhit.vitest.json

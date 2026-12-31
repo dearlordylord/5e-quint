@@ -1,0 +1,8 @@
+worktree /tmp/1349-core-quint-0326
+commit 0326f3a8a1623f0681ee8d0e7e101f220b37bd9b
+tree 97de66b57db43810e95b7b0097285762ce4e71a3
+QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1
+v24.22.3
+10.29.3
+0.35.1
+vitest/4.1.11 linux-arm64 node-v24.22.3

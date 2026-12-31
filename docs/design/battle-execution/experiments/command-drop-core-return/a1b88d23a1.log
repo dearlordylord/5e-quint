@@ -1,0 +1,29 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T10:02:18Z holder: 2026-12-29T10:01:25Z pid=447804 event=broad-workspace-check command=pnpm;2026-12-29T10:02:15Z pid=450928 event=mbt-proof-check command=env
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-29T10:02:44Z after 25666ms
+a1b88d23a1b4cd578657027183de93c7f64edb3c
+bedr-offload-1
+v24.22.3
+10.29.3
+{
+  "diagnostics": [],
+  "number_of_files": 1,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 5.830646951,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/cloudkill-turn-boundary-movement.test.ts(1131,37): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '{ tag: "runtimeCommand"; actorId: string & Brand<"CreatureId"> & Brand<"CombatantId">; command: "executeCompelledDrop"; }' is not assignable to parameter of type 'BattleActSelectorForTest'.
+      Property 'effectRef' is missing in type '{ tag: "runtimeCommand"; actorId: string & Brand<"CreatureId"> & Brand<"CombatantId">; command: "executeCompelledDrop"; }' but required in type '{ readonly sourceProcedureRef?: never; readonly sourceCombatantId?: never; readonly tag: "runtimeCommand"; readonly actorId: string & Brand<"CreatureId"> & Brand<"CombatantId">; readonly command: "executeCompelledDrop"; readonly effectRef: string & Brand<...>; }'.
+/workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2

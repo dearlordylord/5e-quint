@@ -1,0 +1,31 @@
+{
+  "payment": {
+    "payViaAlias": false,
+    "payTwiceViaAlias": true,
+    "payOnSuccess": false,
+    "skipPayment": true,
+    "retryUnchanged": false,
+    "retryAfterSpending": true,
+    "settleBranches": false,
+    "omitBranch": true,
+    "correlatedBranches": false,
+    "containerAlias": true,
+    "ownShield": false,
+    "otherWizardsShield": true,
+    "currentReservation": false,
+    "oldOrbReservation": true,
+    "oneReaction": false,
+    "twoReactions": true
+  },
+  "lifetime": {
+    "synchronous": false,
+    "deferred": true,
+    "otherSynchronousHelper": false,
+    "indirectDeferred": true,
+    "readAfterShield": false,
+    "readBeforeShield": true,
+    "copyBeforeShield": true,
+    "archiveHistory": false,
+    "historyAsCurrent": true
+  }
+}

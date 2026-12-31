@@ -1,0 +1,13 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+index be2508dc8..640a48afa 100644
+--- a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
++++ b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+@@ -1994,7 +1994,7 @@ function singleSourcedMovementDamageEvent(
+   if (
+     damageResults.length !== 1 ||
+     damage?.sourceId === undefined ||
+-    damage.amount <= 0 ||
++    damage.hpLoss <= 0 ||
+     damage.targetId !== moverId
+   )
+     return undefined;

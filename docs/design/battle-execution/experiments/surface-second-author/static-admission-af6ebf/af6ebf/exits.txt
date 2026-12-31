@@ -1,0 +1,3 @@
+runner 0
+static-installation 0
+tsc-scripts 0

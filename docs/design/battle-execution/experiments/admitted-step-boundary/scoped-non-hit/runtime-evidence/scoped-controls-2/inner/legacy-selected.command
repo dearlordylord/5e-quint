@@ -1,0 +1,1 @@
+pnpm --filter @dnd/battle-runtime exec vitest run src/ordinary-move-spike-core-return.test.ts --maxWorkers=1 --bail=1 -t retains\ the\ scoped\ Move\ damage\ callee\|shares\ the\ non-hit\ decision 

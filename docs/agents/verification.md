@@ -1,5 +1,11 @@
 # Focused verification
 
+Before changing rules with a spec, a proof, spec, MBT driver or verification
+lane, or assessing or speeding up checks, read
+[executable owners](../../ARCHITECTURE.md#executable-owners). Preserve the
+Quint-to-production MBT bridge. Lean, unit tests and MCP play do not replace it;
+repair or move stale or fake drivers rather than cut the bridge for speed.
+
 Use the owning pnpm scripts for the changed boundary. `pnpm typecheck:affected
 --base REVISION` selects affected packages; proof and model-based lanes have
 separate scripts and resource locks. A changed rules obligation needs its owning
@@ -220,3 +226,10 @@ inputs match. Keep accepted qualification separate from a diagnostic experiment.
 and the [Linux verification adapter](../../scripts/linux-verification/README.md)
 own execution details. The [review tooling](../../scripts/semantic-review/README.md)
 describes what report validation cannot establish.
+
+## Campaign and lint guides
+
+[Raw Swarm](../../scripts/raw-swarm/README.md) owns campaign authoring, execution
+and review routes. [Lint policy parity](../lint-migration/policy-parity.md) and
+[complexity policy](../lint-migration/complexity.md) explain their checks and
+retain the historical comparisons.

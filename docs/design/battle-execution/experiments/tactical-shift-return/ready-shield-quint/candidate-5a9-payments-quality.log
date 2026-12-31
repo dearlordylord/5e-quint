@@ -1,0 +1,24 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: bash at 2026-12-29T12:26:42Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T12:26:42Z after 269ms
+{
+  "diagnostics": [],
+  "number_of_files": 1,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 2.231007921,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+Checking formatting...
+All matched files use Prettier code style!
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-ready-shield-quint-payments/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/tactical-shift-core-return.test.ts(2238,50): error TS2741: Property 'wizardTurn' is missing in type '{ session: RuntimeSession; spike: BattleActiveEffectSource & { readonly kind: "areaMovementDistanceDamage"; readonly castOn: BattleTurnAnchor; readonly areaId: BattleAreaId; readonly expiresAt: SpellConcentrationOrStoredDurationExpiration; } & BattleEffectOccurrenceIdentity; }' but required in type '{ session: RuntimeSession; spike: BattleActiveEffectSource & { readonly kind: "areaMovementDistanceDamage"; readonly castOn: BattleTurnAnchor; readonly areaId: BattleAreaId; readonly expiresAt: SpellConcentrationOrStoredDurationExpiration; } & BattleEffectOccurrenceIdentity; wizardTurn: RuntimeSession; }'.
+src/tactical-shift-core-return.test.ts(2324,19): error TS2741: Property 'wizardTurn' is missing in type '{ session: RuntimeSession; spike: BattleActiveEffectSource & { readonly kind: "areaMovementDistanceDamage"; readonly castOn: BattleTurnAnchor; readonly areaId: BattleAreaId; readonly expiresAt: SpellConcentrationOrStoredDurationExpiration; } & BattleEffectOccurrenceIdentity; }' but required in type '{ session: RuntimeSession; spike: BattleActiveEffectSource & { readonly kind: "areaMovementDistanceDamage"; readonly castOn: BattleTurnAnchor; readonly areaId: BattleAreaId; readonly expiresAt: SpellConcentrationOrStoredDurationExpiration; } & BattleEffectOccurrenceIdentity; wizardTurn: RuntimeSession; }'.
+ ELIFECYCLE  Command failed with exit code 2.

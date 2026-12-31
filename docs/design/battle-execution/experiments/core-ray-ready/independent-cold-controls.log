@@ -1,0 +1,97 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T01:43:02Z holder: 2026-12-29T01:39:40Z pid=3610599 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: bash at 2026-12-29T01:43:03Z after 696ms
+a0bd740175c64f3bbf2192f5cf04072c202c8fb2ae8a45d8bbb8304180fbef57  packages/battle-runtime/src/ordered-hit.ts
+5d4231749e7757db1a5fc1f2c888905f7cb384ed0652659068e3542cb273eded  packages/mcp/src/selected-ray-core-process.test-worker.ts
+
+ RUN  v4.1.11 /tmp/dnd-1349-core-cold-independent/packages/mcp
+
+(node:3685856) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route native)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route declined)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-miss)
+(node:3703258) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3716400) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold)
+{
+  surface: 'regular',
+  producerPid: 3703258,
+  producerSignal: 'SIGKILL',
+  consumerPid: 3716400,
+  retainedRevision: 10
+}
+
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold) 146319ms
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route core-cold)
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 9 skipped (10)
+   Start at  17:43:06
+   Duration  263.13s (transform 98.58s, setup 0ms, import 116.25s, tests 146.33s, environment 0ms)
+
+
+ RUN  v4.1.11 /tmp/dnd-1349-core-cold-independent/packages/mcp
+
+(node:3728083) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route native)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route declined)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-miss)
+(node:3738664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3755782) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold)
+{
+  surface: 'regular',
+  producerPid: 3738664,
+  producerSignal: 'SIGKILL',
+  consumerPid: 3755782,
+  retainedRevision: 10
+}
+
+ × src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold) 120532ms
+   → expected 'Spell damage (2d8-cold)' to be 'Spell damage (3d6-necrotic)' // Object.is equality
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route core-cold)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold)
+AssertionError: expected 'Spell damage (2d8-cold)' to be 'Spell damage (3d6-necrotic)' // Object.is equality
+
+Expected: "Spell damage (3d6-necrotic)"
+Received: "Spell damage (2d8-cold)"
+
+ ❯ src/selected-ray-public-admission.test.ts:436:51
+    434|         (throughCore && process.env.CORE_RAY_FORCE_MISS_WITNESS === "1…
+    435|       ) {
+    436|         expect(asked(damage, "rolledDice").label).toBe(
+       |                                                   ^
+    437|           "Spell damage (3d6-necrotic)",
+    438|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  17:47:31
+   Duration  169.68s (transform 33.36s, setup 0ms, import 48.99s, tests 120.54s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-core-cold-independent/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/selected-ray-public-admission.test.ts -t regular admission of Ready Ray \(save held, route core-cold\) --bail 1 --reporter=verbose
+packages/battle-runtime/src/ordered-hit.ts: OK
+packages/mcp/src/selected-ray-core-process.test-worker.ts: OK

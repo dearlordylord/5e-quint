@@ -1,0 +1,34 @@
+dca806b91e540ea9ef720ac5356e57d6778c2b6f
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:52:39Z holder: 2026-12-29T10:50:43Z pid=596981 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:52:39Z after 283ms
+
+> @ check:complexity /workspace/typescript/dnd-1349-nested-core-contract
+> node scripts/workspace-quality-harness.mjs complexity
+
+file:///workspace/typescript/dnd-1349-nested-core-contract/scripts/workspace-quality-harness.mjs:806
+    throw new Error(
+          ^
+
+Error: Cyclomatic complexity baseline is out of sync:
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:acceptedPrefixForInvalidFrontier: expected absent, found 10
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:publishCoreWait: expected absent, found 9
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:settleDeferredCoreReturn: expected absent, found 10
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:transactionOperationWithProcedureRoute: expected absent, found 9
+Reduce regressions; after improvements, run pnpm check:complexity:prune.
+    at checkCyclomaticComplexity (file:///workspace/typescript/dnd-1349-nested-core-contract/scripts/workspace-quality-harness.mjs:806:11)
+    at async file:///workspace/typescript/dnd-1349-nested-core-contract/scripts/workspace-quality-harness.mjs:2022:40
+
+Node.js v24.22.3
+ ELIFECYCLE  Command failed with exit code 1.
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:52:57Z holder: 2026-12-29T10:50:43Z pid=596981 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:52:57Z after 268ms
+
+> @ check:test-table-facts /workspace/typescript/dnd-1349-nested-core-contract
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+complexity_exit=1 facts_exit=0
+[offload] exit 1 after 25s on 16-core server
+exit=1

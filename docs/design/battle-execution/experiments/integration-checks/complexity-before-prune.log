@@ -1,0 +1,19 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T02:05:03Z holder: 2026-12-29T02:04:22Z pid=3956821 event=mbt-proof-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T02:05:04Z after 941ms
+
+> @ check:complexity /tmp/dnd-1349-current-replay
+> node scripts/workspace-quality-harness.mjs complexity
+
+file:///tmp/dnd-1349-current-replay/scripts/workspace-quality-harness.mjs:806
+    throw new Error(
+          ^
+
+Error: Cyclomatic complexity baseline is out of sync:
+packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts :: module/binding:resumeInterruptedProcedure: expected 14, found 12
+packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts :: module/binding:resolveInterruptLifecycleDecision: expected 13, found absent
+Reduce regressions; after improvements, run pnpm check:complexity:prune.
+    at checkCyclomaticComplexity (file:///tmp/dnd-1349-current-replay/scripts/workspace-quality-harness.mjs:806:11)
+    at async file:///tmp/dnd-1349-current-replay/scripts/workspace-quality-harness.mjs:2022:40
+
+Node.js v22.22.2
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,80 @@
+Command: bash docs/design/battle-execution/experiments/composition-series-diverse-evidence/check.sh
+Working directory: /tmp/1349-independent-diverse-b9
+Node: /home/node/.local/share/mise/installs/node/22.22.2/bin/node
+v22.22.2
+pnpm: /usr/local/share/npm-global/bin/pnpm
+10.29.3
+Revision: b9f06ef80d02b7f30804d22acc0340018f4e58e8
+Dependencies: /workspace/typescript/dnd/node_modules
+Executables:
+/workspace/typescript/dnd/node_modules/.bin/tsx
+/workspace/typescript/dnd/node_modules/.bin/tsc
+/workspace/typescript/dnd/node_modules/.bin/prettier
+Sources SHA256:
+779ad4a430fc965a376ff8854f4a25fde4ce3b8032189cd82cf4090884dbc7a6  docs/design/battle-execution/experiments/composition-series/diverse-pending-work.ts
+47244b822d9ebc62825d6fe2f143366623822f1c3f3ffaf7fce604c74020637f  docs/design/battle-execution/experiments/composition-series-diverse-evidence/check.sh
+9689b3dc47f545bccf8a785a21bee9ff5aa668e904d1a8dfe7626a8ebe6f461e  docs/design/battle-execution/experiments/composition-series-diverse-evidence/expectations.md
+1be240783bc4d2321cc214e1e2982e79b667672d22a744ab45ad3dcca102db48  docs/design/battle-execution/experiments/ordered-hit/core.ts
+9fe32b9d44a606ef0c0e86c814a4b0eb24c478ef48c8ee772e561277ebb37906  packages/battle-runtime/src/ordered-hit.ts
+Initial tracked status:
+Revision: b9f06ef80d02b7f30804d22acc0340018f4e58e8
+v22.22.2
+Local shared ordered hit: /tmp/1349-independent-diverse-b9/packages/battle-runtime/src/ordered-hit.ts
+Checking formatting...
+All matched files use Prettier code style!
+Focused strict TypeScript check passed.
+{
+  "seed": 1349,
+  "scheduledRepeats": 32,
+  "variants": 9,
+  "trials": 41,
+  "allExecutedVariantsPassedSets": 4,
+  "sets": [
+    {
+      "layer": "fixture primitives",
+      "configured": "falling+heal+massiveDamage",
+      "weight": 100,
+      "trials": 9
+    },
+    {
+      "layer": "shared ordered hit",
+      "configured": "attack+heal+rebuke",
+      "weight": 100,
+      "trials": 13
+    },
+    {
+      "layer": "shared ordered hit",
+      "configured": "attack+burn+sameTurnAttacks+shield",
+      "weight": 100,
+      "trials": 10
+    },
+    {
+      "layer": "fixture primitives",
+      "configured": "aura+replacement+spikeDamage",
+      "weight": 70.53,
+      "trials": 9
+    }
+  ]
+}
+{
+  "priorConfiguredSets": {
+    "ordered-hit": 32,
+    "fixture primitives": 6
+  },
+  "priorAllVariantsPassedSets": {
+    "ordered-hit": 32,
+    "fixture primitives": 5
+  },
+  "newConfiguredKeys": [
+    "attack+burn+sameTurnAttacks+shield",
+    "attack+heal+rebuke",
+    "aura+replacement+spikeDamage",
+    "falling+heal+massiveDamage"
+  ],
+  "configuredKeysInCommon": []
+}
+Error: Variant aura-replacement diverged
+  [cause]: AssertionError [ERR_ASSERTION]: stale cleanup of Aura I must preserve Aura II
+The same cleanup mutation still passes when replacement is declined.
+Check exit: 0
+Final tracked status:

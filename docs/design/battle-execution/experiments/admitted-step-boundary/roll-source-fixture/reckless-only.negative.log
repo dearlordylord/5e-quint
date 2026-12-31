@@ -1,0 +1,17 @@
+/tmp/1349-roll-source-fixture-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:71
+  if (!accepts(answer)) throw new Error(`Invalid fixture answer: ${prompt}`);
+                              ^
+
+Error: Invalid fixture answer: swing attack (advantage)
+    at ask (/tmp/1349-roll-source-fixture-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:71:31)
+    at ask.next (<anonymous>)
+    at Object.roll (/tmp/1349-roll-source-fixture-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:450:28)
+    at roll.next (<anonymous>)
+    at resolveOrderedHit (/tmp/1349-roll-source-fixture-sol/packages/battle-runtime/src/ordered-hit.ts:37:34)
+    at resolveOrderedHit.next (<anonymous>)
+    at resolveAttack (/tmp/1349-roll-source-fixture-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:448:17)
+    at resolveAttack.next (<anonymous>)
+    at execute (/tmp/1349-roll-source-fixture-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:138:23)
+    at run (/tmp/1349-roll-source-fixture-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:146:18)
+
+Node.js v24.20.0

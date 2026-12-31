@@ -1,0 +1,13 @@
+{
+  "file": "packages/mcp/src/suspended-grease-shield-play.test.ts",
+  "passed": [
+    "Shield during a suspended Grease cast on regular lets grease-caster accept Shield during slotted Grease",
+    "Shield during a suspended Grease cast on regular lets grease-caster decline Shield during slotted Grease",
+    "Shield during a suspended Grease cast on regular lets other-shield-caster accept Shield during slotted Grease",
+    "Shield during a suspended Grease cast on regular lets grease-caster accept Shield during free Grease",
+    "Shield during a suspended Grease cast on chatgpt lets grease-caster accept Shield during slotted Grease",
+    "Shield during a suspended Grease cast on chatgpt lets grease-caster decline Shield during slotted Grease",
+    "Shield during a suspended Grease cast on chatgpt lets other-shield-caster accept Shield during slotted Grease",
+    "Shield during a suspended Grease cast on chatgpt lets grease-caster accept Shield during free Grease"
+  ]
+}

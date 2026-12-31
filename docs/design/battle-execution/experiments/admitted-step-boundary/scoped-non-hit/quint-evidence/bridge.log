@@ -1,0 +1,49 @@
+[mbt-proof-check] waiting: env at 2026-12-29T19:19:42Z holder: 2026-12-29T19:19:27Z pid=732614 event=broad-workspace-check command=pnpm
+[mbt-proof-check] acquired: env at 2026-12-29T19:19:42Z after 254ms
+15411793700ea05914d3bfba9968bd9e81389125
+v24.22.3
+10.29.3
+faf16f479e9af7ea636d4d71198937a89cf54cf6f21205f3cd002ac1937f98c9  packages/battle-runtime/battle-runtime-scoped-nonhit-move.mbt.qnt
+3cd68d6bf488f1150bc7e3faff403dc821cdcb2f20ff2b893bc77e195387ed70  packages/battle-runtime/src/scoped-nonhit-move.mbt.test.ts
+
+> @ check:qnt-inventory /tmp/1349-scoped-nonhit-quint-sol
+> node scripts/check-qnt-inventory.cjs
+
+QNT inventory check passed.
+- 1091 QNT files
+- 1091 files reachable from executable QNT roots
+- 1 battle-inductive-proof
+- 13 package-or-source-referenced-qnt
+- 210 referenced-mbt-driver
+- 361 run-block-proof
+- 20 shared-inductive-proof
+
+> @ check:mbt-driver-closure /tmp/1349-scoped-nonhit-quint-sol
+> node scripts/check-mbt-driver-closure.cjs --self-test && node scripts/check-mbt-driver-closure.cjs
+
+MBT driver closure, import purity, and forbidden witness storage self-test OK.
+MBT driver closure gate passed (counted budget 8 files; pure vocabulary leaves are validated and counted separately; 1 grandfathered drivers tracked for migration).
+MBT witness protocol storage gate passed.
+MBT scenario outcome storage gate passed.
+Warning: --witnesses is deprecated. Declare observation definitions in the spec, or use --observation to stop at the first trace that reaches one.
+[ok] No violation found (80ms at 13 traces/second).
+Use --seed=0x7fcf72d54d4d7c74 --backend=rust to reproduce.
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-scoped-nonhit-quint-sol/packages/battle-runtime[39m
+
+[90mstderr[2m | src/scoped-nonhit-move.mbt.test.ts[2m > [22m[2mmatches Quint for selected non-hit Move, decline, fresh Move and Core Ray
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstdout[2m | src/scoped-nonhit-move.mbt.test.ts[2m > [22m[2mmatches Quint for selected non-hit Move, decline, fresh Move and Core Ray
+[22m[39m[mbt] battle-runtime-scoped-nonhit-move.mbt.qnt: 1 traces, cache miss 2457 ms, simulation 98 ms, replay 741 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/scoped-nonhit-move.mbt.test.ts
+
+ [32m✓[39m src/scoped-nonhit-move.mbt.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3301[2mms[22m[39m
+   [33m[2m✓[22m[39m matches Quint for selected non-hit Move, decline, fresh Move and Core Ray [33m 3299[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 19:19:52
+[2m   Duration [22m 26.88s[2m (transform 16.78s, setup 0ms, import 23.39s, tests 3.30s, environment 0ms)[22m
+
+{"file":"packages/battle-runtime/src/scoped-nonhit-move.mbt.test.ts","actions":["init","castSpike","endDruid","readyRay","endRay","startFirst","enterFirst","rollFirstSpike","declineFirst","releaseRay","targetRay","hitRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"],"reached":["init","castSpike","endDruid","readyRay","endRay","startFirst","enterFirst","rollFirstSpike","declineFirst","startSecond","enterSecond","rollSecondSpike","releaseRay","targetRay","hitRay","rollCold","endMover"]}
+[offload] exit 0 after 37s on 16-core server

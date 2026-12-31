@@ -1,0 +1,33 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T17:30:27Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T17:30:28Z after 45ms
+
+ RUN  v4.1.11 /tmp/1349-runtime-3be/packages/mcp
+
+ ❯ src/trip-ray-rebuke-public.test.ts (4 tests | 1 failed) 11990ms
+   × regular preserves Trip's damage response through a selected Core Ray and SQLite reopen 11989ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/trip-ray-rebuke-public.test.ts > regular preserves Trip's damage response through a selected Core Ray and SQLite reopen
+AssertionError: Expected rolledDice, got {"kind":"interruptDecision","decisionHole":{"holeId":"battle:interrupt:decision","trigger":"attackHit","eligibleResponders":["trip-rogue"]},"choices":[{"choice":{"modifier":{"kind":"attackDamageReduction","procedureRef":"{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:trip-ray-rebuke-public\\\",\\\"combatantId\\\":\\\"trip-rogue\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":4}","reduction":{"kind":"halfDamage"}},"initialHoles":[]}}]}
+
+simple
+
+ ❯ ask src/trip-ray-rebuke-public.test.ts:521:3
+    519|   const { frontier } = envelope(played);
+    520|   const result = frontier.holes?.find((question) => question.kind === …
+    521|   assert(result, `Expected ${kind}, got ${JSON.stringify(frontier)}`);
+       |   ^
+    522|   return result;
+    523| }
+ ❯ reply src/trip-ray-rebuke-public.test.ts:126:22
+ ❯ playTripRayRebuke src/trip-ray-rebuke-public.test.ts:382:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (4)
+   Start at  12:30:28
+   Duration  21.64s (transform 5.76s, setup 0ms, import 9.59s, tests 11.99s, environment 0ms)
+

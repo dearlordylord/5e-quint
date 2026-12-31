@@ -1,0 +1,16 @@
+# Spike Growth, Holy Aura, Ray and Shield
+
+One new configured set passes both variants. The source is archived at `4257e7e611a45e64693fc3aa3b5d3c1771223438`, branch `research/1349-aura-shield-composition`. Execution used base `3be48e9702` plus the new fixture before its commit. The recorded fixture and shared Core hashes match commit 4257 byte for byte. [Frozen expectations and authority limits](expectations-and-scope.md) precede implementation. [Source snapshot](aura-shield-after-spikes.ts.txt) imports the existing fixture primitives and real shared `resolveOrderedHit`. It derives the attack roll mode from the fixture's current aura, rather than adding a generic production Aura rule.
+
+| After 4 Spike damage          | Asked Ray questions                                 | Final result                                                                                                                 |
+| ----------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Holy Aura Concentration holds | Disadvantaged attack, natural 8 and 2 plus 8        | Miss at 10 against AC 15. HP 18, aura retained, Reaction and Shield slot retained.                                           |
+| Holy Aura Concentration ends  | Normal attack, natural 8 plus 8, then accept Shield | Shield raises AC 15 to20 and the shared hit check changes hit to miss. HP 18, aura removed, one Reaction and one slot spent. |
+
+Both variants end at 18 HP. The [raw run](controls.log) also checks the exact questions, intermediate state and absence of Ray damage. Pinning the pre-Spike aura fails at the wrong roll question. Removing the second `wouldHit` inside shared ordered hit fails at an unexpected Ray damage question. [The control wrapper](controls.sh) restores and reports both source hashes. Its outer normal broad lock acquired the local machine budget. The first [fixture setup failure](first-fixture-failure.log) omitted the explicit `dead:false` value expected by a complete creature comparison; the final fixture supplies it. The positive and both controls then ran together and their wrapper exited zero.
+
+This adds one distinct configured set with two passing variants and no variant failures. It does not rerun the four earlier curated sets, add nesting depth, or repair Spark. Timing, range, visibility, creature state and the ordinary Ray cast are supplied fixture premises. It has no pending continuation to restore. There is no Runtime, Quint MBT, public MCP or Surface-authoring claim. Holy Aura appears at character level 15, Spike Growth at 3, Shield and Ray at 1; the recorded priority mean is 85.2632 percent. No newly exercised upgrade is counted.
+
+From the source checkout, run the fixture and controls through the ordinary local resource lock after sourcing `scripts/resource-lock-owner.sh`. All execution is in the Mac-hosted Linux container; offload and `docker cp` are forbidden.
+
+[Independent bounded source review](independent-review.md) allows the fixture claim and checks the SRD relationship. The review did not execute tests. It confirms the shared ordered-hit import and causal control while keeping the author-derived roll mode and supplied premises explicit.

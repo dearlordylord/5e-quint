@@ -1,0 +1,204 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T17:58:34Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T17:58:35Z after 269ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-0eb-mcp/packages/mcp[39m
+
+[90mstdout[2m | src/selected-ray-public-admission.test.ts[2m > [22m[2mregular admission of Ready Ray (save held, route core-cold)
+[22m[39m{
+  surface: [32m'regular'[39m,
+  producerPid: [33m80483[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m85154[39m,
+  retainedRevision: [33m10[39m
+}
+
+[90mstdout[2m | src/selected-ray-public-admission.test.ts[2m > [22m[2mchatgpt admission of Ready Ray (save held, route core-cold)
+[22m[39m{
+  surface: [32m'chatgpt'[39m,
+  producerPid: [33m93904[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m99899[39m,
+  retainedRevision: [33m11[39m
+}
+
+ [32m✓[39m src/selected-ray-public-admission.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 320160[2mms[22m[39m
+   [33m[2m✓[22m[39m regular admission of Ready Ray (save failed, route native) [33m 6505[2mms[22m[39m
+   [33m[2m✓[22m[39m regular admission of Ready Ray (save failed, route declined) [33m 4354[2mms[22m[39m
+   [33m[2m✓[22m[39m regular admission of Ready Ray (save failed, route selected) [33m 20523[2mms[22m[39m
+   [33m[2m✓[22m[39m regular admission of Ready Ray (save held, route selected) [33m 20493[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt admission of Ready Ray (save failed, route selected) [33m 23971[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt admission of Ready Ray (save held, route selected) [33m 22938[2mms[22m[39m
+   [33m[2m✓[22m[39m regular admission of Ready Ray (save held, route core) [33m 22032[2mms[22m[39m
+   [33m[2m✓[22m[39m regular admission of Ready Ray (save held, route core-miss) [33m 11622[2mms[22m[39m
+   [33m[2m✓[22m[39m regular admission of Ready Ray (save held, route core-cold) [33m 96368[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt admission of Ready Ray (save held, route core-cold) [33m 91350[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 17:58:36
+[2m   Duration [22m 353.30s[2m (transform 21.56s, setup 0ms, import 32.94s, tests 320.16s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:04:30Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:04:30Z after 250ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-0eb-mcp/packages/mcp[39m
+
+ [32m✓[39m src/suspended-grease-shield-play.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 147992[2mms[22m[39m
+     [33m[2m✓[22m[39m lets grease-caster accept Shield during slotted Grease [33m 19443[2mms[22m[39m
+     [33m[2m✓[22m[39m lets grease-caster decline Shield during slotted Grease [33m 19817[2mms[22m[39m
+     [33m[2m✓[22m[39m lets other-shield-caster accept Shield during slotted Grease [33m 16680[2mms[22m[39m
+     [33m[2m✓[22m[39m lets grease-caster accept Shield during free Grease [33m 16754[2mms[22m[39m
+     [33m[2m✓[22m[39m lets grease-caster accept Shield during slotted Grease [33m 19729[2mms[22m[39m
+     [33m[2m✓[22m[39m lets grease-caster decline Shield during slotted Grease [33m 20158[2mms[22m[39m
+     [33m[2m✓[22m[39m lets other-shield-caster accept Shield during slotted Grease [33m 17824[2mms[22m[39m
+     [33m[2m✓[22m[39m lets grease-caster accept Shield during free Grease [33m 17580[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 18:04:31
+[2m   Duration [22m 183.08s[2m (transform 22.66s, setup 0ms, import 34.86s, tests 147.99s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:07:35Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:07:35Z after 255ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-0eb-mcp/packages/mcp[39m
+
+ [32m✓[39m src/trip-ray-rebuke-public.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 157479[2mms[22m[39m
+   [33m[2m✓[22m[39m regular preserves Trip's damage response through a selected Core Ray and SQLite reopen [33m 40732[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt preserves Trip's damage response through a selected Core Ray and SQLite reopen [33m 41584[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores Trip's damage response when the Warlock starts with 10 Temporary Hit Points [33m 37616[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores Trip's damage response when the Warlock starts with 18 Temporary Hit Points [33m 37545[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 18:07:36
+[2m   Duration [22m 191.53s[2m (transform 21.94s, setup 0ms, import 33.83s, tests 157.48s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:10:49Z holder: 2026-12-29T18:10:00Z pid=126172 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:10:49Z after 313ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-0eb-mcp/packages/mcp[39m
+
+ [32m✓[39m src/tactical-shift-return-public.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 132161[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 26290[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 27282[2mms[22m[39m
+   [33m[2m✓[22m[39m native Rebuke on regular survives reopening a selected Core Ray [33m 38378[2mms[22m[39m
+   [33m[2m✓[22m[39m native Rebuke on chatgpt survives reopening a selected Core Ray [33m 40209[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 18:10:50
+[2m   Duration [22m 165.78s[2m (transform 21.74s, setup 0ms, import 33.43s, tests 132.16s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:13:37Z holder: 2026-12-29T18:12:56Z pid=147366 event=broad-workspace-check command=pnpm;2026-12-29T18:13:36Z pid=149047 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:14:27Z after 50747ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-0eb-mcp/packages/mcp[39m
+
+ [32m✓[39m src/ready-ray-shield-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 61046[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores free Shield against a Core Ready Ray and finishes Tactical Shift [33m 29459[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt restores free Shield against a Core Ready Ray and finishes Tactical Shift [33m 31582[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 18:14:29
+[2m   Duration [22m 93.78s[2m (transform 20.91s, setup 0ms, import 32.53s, tests 61.05s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:16:03Z holder: 2026-12-29T18:13:36Z pid=149047 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 4 in the queue of this machine
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 12 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:19:39Z after 215586ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-0eb-mcp/packages/mcp[39m
+
+[90mstdout[2m | src/two-core-rays-cold-public.test.ts[2m > [22m[2mtwo selected Core Rays on regular reopen the second Rebuke in a new process
+[22m[39m{
+  surface: [32m'regular'[39m,
+  producerPid: [33m266704[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m294109[39m,
+  retainedRevision: [33m72[39m,
+  fighterHpBefore: [33m33[39m,
+  fighterHpAfter: [33m39[39m
+}
+
+[90mstdout[2m | src/two-core-rays-cold-public.test.ts[2m > [22m[2mtwo selected Core Rays on chatgpt reopen the second Rebuke in a new process
+[22m[39m{
+  surface: [32m'chatgpt'[39m,
+  producerPid: [33m315884[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m345767[39m,
+  retainedRevision: [33m74[39m,
+  fighterHpBefore: [33m33[39m,
+  fighterHpAfter: [33m39[39m
+}
+
+ [32m✓[39m src/two-core-rays-cold-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 314364[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on regular reopen the second Rebuke in a new process [33m 153978[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on chatgpt reopen the second Rebuke in a new process [33m 160383[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 18:19:40
+[2m   Duration [22m 347.53s[2m (transform 21.25s, setup 0ms, import 32.96s, tests 314.36s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:25:28Z holder: 2026-12-29T18:17:36Z pid=177763 event=broad-workspace-check command=pnpm;2026-12-29T18:25:28Z pid=193775 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 5 in the queue of this machine
+[broad-workspace-check] position 4 in the queue of this machine
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 6 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:28:32Z after 184096ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-0eb-mcp/packages/mcp[39m
+
+ [32m✓[39m src/two-core-rays-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 115033[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on regular restore at the second Wizard's roll [33m 57314[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on chatgpt restore at the second Wizard's roll [33m 57718[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 18:28:33
+[2m   Duration [22m 148.76s[2m (transform 21.55s, setup 0ms, import 33.52s, tests 115.03s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:31:03Z holder: 2026-12-29T18:29:05Z pid=398542 event=broad-workspace-check command=pnpm;2026-12-29T18:31:03Z pid=399752 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 4 in the queue of this machine
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 6 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:38:37Z after 454576ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-0eb-mcp/packages/mcp[39m
+
+ [32m✓[39m src/deflect-raging-attacker-play.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 15381[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the force at the attacker [33m 3796[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the force at another creature [33m 1725[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses the attacker's enemy fact for the redirect, and goes on [33m 2033[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the force at the attacker [33m 3736[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the force at another creature [33m 1882[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses the attacker's enemy fact for the redirect, and goes on [33m 2205[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 18:38:39
+[2m   Duration [22m 48.55s[2m (transform 21.19s, setup 0ms, import 32.97s, tests 15.38s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:39:28Z holder: 2026-12-29T18:37:56Z pid=463994 event=broad-workspace-check command=nice;2026-12-29T18:39:28Z pid=482673 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:39:38Z after 10273ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-0eb-mcp/packages/mcp[39m
+
+ [32m✓[39m src/ordinary-move-core-ray-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 160236[2mms[22m[39m
+   [33m[2m✓[22m[39m ordinary Move on regular returns from a selected Ready Ray restored in a new process [33m 77486[2mms[22m[39m
+   [33m[2m✓[22m[39m ordinary Move on chatgpt returns from a selected Ready Ray restored in a new process [33m 82746[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 18:39:39
+[2m   Duration [22m 194.04s[2m (transform 21.72s, setup 0ms, import 33.61s, tests 160.24s, environment 0ms)[22m
+

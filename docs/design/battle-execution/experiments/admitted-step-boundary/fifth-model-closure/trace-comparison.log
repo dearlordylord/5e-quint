@@ -1,0 +1,26 @@
+Equivalent model states: 24 (initialization and 23 transitions)
+0 initUnopposedChild
+1 castSpike
+2 endDruid
+3 readyRay
+4 endRay
+5 readyChild
+6 endChild
+7 endOgre
+8 startFirst
+9 enterFirst
+10 rollFirstSpike
+11 reportChild
+12 releaseChild
+13 enterUnopposedChild
+14 releaseRay
+15 targetRay
+16 restoreRay
+17 rejectSeeking
+18 correctRay
+19 rollCold
+20 startSecond
+21 enterSecond
+22 rollSecondSpike
+23 endMover
+Final view: {"actor": "Druid", "childCanRelease": false, "childReaction": false, "druidConcentrating": true, "druidSlotsSpent": {"#bigint": "1"}, "hp": {"#bigint": "11"}, "movementSpent": {"#bigint": "20"}, "movements": [], "ogreReaction": true, "owner": "", "question": "acts", "rayCanRelease": false, "rayConcentrating": false, "rayReaction": false, "raySlotsSpent": {"#bigint": "0"}, "speed": {"#bigint": "20"}}

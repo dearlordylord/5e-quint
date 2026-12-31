@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-rebuke-mcp-control/packages/mcp
+
+(node:837465) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  19:38:37
+   Duration  93.32s (transform 22.99s, setup 0ms, import 34.03s, tests 59.02s, environment 0ms)

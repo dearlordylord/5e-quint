@@ -1,0 +1,12 @@
+run source eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe
+before/after source manifests byte-identical 6706 4d1df647f5fc1dce0efa3d64525547072b2b0493295434d5f835529b96c32c98
+compared archived refs {'1060c7d88c': 'eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe', '1535726f2a': '1a22f2ed674d5cfccf7cb616715000fdeda51652'}
+composition-series.log byte-identical to both 4217 061f24797f265468cbb0462f5173cf815236f50eeecea9f1a76ae15484671600
+diverse-pending-work.log byte-identical to both 694 d05522a68f75e0b84030b48a11e446c1b19a619e4b74e929b41e9311f5b84d34
+ordered-hit-authority.log byte-identical to both 221 8f9c55a5c5614c5e66a35157e7944a189f2bbb97a8eb3bea45296029acbcde37
+ordered-hit-pressure.log byte-identical to both 934 23a12e8376c3fb0f59d2301c5fa7aeb6692293f7194164b3c57e4a11f5910ecb
+ordered-hit {'runs': 488, 'passing': 488, 'knownFailures': 0, 'configuredSetsWithAllRunsPassing': 32, 'configuredSetsWithFailures': 0, 'verifiedInteractionSets': 45, 'nestedRuns': 19}
+fixture primitives {'runs': 66, 'passing': 65, 'knownFailures': 1, 'configuredSetsWithAllRunsPassing': 5, 'configuredSetsWithFailures': 1, 'verifiedInteractionSets': 5, 'nestedRuns': 0}
+first known {"case": "admission", "known": "author rename repeats damage after reload", "registration": [], "first": {"label": "author rename repeats damage after reload", "actual": 14, "expected": 18}, "replay": [], "answered": 0}
+pressure {'completeRuns': '12', 'invalidOrdersRejectedAtQuestion': '5', 'runs': '11160', 'distinctDialogs': '133', 'distinctUsedBehaviorSets': '24'}
+diverse {'scheduledRepeats': 32, 'variants': 9, 'trials': 41, 'allExecutedVariantsPassedSets': 4}

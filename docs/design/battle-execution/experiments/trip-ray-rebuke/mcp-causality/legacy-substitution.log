@@ -1,0 +1,38 @@
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-rebuke-mcp-control/packages/mcp
+
+(node:849196) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/trip-ray-rebuke-public.test.ts (2 tests | 1 failed | 1 skipped) 30531ms
+   × regular preserves Trip's damage response through a selected Core Ray and SQLite reopen 30525ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/trip-ray-rebuke-public.test.ts > regular preserves Trip's damage response through a selected Core Ray and SQLite reopen
+AssertionError: Expected original Rebuke immediately after Ray miss, got holes:rolledDice
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ playTripRayRebuke src/trip-ray-rebuke-public.test.ts:369:5
+    367|     const originalResponse = rayDice;
+    368|     const afterMiss = envelope(originalResponse).frontier;
+    369|     assert(
+       |     ^
+    370|       afterMiss.decisionHole?.trigger === "afterDamage",
+    371|       "Expected original Rebuke immediately after Ray miss, got " +
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  19:40:15
+   Duration  79.28s (transform 36.35s, setup 0ms, import 48.11s, tests 30.53s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-trip-ray-rebuke-mcp-control/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/trip-ray-rebuke-public.test.ts -t ^regular --bail=1 --maxWorkers=1

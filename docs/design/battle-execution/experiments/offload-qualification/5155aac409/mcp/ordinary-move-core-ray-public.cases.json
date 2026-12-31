@@ -1,0 +1,7 @@
+{
+  "file": "packages/mcp/src/ordinary-move-core-ray-public.test.ts",
+  "passed": [
+    "ordinary Move on regular returns from a selected Ready Ray restored in a new process",
+    "ordinary Move on chatgpt returns from a selected Ready Ray restored in a new process"
+  ]
+}

@@ -1,0 +1,4 @@
+namespace service_lab
+
+pub fn helper() -> u64 { provide { std.sys.Clock.Live } { std.sys.Clock.now() } }
+pub fn main() -> u8 { if helper() == 0 { 1 } else { 0 } }

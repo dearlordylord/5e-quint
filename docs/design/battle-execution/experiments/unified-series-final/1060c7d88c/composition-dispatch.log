@@ -1,0 +1,7 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T11:08:42Z holder: 2026-12-29T11:07:32Z pid=658956 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T11:08:42Z after 278ms
+composition-series 0
+ordered-hit-pressure 0
+diverse-pending-work 0
+ordered-hit-authority 0
+exit 0

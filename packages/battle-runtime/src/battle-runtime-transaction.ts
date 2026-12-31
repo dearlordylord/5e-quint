@@ -146,6 +146,7 @@ import {
   type InterruptCheckpointIdentity,
 } from "./battle-reducer/interrupt-checkpoint-identity.ts";
 import { interruptedProcedureSubject } from "./battle-reducer/subject-continuation-phase.ts";
+import { spellAttackSequenceCast } from "./battle-reducer/spell-reaction-continuation.ts";
 import { battleResubmittedFillKeepsAcceptedFill } from "./battle-reducer/battle-fill-equality.ts";
 import {
   handledInterruptOccurrenceForCheckpoint,
@@ -1577,16 +1578,13 @@ function retainedSpellAttackSequenceProgressIssue(
   progress: BattleSpellAttackSequenceProgress,
 ): string | null {
   const { subject } = continuation;
-  if (
-    (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
-    subject.mode.tag !== "cast" ||
-    subject.procedureRef !== progress.sourceProcedureRef
-  )
+  const cast = spellAttackSequenceCast(subject);
+  if (cast === null || cast.procedureRef !== progress.sourceProcedureRef)
     return "Saved spell attack sequence progress does not belong to its cast.";
 
   const attackRollHoleIds = retainedSpellAttackSequenceRollHoleIds(
     state,
-    subject.actorId,
+    cast.casterId,
     progress,
   );
   const attackRollHoleId = attackRollHoleIds[progress.partIndex];
@@ -1595,7 +1593,7 @@ function retainedSpellAttackSequenceProgressIssue(
 
   const windowIssue = retainedSpellAttackSequenceWindowIssue(
     entry,
-    subject.actorId,
+    cast.casterId,
     progress,
     attackRollHoleId,
   );

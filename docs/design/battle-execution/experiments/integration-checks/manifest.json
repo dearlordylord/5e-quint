@@ -1,0 +1,59 @@
+{
+  "source_revision": "ea29fa23bcd81d458bb2ac9eedd70aca5f4d467a",
+  "first_generated_commit": "048fedd50a",
+  "metadata_head": "dff94402e894be33b82c76f61d992500535cf553",
+  "node": "22.22.2",
+  "native_dhall_to_json": "1.7.12",
+  "first_regenerate_exit": 0,
+  "generated_files": 2,
+  "generated_diff_independent_review": true,
+  "complexity_prune_exit": 0,
+  "baseline_changes": "one allowance lowered 14 to 12; one removed; none raised",
+  "second_generation_byte_stability": "passed",
+  "combined_ray_first": {
+    "passed": 8,
+    "timed_out": 1,
+    "unrun": 1,
+    "sdk_timeout_ms": 90000,
+    "cause": "not established"
+  },
+  "sha256": {
+    "README.md": "c4b31fbfeb85e54d7fa2eb20e9991e9cfb75a4156011127ae59529fdd61098ab",
+    "combined-cold-retry.log": "3815b65eb508b53c41d0b8dd97b36dedf5c1c9ebadeae901cf378006507dc3d8",
+    "combined-grease.log": "72d3513e43e94ac700a84f9718e453400e725c00d1de459ad95af2d85d6022ae",
+    "combined-mbt.log": "67b823a7bf03cb012332b01994ada4037e905cbba20417bd6ad065fc609903e8",
+    "combined-quality.log": "a42fb5d067707c8434325188c204faa9d19feea4191cf296cf7eaf0ce635d99e",
+    "combined-ray-first.log": "05d5a6d506b5270baf62f53d7e2d20e13d58327c5be1c0a069783b20106485b4",
+    "complexity-before-prune.log": "4c9172fdaef1412f0aa56aed9a6adedb37842608f25b6e5e32cb7321e32209bb",
+    "complexity-prune.log": "6447f16812d157677f5dce1d87e42e88eced199529b098910358cea6816bc49d",
+    "first-generated.patch": "672322d0743914a581b82ceb3e876a24b8e125b039f160efc4f2ed43d73c9add",
+    "first-regenerate.log": "c32ad40ad637650311b44f62694b944e032ca4af928c1171c2b56a5d2d936fa0",
+    "second-generated-status.json": "e130e339565520e734c15e18cd5ce512f3e9951d88a34c68c5f0a7ca0418fd2f",
+    "second-regenerate.log": "e32d620745239f4cab46ad6997073e224119b7be3a2e06e2bee5fddeb3773815"
+  },
+  "combined_grease": {
+    "passed": 8,
+    "skipped": 0,
+    "surfaces": {
+      "regular": 4,
+      "chatgpt": 4
+    }
+  },
+  "combined_mbt": {
+    "passed": 34,
+    "skipped": 0,
+    "exact_pool": 4,
+    "grease": 6,
+    "touch_ray": 24,
+    "traces_per_case": 1
+  },
+  "combined_quality_exit": 0,
+  "combined_cold_repeat": {
+    "passed": 2,
+    "filtered": 8,
+    "sdk_timeout_ms": 90000,
+    "first_timeout_cause": "not established"
+  },
+  "second_regeneration_revision": "dff94402e894be33b82c76f61d992500535cf553",
+  "second_regenerate_exit": 0
+}

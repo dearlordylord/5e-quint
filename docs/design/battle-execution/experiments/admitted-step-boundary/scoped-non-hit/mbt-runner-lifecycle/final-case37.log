@@ -1,0 +1,11 @@
+durable /tmp/1349-mbt-lifecycle.5x7a2R/durable/1349-next-unified-mbt-f50fdab7b98e212691f39e67923607e9851f358f-case37
+[mbt-proof-check] waiting: bash at 2026-12-29T20:37:27Z holder: unknown
+[mbt-proof-check] acquired: bash at 2026-12-29T20:37:27Z after 386ms
+worktree /tmp/1349-mbt-lifecycle.5x7a2R/repo
+commit f50fdab7b98e212691f39e67923607e9851f358f
+tree ebb4f0915bfd85849141934eb3a9ed7e06da4798
+QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1
+v24.20.0
+10.29.3
+locked result 37
+dispatch exit 37, archive /tmp/1349-mbt-lifecycle.5x7a2R/durable/1349-next-unified-mbt-f50fdab7b98e212691f39e67923607e9851f358f-case37.tar.gz

@@ -1,0 +1,32 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/readied-release.ts b/packages/battle-runtime/src/battle-reducer/readied-release.ts
+index b3428731d9..ba11e387a7 100644
+--- a/packages/battle-runtime/src/battle-reducer/readied-release.ts
++++ b/packages/battle-runtime/src/battle-reducer/readied-release.ts
+@@ -20,7 +20,6 @@ import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
+ import {
+   parseBattleMovement,
+   resolveMovementEffectsAfterMovement,
+-  settledMoveOutcomes,
+ } from "./movement-procedures.ts";
+ import {
+   readiedMovementBudgetForActor,
+@@ -568,11 +567,6 @@ export function resolveReleaseReadiedMovementCommand(
+     );
+   }
+   /* v8 ignore stop -- @preserve */
+-  const movements = settledMoveOutcomes(
+-    input.state,
+-    movementEffects.state,
+-    movement.movement,
+-  );
+   const stateWithoutReadied = withoutReadiedResponse(
+     movementEffects.state,
+     readiedMovementActorId,
+@@ -581,7 +575,6 @@ export function resolveReleaseReadiedMovementCommand(
+     tag: "resolved",
+     state: stateWithoutReadied,
+     snapshot: snapshotBattle(stateWithoutReadied),
+-    ...optionalProperty("movements", movements),
+   };
+ }
+ 

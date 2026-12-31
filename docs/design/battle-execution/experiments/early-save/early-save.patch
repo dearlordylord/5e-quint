@@ -1,0 +1,11 @@
+--- a/packages/battle-runtime/src/chromatic-orb-chained-spell.test.ts
++++ b/packages/battle-runtime/src/chromatic-orb-chained-spell.test.ts
+@@ -1141,0 +1142,8 @@
++    const early = submit(restoredFirst, [secondAnswer]);
++    expect(requireWardingBondHole(early, "concentrationSavingThrow")).toEqual(
++      firstSave,
++    );
++    const afterEarly = submit(requireWardingBondHoles(early), [firstAnswer]);
++    expect(afterEarly.tag, "Does an early second save remain accepted?").toBe(
++      "settled",
++    );

@@ -1,0 +1,19 @@
+server=bedr-offload-1 snapshot=92750958576e89ffe5b7346e7f615e2b1812a495
+v24.22.3
+10.29.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:26:11Z holder: 2026-12-29T11:23:15Z pid=773441 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:26:12Z after 351ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-mcp-two-core-rays-cold-1349/packages/mcp[39m
+
+ [32m✓[39m src/two-core-rays-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 110613[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on regular restore at the second Wizard's roll [33m 55820[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on chatgpt restore at the second Wizard's roll [33m 54791[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 11:26:13
+[2m   Duration [22m 138.88s[2m (transform 17.32s, setup 0ms, import 28.05s, tests 110.61s, environment 0ms)[22m
+
+[offload] exit 0 after 142s on 16-core server
+[offload] changed files brought back

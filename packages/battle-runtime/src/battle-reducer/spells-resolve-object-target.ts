@@ -328,8 +328,12 @@ function resolveObjectTargetSpellAttackCore(
     subject: input.input.subject,
     attackerId: input.actorId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    attackRoll: attackRoll,
-    requiredRollMode,
+    judgedRoll: {
+      roll: attackRoll,
+      requiredMode: requiredRollMode,
+      // Nobody reacts to a hit on an object.
+      hitReactionsAreDone: false,
+    },
     misses: (roll) => !attackRollHits(roll, objectArmorClass),
   });
   if (afterRoll.tag === "decisionsRequired") {

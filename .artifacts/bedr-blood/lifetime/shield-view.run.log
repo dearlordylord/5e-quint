@@ -1,0 +1,9 @@
+[access] rejected live_view: cannot mutate or move `battle` while view `target` borrows it (borrowed at expr 6) — finish using `target` first or `.clone()` it (script:shield_view.main) at shield-view.blood:15:5 (expr 18)
+  --> shield-view.blood:15:5
+   |
+15 |     shield(mut battle)
+ at shield-view.blood:12:30 (expr 6): `target` borrows `battle` here
+  --> shield-view.blood:12:30
+   |
+12 |     let target: view Armor = battle.targets[0]
+error: 1 definition(s) refused

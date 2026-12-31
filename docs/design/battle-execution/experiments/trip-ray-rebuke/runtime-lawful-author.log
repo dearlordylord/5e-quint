@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /tmp/dnd-1349-runtime-damage-response
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 41 skipped (44)
+   Start at  19:22:56
+   Duration  158.26s (transform 128.15s, setup 0ms, import 149.66s, tests 8.19s, environment 0ms)

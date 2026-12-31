@@ -1,0 +1,17 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T03:42:42Z holder: 2026-12-29T03:41:36Z pid=725549 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 44 GiB: 4 of 44 GiB and 1 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T03:44:07Z after 84995ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-rebuke-mcp/packages/mcp
+
+(node:872508) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/trip-ray-rebuke-public.test.ts > regular preserves Trip's damage response through a selected Core Ray and SQLite reopen
+ ↓ src/trip-ray-rebuke-public.test.ts > chatgpt preserves Trip's damage response through a selected Core Ray and SQLite reopen
+ ✓ src/trip-ray-rebuke-public.test.ts > regular restores Trip's damage response when the Warlock starts with 10 Temporary Hit Points 88035ms
+ ✓ src/trip-ray-rebuke-public.test.ts > regular restores Trip's damage response when the Warlock starts with 18 Temporary Hit Points 59363ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 2 skipped (4)
+   Start at  19:44:11
+   Duration  213.86s (transform 46.65s, setup 0ms, import 66.28s, tests 147.40s, environment 0ms)

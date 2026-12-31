@@ -1,0 +1,30 @@
+[
+  {
+    "file": "composition-series.log",
+    "leadingLockLines": 4,
+    "rawEqual": false,
+    "payloadEqual": true,
+    "payloadSha256": "061f24797f265468cbb0462f5173cf815236f50eeecea9f1a76ae15484671600"
+  },
+  {
+    "file": "ordered-hit-pressure.log",
+    "leadingLockLines": 5,
+    "rawEqual": false,
+    "payloadEqual": true,
+    "payloadSha256": "23a12e8376c3fb0f59d2301c5fa7aeb6692293f7194164b3c57e4a11f5910ecb"
+  },
+  {
+    "file": "diverse-pending-work.log",
+    "leadingLockLines": 7,
+    "rawEqual": false,
+    "payloadEqual": true,
+    "payloadSha256": "d05522a68f75e0b84030b48a11e446c1b19a619e4b74e929b41e9311f5b84d34"
+  },
+  {
+    "file": "ordered-hit-authority.log",
+    "leadingLockLines": 7,
+    "rawEqual": false,
+    "payloadEqual": true,
+    "payloadSha256": "8f9c55a5c5614c5e66a35157e7944a189f2bbb97a8eb3bea45296029acbcde37"
+  }
+]

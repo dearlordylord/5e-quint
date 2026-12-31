@@ -1,0 +1,45 @@
+
+ RUN  v4.1.11 /tmp/1349-5155-mbt-qualification/packages/battle-runtime
+
+stderr | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initTactical)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initTactical)
+[mbt] battle-runtime-movement-return-order.mbt.qnt: 1 traces, cache miss 2470 ms, simulation 96 ms, replay 1438 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/movement-return-order.mbt.test.ts
+
+ ✓ src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initTactical) 4010ms
+stderr | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initPrePath)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initPrePath)
+[mbt] battle-runtime-movement-return-order.mbt.qnt: 1 traces, cache miss 2401 ms, simulation 105 ms, replay 955 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/movement-return-order.mbt.test.ts
+
+ ✓ src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initPrePath) 3462ms
+stderr | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache miss 2271 ms, simulation 81 ms, replay 421 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+ ✓ src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary) 2774ms
+stderr | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache miss 2319 ms, simulation 92 ms, replay 702 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+ ✓ src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild) 3113ms
+stderr | src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes
+[mbt] battle-runtime-ready-movement-unopposed.mbt.qnt: 1 traces, cache miss 2329 ms, simulation 92 ms, replay 693 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ready-movement-unopposed.mbt.test.ts
+
+ ✓ src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes 3115ms
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Start at  21:33:19
+   Duration  40.22s (transform 16.82s, setup 0ms, import 23.53s, tests 16.48s, environment 0ms)
+
+JSON report written to /srv/logs/1349-next-unified-mbt-5155aac409cfbcef955189422829d5b5f22e28ce-qualification54/movement.vitest.json

@@ -1,0 +1,95 @@
+v24.22.3
+1060c7d88c958a893cdf0d9f97eb68177c01c4d5
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:07:31Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:07:32Z after 268ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/dnd-1349-current-replay/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:10:04Z holder: 2026-12-29T11:08:52Z pid=666579 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:10:04Z after 281ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-1349-current-replay/packages/battle-runtime[39m
+
+ [32m✓[39m src/battle-runtime-readied-attack-transaction.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 9299[2mms[22m[39m
+   [33m[2m✓[22m[39m a fatal readied attack closes the dead actor's suspended procedure [33m 490[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (hellishRebuke) is over, and a drop is reported once [33m 488[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (cuttingWords) is over, and a drop is reported once [33m 409[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained true, stale save false) [33m 997[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained false, stale save false) [33m 947[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained true, stale save false) [33m 1007[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save false) [33m 933[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save true) [33m 990[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained true, stale save false) [33m 866[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained false, stale save true) [33m 916[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-cunning-strike.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 5551[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points [33m 748[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points [33m 470[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points [33m 489[2mms[22m[39m
+   [33m[2m✓[22m[39m Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":false,"withSlowSling":true} [33m 301[2mms[22m[39m
+ [32m✓[39m src/cloudkill-turn-boundary-movement.test.ts [2m([22m[2m46 tests[22m[2m)[22m[33m 4082[2mms[22m[39m
+     [33m[2m✓[22m[39m Command Drop returns through a restored damage response (native Ray) [33m 696[2mms[22m[39m
+     [33m[2m✓[22m[39m Command Drop returns through a restored damage response (selected Core Ray) [33m 632[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 8485[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 367[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke false [33m 886[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke true [33m 995[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (decline) [33m 759[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (rollback) [33m 1571[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 381[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 404[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 891[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 576[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 784[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-unwind.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 3151[2mms[22m[39m
+     [33m[2m✓[22m[39m retries rejected nested damage without rerolling the resumed outer attack [33m 602[2mms[22m[39m
+     [33m[2m✓[22m[39m unwinds Ready ordinary and nested interrupt holes to the parent frontier once [33m 522[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-reactions-ready-and-sight.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 862[2mms[22m[39m
+ [32m✓[39m src/hellish-rebuke-reaction-spell.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 834[2mms[22m[39m
+ [32m✓[39m src/battle-reducer/interrupt-lifecycle.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 722[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-answer-ahead-of-roll.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 390[2mms[22m[39m
+     [33m[2m✓[22m[39m can't decline the redirect that the save is made against, and the battle goes on [33m 322[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 278[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-transaction-admission.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 240[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-triggered-reaction-interrupt-boundaries.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 202[2mms[22m[39m
+ [32m✓[39m src/interrupt-stack-resume.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 181[2mms[22m[39m
+ [32m✓[39m src/battle-reducer/replay-continuation.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m      Tests [22m [1m[32m253 passed[39m[22m[90m (253)[39m
+[2m   Start at [22m 11:10:06
+[2m   Duration [22m 58.32s[2m (transform 17.04s, setup 0ms, import 23.77s, tests 34.29s, environment 0ms)[22m
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:11:04Z holder: 2026-12-29T11:08:52Z pid=666579 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:11:05Z after 264ms
+
+> @dnd/mcp@ typecheck /tmp/dnd-1349-current-replay/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /tmp/dnd-1349-current-replay/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:13:08Z holder: 2026-12-29T11:08:52Z pid=666579 event=broad-workspace-check command=pnpm;2026-12-29T11:13:08Z pid=693894 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 12 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:13:15Z after 7076ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-1349-current-replay/packages/mcp[39m
+
+ [32m✓[39m src/tactical-shift-return-public.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 124907[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 24651[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 26359[2mms[22m[39m
+   [33m[2m✓[22m[39m native Rebuke on regular survives reopening a selected Core Ray [33m 35911[2mms[22m[39m
+   [33m[2m✓[22m[39m native Rebuke on chatgpt survives reopening a selected Core Ray [33m 37984[2mms[22m[39m
+ [32m✓[39m src/two-core-rays-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 103347[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on regular restore at the second Wizard's roll [33m 49825[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Core Rays on chatgpt restore at the second Wizard's roll [33m 53521[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 11:13:17
+[2m   Duration [22m 259.88s[2m (transform 20.13s, setup 0ms, import 31.39s, tests 228.25s, environment 0ms)[22m
+
+[offload] exit 0 after 606s on 16-core server
+[offload] changed files brought back

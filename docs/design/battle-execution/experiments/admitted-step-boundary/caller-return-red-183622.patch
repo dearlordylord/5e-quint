@@ -1,0 +1,118 @@
+diff --git a/packages/battle-runtime/src/tactical-shift-core-return.test.ts b/packages/battle-runtime/src/tactical-shift-core-return.test.ts
+index bb2e9177a0..8969db00a4 100644
+--- a/packages/battle-runtime/src/tactical-shift-core-return.test.ts
++++ b/packages/battle-runtime/src/tactical-shift-core-return.test.ts
+@@ -642,0 +643,113 @@ test("selected Ready Ray can read the Fighter's HP after applying damage", ({
++test("a Core caller of selected Ready Ray waits for the Fighter's response", ({
++  onTestFinished,
++}) => {
++  const execute = attackExecution.executeCandidateAttack;
++  type Program = Parameters<typeof execute>[0];
++  type Stage = "damage" | "restore" | "refusal" | "decline";
++  let stage: Stage = "damage";
++  const parentSteps: { stage: Stage; world: unknown }[] = [];
++  const damageApplications: Stage[] = [];
++
++  function* caller(child: Program): Program {
++    const completion = yield* child;
++    const world = yield { kind: "read", query: fighterState };
++    parentSteps.push({ stage, world });
++    return completion;
++  }
++
++  const host = vi
++    .spyOn(attackExecution, "executeCandidateAttack")
++    .mockImplementation((child, state, settle) =>
++      execute(caller(child), state, (request) => {
++        damageApplications.push(stage);
++        return settle(request);
++      }),
++    );
++  onTestFinished(() => host.mockRestore());
++
++  const { ray, rolled, damage } = readyRayDamageRoll(
++    openSpikeRoll(startFighterTurn(true)),
++  );
++  const pending = transactionNextAnswerForTest(answer(rolled, ray, damage));
++  const response = readyRayResponse(pending.session);
++  expect(response.choices).toContainEqual(
++    expect.objectContaining({
++      kind: "nestedProcedure",
++      subject: expect.objectContaining({
++        command: "castTriggeredReactionSpell",
++        reactorId: fighterId,
++      }),
++    }),
++  );
++  expect(fighterState(pending.session.state)).toMatchObject({
++    hp: 14,
++    speed: 20,
++  });
++  expect(secondWindUses(pending.session)).toBe(2);
++  expect(damageApplications).toEqual(["damage"]);
++  expect(parentSteps.map((step) => step.stage)).toEqual([]);
++
++  const retained = Result.getOrThrow(
++    retainBattleRuntimeContinuation(pending.session, pending.transaction),
++  );
++  stage = "restore";
++  const restored = Result.getOrThrow(
++    restoreBattleRuntimeContinuation(
++      structuredClone(retained),
++      undefined,
++      new Map([[rayImplementationId, coreRay]]),
++    ),
++  );
++  expect(readyRayResponse(restored.session)).toEqual(response);
++  expect(fighterState(restored.session.state)).toMatchObject({
++    hp: 14,
++    speed: 20,
++  });
++  expect(damageApplications).toEqual(["damage", "restore"]);
++  expect(parentSteps.map((step) => step.stage)).toEqual([]);
++
++  stage = "refusal";
++  const refused = settleBattleRuntimeTransaction({
++    ...restored,
++    operation: ordinary(ray, damage),
++  });
++  if (refused.tag !== "invalid" || refused.transaction === null)
++    throw new Error("Expected the stale Ray dice to leave a retry.");
++  const retrySession = refused.resolution.session;
++  expect(readyRayResponse(retrySession)).toEqual(response);
++  expect(retrySession.state).toEqual(restored.session.state);
++  expect(parentSteps.map((step) => step.stage)).toEqual([]);
++
++  stage = "decline";
++  const finished = declineRayResponse(
++    { session: retrySession, transaction: refused.transaction },
++    response,
++  );
++  expect(parentSteps).toEqual([
++    { stage: "decline", world: { hp: 14, movementSpentFeet: 0, speed: 20 } },
++  ]);
++  expect(damageApplications).toEqual(["damage", "restore"]);
++  expect(fighterState(finished.session.state)).toMatchObject({
++    hp: 22,
++    speed: 20,
++  });
++  expect(secondWindUses(finished.session)).toBe(2);
++  expect(
++    snapshotBattle(finished.session.state).turn.bonusActionQuotaAvailable,
++  ).toBe(false);
++  expect(finished.resolution.movements).toEqual([
++    expect.objectContaining({ moverId: fighterId, movementCostFeet: 10 }),
++  ]);
++  expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
++  expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
++    reactionAvailable: false,
++    concentration: null,
++  });
++  expect(
++    requireCombatant(finished.session.state, fighterId).reactionAvailable,
++  ).toBe(true);
++  expect(
++    snapshotBattle(endTurn(finished.session, fighterId).state).currentActorId,
++  ).toBe(druidId);
++});
++

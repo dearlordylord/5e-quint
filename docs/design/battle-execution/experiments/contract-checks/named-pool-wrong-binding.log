@@ -1,0 +1,64 @@
+
+> @dnd/battle-runtime@0.0.0 test:mbt:cunning-strike-source-pools /tmp/dnd-1349-source-pool-independent/packages/battle-runtime
+> . ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/cunning-strike-source-pools.mbt.test.ts -t 'paying Trip and failing'
+
+[mbt-proof-check] waiting: vitest at 2026-12-29T01:24:37Z holder: 2026-12-29T01:23:06Z pid=3254197 event=broad-workspace-check command=bash;2026-12-29T01:24:37Z pid=3272090 event=broad-workspace-check command=bash
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 10 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: vitest at 2026-12-29T01:27:55Z after 197133ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-source-pool-independent/packages/battle-runtime
+
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and failing the save'
+[quint-connect] seed: 0x11 (compiled-input path)
+
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and failing the save'
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=17 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/cunning-strike-source-pools.mbt.test.ts
+
+ ❯ src/cunning-strike-source-pools.mbt.test.ts (4 tests | 1 failed | 3 skipped) 232ms
+   × keeps Trip's exact damage pool when 'paying Trip and failing the save' 230ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and failing the save'
+AssertionError: expected { …(8) } to deeply equal { …(8) }
+
+- Expected
++ Received
+
+@@ -7,8 +7,8 @@
+    ],
+    "targetHp": 7,
+    "targetTempHp": 40,
+    "targetTurn": false,
+    "tripSource": [
+-     "ReefEdge",
++     "SneakAttack",
+    ],
+  }
+
+ ❯ Object.compareState src/cunning-strike-source-pools.mbt.test.ts:437:25
+    435|       driver: createDriver(),
+    436|       stateCheck: stateCheck(normalizeQuintState, (spec, runtime) => {
+    437|         expect(runtime).toEqual(spec);
+       |                         ^
+    438|         return true;
+    439|       }),
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/state-check.ts:47:25
+ ❯ IteratorImpl.~effect/Effect/successCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1496:27
+ ❯ PrimitiveImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1041:30
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  17:27:55
+   Duration  32.34s (transform 23.93s, setup 0ms, import 31.88s, tests 232ms, environment 0ms)
+
+/tmp/dnd-1349-source-pool-independent/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 test:mbt:cunning-strike-source-pools: `. ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/cunning-strike-source-pools.mbt.test.ts -t 'paying Trip and failing'`
+Exit status 1

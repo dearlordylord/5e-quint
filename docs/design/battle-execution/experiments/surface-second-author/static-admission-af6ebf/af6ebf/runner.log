@@ -1,0 +1,7 @@
+[broad-workspace-check] waiting: bash at 2026-12-30T01:19:14Z holder: 2026-12-30T01:12:32Z pid=1824329 event=broad-workspace-check command=bash
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] acquired: bash at 2026-12-30T01:20:33Z after 79969ms
+v24.22.3
+10.29.3
+tsc-scripts 0
+static-installation 0

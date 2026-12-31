@@ -1,0 +1,10 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:31:06Z holder: 2026-12-29T18:29:05Z pid=398542 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 5 in the queue of this machine
+[broad-workspace-check] position 4 in the queue of this machine
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 6 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:39:28Z after 502103ms
+Raw effect and world writes failed. Mutating snapshots and inputs left live HP alone.
+The synthetic Flare dealt lethal damage once through applyDamage.
+A fresh caller-supplied ID let the same Spark harm the caster twice.

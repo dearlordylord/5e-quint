@@ -1,0 +1,6 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T03:30:36Z holder: 2026-12-29T03:10:12Z pid=440322 event=broad-workspace-check command=pnpm;2026-12-29T03:29:26Z pid=628377 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this worktree
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 44 of 44 GiB and 1 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T03:41:36Z after 660019ms

@@ -1,0 +1,25 @@
+7fc59f8a472dbdc073966425f451ebede7e06e96
+v26.13.1
+1.7.12
+(node:60788) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<repo>/docs/design/battle-execution/experiments/ordered-hit/core.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <repo>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Dhall accepts Text water, publication refuses it. TS expects an error at the call.
+dhall static dependencies [{"choices":[["cast","R"],["attack","E"]],"repeat":"R","costs":[]},{"choices":[],"costs":[["S",1,[{"ability":"dex","onFailure":"prone"}]]]},{"choices":[["attack","X"]],"repeat":"X","costs":[["X",2,[{"ability":"str","onFailure":"prone"},{"ability":"dex","onFailure":"blinded"}]]]}]
+nested outer cast R → A attack → A attack E → A damage base → A damage R → A damage E → inner cast R → C attack → C attack E → C damage base → C damage R → C damage E → D attack → D attack E → D damage base → D damage R → D damage E → B attack → B attack E → B damage base → B damage R → B damage E { A: 16, C: 16, D: 15, B: 14 }
+paid M attack → M spend 1 S → M damage base → M damage S → M damage F → M save dex [["pay","M","S",1],["save","M","dex",17],["response","M",23],["summary","M","base",null,[4]],["summary","M","S",null,[5,3]],["summary","M","F",null,[7]]]
+second P attack → P attack X → P spend 2 X → P damage base → P damage X → P save str → P save dex → Q attack → Q attack X → Q spend 2 X → Q damage base → Q damage X { P: 6, Q: 10 }
+controls: cost 2 rejects M damage S, wrong source adds B attack, wrong scope loses cast on miss
+ts static dependencies [{"choices":[["cast","R"],["attack","E"]],"repeat":"R","costs":[]},{"choices":[],"costs":[["S",1,[{"ability":"dex","onFailure":"prone"}]]]},{"choices":[["attack","X"]],"repeat":"X","costs":[["X",2,[{"ability":"str","onFailure":"prone"},{"ability":"dex","onFailure":"blinded"}]]]}]
+nested outer cast R → A attack → A attack E → A damage base → A damage R → A damage E → inner cast R → C attack → C attack E → C damage base → C damage R → C damage E → D attack → D attack E → D damage base → D damage R → D damage E → B attack → B attack E → B damage base → B damage R → B damage E { A: 16, C: 16, D: 15, B: 14 }
+paid M attack → M spend 1 S → M damage base → M damage S → M damage F → M save dex [["pay","M","S",1],["save","M","dex",17],["response","M",23],["summary","M","base",null,[4]],["summary","M","S",null,[5,3]],["summary","M","F",null,[7]]]
+second P attack → P attack X → P spend 2 X → P damage base → P damage X → P save str → P save dex → Q attack → Q attack X → Q spend 2 X → Q damage base → Q damage X { P: 6, Q: 10 }
+controls: cost 2 rejects M damage S, wrong source adds B attack, wrong scope loses cast on miss
+fresh Dhall accepted
+dhall.json explicit scope rejected [ [ 'schema', '$.units[0]' ] ]
+dhall.json new relation rejected [ [ 'schema', '$.units[0]' ] ]
+ts.json explicit scope rejected [ [ 'schema', '$.units[0]' ] ]
+ts.json new relation rejected [ [ 'schema', '$.units[0]' ] ]
+peer accepted
+retarget rejected [ [ 'schema', '$.units[0]' ] ]

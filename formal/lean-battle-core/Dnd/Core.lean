@@ -1506,11 +1506,20 @@ structure ActionSpec where
 
   /-- SRD "Concentration": starting it ends the actor's previous one. -/
   concentration : Bool := false
+  /-- One passive source effect, installed synchronously after successful casting payment. -/
+  sourceEffect : Option EffectKind := none
   /-- SRD "Damage against Multiple Targets": rolled once, before the first body. -/
   shared : List Packet := []
   /-- Runs once per target. -/
   body : List Instr
   deriving DecidableEq, Repr
+
+/-- Every authored operation of an action, for operation-preservation contracts. -/
+def ActionSpec.instructions (spec : ActionSpec) : List Instr :=
+  spec.sourceEffect.toList.map (fun k => { op := .applyEffect k .source }) ++ spec.body
+
+theorem ActionSpec.mem_instructions_of_body {spec : ActionSpec} {i : Instr} (h : i ∈ spec.body) :
+    i ∈ spec.instructions := List.mem_append_right _ h
 
 /-- Who may react, relative to the procedure that fired the trigger. -/
 inductive Role

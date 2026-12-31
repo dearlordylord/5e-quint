@@ -1,0 +1,1 @@
+pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts src/touch-ready-ray-shield.mbt.test.ts --maxWorkers=1 --bail=1 --reporter=verbose --reporter=json --outputFile.json=/srv/logs/1349-next-unified-mbt-0326f3a8a1623f0681ee8d0e7e101f220b37bd9b-first/current.vitest.json 

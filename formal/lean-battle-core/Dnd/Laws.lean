@@ -54,12 +54,19 @@ theorem invalid_target (hw : s.winner = none) (hidle : s.stack = []) {a t : Crea
   (step_ok_iff hw).mpr (.use hidle ha hc hspec meets pays aim rfl rfl (by
     simp [State.aimed, State.invalid, hcast, hd, place, will, hno, heard]) few)
 
-/-- "If you used a spell slot to cast the spell, the slot is still expended", and nobody rolls anything. -/
+/-- An empty effective target list still pays and installs source setup, with no target work. -/
 theorem wasted_spell {a : CreatureId} {spec : ActionSpec} {fs : Facts} (hc : s.creature? a = some c)
     (h : c.lacks spec.later = none) :
-    perform rs s a spec [] fs = { s.updateCreature a (Creature.pay spec.later) with stack := [] } := by
+    perform rs s a spec [] fs =
+      { (s.updateCreature a (Creature.pay spec.later)).installSourceEffect a spec fs with stack := [] } := by
   simp only [perform, hc, Option.any_some, h, beq_self_eq_true, ite_true, actionFrames]
   split <;> simp
+
+/-- A spell without source setup retains the paid-only empty-target behavior. -/
+theorem wasted_spell_without_source {a : CreatureId} {spec : ActionSpec} {fs : Facts}
+    (hc : s.creature? a = some c) (h : c.lacks spec.later = none) (hn : spec.sourceEffect = none) :
+    perform rs s a spec [] fs = { s.updateCreature a (Creature.pay spec.later) with stack := [] } := by
+  simpa [State.installSourceEffect, hn] using wasted_spell (rs := rs) (fs := fs) hc h
 
 /-- Nobody is offered a reaction that the caller rules out for it. -/
 theorem kept_from_reacting (h : s.Ready rs) {r : CreatureId} {spec : ReactionSpec} {rest : List Frame}

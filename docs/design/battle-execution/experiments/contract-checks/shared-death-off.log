@@ -1,0 +1,17 @@
+/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/core.ts:113
+          throw new Error(`Missing answer: ${operation.prompt}`);
+                ^
+
+Error: Missing answer: maul Topple?
+    at run (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/core.ts:113:17)
+    at assert (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:159:22)
+    at Object.<anonymous> (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:658:1)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object.transformer (/tmp/dnd-1349-combined-independent/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at cjsLoader (node:internal/modules/esm/translators:309:5)
+
+Node.js v22.22.2

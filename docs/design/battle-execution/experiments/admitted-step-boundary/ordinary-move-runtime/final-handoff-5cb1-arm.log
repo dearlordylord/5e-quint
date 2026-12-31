@@ -1,0 +1,39 @@
+[offload] dependencies installed in 4s
+5cb15d80b9e982c52aa7b46834bc2d606e528bf2
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:45:52Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:45:52Z after 224ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-move-final-handoff/packages/battle-runtime[39m
+
+ [31m❯[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m3 skipped[39m[2m)[22m[33m 563[2mms[22m[39m
+   [2m[90m↓[39m[22m returns to the original Move through 'direct Ray'
+   [2m[90m↓[39m[22m returns to the original Move through 'nested Ready Move before Ray'
+   [2m[90m↓[39m[22m returns Tactical Shift's earlier movement before the nested Ready Move
+[31m   [31m×[31m restores ordinary Move ownership with an earlier Ready movement in the result[39m[33m 561[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mrestores ordinary Move ownership with an earlier Ready movement in the result
+[31m[1mError[22m: Expected Ray attack roll, got {"tag":"needsHoles","frontier":"holes","replaySubject":{"tag":"runtimeCommand","actorId":"move-turn-owner","command":"releaseReadiedSpell","readiedSpellCasterId":"move-ray-wizard","procedureRef":"{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}"},"pendingProcedure":{"kind":"subjectResolution"},"holes":[{"kind":"rolledDice","holeId":"battle:area-movement-distance-damage-movement-damage:move-turn-owner:{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":0}:5"}],"checkpoint":{"trigger":"afterDamage","continuationKind":"afterDamageSequence","continuationSubject":{"tag":"runtimeCommand","actorId":"move-turn-owner","command":"move"},"activeSubject":{"tag":"runtimeCommand","actorId":"move-turn-owner","command":"releaseReadiedSpell","readiedSpellCasterId":"move-ray-wizard","procedureRef":"{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}"}},"selectionCalls":1,"coreResolverCalls":1}[39m
+[36m [2m❯[22m correctRestoredRay src/ordinary-move-spike-core-return.test.ts:[2m515:11[22m[39m
+
+    [90m513|[39m       aimed[33m.[39mresolution[33m.[39msession[33m.[39mstate[33m,[39m
+    [90m514|[39m     )[33m;[39m
+    [90m515|[39m     [35mthrow[39m [35mnew[39m [33mError[39m(
+    [90m   |[39m           [31m^[39m
+    [90m516|[39m       [32m`Expected Ray attack roll, got [39m[36m${[39m[33mJSON[39m[33m.[39m[34mstringify[39m({
+    [90m517|[39m         tag[33m:[39m aimed[33m.[39mtag[33m,[39m
+[90m [2m❯[22m src/ordinary-move-spike-core-return.test.ts:[2m911:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 14:45:53
+[2m   Duration [22m 22.36s[2m (transform 15.53s, setup 0ms, import 21.61s, tests 563ms, environment 0ms)[22m
+
+[offload] exit 1 after 25s on 16-core server
+[offload] changed files brought back

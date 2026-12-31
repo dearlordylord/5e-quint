@@ -1,0 +1,15 @@
+{
+  "file": "packages/mcp/src/selected-ray-public-admission.test.ts",
+  "passed": [
+    "regular admission of Ready Ray (save failed, route native)",
+    "regular admission of Ready Ray (save failed, route declined)",
+    "regular admission of Ready Ray (save failed, route selected)",
+    "regular admission of Ready Ray (save held, route selected)",
+    "chatgpt admission of Ready Ray (save failed, route selected)",
+    "chatgpt admission of Ready Ray (save held, route selected)",
+    "regular admission of Ready Ray (save held, route core)",
+    "regular admission of Ready Ray (save held, route core-miss)",
+    "regular admission of Ready Ray (save held, route core-cold)",
+    "chatgpt admission of Ready Ray (save held, route core-cold)"
+  ]
+}

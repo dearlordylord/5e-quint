@@ -1916,11 +1916,21 @@ def actionFrames (rs : RuleSet) (s : State) (a : CreatureId) (spec : ActionSpec)
   -- Nobody rolls damage for a spell that affects nobody.
   | ps => if targets = [] then [] else [.volley a ps targets facts spec.body]
 
+/-- Install one passive source effect without a procedure, response or further payment.
+A source that cannot currently maintain Concentration still owes the initial target work. -/
+def State.installSourceEffect (s : State) (a : CreatureId) (spec : ActionSpec) (facts : Facts) : State :=
+  match spec.sourceEffect with
+  | none => s
+  | some kind =>
+    if kind.concentration && !(s.creature? a).any (fun c => c.life == .alive && !c.has .incapacitated) then s
+    else s.updateCreature a (·.gainEffect kind a (kind.expiry.clock a a) (s.owns kind a a) facts.level)
+
 /-- A spell takes effect, if its caster can still pay for it. -/
 def perform (rs : RuleSet) (s : State) (a : CreatureId) (spec : ActionSpec)
     (targets : List CreatureId) (facts : Facts) : State :=
   if (s.creature? a).any (·.lacks spec.later == none) then
     let s := s.updateCreature a (Creature.pay spec.later)
+    let s := s.installSourceEffect a spec facts
     { s with stack := actionFrames rs s a spec targets facts }
   else { s with stack := [] }
 

@@ -1,0 +1,7 @@
+namespace service_lab.other
+
+pub fn update(mut world: service_lab.World) { world.hp = 4 }
+test "external namespace writes private field" {
+    let world = service_lab.create_world()
+    update(mut world)
+}

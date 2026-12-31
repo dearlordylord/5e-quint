@@ -1,0 +1,15 @@
+diff --git a/packages/battle-runtime/src/battle-session-execution.ts b/packages/battle-runtime/src/battle-session-execution.ts
+index 7336573504..d8a4731840 100644
+--- a/packages/battle-runtime/src/battle-session-execution.ts
++++ b/packages/battle-runtime/src/battle-session-execution.ts
+@@ -1277,9 +1277,7 @@ function resolveSubjectMechanicalContinuation(input: {
+       movement,
+       remainingFills: admitted.fills,
+     });
+-    // Keep the admitted path while asking for its remaining answers.
+-    // A Reaction to the completed movement owns its own next question.
+-    return result.tag === "needsHoles" && result.frontier.kind === "holes"
++    return result.tag === "needsHoles"
+       ? mechanicalResultWithPreservedSubjectPhase(
+           result,
+           admitted.state.subjectResolutionPhase,

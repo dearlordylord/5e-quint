@@ -1,0 +1,59 @@
+[offload] dependencies installed in 6s
+bedr-offload-1
+aarch64
+v24.22.3
+10.29.3
+v24.22.3
+923679023b9628290918b7a2cf984828f6f07fb4
+[mbt-proof-check] waiting: pnpm at 2026-12-29T06:25:23Z holder: 2026-12-29T06:23:24Z pid=31773 event=broad-workspace-check command=pnpm
+[mbt-proof-check] acquired: pnpm at 2026-12-29T06:25:23Z after 242ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-1349-trip-ray-mcp-independent/packages/mcp[39m
+
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mregular admission of Ready Ray (save failed, route native)[33m 7531[2mms[22m[39m
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mregular admission of Ready Ray (save failed, route declined)[33m 4972[2mms[22m[39m
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mregular admission of Ready Ray (save failed, route selected)[33m 20593[2mms[22m[39m
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mregular admission of Ready Ray (save held, route selected)[33m 20983[2mms[22m[39m
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mchatgpt admission of Ready Ray (save failed, route selected)[33m 24506[2mms[22m[39m
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mchatgpt admission of Ready Ray (save held, route selected)[33m 23088[2mms[22m[39m
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mregular admission of Ready Ray (save held, route core)[33m 22829[2mms[22m[39m
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mregular admission of Ready Ray (save held, route core-miss)[33m 11971[2mms[22m[39m
+[90mstdout[2m | src/selected-ray-public-admission.test.ts[2m > [22m[2mregular admission of Ready Ray (save held, route core-cold)
+[22m[39m{
+  surface: [32m'regular'[39m,
+  producerPid: [33m54816[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m58636[39m,
+  retainedRevision: [33m10[39m
+}
+
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mregular admission of Ready Ray (save held, route core-cold)[33m 93667[2mms[22m[39m
+[90mstdout[2m | src/selected-ray-public-admission.test.ts[2m > [22m[2mchatgpt admission of Ready Ray (save held, route core-cold)
+[22m[39m{
+  surface: [32m'chatgpt'[39m,
+  producerPid: [33m63211[39m,
+  producerSignal: [32m'SIGKILL'[39m,
+  consumerPid: [33m66925[39m,
+  retainedRevision: [33m11[39m
+}
+
+ [32m✓[39m src/selected-ray-public-admission.test.ts[2m > [22mchatgpt admission of Ready Ray (save held, route core-cold)[33m 89414[2mms[22m[39m
+ [32m✓[39m src/trip-ray-rebuke-public.test.ts[2m > [22mregular preserves Trip's damage response through a selected Core Ray and SQLite reopen[33m 37158[2mms[22m[39m
+ [32m✓[39m src/trip-ray-rebuke-public.test.ts[2m > [22mchatgpt preserves Trip's damage response through a selected Core Ray and SQLite reopen[33m 40530[2mms[22m[39m
+ [32m✓[39m src/trip-ray-rebuke-public.test.ts[2m > [22mregular restores Trip's damage response when the Warlock starts with 10 Temporary Hit Points[33m 37171[2mms[22m[39m
+ [32m✓[39m src/trip-ray-rebuke-public.test.ts[2m > [22mregular restores Trip's damage response when the Warlock starts with 18 Temporary Hit Points[33m 37911[2mms[22m[39m
+ [32m✓[39m src/suspended-grease-shield-play.test.ts[2m > [22mShield during a suspended Grease cast on regular[2m > [22mlets grease-caster accept Shield during slotted Grease[33m 16948[2mms[22m[39m
+ [32m✓[39m src/suspended-grease-shield-play.test.ts[2m > [22mShield during a suspended Grease cast on regular[2m > [22mlets grease-caster decline Shield during slotted Grease[33m 18399[2mms[22m[39m
+ [32m✓[39m src/suspended-grease-shield-play.test.ts[2m > [22mShield during a suspended Grease cast on regular[2m > [22mlets other-shield-caster accept Shield during slotted Grease[33m 16916[2mms[22m[39m
+ [32m✓[39m src/suspended-grease-shield-play.test.ts[2m > [22mShield during a suspended Grease cast on regular[2m > [22mlets grease-caster accept Shield during free Grease[33m 17748[2mms[22m[39m
+ [32m✓[39m src/suspended-grease-shield-play.test.ts[2m > [22mShield during a suspended Grease cast on chatgpt[2m > [22mlets grease-caster accept Shield during slotted Grease[33m 19262[2mms[22m[39m
+ [32m✓[39m src/suspended-grease-shield-play.test.ts[2m > [22mShield during a suspended Grease cast on chatgpt[2m > [22mlets grease-caster decline Shield during slotted Grease[33m 21086[2mms[22m[39m
+ [32m✓[39m src/suspended-grease-shield-play.test.ts[2m > [22mShield during a suspended Grease cast on chatgpt[2m > [22mlets other-shield-caster accept Shield during slotted Grease[33m 18663[2mms[22m[39m
+ [32m✓[39m src/suspended-grease-shield-play.test.ts[2m > [22mShield during a suspended Grease cast on chatgpt[2m > [22mlets grease-caster accept Shield during free Grease[33m 18510[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+[2m   Start at [22m 06:25:25
+[2m   Duration [22m 654.44s[2m (transform 22.07s, setup 0ms, import 34.37s, tests 619.86s, environment 0ms)[22m
+
+[offload] exit 0 after 657s on 16-core server

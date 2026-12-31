@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "bedr/payment",
+  "title": "Settle exactly the cast's reservation",
+  "question": "Can this procedure mishandle the Payment for its cast or a Reaction handle on a reachable path?",
+  "criteria": {
+    "true": "Report a reachable completed path that leaves the required Payment open or settles it twice, a technical Retry that changes the reservation or spends it, or a settlement using a reservation for a different caster, cast occurrence or already closed declaration. Also report an accepted Reaction spent more than once or never spent. Simple aliases denote the same reservation. Follow available local calls and both branches of conditions. An old Orb reservation must never settle a later Shield even for the same caster.",
+    "false": "The matching reservation is spent or released exactly once on each completed path. Mutually exclusive paths can use it independently. Retry keeps the same pending reservation untouched. A different cast can settle its own independent reservation. Missing evidence for a path is not itself a violation."
+  },
+  "message": "Trace the matching Payment through completion or Retry.",
+  "inputs": [
+    {
+      "languages": ["typescript"],
+      "kind": "function",
+      "requires": [
+        "signature",
+        "body",
+        "resolved-local-calls",
+        "resolved-outbound-types"
+      ]
+    }
+  ]
+}

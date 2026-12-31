@@ -1,0 +1,2 @@
+packages/battle-runtime/src/non-hit-damage.ts: OK
+docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts: OK

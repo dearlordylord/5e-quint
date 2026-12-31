@@ -1,0 +1,13 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T17:23:00Z holder: 2026-12-29T17:22:27Z pid=367866 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 10 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T17:23:25Z after 25127ms
+
+ RUN  v4.1.11 /tmp/1349-runtime-3be/packages/mcp
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  12:23:26
+   Duration  323.68s (transform 7.86s, setup 0ms, import 12.56s, tests 311.02s, environment 0ms)
+

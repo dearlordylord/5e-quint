@@ -248,6 +248,7 @@ import {
   rollEnclosingBarrierMovementHole,
   withCarriedCreature,
 } from "./movement-holes.ts";
+import { casterCanReleaseReadiedSpell } from "./readied-spell-hold.ts";
 import { readiedSpellInitialHoles } from "./readied-initial-holes.ts";
 import { characterSpellProcedure } from "../character-execution-queries.ts";
 import {
@@ -1773,7 +1774,8 @@ function readiedSpellReleaseActs(
             caster,
           )
         : undefined;
-    return invocation === undefined
+    return invocation === undefined ||
+      !casterCanReleaseReadiedSpell(state, casterId)
       ? []
       : [
           {

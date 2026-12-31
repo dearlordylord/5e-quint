@@ -1,0 +1,5 @@
+[access] rejected not_copyable: `.clone()` on a type parameter needs `std.Clone` in its bounds (`<T: std.Clone>`); `.copy()` needs a bitwise-copyable value: use `.clone()` for an owner, `.to_owned()` for a view, or mark the type `@derive(Copy)` when every field copies (probe:probe.payment.main) at src/main.blood:6:18 (expr 7)
+ --> src/main.blood:6:18
+  |
+6 |     let cloned = pending.clone()
+error: 1 definition(s) refused

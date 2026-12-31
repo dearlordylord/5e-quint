@@ -1,0 +1,47 @@
+a380e39fcebf2bece3169c0227ad0519d9e2de8c
+c175e3d2e5348e6102923bf005e0ddac550a2757
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:54:26Z holder: 2026-12-29T14:53:09Z pid=1697071 event=broad-workspace-check command=pnpm;2026-12-29T14:54:12Z pid=1712929 event=broad-workspace-check command=bash
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:54:56Z after 29994ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-public-combined/packages/mcp[39m
+
+ [31m❯[39m src/ordinary-move-core-ray-public.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 35973[2mms[22m[39m
+[31m   [31m×[31m ordinary Move on regular returns from a selected Ready Ray restored in a new process[39m[33m 35964[2mms[22m[39m
+   [90m·[39m ordinary Move on chatgpt returns from a selected Ready Ray restored in a new process
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-core-ray-public.test.ts[2m > [22mordinary Move on regular returns from a selected Ready Ray restored in a new process
+[31m[1mAssertionError[22m: expected 4 to be 5 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 4[39m
+
+[36m [2m❯[22m openMoveRay src/ordinary-move-core-ray-public.test.ts:[2m238:54[22m[39m
+
+    [90m236|[39m     })[33m,[39m
+    [90m237|[39m   )[33m;[39m
+    [90m238|[39m   [34mexpect[39m([34mquestion[39m(attack[33m,[39m [32m"attackRoll"[39m)[33m.[39mattackBonus)[33m.[39m[34mtoBe[39m([34m5[39m)[33m;[39m
+    [90m   |[39m                                                      [31m^[39m
+    [90m239|[39m   [34mexpectMover[39m(attack[33m,[39m [34m16[39m[33m,[39m [34m30[39m[33m,[39m [34m10[39m)[33m;[39m
+    [90m240|[39m   [35mreturn[39m { attack[33m,[39m playSessionId[33m,[39m druidId[33m,[39m wizardId[33m,[39m moverId }[33m;[39m
+[90m [2m❯[22m src/ordinary-move-core-ray-public.test.ts:[2m316:24[22m[39m
+[90m [2m❯[22m inSavedPlayDirectory src/saved-play-directory.test-support.ts:[2m11:5[22m[39m
+[90m [2m❯[22m src/ordinary-move-core-ray-public.test.ts:[2m312:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:54:57
+[2m   Duration [22m 70.70s[2m (transform 22.59s, setup 0ms, import 34.50s, tests 35.97s, environment 0ms)[22m
+
+[offload] exit 1 after 103s on 16-core server
+[offload] changed files brought back

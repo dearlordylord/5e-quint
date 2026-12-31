@@ -1,0 +1,27 @@
+b9ea7e9665ec11a62b7adda4655923466ded0e6b
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:18:00Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:18:00Z after 333ms
+
+> @ check:complexity /workspace/typescript/dnd-1349-ordinary-move-spike-ray
+> node scripts/workspace-quality-harness.mjs complexity
+
+file:///workspace/typescript/dnd-1349-ordinary-move-spike-ray/scripts/workspace-quality-harness.mjs:806
+    throw new Error(
+          ^
+
+Error: Cyclomatic complexity baseline is out of sync:
+packages/battle-runtime/src/battle-reducer/movement-procedures.ts :: module/binding:ordinaryMovementDamageResponse: expected absent, found 12
+packages/battle-runtime/src/battle-reducer/object-outcome-accumulation.ts :: module/binding:appendObjectOutcomeAccumulation: expected absent, found 11
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:retainedCompletedMovementsMatchCheckpoint: expected absent, found 19
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:validateRetainedDamageConsequenceCheckpoints: expected absent, found 9
+Reduce regressions; after improvements, run pnpm check:complexity:prune.
+    at checkCyclomaticComplexity (file:///workspace/typescript/dnd-1349-ordinary-move-spike-ray/scripts/workspace-quality-harness.mjs:806:11)
+    at async file:///workspace/typescript/dnd-1349-ordinary-move-spike-ray/scripts/workspace-quality-harness.mjs:2022:40
+
+Node.js v24.22.3
+ ELIFECYCLE  Command failed with exit code 1.
+[offload] exit 1 after 19s on 16-core server
+[offload] changed files brought back

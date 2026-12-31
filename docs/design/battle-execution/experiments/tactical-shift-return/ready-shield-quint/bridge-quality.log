@@ -1,0 +1,18 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: bash at 2026-12-29T12:15:11Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T12:15:11Z after 275ms
+{
+  "diagnostics": [],
+  "number_of_files": 1,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 2.004091697,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-ready-shield-quint/packages/battle-runtime
+> tsc --noEmit --singleThreaded

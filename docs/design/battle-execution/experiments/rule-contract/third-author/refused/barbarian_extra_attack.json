@@ -1,0 +1,20 @@
+{
+  "id": "barbarian_extra_attack",
+  "name": "Extra Attack",
+  "srd": [
+    {
+      "at": "classes.md:292",
+      "quote": "You can attack twice instead of once whenever you take the Attack action on your turn."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "attacks_per_attack_action",
+        "count": 2
+      }
+    }
+  ]
+}

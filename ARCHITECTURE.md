@@ -12,6 +12,16 @@ These principles apply whenever we read rules: during domain discussion,
 content authoring, formal modeling, implementation, testing, and review.
 They are not an exhaustive list of valid reasoning methods.
 
+When a calculation implements a named game rule, use a shared procedure named
+for that rule. For example, express the SRD's Round Down rule as
+`roundDown(damage / 2)`. Keep any exception with the rule that grants it.
+
+When you ask a person to decide a D&D rule, quote the exact SRD sentence with file
+and line from `.references/srd-5.2.1/`. Say where it is silent or ambiguous, give
+the readings and your recommendation, and say what the engine does today. If the
+text decides it, don't ask: follow it and say so. In durable
+[assumptions](ASSUMPTIONS.md), use section anchors instead of line numbers.
+
 The local SRD 5.2.1 text is the rules authority. Read the relevant passages
 together, including general rules, defined terms, and specific exceptions;
 neither existing code nor a passing formal model establishes the intended
@@ -47,10 +57,19 @@ the record's declared license. Closed-source identities belong only in private,
 unshipped import diagnostics.
 
 [LICENSE](LICENSE) and [NOTICE](NOTICE) own licensing and attribution.
+[Downloaded research inputs](scripts/qa/QA_README.md) never supply publishable content provenance.
 [Mushroom AUTHORING](docs/mushroom-playbook/AUTHORING.md) owns its specific
 public/private authoring policy.
 
 ## Authored Content
+
+**Core must work without Shield.** Imagine the catalog omits that spell and a
+user supplies a private Reaction that adds 3 to AC on a hit. The same attack
+procedure must recheck the hit using the supplied effect. A privately authored Unit made
+of supported mechanics must work without a new Core branch, public copy of the
+Unit or teaching Core its name or ID. This applies equally
+when designing a replacement interpreter or authoring language. Keep the trigger
+and bonus in the Unit and the hit recheck in Core.
 
 Content authors describe Units in Dhall. Surface expresses the rules a Unit
 or Stat Block supplies. Core owns shared procedures such as making an attack.
@@ -69,7 +88,8 @@ To place a rule, ask what would still apply if you removed the Unit.
   that other Units can use. Test it with another Unit and an ineligible
   caller. Check what the next author would have to change.
 
-Code specific to a single SRD Unit is a last resort. Identify the missing
+Code specific to a single SRD Unit is a last resort for missing mechanics,
+never for a Unit using supported mechanics. Identify the missing
 behavior and explain why a shared construct would be a poor fit. Users
 should be able to supply their own licensed material without the source
 code naming those Units. The [publication boundary](packages/surface/README.md#authoring-evidence-boundary)
@@ -110,7 +130,8 @@ needs a stronger fact, strengthen the owning runtime contract and its proof befo
 passing that fact through callers.
 
 Each kind of check answers its own question. Passing one says nothing about the
-others, so none of them makes another redundant.
+others, so none of them makes another redundant. Lean, unit tests and MCP play
+do not replace Quint-to-production MBT. Never cut that bridge for speed.
 
 - **Quint proofs** ask whether a formal spec is consistent with itself. They
   don't run TypeScript. The [QNT proofs workflow](.github/workflows/qnt-proofs.yml)
@@ -158,4 +179,5 @@ links the battle obligation registry.
 Saved characters and Play Sessions carry no compatibility promise. A change may
 make older saves fail to load. Whoever deploys deletes or rewrites the saves
 that no longer load. [Old Saves](CONTRIBUTING.md#old-saves) says what this means
-for a change and its review.
+for a change and its review. Deployment recovery follows the
+[operator runbook](operations/public-mcp/README.md#rollback).

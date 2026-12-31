@@ -1,0 +1,14 @@
+namespace service_lab
+
+pub service Dice { fn roll() -> u64; }
+pub layer Dice.Fixed(value: u64): Dice {
+    fn roll() -> u64 { value }
+}
+pub service Target { fn hp() -> u64; }
+pub layer Target.Rolled: Target needs { Dice } {
+    fn hp() -> u64 { Dice.roll() }
+}
+pub fn read() -> u64 needs { Target } { Target.hp() }
+test "provider deps sorted in one provide block" {
+    assert provide { Target.Rolled, Dice.Fixed(3) } { read() } == 3
+}

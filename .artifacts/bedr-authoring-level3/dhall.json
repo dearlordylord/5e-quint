@@ -1,0 +1,80 @@
+{
+  "spells": {
+    "before": [],
+    "parts": [
+      {
+        "options": ["acid", "cold", "fire", "lightning", "poison", "thunder"],
+        "pool": {
+          "faces": 8,
+          "source": "ray"
+        },
+        "scope": "cast"
+      },
+      {
+        "options": ["acid", "cold", "fire", "lightning"],
+        "pool": {
+          "faces": 8,
+          "source": "aura"
+        },
+        "scope": "attack"
+      }
+    ],
+    "repeatOn": {
+      "faces": 8,
+      "source": "ray"
+    }
+  },
+  "strike": {
+    "before": [
+      {
+        "after": [
+          {
+            "ability": "dex",
+            "onFailure": "prone"
+          }
+        ],
+        "cost": 1,
+        "from": {
+          "faces": 6,
+          "source": "rider"
+        }
+      }
+    ],
+    "parts": []
+  },
+  "second": {
+    "before": [
+      {
+        "after": [
+          {
+            "ability": "str",
+            "onFailure": "prone"
+          },
+          {
+            "ability": "dex",
+            "onFailure": "blinded"
+          }
+        ],
+        "cost": 2,
+        "from": {
+          "faces": 6,
+          "source": "echo"
+        }
+      }
+    ],
+    "parts": [
+      {
+        "options": ["fire", "cold"],
+        "pool": {
+          "faces": 6,
+          "source": "echo"
+        },
+        "scope": "attack"
+      }
+    ],
+    "repeatOn": {
+      "faces": 6,
+      "source": "echo"
+    }
+  }
+}

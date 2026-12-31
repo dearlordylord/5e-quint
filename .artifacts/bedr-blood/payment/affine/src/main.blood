@@ -1,0 +1,16 @@
+namespace probe.payment
+
+struct AffinePayment { caster: u64 }
+
+pub fn main() -> u8 {
+    let token = AffinePayment { caster: 1 }
+    let alias = token.clone()
+    let missing = AffinePayment { caster: 42 }
+    assert spend(move token) + spend(move alias) == 2
+    0
+}
+
+fn spend(move token: AffinePayment) -> u64 {
+    let AffinePayment { caster } = move token
+    caster
+}

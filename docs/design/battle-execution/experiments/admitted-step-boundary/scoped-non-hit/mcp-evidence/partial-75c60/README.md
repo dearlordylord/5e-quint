@@ -1,0 +1,3 @@
+# First regular mismatch response on 75c
+
+The [original receipt](75c60.receipt.md), [server archive](75c60.checks.tar.gz) and [command](75c60.checks.remote.sh) preserve the first stop on clean `75c60f5a0dd568a725fffbb2a75d34c0db937161`. Codec and full MCP types pass. Fresh public data produces the expected subject-mismatch response. Exact record comparison then fails because it uses a snapshot before the successful read: revision and activity time differ, while continuation and operations match. Corrected decline, Move B, Ray and End Turn are unrun. The next test captures the baseline after read and before refusal; this archive contains no result for that correction.

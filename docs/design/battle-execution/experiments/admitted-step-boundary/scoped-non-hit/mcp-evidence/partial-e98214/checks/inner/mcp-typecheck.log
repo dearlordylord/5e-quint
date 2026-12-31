@@ -1,0 +1,11 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T20:13:41Z holder: 2026-12-29T20:13:35Z pid=945014 event=broad-workspace-check command=nice
+[broad-workspace-check] acquired: pnpm at 2026-12-29T20:13:41Z after 286ms
+
+> @dnd/mcp@ typecheck /tmp/1349-scoped-nonhit-mcp/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /tmp/1349-scoped-nonhit-mcp/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13780,"refinements":65,"bytes":2391007}

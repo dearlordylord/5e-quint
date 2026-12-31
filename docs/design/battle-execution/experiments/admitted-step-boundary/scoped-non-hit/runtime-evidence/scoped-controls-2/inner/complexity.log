@@ -1,0 +1,21 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T19:22:14Z holder: 2026-12-29T19:21:07Z pid=740583 event=mbt-proof-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T19:22:15Z after 262ms
+
+> @ check:complexity /tmp/1349-core-nonhit-scoped-move
+> node scripts/workspace-quality-harness.mjs complexity
+
+file:///tmp/1349-core-nonhit-scoped-move/scripts/workspace-quality-harness.mjs:806
+    throw new Error(
+          ^
+
+Error: Cyclomatic complexity baseline is out of sync:
+packages/battle-runtime/src/battle-reducer/movement-procedures.ts :: module/binding:resolveMoveAfterMovement: expected absent, found 12
+packages/battle-runtime/src/battle-reducer/movement-procedures.ts :: module/binding:resolveMovementEffectsAfterMovement: expected 12, found 15
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:restoreBattleRuntimeContinuation/call:Result.gen:argument-0: expected absent, found 11
+packages/battle-runtime/src/battle-runtime-transaction.ts :: module/binding:settleTransactionOperation: expected absent, found 9
+Reduce regressions; after improvements, run pnpm check:complexity:prune.
+    at checkCyclomaticComplexity (file:///tmp/1349-core-nonhit-scoped-move/scripts/workspace-quality-harness.mjs:806:11)
+    at async file:///tmp/1349-core-nonhit-scoped-move/scripts/workspace-quality-harness.mjs:2022:40
+
+Node.js v24.22.3
+ ELIFECYCLE  Command failed with exit code 1.

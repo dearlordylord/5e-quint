@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `pending` (moved at expr 10) — `.clone()` `pending` before moving it (probe:probe.payment.main) at src/main.blood:7:49 (expr 15)
+ --> src/main.blood:7:49
+  |
+7 |     consume(probe.payment.settle(mut slot, move pending, true))
+ at src/main.blood:6:49 (expr 10): `pending` moved here
+ --> src/main.blood:6:49
+  |
+6 |     consume(probe.payment.settle(mut slot, move pending, true))
+error: 1 definition(s) refused

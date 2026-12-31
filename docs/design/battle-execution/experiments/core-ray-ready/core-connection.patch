@@ -1,0 +1,1558 @@
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/README.md b/docs/design/battle-execution/experiments/ordered-hit/README.md
+new file mode 100644
+index 0000000000..a4a69ebaf8
+--- /dev/null
++++ b/docs/design/battle-execution/experiments/ordered-hit/README.md
+@@ -0,0 +1,89 @@
++# Ordered-hit trial
++
++[Roadmap item 3](../../ROADMAP.md#3-can-core-express-both-attacks) tests whether
++one attack procedure can run the [paper traces](../../attack-traces.md) with
++independent contributions, offers, and obligations. The trial fails if Shield
++leaves either hit standing, damage repeats, a dead target still gets Topple, or
++the Fiend loses its Holy Aura save when the Cleric loses Concentration.
++
++From the repository root, run:
++
++```sh
++pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/trial.ts
++pnpm exec tsc --noEmit --strict --types node --skipLibCheck --module NodeNext --moduleResolution NodeNext docs/design/battle-execution/experiments/ordered-hit/*.ts
++```
++
++[Core](core.ts) reads and changes the latest fixture world through pure
++`Query` and `Transition` functions. Synchronous generators delegate with
++`yield*`. The driver immediately resolves reads and changes. It consumes an
++answer only on an explicit question. Core walks the candidates supplied by
++the fixture. Each candidate determines its eligibility and can read the world
++for facts it needs. This leaves world-wide discovery of grants and effects
++untried.
++
++[The trial](trial.ts) verifies the sequence of questions as well as HP and
++resources that would hide a duplicate or a missed step.
++
++| Attack    | Observed                                                                                                                                                                                                                                                                                                                                                                                                       |
++| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| Barbarian | Shield spends the Reaction and slot and the same 16 misses AC 20. Declining gives one 17-damage event from the 2d6, 1d10 and Strength. Topple first puts the failed-save response before the damage. Damage first puts the damage response before Topple. A 5/12 HP target dies and loses the offer. A 5/22 HP target reaches 0 HP alive and keeps it.                                                         |
++| Rogue     | The alternate Shield fixture prevents Sneak Attack and Trip from being offered. Once the hit stands, accepting Trip cuts Sneak Attack from 3d6 to 2d6. One 16-damage event precedes Trip and the failed-save response, then Hellish Rebuke. A decline leaves the same turn's next hit eligible. An acceptance uses Sneak Attack for that turn. A new turn gets three dice unless a fresh choice pays for Trip. |
++| Holy Aura | The hit captures DC 17. Following damage and a failed Concentration save, the aura is gone and the Fiend still makes the save.                                                                                                                                                                                                                                                                                 |
++| Orb       | A synthetic second pool rolls the same die size. Equal dice in that pool alone do not prompt for a leap. Equal dice in Orb's pool do, and its single scripted leap reuses the casting's choice without asking again.                                                                                                                                                                                           |
++
++The dead target and the ended aura are the strongest counterexamples to a
++single policy for everything selected at a hit. Fixing every offer at the hit
++would make Topple available after death. Rediscovering every item at the point
++of use would lose Holy Aura's already-owed save. The trial captures the item at
++the outcome point and puts the liveness check in Topple's own procedure.
++
++| Misuse                       | What catches it and what remains possible                                                                                                                                                                                                                                                                                              |
++| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| AC before Shield             | The shared attack reads AC by target identity again after the Reaction. A deliberately captured creature record still reports a hit despite AC 20. Both queries typecheck.                                                                                                                                                             |
++| HP before intervening damage | A healing transition using live HP produces 18 from 22 − 8 + 4. A well-typed closure keeping HP 22 heals to 22. Types and the driver allow the stale closure.                                                                                                                                                                          |
++| Repeated damage              | The transition rejects another application with the same fixture hit ID. Deliberately repeating the call throws. The caller controls IDs and can still provide a different ID, so the experiment supplies no general proof of unique or authorized settlement.                                                                         |
++| Choice from a different hit  | Brutal Strike's contribution is local to the attack generator. Trip is local to the current damage contribution and the turn records only Sneak Attack use. The same-turn and next-turn cases exercise those lifetimes. A rule can still capture values in its own closure and the scripted driver has no independent answer identity. |
++| Identical replacement        | Cleanup for E1 leaves E2 in place, and it clears the link when E1 still occupies it. The lookup requires the exact occurrence. This fixture relies on distinct IDs supplied by the caller and has no per-target binding lifecycle.                                                                                                     |
++
++The independent [synthetic damage rule](rules.ts) adds a named 2d8 pool. It
++uses one existing candidate field and needs one fixture registration. Neither
++the shared attack nor the driver changes. The Orb caller must select its own
++pool. The trial uses a designated base pool, so this shows neither safe
++ownership of arbitrary pools nor how to arbitrate multiple candidates that
++modify the same roll or resource. Adding a new intervention window would
++still require engaging the procedure that owns the timing.
++
++The examples use TypeScript candidates attached explicitly by fixtures. The
++named candidates approximate the published mechanics; their execution says
++nothing about what Surface can decode. The Orb leap and same-size damage
++extension are synthetic; the trial holds damage defenses, response placement,
++range, and visibility fixed. It models two orderable items and script-supplied
++save outcomes. Hamstring's speed reduction and Holy Aura's Blinded outcome are
++observed in state, with expiry out of scope. Hellish Rebuke uses a fixture-local
++HP change for its one successful-save path. This is disposable uninterrupted
++execution evidence, with production routing, loaded rules, normal play,
++restart, and Quint-to-production MBT outside its scope.
++
++## Readied Ray in MCP
++
++The fixture and the selected Runtime Ray use the same
++[ordered hit procedure](../../../../../packages/battle-runtime/src/ordered-hit.ts).
++The public regular MCP test starts a battle, readies Ray of Frost and selects
++its offered release during Vampiric Touch. It reopens the stored attack
++question in a fresh server with the registered implementation. After a
++rejected attack answer, it completes the accepted hit or miss under the same
++release and returns to the original Touch. A hit asks for Cold damage and the
++Concentration save. A miss asks for the pending Touch's Necrotic damage
++immediately. Both branches advance initiative through a public End Turn.
++
++```sh
++pnpm --filter @dnd/mcp exec vitest run src/selected-ray-public-admission.test.ts -t 'route core'
++bash docs/design/battle-execution/experiments/ordered-hit/controls.sh
++```
++
++The control mutates the shared hit decision and checks the questions and
++resources in both executions. It then selects the legacy resolver under
++the same deployment ID and requires the public check to reject the resulting
++Ray damage question. Finally it forces a miss only in the legacy resolver
++while the selected Core run still follows the hit path. The script restores
++the changed source on exit.
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/controls.sh b/docs/design/battle-execution/experiments/ordered-hit/controls.sh
+new file mode 100755
+index 0000000000..a34862f84c
+--- /dev/null
++++ b/docs/design/battle-execution/experiments/ordered-hit/controls.sh
+@@ -0,0 +1,91 @@
++#!/usr/bin/env bash
++set -euo pipefail
++cd "$(git rev-parse --show-toplevel)"
++if [[ "${1:-}" != --locked ]]; then
++  . scripts/resource-lock-owner.sh
++  with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash "$0" --locked
++  exit
++fi
++core=packages/battle-runtime/src/ordered-hit.ts
++legacy=packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts
++original=packages/mcp/src/selected-ray-public-admission.test.ts
++substitute=packages/mcp/src/selected-ray-public-admission.substitute-$$.test.ts
++backup=$(mktemp -d)
++cp "$core" "$backup/core"
++cp "$legacy" "$backup/legacy"
++cleanup() {
++  cp "$backup/core" "$core"
++  cp "$backup/legacy" "$legacy"
++  rm -f "$substitute"
++  rm -rf "$backup"
++}
++trap cleanup EXIT
++trap 'exit 130' INT
++trap 'exit 143' TERM
++
++run_mcp() {
++  pnpm --filter @dnd/mcp exec vitest run "$1" -t 'route core\)' --bail 1 --reporter=verbose
++}
++
++probe_fixture() {
++  ORDERED_HIT_PROBE_EXPECT_MISS="$1" pnpm exec tsx -e '
++import assert from "node:assert/strict";
++import { resolveAttack, run } from "./docs/design/battle-execution/experiments/ordered-hit/core.ts";
++import { brutalStrike, shield, topple } from "./docs/design/battle-execution/experiments/ordered-hit/rules.ts";
++const miss = process.env.ORDERED_HIT_PROBE_EXPECT_MISS === "1";
++const wizard = { hp: 22, maxHp: 22, ac: 15, reaction: true, slot: true };
++const initial = { creatures: { striker: { hp: 25, maxHp: 25, ac: 15 }, target: wizard, ally: { hp: 25, maxHp: 25, ac: 15, reaction: true } }, turn: 1, losses: {} };
++const maul = { id: "maul", attacker: "striker", target: "target", bonus: 8, flatDamage: 4, baseDamage: { name: "weapon", dice: { count: 2, sides: 6 } } };
++const observed = run(resolveAttack(maul, [brutalStrike, shield, topple("ally")], () => "hit"), initial, miss ? [true, [8]] : [true, [8], true]);
++const opening = ["maul forgo Advantage for Brutal Strike (Hamstring Blow)?", "maul attack"];
++assert.deepEqual(observed.questions, miss ? opening : [...opening, "maul Shield?"]);
++assert.equal(observed.result, undefined);
++assert.deepEqual(observed.world.creatures.target, miss ? wizard : { ...wizard, ac: 20, reaction: false, slot: false });
++assert.deepEqual(observed.world.losses, {});
++console.log(JSON.stringify({ questions: observed.questions, target: observed.world.creatures.target }));
++'
++}
++
++probe_fixture 0
++python3 - "$core" <<'PY'
++from pathlib import Path
++import sys
++path = Path(sys.argv[1])
++source = path.read_text()
++check = "if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);"
++assert source.count(check) == 2
++path.write_text(source.replace(check, "if (yield* operations.wouldHit(roll)) return yield* operations.miss(roll);", 1))
++PY
++probe_fixture 1
++CORE_RAY_FORCE_MISS_WITNESS=1 run_mcp src/selected-ray-public-admission.test.ts
++python3 - "$original" "$substitute" <<'PY'
++from pathlib import Path
++import sys
++source = Path(sys.argv[1]).read_text()
++binding = "import { resolveCoreReadiedSpell }"
++assert source.count(binding) == 1
++Path(sys.argv[2]).write_text(source.replace(binding, "import { resolveCandidateReadiedSpell as resolveCoreReadiedSpell }"))
++PY
++if CORE_RAY_FORCE_MISS_WITNESS=1 run_mcp "src/${substitute##*/}" > "$backup/substitution.log" 2>&1; then
++  cat "$backup/substitution.log"
++  echo 'Unexpected success with the old resolver substituted for Core.'
++  exit 1
++fi
++cat "$backup/substitution.log"
++rg -q 'Spell damage \(3d6-necrotic\)' "$backup/substitution.log"
++rg -q 'Spell damage \(2d8-cold\)' "$backup/substitution.log"
++cp "$backup/core" "$core"
++python3 - "$legacy" <<'PY'
++from pathlib import Path
++import sys
++path = Path(sys.argv[1])
++source = path.read_text()
++condition = "hit.value.wouldHit(release.input.state)"
++assert source.count(condition) == 1
++path.write_text(source.replace(condition, "false"))
++PY
++probe_fixture 0
++run_mcp src/selected-ray-public-admission.test.ts
++cp "$backup/legacy" "$legacy"
++cmp "$backup/core" "$core"
++cmp "$backup/legacy" "$legacy"
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/core.ts b/docs/design/battle-execution/experiments/ordered-hit/core.ts
+new file mode 100644
+index 0000000000..b99986244b
+--- /dev/null
++++ b/docs/design/battle-execution/experiments/ordered-hit/core.ts
+@@ -0,0 +1,257 @@
++import { resolveOrderedHit } from "../../../../../packages/battle-runtime/src/ordered-hit";
++
++export type Creature = Readonly<{
++  hp: number;
++  maxHp: number;
++  ac: number;
++  dead?: boolean;
++  prone?: boolean;
++  blinded?: boolean;
++  hamstringSpeedReduction?: number;
++  reaction?: boolean;
++  slot?: boolean;
++  aura?: { id: string; dc: number };
++}>;
++
++export type World = Readonly<{
++  creatures: Readonly<Record<string, Creature>>;
++  turn: number;
++  sneakUsed?: number;
++  losses: Readonly<Record<string, number>>;
++}>;
++
++export type Query<S, A> = (state: S) => A;
++export type Transition<S, A> = (state: S) => readonly [S, A];
++type Operation =
++  | { kind: "read"; query: Query<World, unknown> }
++  | { kind: "apply"; change: Transition<World, unknown> }
++  | { kind: "ask"; prompt: string };
++export type Procedure<A> = Generator<Operation, A, unknown>;
++
++export function* read<A>(query: Query<World, A>): Procedure<A> {
++  return (yield { kind: "read", query }) as A;
++}
++
++export function* apply<A>(change: Transition<World, A>): Procedure<A> {
++  return (yield { kind: "apply", change }) as A;
++}
++
++export function* ask<A>(
++  prompt: string,
++  accepts: (answer: unknown) => answer is A,
++): Procedure<A> {
++  const answer = yield { kind: "ask", prompt };
++  if (!accepts(answer)) throw new Error(`Invalid fixture answer: ${prompt}`);
++  return answer;
++}
++
++export function yesNo(prompt: string) {
++  return ask(
++    prompt,
++    (answer): answer is boolean => typeof answer === "boolean",
++  );
++}
++
++export function roll(prompt: string, count: number, sides: number) {
++  return ask(
++    prompt,
++    (answer): answer is number[] =>
++      Array.isArray(answer) &&
++      answer.length === count &&
++      answer.every((die) => Number.isInteger(die) && die >= 1 && die <= sides),
++  );
++}
++
++export function run<A>(
++  procedure: Procedure<A>,
++  initial: World,
++  answers: readonly unknown[],
++) {
++  let world = initial;
++  const questions = [];
++  let step = procedure.next();
++  while (!step.done) {
++    const operation = step.value;
++    switch (operation.kind) {
++      case "read":
++        step = procedure.next(operation.query(world));
++        break;
++      case "apply": {
++        const [next, value] = operation.change(world);
++        world = next;
++        step = procedure.next(value);
++        break;
++      }
++      case "ask": {
++        const index = questions.length;
++        questions.push(operation.prompt);
++        if (index >= answers.length)
++          throw new Error(`Missing answer: ${operation.prompt}`);
++        step = procedure.next(answers[index]);
++        break;
++      }
++    }
++  }
++  if (questions.length !== answers.length)
++    throw new Error("Unused fixture answers");
++  return { world, questions, result: step.value };
++}
++
++export function changeCreature(
++  world: World,
++  id: string,
++  creature: Creature,
++): World {
++  return { ...world, creatures: { ...world.creatures, [id]: creature } };
++}
++
++export function update(id: string, change: (creature: Creature) => Creature) {
++  return apply((world) => [
++    changeCreature(world, id, change(world.creatures[id])),
++    undefined,
++  ]);
++}
++
++export function endAura(id: string, effectId: string) {
++  return update(id, (current) =>
++    current.aura?.id === effectId ? { ...current, aura: undefined } : current,
++  );
++}
++
++export type Attack = Readonly<{
++  id: string;
++  attacker: string;
++  target: string;
++  bonus: number;
++  flatDamage: number;
++  baseDamage: DamageSource;
++  // Required facts for fixture placement are supplied by the caller.
++  rollMode?: "advantage" | "disadvantage";
++}>;
++export type Hit = Readonly<{ attack: Attack; total: number }>;
++export type Dice = Readonly<{ count: number; sides: number }>;
++export type DamageSource = Readonly<{ name: string; dice: Dice }>;
++export type RolledSource = Readonly<{ name: string; dice: readonly number[] }>;
++type Item = { name: string; resolve: () => Procedure<void> };
++type DamageRule = (hit: Hit) => Procedure<
++  | {
++      source: DamageSource;
++      afterDamage?: (loss: number) => Procedure<void>;
++    }
++  | undefined
++>;
++export type Rules = Readonly<{
++  beforeRoll?: (
++    attack: Attack,
++  ) => Procedure<{ mode?: Attack["rollMode"]; damage?: DamageRule }>;
++  defend?: (attack: Attack) => Procedure<void>;
++  offer?: (hit: Hit) => Procedure<Item | undefined>;
++  damage?: DamageRule;
++  damageTaken?: (hit: Hit, loss: number) => Procedure<void>;
++}>;
++
++export function applyDamage(hit: Hit, amount: number) {
++  return apply((world) => {
++    const { id, target } = hit.attack;
++    if (id in world.losses) throw new Error(`Repeated damage: ${id}`);
++    const creature = world.creatures[target];
++    const loss = Math.min(creature.hp, amount);
++    const dead = creature.dead || amount - creature.hp >= creature.maxHp;
++    return [
++      {
++        ...changeCreature(world, target, {
++          ...creature,
++          hp: creature.hp - loss,
++          dead,
++        }),
++        losses: { ...world.losses, [id]: loss },
++      },
++      loss,
++    ];
++  });
++}
++
++export function* resolveAttack<A>(
++  attack: Attack,
++  rules: readonly Rules[],
++  onHit: (hit: Hit, sources: readonly RolledSource[]) => A,
++): Procedure<A | undefined> {
++  let mode = attack.rollMode;
++  const damageRules: DamageRule[] = [];
++  for (const rule of rules) {
++    if (rule.damage) damageRules.push(rule.damage);
++    if (rule.beforeRoll) {
++      const choice = yield* rule.beforeRoll(attack);
++      mode = choice.mode;
++      if (choice.damage) damageRules.push(choice.damage);
++    }
++  }
++  const rolled: RolledSource[] = [];
++  function damageItem(hit: Hit): Item {
++    const damage: Item = {
++      name: "damage",
++      *resolve() {
++        const sources = [attack.baseDamage];
++        const consequences = [];
++        for (const damageRule of damageRules) {
++          const contribution = yield* damageRule(hit);
++          if (!contribution) continue;
++          sources.push(contribution.source);
++          if (contribution.afterDamage)
++            consequences.push(contribution.afterDamage);
++        }
++        let amount = attack.flatDamage;
++        for (const source of sources) {
++          const dice = yield* roll(
++            `${attack.id} damage ${source.name}`,
++            source.dice.count,
++            source.dice.sides,
++          );
++          rolled.push({ name: source.name, dice });
++          amount += dice.reduce((sum, die) => sum + die, 0);
++        }
++        const loss = yield* applyDamage(hit, amount);
++        for (const consequence of consequences) yield* consequence(loss);
++        for (const rule of rules) {
++          if (rule.damageTaken) yield* rule.damageTaken(hit, loss);
++        }
++      },
++    };
++    return damage;
++  }
++  return yield* resolveOrderedHit<Operation, Hit, A | undefined>({
++    *roll() {
++      const rolls = yield* roll(
++        `${attack.id} attack${mode ? ` (${mode})` : ""}`,
++        mode ? 2 : 1,
++        20,
++      );
++      const kept =
++        mode === "disadvantage" ? Math.min(...rolls) : Math.max(...rolls);
++      return { attack, total: kept + attack.bonus };
++    },
++    *wouldHit({ total }) {
++      return yield* read((world) => total >= world.creatures[attack.target].ac);
++    },
++    *defend() {
++      for (const rule of rules) {
++        if (rule.defend) yield* rule.defend(attack);
++      }
++    },
++    *miss() {
++      return undefined;
++    },
++    *items(hit) {
++      const items = [damageItem(hit)];
++      for (const rule of rules) {
++        const item = rule.offer && (yield* rule.offer(hit));
++        if (item) items.push(item);
++      }
++      return items;
++    },
++    damageFirst: () => yesNo(`${attack.id} damage first?`),
++    *finish(hit) {
++      return onHit(hit, rolled);
++    },
++  });
++}
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/rules.ts b/docs/design/battle-execution/experiments/ordered-hit/rules.ts
+new file mode 100644
+index 0000000000..fe728cad7a
+--- /dev/null
++++ b/docs/design/battle-execution/experiments/ordered-hit/rules.ts
+@@ -0,0 +1,205 @@
++import {
++  apply,
++  ask,
++  endAura,
++  read,
++  resolveAttack,
++  roll,
++  update,
++  yesNo,
++} from "./core";
++import type { Attack, Hit, Procedure, Rules } from "./core";
++
++export const shield: Rules = {
++  *defend({ id, target }) {
++    const canCast = yield* read(
++      ({ creatures }) => creatures[target].reaction && creatures[target].slot,
++    );
++    if (canCast && (yield* yesNo(`${id} Shield?`))) {
++      yield* update(target, (creature) => ({
++        ...creature,
++        ac: creature.ac + 5,
++        reaction: false,
++        slot: false,
++      }));
++    }
++  },
++};
++
++export const brutalStrike: Rules = {
++  // Fixture already has Reckless Attack Advantage and eligibility for the use.
++  *beforeRoll(attack) {
++    if (
++      !(yield* yesNo(
++        `${attack.id} forgo Advantage for Brutal Strike (Hamstring Blow)?`,
++      ))
++    ) {
++      return { mode: "advantage" };
++    }
++    return {
++      *damage(hit) {
++        return {
++          source: { name: "Brutal Strike", dice: { count: 1, sides: 10 } },
++          *afterDamage() {
++            yield* update(hit.attack.target, (creature) => ({
++              ...creature,
++              hamstringSpeedReduction: 15,
++            }));
++          },
++        };
++      },
++    };
++  },
++};
++
++function* readiedRay(hit: Hit, holder: string) {
++  const available = yield* read(({ creatures }) => creatures[holder].reaction);
++  if (
++    available &&
++    (yield* yesNo(`${hit.attack.id} readied Ray after failed save?`))
++  ) {
++    yield* update(holder, (creature) => ({ ...creature, reaction: false }));
++    yield* resolveAttack(
++      {
++        id: `${hit.attack.id} Ray`,
++        attacker: holder,
++        target: hit.attack.attacker,
++        bonus: 0,
++        flatDamage: 0,
++        baseDamage: { name: "Ray of Frost", dice: { count: 1, sides: 8 } },
++      },
++      [],
++      () => undefined,
++    );
++  }
++}
++
++function* proneOnFailedSave(hit: Hit, save: string, holder: string) {
++  if (yield* yesNo(`${hit.attack.id} ${save} fails?`)) {
++    yield* update(hit.attack.target, (creature) => ({
++      ...creature,
++      prone: true,
++    }));
++    yield* readiedRay(hit, holder);
++  }
++}
++
++export function topple(holder: string): Rules {
++  return {
++    *offer(hit) {
++      return {
++        name: "Topple",
++        *resolve() {
++          const { id, attacker, target } = hit.attack;
++          const alive = yield* read(
++            ({ creatures }) =>
++              !creatures[target].dead && !creatures[attacker].dead,
++          );
++          if (alive && (yield* yesNo(`${id} Topple?`))) {
++            yield* proneOnFailedSave(hit, "Topple Constitution DC 16", holder);
++          }
++        },
++      };
++    },
++  };
++}
++
++export function sneakAttackWithTrip(holder: string): Rules {
++  // This fixture supplies a qualifying ranged hit against a Medium target.
++  return {
++    *damage(hit) {
++      const { id } = hit.attack;
++      const available = yield* read((world) => world.turn !== world.sneakUsed);
++      if (!available || !(yield* yesNo(`${id} Sneak Attack?`))) return;
++      const trip = yield* yesNo(`${id} Trip?`);
++      return {
++        source: {
++          name: "Sneak Attack",
++          dice: { count: trip ? 2 : 3, sides: 6 },
++        },
++        *afterDamage() {
++          yield* apply((world) => [
++            { ...world, sneakUsed: world.turn },
++            undefined,
++          ]);
++          if (trip)
++            yield* proneOnFailedSave(hit, "Trip Dexterity DC 15", holder);
++        },
++      };
++    },
++  };
++}
++
++export const hellishRebuke: Rules = {
++  *damageTaken({ attack: { id, attacker, target } }) {
++    const available = yield* read(
++      ({ creatures }) =>
++        !creatures[target].dead &&
++        creatures[target].hp > 0 &&
++        creatures[target].reaction &&
++        creatures[target].slot,
++    );
++    // Sight and range are supplied true in the fixture. The save succeeds.
++    if (available && (yield* yesNo(`${id} Hellish Rebuke?`))) {
++      yield* update(target, (creature) => ({
++        ...creature,
++        reaction: false,
++        slot: false,
++      }));
++      yield* ask(
++        `${id} Hellish Rebuke save succeeds`,
++        (answer): answer is true => answer === true,
++      );
++      const [first, second] = yield* roll(`${id} Hellish Rebuke damage`, 2, 10);
++      const roundDown = Math.floor;
++      yield* update(attacker, (creature) => ({
++        ...creature,
++        hp: creature.hp - roundDown((first + second) / 2),
++      }));
++    }
++  },
++};
++
++export const holyAura: Rules = {
++  *offer(hit) {
++    // Attached only to a fixture with a Fiend's melee weapon hit.
++    const { id, attacker, target } = hit.attack;
++    const dc = yield* read(({ creatures }) => creatures[target].aura?.dc);
++    if (dc === undefined) return;
++    return {
++      name: "Holy Aura",
++      *resolve() {
++        if (yield* yesNo(`${id} Holy Aura Constitution DC ${dc} fails?`)) {
++          yield* update(attacker, (creature) => ({
++            ...creature,
++            blinded: true,
++          }));
++        }
++      },
++    };
++  },
++  *damageTaken({ attack: { id, target } }) {
++    const auraId = yield* read(({ creatures }) => creatures[target].aura?.id);
++    if (
++      auraId &&
++      (yield* yesNo(`${id} Concentration DC 10 at Advantage fails?`))
++    ) {
++      yield* endAura(target, auraId);
++    }
++  },
++};
++
++// Synthetic independent extension. The core dispatch does not know this name.
++export const echoDie: Rules = {
++  *damage() {
++    return { source: { name: "Echo Die", dice: { count: 2, sides: 8 } } };
++  },
++};
++
++export function* chooseOrbType(): Procedure<"fire" | "cold"> {
++  return yield* ask(
++    "Orb damage type",
++    (answer): answer is "fire" | "cold" =>
++      answer === "fire" || answer === "cold",
++  );
++}
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/trial.ts b/docs/design/battle-execution/experiments/ordered-hit/trial.ts
+new file mode 100644
+index 0000000000..e00e990e93
+--- /dev/null
++++ b/docs/design/battle-execution/experiments/ordered-hit/trial.ts
+@@ -0,0 +1,375 @@
++import assert from "node:assert/strict";
++import {
++  applyDamage,
++  changeCreature,
++  endAura,
++  read,
++  resolveAttack,
++  run,
++  update,
++  yesNo,
++} from "./core";
++import type { Attack, Creature, World } from "./core";
++import {
++  brutalStrike,
++  chooseOrbType,
++  echoDie,
++  hellishRebuke,
++  holyAura,
++  shield,
++  sneakAttackWithTrip,
++  topple,
++} from "./rules";
++
++function world(target: Creature): World {
++  return {
++    creatures: {
++      striker: { hp: 25, maxHp: 25, ac: 15 },
++      target,
++      ally: { hp: 25, maxHp: 25, ac: 15, reaction: true },
++    },
++    turn: 1,
++    losses: {},
++  };
++}
++
++const maul: Attack = {
++  id: "maul",
++  attacker: "striker",
++  target: "target",
++  bonus: 8,
++  flatDamage: 4,
++  baseDamage: { name: "weapon", dice: { count: 2, sides: 6 } },
++};
++const wizard = { hp: 22, maxHp: 22, ac: 15, reaction: true, slot: true };
++const barRules = [brutalStrike, shield, topple("ally")];
++const collect = (_hit: unknown, sources: unknown) => sources;
++const barbarian = (rules = barRules) => resolveAttack(maul, rules, collect);
++
++const blocked = run(barbarian(), world(wizard), [true, [8], true]);
++assert.deepEqual(blocked.questions, [
++  "maul forgo Advantage for Brutal Strike (Hamstring Blow)?",
++  "maul attack",
++  "maul Shield?",
++]);
++assert.deepEqual(blocked.world.creatures.target, {
++  ...wizard,
++  ac: 20,
++  reaction: false,
++  slot: false,
++});
++assert.deepEqual(blocked.world.losses, {});
++
++const reactionRules = [...barRules, hellishRebuke];
++const toppleFirst = run(barbarian(reactionRules), world(wizard), [
++  true,
++  [8],
++  false,
++  false,
++  true,
++  true,
++  true,
++  [3],
++  [3, 4],
++  [6],
++  true,
++  true,
++  [4, 6],
++]);
++assert.deepEqual(toppleFirst.questions.slice(3), [
++  "maul damage first?",
++  "maul Topple?",
++  "maul Topple Constitution DC 16 fails?",
++  "maul readied Ray after failed save?",
++  "maul Ray attack",
++  "maul damage weapon",
++  "maul damage Brutal Strike",
++  "maul Hellish Rebuke?",
++  "maul Hellish Rebuke save succeeds",
++  "maul Hellish Rebuke damage",
++]);
++assert.deepEqual(toppleFirst.world.losses, { maul: 17 });
++assert.equal(toppleFirst.world.creatures.ally.reaction, false);
++assert.equal(toppleFirst.world.creatures.target.reaction, false);
++assert.equal(toppleFirst.world.creatures.target.slot, false);
++assert.equal(toppleFirst.world.creatures.striker.hp, 20);
++assert.equal(toppleFirst.world.creatures.target.prone, true);
++assert.equal(toppleFirst.world.creatures.target.hamstringSpeedReduction, 15);
++assert.deepEqual(toppleFirst.result, [
++  { name: "weapon", dice: [3, 4] },
++  { name: "Brutal Strike", dice: [6] },
++]);
++
++const damageFirst = run(barbarian(reactionRules), world(wizard), [
++  true,
++  [8],
++  false,
++  true,
++  [3, 4],
++  [6],
++  true,
++  true,
++  [4, 6],
++  true,
++  true,
++  true,
++  [3],
++]);
++assert.deepEqual(damageFirst.questions.slice(3), [
++  "maul damage first?",
++  "maul damage weapon",
++  "maul damage Brutal Strike",
++  "maul Hellish Rebuke?",
++  "maul Hellish Rebuke save succeeds",
++  "maul Hellish Rebuke damage",
++  "maul Topple?",
++  "maul Topple Constitution DC 16 fails?",
++  "maul readied Ray after failed save?",
++  "maul Ray attack",
++]);
++assert.deepEqual(damageFirst.world.losses, { maul: 17 });
++assert.equal(damageFirst.world.creatures.ally.reaction, false);
++assert.equal(damageFirst.world.creatures.target.slot, false);
++assert.equal(damageFirst.world.creatures.striker.hp, 20);
++assert.equal(damageFirst.world.creatures.target.reaction, false);
++assert.equal(damageFirst.world.creatures.target.hp, 5);
++
++const dead = run(barbarian(), world({ ...wizard, hp: 5, maxHp: 12 }), [
++  true,
++  [8],
++  false,
++  true,
++  [3, 4],
++  [6],
++]);
++const dying = run(barbarian(), world({ ...wizard, hp: 5 }), [
++  true,
++  [8],
++  false,
++  true,
++  [3, 4],
++  [6],
++  true,
++  true,
++  false,
++]);
++assert.equal(dead.world.creatures.target.dead, true);
++assert.equal(dying.world.creatures.target.hp, 0);
++assert.equal(dying.world.creatures.target.dead, false);
++assert.equal(dying.world.creatures.target.prone, true);
++
++const shot: Attack = {
++  ...maul,
++  id: "shot",
++  bonus: 7,
++  baseDamage: { name: "weapon", dice: { count: 1, sides: 6 } },
++  rollMode: "advantage",
++};
++const rogueRules = [shield, sneakAttackWithTrip("ally"), hellishRebuke];
++const guard = { hp: 30, maxHp: 30, ac: 15, reaction: true, slot: true };
++const shotBlocked = run(
++  resolveAttack(shot, rogueRules, collect),
++  world(guard),
++  [[9, 2], true],
++);
++assert.equal(shotBlocked.result, undefined);
++assert.deepEqual(shotBlocked.world.losses, {});
++const declined = run(resolveAttack(shot, rogueRules, collect), world(guard), [
++  [9, 2],
++  false,
++  false,
++  [4],
++  false,
++]);
++assert.deepEqual(declined.world.losses, { shot: 8 });
++assert.equal(declined.world.sneakUsed, undefined);
++const tripped = run(resolveAttack(shot, rogueRules, collect), world(guard), [
++  [9, 2],
++  false,
++  true,
++  true,
++  [4],
++  [5, 3],
++  true,
++  true,
++  [3],
++  true,
++  true,
++  [4, 6],
++]);
++assert.deepEqual(tripped.questions, [
++  "shot attack (advantage)",
++  "shot Shield?",
++  "shot Sneak Attack?",
++  "shot Trip?",
++  "shot damage weapon",
++  "shot damage Sneak Attack",
++  "shot Trip Dexterity DC 15 fails?",
++  "shot readied Ray after failed save?",
++  "shot Ray attack",
++  "shot Hellish Rebuke?",
++  "shot Hellish Rebuke save succeeds",
++  "shot Hellish Rebuke damage",
++]);
++assert.deepEqual(tripped.world.losses, { shot: 16 });
++assert.equal(tripped.world.creatures.target.hp, 14);
++assert.equal(tripped.world.creatures.target.prone, true);
++assert.equal(tripped.world.creatures.striker.hp, 20);
++assert.equal(tripped.world.creatures.ally.reaction, false);
++assert.equal(tripped.world.creatures.target.reaction, false);
++assert.equal(tripped.world.creatures.target.slot, false);
++const secondShot = { ...shot, id: "second shot" };
++const sameTurn = run(
++  resolveAttack(secondShot, rogueRules, collect),
++  tripped.world,
++  [[9, 2], [4]],
++);
++assert.deepEqual(sameTurn.result, [{ name: "weapon", dice: [4] }]);
++const nextTurn = run(
++  resolveAttack(secondShot, rogueRules, collect),
++  { ...tripped.world, turn: 2 },
++  [[9, 2], true, false, [4], [5, 3, 1]],
++);
++assert.deepEqual(nextTurn.result, [
++  { name: "weapon", dice: [4] },
++  { name: "Sneak Attack", dice: [5, 3, 1] },
++]);
++
++const afterDecline = run(
++  resolveAttack(secondShot, rogueRules, collect),
++  declined.world,
++  [[9, 2], false, true, false, [4], [5, 3, 1], false],
++);
++assert.deepEqual(afterDecline.world.losses, { shot: 8, "second shot": 17 });
++assert.equal(afterDecline.world.sneakUsed, 1);
++
++const fiend: Attack = { ...maul, id: "fiend", rollMode: "disadvantage" };
++const protectedCleric = world({
++  hp: 40,
++  maxHp: 40,
++  ac: 15,
++  aura: { id: "E1", dc: 17 },
++});
++const aura = run(resolveAttack(fiend, [holyAura], collect), protectedCleric, [
++  [10, 8],
++  true,
++  [4, 4],
++  true,
++  true,
++]);
++assert.deepEqual(aura.questions, [
++  "fiend attack (disadvantage)",
++  "fiend damage first?",
++  "fiend damage weapon",
++  "fiend Concentration DC 10 at Advantage fails?",
++  "fiend Holy Aura Constitution DC 17 fails?",
++]);
++assert.equal(aura.world.creatures.target.aura, undefined);
++assert.equal(aura.world.creatures.target.hp, 28);
++assert.equal(aura.world.creatures.striker.blinded, true);
++
++const hit = { attack: maul, total: 16 };
++assert.throws(
++  () => run(applyDamage(hit, 17), toppleFirst.world, []),
++  /Repeated damage/,
++);
++
++function* staleAC() {
++  const snapshot = yield* read(({ creatures }) => creatures.target);
++  yield* shield.defend!(maul);
++  return 16 >= snapshot.ac;
++}
++const stale = run(staleAC(), world(wizard), [true]);
++assert.equal(stale.world.creatures.target.ac, 20);
++assert.equal(stale.result, true);
++
++function* oldHp(keepSnapshot: boolean) {
++  const hp = yield* read(({ creatures }) => creatures.target.hp);
++  yield* applyDamage(hit, 8);
++  yield* update("target", (current) => ({
++    ...current,
++    hp: Math.min(current.maxHp, (keepSnapshot ? hp : current.hp) + 4),
++  }));
++}
++assert.equal(
++  run(oldHp(false), world(wizard), []).world.creatures.target.hp,
++  18,
++);
++assert.equal(run(oldHp(true), world(wizard), []).world.creatures.target.hp, 22);
++
++function* replacement() {
++  const occurrence = yield* read(({ creatures }) => creatures.target.aura!.id);
++  yield* update("target", (current) => ({
++    ...current,
++    aura: { id: "E2", dc: 17 },
++  }));
++  yield* endAura("target", occurrence);
++}
++assert.equal(
++  run(replacement(), protectedCleric, []).world.creatures.target.aura?.id,
++  "E2",
++);
++assert.equal(
++  run(endAura("target", "E1"), protectedCleric, []).world.creatures.target.aura,
++  undefined,
++);
++
++function* orb() {
++  const type = yield* chooseOrbType();
++  const orbAttack: Attack = {
++    ...maul,
++    id: "orb",
++    flatDamage: 0,
++    baseDamage: { name: "Orb", dice: { count: 3, sides: 8 } },
++  };
++  // The first pool is the original base damage. The independent extension
++  // supplies a second pool with the same die size.
++  const dice = yield* resolveAttack(
++    orbAttack,
++    [echoDie],
++    (_hit, [base]) => base.dice,
++  );
++  if (!dice || new Set(dice).size === dice.length) return;
++  if (!(yield* yesNo("Orb leap to ally?"))) return;
++  return yield* resolveAttack(
++    { ...orbAttack, id: "orb leap", target: "ally" },
++    [],
++    (_hit, [base]) => ({ type, dice: base.dice }),
++  );
++}
++const echoDoubles = run(orb(), world(wizard), ["fire", [8], [1, 2, 3], [4, 4]]);
++const orbDoubles = run(orb(), world(wizard), [
++  "cold",
++  [8],
++  [2, 2, 3],
++  [4, 5],
++  true,
++  [9],
++  [3, 2, 1],
++]);
++assert.equal(echoDoubles.result, undefined);
++assert.deepEqual(orbDoubles.result, { type: "cold", dice: [3, 2, 1] });
++assert.deepEqual(echoDoubles.world.losses, { orb: 14 });
++assert.deepEqual(orbDoubles.world.losses, { orb: 16, "orb leap": 6 });
++
++for (const [label, trial] of Object.entries({
++  blocked,
++  toppleFirst,
++  damageFirst,
++  dead,
++  dying,
++  shotBlocked,
++  declined,
++  afterDecline,
++  tripped,
++  sameTurn,
++  nextTurn,
++  aura,
++  echoDoubles,
++  orbDoubles,
++})) {
++  console.log(label, trial.questions.join(" → "));
++}
++console.log(
++  "Stale healing remains representable. Duplicate hit damage was rejected. Exact cleanup preserved the replacement.",
++);
+diff --git a/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts b/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
+index 4e5f1e65c0..c3d243110c 100644
+--- a/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
++++ b/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
+@@ -23,0 +24 @@ import type {
++  BattleReactionCommand,
+@@ -275,4 +276 @@ function admitInterruptDecision(input: {
+-      readonly command: Extract<
+-        InterruptDecisionFill["value"],
+-        { kind: "resolve" }
+-      >["reactionCommand"];
++      readonly command: BattleReactionCommand | undefined;
+diff --git a/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts b/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts
+index 32814742c4..b75a182e48 100644
+--- a/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts
++++ b/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts
+@@ -11,0 +12 @@ import type { BattleSubject } from "../battle-subjects.ts";
++import { resolveOrderedHit } from "../ordered-hit.ts";
+@@ -122,0 +124,15 @@ export function resolveCandidateReadiedSpell(
++): BattleResolutionResult {
++  return admitReadiedAttack(input, options, rollAttack);
++}
++
++export function resolveCoreReadiedSpell(
++  input: ReleaseInput,
++  options: BattleInterruptRouteOptions,
++): BattleResolutionResult {
++  return admitReadiedAttack(input, options, runCoreAttack);
++}
++
++function admitReadiedAttack(
++  input: ReleaseInput,
++  options: BattleInterruptRouteOptions,
++  attack: (release: TargetedRelease) => BattleResolutionResult,
+@@ -143,7 +159,10 @@ export function resolveCandidateReadiedSpell(
+-  return chooseTarget({
+-    input,
+-    options,
+-    casterId,
+-    spell,
+-    invalid: (message) => invalidResult(state, "invalidFill", message),
+-  });
++  return chooseTarget(
++    {
++      input,
++      options,
++      casterId,
++      spell,
++      invalid: (message) => invalidResult(state, "invalidFill", message),
++    },
++    attack,
++  );
+@@ -166 +185,4 @@ function selectCandidateSpell(
+-function chooseTarget(release: CandidateRelease): BattleResolutionResult {
++function chooseTarget(
++  release: CandidateRelease,
++  attack: (release: TargetedRelease) => BattleResolutionResult,
++): BattleResolutionResult {
+@@ -226 +248 @@ function chooseTarget(release: CandidateRelease): BattleResolutionResult {
+-  return rollAttack({
++  return attack({
+@@ -234 +256,13 @@ function chooseTarget(release: CandidateRelease): BattleResolutionResult {
+-function rollAttack(release: TargetedRelease): BattleResolutionResult {
++type ReadyRoll = Extract<
++  ReturnType<
++    typeof prepareAttackRollInput<
++      NonNullable<ReadiedCreatureSpellFillSet["attackRoll"]>
++    >
++  >,
++  { readonly tag: "ready" }
++>;
++type AttackStep<T> =
++  | { readonly tag: "ready"; readonly value: T }
++  | { readonly tag: "result"; readonly result: BattleResolutionResult };
++
++function prepareRoll(release: TargetedRelease): AttackStep<ReadyRoll> {
+@@ -256 +290 @@ function rollAttack(release: TargetedRelease): BattleResolutionResult {
+-  if (roll.tag === "result") return roll.result;
++  if (roll.tag === "result") return roll;
+@@ -258,2 +292,4 @@ function rollAttack(release: TargetedRelease): BattleResolutionResult {
+-    return invalid(
+-      "Spell attack roll result is outside the d20 attack-roll protocol.",
++    return stop(
++      invalid(
++        "Spell attack roll result is outside the d20 attack-roll protocol.",
++      ),
+@@ -262 +298 @@ function rollAttack(release: TargetedRelease): BattleResolutionResult {
+-  if (rerollIssue !== null) return invalid(rerollIssue);
++  if (rerollIssue !== null) return stop(invalid(rerollIssue));
+@@ -264,2 +300,4 @@ function rollAttack(release: TargetedRelease): BattleResolutionResult {
+-    return invalid(
+-      "Readied spell attack roll mode does not match the current attack-roll rule.",
++    return stop(
++      invalid(
++        "Readied spell attack roll mode does not match the current attack-roll rule.",
++      ),
+@@ -268,2 +306,4 @@ function rollAttack(release: TargetedRelease): BattleResolutionResult {
+-    return invalid(
+-      "Candidate release does not cover an attack roll miss-to-hit replacement.",
++    return stop(
++      invalid(
++        "Candidate release does not cover an attack roll miss-to-hit replacement.",
++      ),
+@@ -272 +312,95 @@ function rollAttack(release: TargetedRelease): BattleResolutionResult {
+-  return assessAttack(release, roll.attackRoll, roll.requiredRollMode);
++  return { tag: "ready", value: roll };
++}
++
++function stop<T>(result: BattleResolutionResult): AttackStep<T> {
++  return { tag: "result", result };
++}
++
++function rollAttack(release: TargetedRelease): BattleResolutionResult {
++  const roll = prepareRoll(release);
++  if (roll.tag === "result") return roll.result;
++  const hit = assessAttack(release, roll.value);
++  if (hit.tag === "result") return hit.result;
++  return finishAttack(
++    release,
++    hit.value,
++    hit.value.wouldHit(release.input.state),
++  );
++}
++
++type AssessedAttack = {
++  readonly afterRoll: Exclude<
++    ReturnType<typeof spellAttackRollAfterRollDecisions>,
++    { readonly tag: "invalid" | "decisionsRequired" }
++  >;
++  readonly wouldHit: (state: BattleState) => boolean;
++};
++
++type AttackRequest =
++  | { readonly kind: "read"; readonly query: (state: BattleState) => unknown }
++  | { readonly kind: "return"; readonly result: BattleResolutionResult }
++  | {
++      readonly kind: "settle";
++      readonly transition: () => BattleResolutionResult;
++    };
++
++function* attackValue<T>(
++  step: AttackStep<T>,
++): Generator<AttackRequest, T, unknown> {
++  if (step.tag === "ready") return step.value;
++  yield { kind: "return", result: step.result };
++  throw new Error("A suspended attack cannot advance without an answer.");
++}
++
++function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
++  let settledHit: BattleResolutionResult | undefined;
++  const program = resolveOrderedHit<
++    AttackRequest,
++    AssessedAttack,
++    BattleResolutionResult
++  >({
++    *roll() {
++      const roll = yield* attackValue(prepareRoll(release));
++      return yield* attackValue(assessAttack(release, roll));
++    },
++    *wouldHit({ wouldHit }) {
++      return (yield { kind: "read", query: wouldHit }) === true;
++    },
++    *defend() {
++      // This bounded Ray route does not exercise an in-attack defense.
++    },
++    *miss(roll) {
++      return finishAttack(release, roll, false);
++    },
++    *items(roll) {
++      return [
++        {
++          name: "damage",
++          *resolve() {
++            settledHit = (yield {
++              kind: "settle",
++              transition: () => finishAttack(release, roll, true),
++            }) as BattleResolutionResult;
++          },
++        },
++      ];
++    },
++    *damageFirst() {
++      throw new Error("The fixed cantrip has only its damage to order.");
++    },
++    *finish() {
++      if (settledHit === undefined) throw new Error("Damage was not settled.");
++      return settledHit;
++    },
++  });
++  let step = program.next();
++  while (!step.done) {
++    const request = step.value;
++    if (request.kind === "return") return request.result;
++    step = program.next(
++      request.kind === "read"
++        ? request.query(release.input.state)
++        : request.transition(),
++    );
++  }
++  return step.value;
+@@ -277,6 +411,2 @@ function assessAttack(
+-  attackRoll: NonNullable<ReadiedCreatureSpellFillSet["attackRoll"]>,
+-  requiredRollMode: Extract<
+-    ReturnType<typeof prepareAttackRollInput>,
+-    { readonly tag: "ready" }
+-  >["requiredRollMode"],
+-): BattleResolutionResult {
++  { attackRoll, requiredRollMode }: ReadyRoll,
++): AttackStep<AssessedAttack> {
+@@ -285 +415 @@ function assessAttack(
+-  const { targetSpatialFacts, targetId } = answers;
++  const { targetId } = answers;
+@@ -296 +426 @@ function assessAttack(
+-  if (afterRoll.tag === "invalid") return invalid(afterRoll.issue);
++  if (afterRoll.tag === "invalid") return stop(invalid(afterRoll.issue));
+@@ -298,6 +428,8 @@ function assessAttack(
+-    return needsHolesResult(state, subject, [
+-      attackRollHoleAskedAfterRoll(
+-        spellAttackRollHole(state, casterId, spell, requiredRollMode),
+-        afterRoll.ask,
+-      ),
+-    ]);
++    return stop(
++      needsHolesResult(state, subject, [
++        attackRollHoleAskedAfterRoll(
++          spellAttackRollHole(state, casterId, spell, requiredRollMode),
++          afterRoll.ask,
++        ),
++      ]),
++    );
+@@ -305 +437,27 @@ function assessAttack(
+-  const hit = spellAttackRollHits(target, afterRoll.roll, ac);
++  return {
++    tag: "ready",
++    value: {
++      afterRoll,
++      wouldHit(current) {
++        const defender = current.combatants.get(targetId);
++        return (
++          defender !== undefined &&
++          spellAttackRollHits(
++            defender,
++            afterRoll.roll,
++            armorClassAgainstAttack(current, defender, cover),
++          )
++        );
++      },
++    },
++  };
++}
++
++function finishAttack(
++  release: TargetedRelease,
++  { afterRoll }: AssessedAttack,
++  hit: boolean,
++): BattleResolutionResult {
++  const { input, casterId, spell, invalid, answers, target } = release;
++  const { state } = input;
++  const { targetSpatialFacts, targetId } = answers;
+diff --git a/packages/battle-runtime/src/ordered-hit.ts b/packages/battle-runtime/src/ordered-hit.ts
+new file mode 100644
+index 0000000000..82c0133e58
+--- /dev/null
++++ b/packages/battle-runtime/src/ordered-hit.ts
+@@ -0,0 +1,32 @@
++type Procedure<Step, Value> = Generator<Step, Value, unknown>;
++
++export type OrderedHitItem<Step> = {
++  readonly name: string;
++  readonly resolve: () => Procedure<Step, void>;
++};
++
++type OrderedHitOperations<Step, Roll, Result> = {
++  readonly roll: () => Procedure<Step, Roll>;
++  readonly wouldHit: (roll: Roll) => Procedure<Step, boolean>;
++  readonly defend: (roll: Roll) => Procedure<Step, void>;
++  readonly miss: (roll: Roll) => Procedure<Step, Result>;
++  readonly items: (roll: Roll) => Procedure<Step, OrderedHitItem<Step>[]>;
++  readonly damageFirst: () => Procedure<Step, boolean>;
++  readonly finish: (roll: Roll) => Procedure<Step, Result>;
++};
++
++export function* resolveOrderedHit<Step, Roll, Result>(
++  operations: OrderedHitOperations<Step, Roll, Result>,
++): Procedure<Step, Result> {
++  const roll = yield* operations.roll();
++  if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
++  yield* operations.defend(roll);
++  if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
++
++  const items = yield* operations.items(roll);
++  if (items.length > 2)
++    throw new Error("Ordered hit supports at most two items.");
++  if (items.length > 1 && !(yield* operations.damageFirst())) items.reverse();
++  for (const item of items) yield* item.resolve();
++  return yield* operations.finish(roll);
++}
+diff --git a/packages/battle-runtime/src/touch-ray-touch.mbt.test.ts b/packages/battle-runtime/src/touch-ray-touch.mbt.test.ts
+index 403e882cea..f8281b2fed 100644
+--- a/packages/battle-runtime/src/touch-ray-touch.mbt.test.ts
++++ b/packages/battle-runtime/src/touch-ray-touch.mbt.test.ts
+@@ -71 +71 @@ import type { CombatantId } from "./identity.ts";
+-import { resolveCandidateReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
++import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
+@@ -235 +235 @@ function createBattle(route: Route, cast: TouchCastRoute) {
+-        return resolveCandidateReadiedSpell(
++        return resolveCoreReadiedSpell(
+diff --git a/packages/mcp/src/selected-ray-mcp.test-support.ts b/packages/mcp/src/selected-ray-mcp.test-support.ts
+index 02c08aabc3..0ce8fec279 100644
+--- a/packages/mcp/src/selected-ray-mcp.test-support.ts
++++ b/packages/mcp/src/selected-ray-mcp.test-support.ts
+@@ -37,0 +38 @@ export function rayResolver(
++  execute = resolveCandidateReadiedSpell,
+@@ -47,4 +48 @@ export function rayResolver(
+-    return resolveCandidateReadiedSpell(
+-      { ...input, subject },
+-      interruptRouteOptions,
+-    );
++    return execute({ ...input, subject }, interruptRouteOptions);
+diff --git a/packages/mcp/src/selected-ray-public-admission.test.ts b/packages/mcp/src/selected-ray-public-admission.test.ts
+index ecc4601569..14faea65d1 100644
+--- a/packages/mcp/src/selected-ray-public-admission.test.ts
++++ b/packages/mcp/src/selected-ray-public-admission.test.ts
+@@ -8,0 +9 @@ import { expect, test } from "vitest";
++import { resolveCoreReadiedSpell } from "../../battle-runtime/src/lab1349-paid-owner/candidate-ray.ts";
+@@ -47,0 +49,2 @@ const PUBLIC_CASES = [
++  ["regular", "held", "core"],
++  ["regular", "held", "core-miss"],
+@@ -58 +61,6 @@ test.each(PUBLIC_CASES)(
+-    let implementationId = RAY_IMPLEMENTATION;
++    const throughCore = route === "core" || route === "core-miss";
++    const chosenImplementation = throughCore
++      ? "lab1349/ordered-hit-ray/v1"
++      : RAY_IMPLEMENTATION;
++    let implementationId = chosenImplementation;
++    const executeRelease = throughCore ? resolveCoreReadiedSpell : undefined;
+@@ -70 +78 @@ test.each(PUBLIC_CASES)(
+-          RAY_IMPLEMENTATION,
++          chosenImplementation,
+@@ -74 +82 @@ test.each(PUBLIC_CASES)(
+-          }),
++          }, executeRelease),
+@@ -145 +153,5 @@ test.each(PUBLIC_CASES)(
+-    async function hit(played: typeof PlayedSchema.Type) {
++    async function hit(
++      played: typeof PlayedSchema.Type,
++      connection = host,
++      naturalD20 = 15,
++    ) {
+@@ -148,4 +160,8 @@ test.each(PUBLIC_CASES)(
+-      return answer(played, "attackRoll", {
+-        value: {
+-          total: 15 + attackBonus,
+-          d20TestRoll: { tag: "single", naturalD20: 15 },
++      return answer(
++        played,
++        "attackRoll",
++        {
++          value: {
++            total: naturalD20 + attackBonus,
++            d20TestRoll: { tag: "single", naturalD20 },
++          },
+@@ -153 +169,2 @@ test.each(PUBLIC_CASES)(
+-      });
++        connection,
++      );
+@@ -290 +307 @@ test.each(PUBLIC_CASES)(
+-      if (route !== "selected") {
++      if (route === "native" || route === "declined") {
+@@ -310 +327 @@ test.each(PUBLIC_CASES)(
+-      implementationId = RAY_IMPLEMENTATION;
++      implementationId = chosenImplementation;
+@@ -322 +339,110 @@ test.each(PUBLIC_CASES)(
+-      const damage = await hit(rayAttack);
++      async function resumeCoreAttack() {
++        const retainedAttack = recordFrom(repository, playSessionId);
++        const reopened = await connect(
++          surface,
++          createMcpApplicationServices({
++            selectOfferedInterruptProcedure() {
++              throw Error(
++                "Reopening an admitted Ray must preserve its procedure.",
++              );
++            },
++            battleProcedureDependencies: new Map([
++              [chosenImplementation, rayResolver(() => false, executeRelease)],
++            ]),
++          }),
++          repository,
++        );
++        try {
++          const { attackBonus } = asked(rayAttack, "attackRoll");
++          assert(typeof attackBonus === "number");
++          const refused = await answer(
++            rayAttack,
++            "attackRoll",
++            {
++              value: {
++                total: 14 + attackBonus,
++                d20TestRoll: { tag: "single", naturalD20: 14 },
++                d20TestRerolls: [
++                  { kind: "decline", effectKind: "missed_spell_attack_reroll" },
++                ],
++              },
++            },
++            reopened,
++          );
++          expect(refused.operation.result.result).toMatchObject({
++            tag: "invalid",
++            message:
++              "Seeking Spell rerolls are not available for this attack-roll owner.",
++          });
++          expect(envelope(refused)).toEqual(envelope(rayAttack));
++          const returned = recordFrom(repository, playSessionId);
++          expect(returned.operations).toEqual(retainedAttack.operations);
++          expect(returned.continuation).toEqual(retainedAttack.continuation);
++          return await hit(refused, reopened, route === "core-miss" ? 1 : 15);
++        } finally {
++          await reopened.close();
++        }
++      }
++      const damage = throughCore
++        ? await resumeCoreAttack()
++        : await hit(rayAttack);
++      if (
++        route === "core-miss" ||
++        (route === "core" && process.env.CORE_RAY_FORCE_MISS_WITNESS === "1")
++      ) {
++        expect(asked(damage, "rolledDice").label).toBe(
++          "Spell damage (3d6-necrotic)",
++        );
++        expect(envelope(damage).frontier.replaySubject).toEqual(castSubject);
++        expect(envelope(damage).checkpoint.combatants).toEqual(
++          expect.arrayContaining([
++            expect.objectContaining({
++              combatantId: TOUCH,
++              hp: 18,
++            }),
++            expect.objectContaining({ combatantId: TARGET, hp: 68 }),
++            expect.objectContaining({
++              combatantId: RAY,
++              reactionAvailable: false,
++            }),
++          ]),
++        );
++        const afterMiss = recordFrom(repository, playSessionId);
++        const missWorld = value(
++          decodePlaySessionContinuation(services, seed, afterMiss.continuation),
++          "reopen Touch immediately after the Ray miss",
++        ).sessionStore.battleSession?.state;
++        const wizard = missWorld?.combatants.get(TOUCH);
++        assert(wizard?.origin.kind === "character");
++        expect(wizard.concentration).not.toBeNull();
++        expect(
++          wizard.activeEffects.some(
++            (effect) =>
++              effect.kind === "speedModifier" &&
++              effect.sourceCombatantId === RAY,
++          ),
++        ).toBe(false);
++        expect(
++          wizard.origin.spellcasting?.spellSlots.find(
++            (slot) => slot.spellLevel === 3,
++          )?.expended,
++        ).toBe(1);
++        const completed = await answer(damage, "rolledDice", {
++          value: [{ results: [1, 2, 3] }],
++        });
++        expect(envelope(completed).checkpoint.combatants).toEqual(
++          expect.arrayContaining([
++            expect.objectContaining({ combatantId: TOUCH, hp: 21 }),
++            expect.objectContaining({ combatantId: TARGET, hp: 62 }),
++          ]),
++        );
++        const next = await advanceTurn(
++          host,
++          surface,
++          playSessionId,
++          completed,
++          TOUCH,
++        );
++        expect(envelope(next).checkpoint.currentActorId).toBe(TARGET);
++        return;
++      }
+@@ -358 +484 @@ test.each(PUBLIC_CASES)(
+-              RAY_IMPLEMENTATION,
++              chosenImplementation,
+@@ -366 +492 @@ test.each(PUBLIC_CASES)(
+-              }),
++              }, executeRelease),
+@@ -488,2 +614,2 @@ test.each(PUBLIC_CASES)(
+-        const characterId = (combatantId: string) =>
+-          start.initialCombatants.find(
++        const characterId = (combatantId: string) => {
++          const admission = start.initialCombatants.find(
+@@ -491 +617,4 @@ test.each(PUBLIC_CASES)(
+-          )?.characterId;
++          );
++          assert(admission && "characterId" in admission);
++          return admission.characterId;
++        };
+diff --git a/packages/mcp/src/selected-ray-publication.test-support.ts b/packages/mcp/src/selected-ray-publication.test-support.ts
+index 03de39ab6e..9073eed526 100644
+--- a/packages/mcp/src/selected-ray-publication.test-support.ts
++++ b/packages/mcp/src/selected-ray-publication.test-support.ts
+@@ -402,4 +402 @@ export function savedSceneRecord(
+-    operations: value(
+-      PlaySessionCommandArchive.parse("[]"),
+-      "create the initial archive",
+-    ),
++    operations: PlaySessionCommandArchive.empty(),

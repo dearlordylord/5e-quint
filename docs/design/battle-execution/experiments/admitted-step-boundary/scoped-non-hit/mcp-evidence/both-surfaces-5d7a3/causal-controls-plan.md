@@ -1,0 +1,11 @@
+# Bounded public Move causal checks
+
+Use the newly reviewed exact clean candidate for the unmutated codec/full MCP types and its four tests. The two public positive tests share the prepared initial character and confirm End Turn and End Battle on regular and ChatGPT, with fresh SQLite services. The regular poison arm arms an admitted callee only after crossing B publicly asks for damage, rejects that answer, and observes the unchanged public HP/movement and retry frontier with no new response. The native regular arm stops after crossing A when 4 Temporary HP have absorbed the damage and Ready is offered, using no selected Move service.
+
+After independent review of baseline evidence, prepare two separate throwaway checkouts from the same reviewed candidate and commit exactly one temporary mutation in each. Freeze and archive the precise diff and test commands before running. Use Node 24 offload with the inner broad lock and durable per-phase exits, logs and tar. The source branch stays clean.
+
+- Shared predicate mutant: only replace `applied.receipt.amount > 0` with `applied.receipt.hpLoss > 0` in `packages/battle-runtime/src/non-hit-damage.ts`. The selected regular positive must stop at the named Ready assertion after 22 HP, 0 Temporary HP and 10 feet spent have been checked. Run the native regular case separately and require it still opens Ready. This rules out a general loss of the window.
+- Legacy predicate mutant: only replace `damage.amount <= 0` with `damage.hpLoss <= 0` inside `singleSourcedMovementDamageEvent` in `packages/battle-runtime/src/battle-reducer/movement-procedures.ts`. The native regular case must stop at the same named Ready assertion after the HP and movement checks. Run the selected regular case separately and require it still opens Ready and completes the protocol. This rules out silently taking the old damage-to-response route.
+- Do not count any nonzero mutant exit as evidence by itself. A recognized failure needs the expected first assertion, after the two separate HP assertions, with no later inputs. Treat other failures as first stops. No extra mutated surfaces or character combinations.
+
+These controls do not establish a full publicly created False Life setup or a production cutover.

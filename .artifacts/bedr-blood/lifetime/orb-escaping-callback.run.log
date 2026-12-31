@@ -1,0 +1,5 @@
+[check] unsupported closure: a closure or function can be stored or returned only as a `fn(T) -> R`, and only if it captures nothing: `let f: fn(u64) -> u64 = { x => x + 1 }`. A closure that captures goes straight into a call whose parameter is written `f: T -> R`, without `move` or `mut`. If it moves a captured value, let it move a `.clone()`, or move the value outside the closure. Wrap a generic function: `{ x => my_fn(x) }` (orb_escaping_callback.old_payment) at orb-escaping-callback.blood:5:10 (expr 3)
+ --> orb-escaping-callback.blood:5:10
+  |
+5 |     { => pre_reaction_slots > 0 }
+error: 1 definition(s) refused

@@ -528,6 +528,15 @@ theorem resolve_total (s : State) (ctx : Ctx) (i : Instr) (input : Input) (held 
   · rfl
   · rfl
 
+theorem State.total_installSourceEffect (s : State) (a : CreatureId) (spec : ActionSpec) (fs : Facts) :
+    (s.installSourceEffect a spec fs).total w = s.total w := by
+  unfold installSourceEffect
+  split
+  · rfl
+  · split
+    · rfl
+    · exact s.total_update_same a (fun _ => hw _ _ rfl rfl)
+
 theorem State.total_giveEffect (s : State) (t : CreatureId) (k : EffectKind) (x : CreatureId) (l : Option Nat) :
     (s.giveEffect t k x l).total w = s.total w := by
   have h := s.total_update_same t (w := w) (f := (·.gainEffect k x (k.expiry.clock x t) (s.owns k x t) l)) fun _ => by exact hw _ _ rfl rfl

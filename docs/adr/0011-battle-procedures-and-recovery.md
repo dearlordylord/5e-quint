@@ -9,6 +9,16 @@ typed game results. Battle Runtime would restore unfinished calls wherever
 play pauses. The same rule code would run during uninterrupted play and
 after a restart.
 
+The proposal separates two choices. A child should return to the caller
+that still has work. Generators and replay are one way to implement that
+contract. A [native callback trial](../design/battle-execution/migration.md#why-did-whispers-reject-the-spike-growth-roll)
+removed one special continuation while retaining parent reconstruction.
+[Two consecutive calls](../design/battle-execution/migration.md#can-the-parent-immediately-call-again)
+still failed. Compare the cost of a correct native repair before choosing
+how far to migrate. ADRs [0009](0009-battle-continuation-checkpoints-and-frontiers.md)
+and [0010](0010-battle-pending-procedures-derive-from-execution-requests.md)
+remain in force.
+
 ## What happens to a hit when the caster loses Concentration?
 
 A Wizard spends a level 3 slot on Vampiric Touch and hits a Fighter. Before
@@ -58,6 +68,17 @@ attack compares its original roll with the target's current Armor Class.
 A call that needs a current value carries the identity it needs to look
 up again. If a response ends an effect and creates an identical one,
 finishing the first must leave the replacement intact.
+
+### Which identity must survive?
+
+An authored defense can refer to a particular spell regardless of who
+casts it. Comparing mechanics alone let [Shield block a second definition](../design/battle-execution/authoring.md#what-does-shield-need-from-admission).
+Conversely, two invocations of the same definition can have different
+rights to install an effect. In the [Lean Bane comparison](../design/battle-execution/verification.md#why-can-bane-return-after-concentration-ends),
+a check after cleanup came too late to tell whether Concentration had
+ever been established. Core must decide what ends when the loss occurs.
+Runtime must preserve the work that decision leaves. These examples
+constrain the result without prescribing a universal key or a new field.
 
 ### Who sees a cost before the call returns?
 
@@ -148,7 +169,9 @@ keep the current question open.
 A procedure can ask for a set of independent facts together. For example,
 two creatures may each owe a save. The table can answer either first.
 Runtime retains which answer belongs to which request. A rejected second
-answer leaves the first intact. Resume the procedure when all required
+submission leaves an earlier successful submission intact. For two
+answers in one submission, [atomic refusal and retaining a valid prefix](../design/battle-execution/recovery.md#why-did-the-order-question-come-back)
+remain alternatives. Derive the next prompt from what was accepted. Resume the procedure when all required
 answers arrive. If one result determines whether to ask the next question,
 use two successive calls.
 
@@ -225,6 +248,13 @@ production recovery preserves each change exactly once. Test both
 call directions and a second crossing while the outer call waits. Stop if
 two paths can commit the same consequence.
 
+Compare the candidate with a pinned production interpreter on the same
+inputs. Separate [the cost to change one rule from the cost to extend the engine](../design/battle-execution/procedures.md#rule-locality-and-engine-extensibility).
+Test [Shield opening Bardic Inspiration](../design/battle-execution/procedures.md#shield-and-bardic-inspiration)
+and [a catalog without Shield](../design/battle-execution/verification.md#can-an-attack-work-without-shield).
+An author should be able to supply a supported bonus without teaching
+the attack procedure the Unit's name.
+
 - **Resume a paid hit.** Run the Vampiric Touch case through the new procedure
   and the existing readied spell. Restore both save outcomes. If the interpreter
   needs a special case for a paid Vampiric Touch, reconsider the design before
@@ -247,9 +277,10 @@ play scenarios before expanding the migration.
 
 The [Battle Execution Design Rationale (BEDR)][bedr] records the worked
 examples, alternatives and experiments behind this proposal. The [Orb trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable)
-recovered one unfinished cast in a second Node process. Recovery through
-MCP, exclusive publication after restart and calls between old and new
-procedures still need product tests.
+recovered one unfinished cast in a second Node process. Later [MCP trials](../design/battle-execution/recovery.md#what-did-two-rays-prove-about-replay)
+recovered nested offers with native frames. They leave the full three-ray
+test, concurrent publication on this route and general replacement of
+interrupt frames open.
 
 [operations]: https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-transaction.ts#L397-L414
 [touch-test]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1324-L1487

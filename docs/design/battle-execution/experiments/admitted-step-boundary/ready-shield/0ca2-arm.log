@@ -1,0 +1,68 @@
+[offload] dependencies installed in 4s
+0ca2b24dc01c35cd9d2a8ba0cda30515652af183
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T11:54:50Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T11:54:50Z after 262ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-shield-red/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts[2m > [22mnative action Ray offers Shield and the same 14 misses AC 15[33m 459[2mms[22m[39m
+ [31m×[39m src/tactical-shift-core-return.test.ts[2m > [22mnative Ready Ray offers the Fighter Shield before Cold damage[32m 273[2mms[22m[39m
+[31m   → expected { kind: 'holes', …(1) } to deeply equal { kind: 'interruptDecision', …(1) }[39m
+ [31m×[39m src/tactical-shift-core-return.test.ts[2m > [22mselected Core Ready Ray offers the Fighter Shield before Cold damage[32m 237[2mms[22m[39m
+[31m   → expected { kind: 'holes', …(1) } to deeply equal { kind: 'interruptDecision', …(1) }[39m
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma second selected Ready Ray can begin while the first Core Ray waits
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected inner Ready Ray misses with outer Rebuke false
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected inner Ready Ray misses with outer Rebuke true
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mtwo selected Ready Rays wait through native reactions (decline)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mtwo selected Ready Rays wait through native reactions (rollback)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mselected Ready Ray can read the Fighter's HP after applying damage
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (miss)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (unasked damage)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected Core return cannot publish a session that failed final settlement
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (decline)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (rebuke)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (throw)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mrestored Ready Ray asks for its response once and another Ready Ray applies independently
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m14 skipped[39m[90m (17)[39m
+[2m   Start at [22m 11:54:51
+[2m   Duration [22m 23.96s[2m (transform 16.42s, setup 0ms, import 22.79s, tests 972ms, environment 0ms)[22m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22mnative Ready Ray offers the Fighter Shield before Cold damage
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22mselected Core Ready Ray offers the Fighter Shield before Cold damage
+[31m[1mAssertionError[22m: expected { kind: 'holes', …(1) } to deeply equal { kind: 'interruptDecision', …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "kind": "interruptDecision",[39m
+[32m-   "trigger": "attackHit",[39m
+[31m+   "holes": [[39m
+[31m+     "rolledDice",[39m
+[31m+   ],[39m
+[31m+   "kind": "holes",[39m
+[2m  }[22m
+
+[36m [2m❯[22m rayAgainstShield src/tactical-shift-core-return.test.ts:[2m565:5[22m[39m
+    [90m563|[39m           }
+    [90m564|[39m         [33m:[39m { kind[33m:[39m frontier[33m.[39mkind }[33m,[39m
+    [90m565|[39m   )[33m.[39m[34mtoEqual[39m({ kind[33m:[39m [32m"interruptDecision"[39m[33m,[39m trigger[33m:[39m [32m"attackHit"[39m })[33m;[39m
+    [90m   |[39m     [31m^[39m
+    [90m566|[39m   [35mif[39m (frontier[33m.[39mkind [33m!==[39m [32m"interruptDecision"[39m)
+    [90m567|[39m     [35mthrow[39m [35mnew[39m [33mError[39m([32m"Expected the Ray's attack-hit decision."[39m)[33m;[39m
+[90m [2m❯[22m src/tactical-shift-core-return.test.ts:[2m650:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[offload] exit 1 after 27s on 16-core server
+[offload] changed files brought back
+exit=1

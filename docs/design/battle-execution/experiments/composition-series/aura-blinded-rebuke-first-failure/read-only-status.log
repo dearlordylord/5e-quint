@@ -1,0 +1,7 @@
+drwxr-xr-x 2 node node 4096 Dec 29 21:23 /srv/logs/1349-aura-blinded-rebuke-55a56f2ce1
+-rw-r--r-- 1 node node    2 Dec 29 21:23 /srv/logs/1349-aura-blinded-rebuke-55a56f2ce1.dispatch.exit
+-rw-r--r-- 1 node node 2323 Dec 29 21:23 /srv/logs/1349-aura-blinded-rebuke-55a56f2ce1.tar.gz
+[broad-workspace-check] waiting: bash at 2026-12-29T21:23:07Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T21:23:08Z after 247ms
+v24.22.3
+10.29.3

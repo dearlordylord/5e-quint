@@ -125,7 +125,15 @@ theorem perform_pays {a : CreatureId} {spec : ActionSpec} {ts : List CreatureId}
   · rename_i h
     rw [hc] at h
     have h : c.lacks spec.later = none := by simpa using h
-    exact .inr ⟨_, State.updateCreature_read hc _, (pay_exact h).2.2.2.2.2 r n hr⟩
+    have hd := State.updateCreature_read hc (Creature.pay spec.later)
+    have hu := (pay_exact h).2.2.2.2.2 r n hr
+    unfold State.installSourceEffect
+    split
+    · exact .inr ⟨_, hd, hu⟩
+    · dsimp only
+      split
+      · exact .inr ⟨_, hd, hu⟩
+      · exact .inr ⟨_, State.updateCreature_read hd _, hu⟩
   · exact .inl rfl
 
 /-- Printed numbers count whatever ability the spell names, and without them the ability counts. What the caster

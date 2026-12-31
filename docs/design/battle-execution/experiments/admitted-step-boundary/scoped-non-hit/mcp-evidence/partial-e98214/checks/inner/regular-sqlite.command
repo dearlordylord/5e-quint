@@ -1,0 +1,1 @@
+pnpm --filter @dnd/mcp exec vitest run src/scoped-nonhit-move-public.test.ts --maxWorkers=1 --bail=1 

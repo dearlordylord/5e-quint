@@ -252,6 +252,7 @@ import {
   resolveMartialArtsBonusUnarmedStrike,
   resolveOffHandAttack,
 } from "./attack-offhand.ts";
+import { casterCanReleaseReadiedSpell } from "./readied-spell-hold.ts";
 import {
   resolveReleaseReadiedActionCommand,
   resolveReleaseReadiedMovementCommand,
@@ -1643,6 +1644,13 @@ function uncommittedBattleSubjectAdmissionResult(
   if (mistCloudFormIssue !== null) {
     return invalidResult(input.state, "staleSubject", mistCloudFormIssue);
   }
+  if (releasesWithoutReaction(input)) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "The readied spell's caster can't take the Reaction that releases it.",
+    );
+  }
   const actionEligibilityIssue = battleSubjectActionEligibilityIssue(
     input.state,
     input.subject,
@@ -1650,6 +1658,19 @@ function uncommittedBattleSubjectAdmissionResult(
   return actionEligibilityIssue === null
     ? null
     : invalidResult(input.state, "staleSubject", actionEligibilityIssue);
+}
+
+/** A Reaction window has already spent the Reaction that it releases with. */
+function releasesWithoutReaction({
+  state,
+  subject,
+}: AdmittedBattleResolutionInput): boolean {
+  return (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "releaseReadiedSpell" &&
+    !isActiveInterruptSubject(state, subject) &&
+    !casterCanReleaseReadiedSpell(state, subject.readiedSpellCasterId)
+  );
 }
 
 function settledAttackHitContinuationMatchesSubject(
@@ -2195,9 +2216,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
         return castResultWithSpellDamageRollAbilityModifierUses(
           resolveReleaseReadiedSpellCommand(
             { ...input, subject },
-            {
-              ...handledInterruptRouteOption,
-            },
+            interruptConsumerOptions,
           ),
           {
             subject: {

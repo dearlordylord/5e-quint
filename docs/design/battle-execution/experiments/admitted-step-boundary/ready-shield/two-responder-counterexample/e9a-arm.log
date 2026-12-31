@@ -1,0 +1,65 @@
+e9a323aff17fad4483891b10b548458a6c7d8ad2
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T12:42:23Z holder: 2026-12-29T12:39:51Z pid=985750 event=broad-workspace-check command=pnpm;2026-12-29T12:40:57Z pid=990236 event=broad-workspace-check command=bash
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 8 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T12:42:32Z after 9051ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ready-deflect-witness/packages/battle-runtime[39m
+
+ [31m×[39m src/lab1349-paid-owner/ready-defense-two-responders.test.ts[2m > [22mselected Ready Ray does not publish unsupported Deflect Energy while Cutting Words is still pending[33m 384[2mms[22m[39m
+[31m   → expected { refused: false, …(9) } to deeply equal { refused: true, …(9) }[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lab1349-paid-owner/ready-defense-two-responders.test.ts[2m > [22mselected Ready Ray does not publish unsupported Deflect Energy while Cutting Words is still pending
+[31m[1mAssertionError[22m: expected { refused: false, …(9) } to deeply equal { refused: true, …(9) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -5,15 +5,19 @@[39m
+[2m    "bardReaction": true,[22m
+[2m    "monkFocus": [[22m
+[2m      13,[22m
+[2m    ],[22m
+[2m    "monkHp": 30,[22m
+[32m-   "monkReaction": true,[39m
+[31m+   "monkReaction": false,[39m
+[2m    "question": "attackHit",[22m
+[2m    "reactionChoices": [[22m
+[2m      "bard:attackRollReduction",[22m
+[32m-     "monk:attackDamageReduction",[39m
+[2m    ],[22m
+[32m-   "reductions": [],[39m
+[32m-   "refused": true,[39m
+[32m-   "sameSession": true,[39m
+[31m+   "reductions": [[39m
+[31m+     {[39m
+[31m+       "reactorId": "monk",[39m
+[31m+       "reductionAmount": 20,[39m
+[31m+     },[39m
+[31m+   ],[39m
+[31m+   "refused": false,[39m
+[31m+   "sameSession": false,[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/lab1349-paid-owner/ready-defense-two-responders.test.ts:[2m335:6[22m[39m
+
+    [90m333|[39m     sameSession[33m:[39m after[33m.[39mresolution[33m.[39msession [33m===[39m hit[33m.[39mresolution[33m.[39msession[33m,[39m
+    [90m334|[39m     [33m...[39m[34mdefenseView[39m(after)[33m,[39m
+    [90m335|[39m   })[33m.[39m[34mtoEqual[39m({ refused[33m:[39m [35mtrue[39m[33m,[39m sameSession[33m:[39m [35mtrue[39m[33m,[39m [33m...[39mbefore })[33m;[39m
+    [90m   |[39m      [31m^[39m
+    [90m336|[39m })[33m;[39m
+    [90m337|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 12:42:33
+[2m   Duration [22m 21.80s[2m (transform 15.20s, setup 0ms, import 21.22s, tests 386ms, environment 0ms)[22m
+
+[offload] exit 1 after 34s on 16-core server
+[offload] changed files brought back

@@ -1,0 +1,10 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T19:39:35Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T19:39:36Z after 255ms
+
+> @ check:mbt-driver-closure /tmp/1349-core-nonhit-scoped-move
+> node scripts/check-mbt-driver-closure.cjs --self-test && node scripts/check-mbt-driver-closure.cjs
+
+MBT driver closure, import purity, and forbidden witness storage self-test OK.
+MBT driver closure gate passed (counted budget 8 files; pure vocabulary leaves are validated and counted separately; 1 grandfathered drivers tracked for migration).
+MBT witness protocol storage gate passed.
+MBT scenario outcome storage gate passed.

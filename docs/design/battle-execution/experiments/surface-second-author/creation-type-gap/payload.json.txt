@@ -1,0 +1,422 @@
+{
+  "unitCollection": {
+    "provenance": "mushroom-playbook",
+    "units": [
+      {
+        "id": "synthetic_plain_edge",
+        "name": "Synthetic Plain Edge",
+        "kind": "class_feature",
+        "acquiredAtLevel": 5,
+        "className": "rogue",
+        "mechanics": {
+          "family": "on_hit_trigger",
+          "optional": true,
+          "trigger": {
+            "kind": "attack_outcome",
+            "on": "attack_hit",
+            "filter": {
+              "anyOf": [
+                {
+                  "target": "creature",
+                  "turn": "your_turn",
+                  "attackSource": "weapon"
+                }
+              ]
+            }
+          },
+          "effect": {
+            "kind": "add_attack_damage_dice",
+            "dice": {
+              "kind": "class_level_table",
+              "dieSize": 6,
+              "dice": [
+                {
+                  "atLevel": 5,
+                  "count": 3
+                }
+              ]
+            },
+            "damageType": "same_as_attack"
+          },
+          "usageLimit": {
+            "kind": "once_per_turn"
+          }
+        }
+      },
+      {
+        "id": "synthetic_reef_edge",
+        "name": "Synthetic Reef Edge",
+        "kind": "class_feature",
+        "acquiredAtLevel": 1,
+        "className": "rogue",
+        "mechanics": {
+          "family": "on_hit_trigger",
+          "optional": true,
+          "trigger": {
+            "kind": "attack_outcome",
+            "on": "attack_hit",
+            "filter": {
+              "anyOf": [
+                {
+                  "target": "creature",
+                  "attackSource": "weapon",
+                  "weaponProperties": [
+                    "finesse"
+                  ]
+                }
+              ]
+            }
+          },
+          "eligibility": "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage",
+          "effect": {
+            "kind": "add_attack_damage_dice",
+            "dice": {
+              "kind": "class_level_table",
+              "dieSize": 6,
+              "dice": [
+                {
+                  "atLevel": 1,
+                  "count": 1
+                },
+                {
+                  "atLevel": 5,
+                  "count": 3
+                }
+              ]
+            },
+            "damageType": "same_as_attack"
+          },
+          "usageLimit": {
+            "kind": "once_per_turn"
+          }
+        }
+      },
+      {
+        "id": "synthetic_reef_followup",
+        "name": "Synthetic Reef Follow-up",
+        "kind": "class_feature",
+        "acquiredAtLevel": 5,
+        "className": "rogue",
+        "mechanics": {
+          "family": "cunning_strike",
+          "trigger": {
+            "kind": "deal_sneak_attack_damage",
+            "sourceUnitId": "synthetic_reef_edge"
+          },
+          "choice": {
+            "kind": "choose_one",
+            "maxOptions": 1
+          },
+          "effectSaveDc": {
+            "kind": "class_feature_ability_save_dc",
+            "base": 8,
+            "ability": "dex"
+          },
+          "options": [
+            {
+              "id": "poison",
+              "cost": {
+                "kind": "sneak_attack_damage_dice",
+                "dice": 1,
+                "dieSize": 6
+              },
+              "requires": {
+                "kind": "equipment_on_person",
+                "equipment": {
+                  "kind": "tool",
+                  "toolId": "poisoners_kit"
+                }
+              },
+              "save": {
+                "ability": "con"
+              },
+              "onFail": {
+                "kind": "apply_condition",
+                "condition": "poisoned",
+                "duration": {
+                  "amount": 1,
+                  "unit": "minute"
+                },
+                "repeatSave": {
+                  "cadence": "end_of_target_turn",
+                  "onSuccess": "end_condition"
+                }
+              }
+            },
+            {
+              "id": "trip",
+              "cost": {
+                "kind": "sneak_attack_damage_dice",
+                "dice": 1,
+                "dieSize": 6
+              },
+              "target": {
+                "maxSize": "large"
+              },
+              "save": {
+                "ability": "dex"
+              },
+              "onFail": {
+                "kind": "apply_condition",
+                "condition": "prone"
+              }
+            },
+            {
+              "id": "withdraw",
+              "cost": {
+                "kind": "sneak_attack_damage_dice",
+                "dice": 1,
+                "dieSize": 6
+              },
+              "movement": {
+                "timing": "immediately_after_attack",
+                "distance": {
+                  "kind": "half_speed"
+                },
+                "opportunityAttacks": "does_not_provoke"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "armorTraining": {
+          "categories": [
+            "light"
+          ],
+          "kind": "trained"
+        },
+        "className": "rogue",
+        "featureGrants": [
+          {
+            "level": 1,
+            "unitId": "rogue_expertise"
+          },
+          {
+            "level": 1,
+            "unitId": "synthetic_reef_edge"
+          },
+          {
+            "level": 1,
+            "unitId": "rogue_thieves_cant"
+          },
+          {
+            "level": 1,
+            "unitId": "rogue_weapon_mastery"
+          },
+          {
+            "level": 2,
+            "unitId": "rogue_cunning_action"
+          },
+          {
+            "level": 3,
+            "unitId": "rogue_steady_aim"
+          },
+          {
+            "level": 4,
+            "unitId": "rogue_ability_score_improvement_l4"
+          },
+          {
+            "level": 5,
+            "unitId": "synthetic_reef_followup"
+          },
+          {
+            "level": 5,
+            "unitId": "rogue_uncanny_dodge"
+          },
+          {
+            "level": 7,
+            "unitId": "rogue_evasion"
+          },
+          {
+            "level": 7,
+            "unitId": "rogue_reliable_talent"
+          },
+          {
+            "level": 8,
+            "unitId": "rogue_ability_score_improvement_l4"
+          },
+          {
+            "level": 10,
+            "unitId": "rogue_ability_score_improvement_l10"
+          },
+          {
+            "level": 15,
+            "unitId": "rogue_slippery_mind"
+          }
+        ],
+        "hitPointDie": 8,
+        "id": "synthetic_reef_rogue",
+        "kind": "class",
+        "multiclassProficiencies": {
+          "choice": {
+            "choiceKey": "rogue_multiclass_skill_proficiency",
+            "count": 1,
+            "options": [
+              {
+                "kind": "skill",
+                "skill": "acrobatics"
+              },
+              {
+                "kind": "skill",
+                "skill": "athletics"
+              },
+              {
+                "kind": "skill",
+                "skill": "deception"
+              },
+              {
+                "kind": "skill",
+                "skill": "insight"
+              },
+              {
+                "kind": "skill",
+                "skill": "intimidation"
+              },
+              {
+                "kind": "skill",
+                "skill": "investigation"
+              },
+              {
+                "kind": "skill",
+                "skill": "perception"
+              },
+              {
+                "kind": "skill",
+                "skill": "persuasion"
+              },
+              {
+                "kind": "skill",
+                "skill": "sleight_of_hand"
+              },
+              {
+                "kind": "skill",
+                "skill": "stealth"
+              }
+            ]
+          },
+          "fixed": [
+            {
+              "kind": "tool",
+              "toolId": "thieves_tools"
+            },
+            {
+              "category": "light",
+              "kind": "armor_category"
+            }
+          ],
+          "kind": "mixed"
+        },
+        "name": "Reef Rogue",
+        "primaryAbilities": {
+          "abilities": [
+            "dex"
+          ],
+          "kind": "all_of"
+        },
+        "savingThrowProficiencies": [
+          "dex",
+          "int"
+        ],
+        "skillProficiencyChoice": {
+          "choose": 4,
+          "options": [
+            "acrobatics",
+            "athletics",
+            "deception",
+            "insight",
+            "intimidation",
+            "investigation",
+            "perception",
+            "persuasion",
+            "sleight_of_hand",
+            "stealth"
+          ]
+        },
+        "startingEquipment": [
+          {
+            "coinsGp": 8,
+            "id": "option_a",
+            "items": [
+              {
+                "kind": "unit_ref",
+                "unitId": "armor_leather"
+              },
+              {
+                "kind": "unit_ref",
+                "quantity": 2,
+                "unitId": "weapon_dagger"
+              },
+              {
+                "kind": "unit_ref",
+                "unitId": "weapon_shortsword"
+              },
+              {
+                "kind": "unit_ref",
+                "unitId": "weapon_shortbow"
+              },
+              {
+                "itemName": "Arrows",
+                "kind": "draft_owned_item",
+                "quantity": 20
+              },
+              {
+                "itemName": "Quiver",
+                "kind": "draft_owned_item"
+              },
+              {
+                "itemName": "Thieves' Tools",
+                "kind": "draft_owned_item"
+              },
+              {
+                "itemName": "Burglar's Pack",
+                "kind": "draft_owned_item"
+              }
+            ],
+            "kind": "item_bundle"
+          },
+          {
+            "coinsGp": 100,
+            "id": "option_b",
+            "kind": "coin_grant"
+          }
+        ],
+        "subclassChoices": [
+          {
+            "level": 3,
+            "options": [
+              "subclass_rogue_thief"
+            ]
+          }
+        ],
+        "toolProficiencies": {
+          "kind": "fixed",
+          "proficiencies": [
+            {
+              "kind": "tool",
+              "toolId": "thieves_tools"
+            }
+          ]
+        },
+        "weaponProficiencies": [
+          {
+            "category": "simple",
+            "kind": "weapon_category"
+          },
+          {
+            "anyOfProperties": [
+              "finesse",
+              "light"
+            ],
+            "category": "martial",
+            "kind": "weapon_category_with_properties"
+          }
+        ]
+      }
+    ]
+  },
+  "statBlockCollection": {
+    "provenance": "mushroom-playbook",
+    "statBlocks": []
+  }
+}

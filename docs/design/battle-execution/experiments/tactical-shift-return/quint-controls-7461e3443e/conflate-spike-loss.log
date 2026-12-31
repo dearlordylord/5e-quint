@@ -1,0 +1,62 @@
+
+ RUN  v4.1.11 /tmp/dnd-1349-tactical-shift-quint-controls-7461e3443e/packages/battle-runtime
+
+ ↓ src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ × src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit) 14244ms
+   → expected { actor: 'Fighter', …(19) } to deeply equal { actor: 'Fighter', …(19) }
+ ↓ src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+AssertionError: expected { actor: 'Fighter', …(19) } to deeply equal { actor: 'Fighter', …(19) }
+
+- Expected
++ Received
+
+@@ -11,11 +11,11 @@
+    "normalMoveBudget": 0,
+    "pendingOwner": "Second Wind",
+    "receipt": {
+      "amount": 4,
+      "hit": false,
+-     "hpLoss": 2,
++     "hpLoss": 4,
+      "source": "Druid",
+      "target": "Fighter",
+    },
+    "regularMovementSpent": 0,
+    "secondWindUses": 2,
+
+ ❯ Object.compareState src/tactical-shift-core-return.mbt.test.ts:661:24
+    659|       needsAllSteps: true,
+    660|       stateCheck: stateCheck(decodeView, (expected, actual) => {
+    661|         expect(actual).toEqual(expected);
+       |                        ^
+    662|         return true;
+    663|       }),
+ ❯ ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/state-check.ts:47:25
+ ❯ IteratorImpl.~effect/Effect/successCont ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1496:27
+ ❯ PrimitiveImpl.~effect/Effect/evaluate ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1041:30
+ ❯ FiberImpl.runLoop ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  21:51:37
+   Duration  78.87s (transform 50.53s, setup 0ms, import 64.31s, tests 14.34s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-tactical-shift-quint-controls-7461e3443e/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/tactical-shift-core-return.mbt.test.ts -t initBufferedHit --bail=1 --reporter=verbose

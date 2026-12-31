@@ -1,0 +1,87 @@
+{
+  "id": "hellish_rebuke",
+  "name": "Hellish Rebuke",
+  "srd": [
+    {
+      "at": "spells.md:3129",
+      "quote": "Reaction, which you take in response to taking damage from a creature that you can see within 60 feet of yourself"
+    },
+    {
+      "at": "spells.md:3134",
+      "quote": "The creature that damaged you is momentarily surrounded by green flames. It makes a Dexterity saving throw, taking 2d10 Fire damage on a failed save or half as much damage on a successful one."
+    }
+  ],
+  "omits": ["The damage increases by 1d10 for each spell slot level above 1."],
+  "spell": {
+    "level": 1
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "damage_dealt",
+        "dealer": "another",
+        "target": "me"
+      },
+      "if": [
+        {
+          "kind": "sees",
+          "who": "me",
+          "whom": "dealer"
+        },
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "dealer",
+          "feet": 60
+        }
+      ],
+      "may": {
+        "by": "me",
+        "pay": ["reaction", "casting"]
+      },
+      "do": [
+        {
+          "kind": "save",
+          "who": "dealer",
+          "ability": "dex",
+          "dc": {
+            "kind": "spell_save_dc",
+            "of": "me"
+          },
+          "onFail": [
+            {
+              "kind": "damage",
+              "dealer": "me",
+              "to": "dealer",
+              "amount": {
+                "kind": "dice",
+                "count": 2,
+                "sides": 10,
+                "plus": 0
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccess": [
+            {
+              "kind": "damage",
+              "dealer": "me",
+              "to": "dealer",
+              "amount": {
+                "kind": "half_of",
+                "amount": {
+                  "kind": "dice",
+                  "count": 2,
+                  "sides": 10,
+                  "plus": 0
+                }
+              },
+              "type": "fire"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

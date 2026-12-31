@@ -1,0 +1,58 @@
+[offload] dependencies installed in 8s
+cb0bf1a7e59f9e84ec6decc63851512b6340b62f
+ae7a684bc1c938aebb42742954644c629b188136
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T17:33:05Z holder: 2026-12-29T17:31:19Z pid=7104 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T17:33:05Z after 261ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-mcp-trip-dodge-fixture/packages/mcp[39m
+
+ [31m×[39m src/trip-ray-rebuke-public.test.ts[2m > [22mregular preserves Trip's damage response through a selected Core Ray and SQLite reopen[33m 24781[2mms[22m[39m
+[31m   → expected [ { choice: { …(2) } } ] to match object [ { …(2) } ][39m
+ [31m×[39m src/trip-ray-rebuke-public.test.ts[2m > [22mchatgpt preserves Trip's damage response through a selected Core Ray and SQLite reopen[33m 20929[2mms[22m[39m
+[31m   → expected [ { choice: { …(2) } } ] to match object [ { …(2) } ][39m
+ [31m×[39m src/trip-ray-rebuke-public.test.ts[2m > [22mregular restores Trip's damage response when the Warlock starts with 10 Temporary Hit Points[33m 17644[2mms[22m[39m
+[31m   → expected [ { choice: { …(2) } } ] to match object [ { …(2) } ][39m
+ [31m×[39m src/trip-ray-rebuke-public.test.ts[2m > [22mregular restores Trip's damage response when the Warlock starts with 18 Temporary Hit Points[33m 17646[2mms[22m[39m
+[31m   → expected [ { choice: { …(2) } } ] to match object [ { …(2) } ][39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/trip-ray-rebuke-public.test.ts[2m > [22mregular preserves Trip's damage response through a selected Core Ray and SQLite reopen
+[41m[1m FAIL [22m[49m src/trip-ray-rebuke-public.test.ts[2m > [22mchatgpt preserves Trip's damage response through a selected Core Ray and SQLite reopen
+[41m[1m FAIL [22m[49m src/trip-ray-rebuke-public.test.ts[2m > [22mregular restores Trip's damage response when the Warlock starts with 10 Temporary Hit Points
+[41m[1m FAIL [22m[49m src/trip-ray-rebuke-public.test.ts[2m > [22mregular restores Trip's damage response when the Warlock starts with 18 Temporary Hit Points
+[31m[1mAssertionError[22m: expected [ { choice: { …(2) } } ] to match object [ { …(2) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -6,8 +6,7 @@[39m
+[2m          "reduction": {[22m
+[2m            "kind": "halfDamage",[22m
+[2m          },[22m
+[2m        },[22m
+[2m      },[22m
+[32m-     "initialHoles": [],[39m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m playTripRayRebuke src/trip-ray-rebuke-public.test.ts:[2m384:34[22m[39m
+
+    [90m382|[39m     [35mconst[39m uncannyDodge [33m=[39m [34menvelope[39m(rayHit)[33m.[39mfrontier[33m;[39m
+    [90m383|[39m     [34mexpect[39m(uncannyDodge[33m.[39mdecisionHole[33m?.[39mtrigger)[33m.[39m[34mtoBe[39m([32m"attackHit"[39m)[33m;[39m
+    [90m384|[39m     [34mexpect[39m(uncannyDodge[33m.[39mchoices)[33m.[39m[34mtoMatchObject[39m([
+    [90m   |[39m                                  [31m^[39m
+    [90m385|[39m       {
+    [90m386|[39m         choice[33m:[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m   Start at [22m 17:33:06
+[2m   Duration [22m 118.41s[2m (transform 23.77s, setup 0ms, import 37.21s, tests 81.00s, environment 0ms)[22m
+
+[offload] exit 1 after 121s on 16-core server

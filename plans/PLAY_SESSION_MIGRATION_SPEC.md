@@ -1,5 +1,10 @@
 # Play Session migration acceptance
 
+[Old saves](../CONTRIBUTING.md#old-saves) never block a product change or
+require compatibility or migration code in a PR. The acceptance below concerns
+release-specific offline conversion under the [production runbook](../operations/public-mcp/README.md#rollback).
+That runbook governs deployed player data and authorization to delete saves.
+
 Accepted contract for [#610](https://github.com/dearlordylord/5e-quint/issues/610).
 Current-format offline conversion remains unqualified. Existing persistence is
 owned by [MCP](../packages/mcp/README.md); operational repair/rollback decisions

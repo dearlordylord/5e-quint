@@ -1,0 +1,2 @@
+ M packages/mcp/src/play-session-continuation-descriptor.gen.ts
+ M scripts/authored-id-collision-sites.jsonl

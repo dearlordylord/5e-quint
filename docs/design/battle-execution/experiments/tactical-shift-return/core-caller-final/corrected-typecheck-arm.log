@@ -1,0 +1,9 @@
+8d7e1bc0c2c01262d86acaea380baab404f9a0f6
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: env at 2026-12-29T10:08:09Z holder: 2026-12-29T10:06:32Z pid=488213 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: env at 2026-12-29T10:08:09Z after 256ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-core-caller-quint/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
