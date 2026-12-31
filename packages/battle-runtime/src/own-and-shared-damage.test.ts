@@ -414,9 +414,7 @@ const cases = Object.entries(AREAS).flatMap(([name, area]) =>
 );
 
 /** The areas that ask about each drop to 0 on the state it happens in. */
-const inTurn = cases.filter(
-  ([name]) => name !== "Fireball" && name !== "Ice Knife",
-);
+const inTurn = cases.filter(([name]) => name !== "Ice Knife");
 
 describe("battle runtime: an area's own and shared damage to one creature", () => {
   test.each(cases)(
@@ -466,6 +464,19 @@ describe("battle runtime: an area's own and shared damage to one creature", () =
       ).toEqual([orcId]);
       expect(orcsHpIn(stood.after)).toBe(1);
       expect(orcsHpIn(fell.after)).toBe(0);
+    },
+  );
+
+  test.each(Object.entries(ORDERS))(
+    "Fireball, %s, asks no second save once the first fails (A229)",
+    (_order, caught) => {
+      const { asked, after } = played(fireball(caught, 100), caught, {
+        saves: [false],
+        endures: true,
+      });
+
+      expect(ofKind(asked, "concentrationSavingThrow")).toHaveLength(1);
+      expect(requireCombatant(after, orcId).concentration).toBeNull();
     },
   );
 

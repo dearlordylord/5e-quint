@@ -194,8 +194,10 @@ function createConcentrationDriver() {
       }) => {
         play = afterConeOfCold(current(), {
           slotLevel: coneSlotLevel,
+          // The model takes the saves in this order (A229).
           saves: quintSet(inCone, "inCone")
             .map(quintCreature)
+            .sort((a, b) => CREATURES.indexOf(a) - CREATURES.indexOf(b))
             .map((creature) => ({
               creature,
               succeeded: creature === "first" ? firstSucceeds : secondSucceeds,
@@ -473,8 +475,7 @@ type ConcentrationSave = {
   readonly dc: number;
   readonly damage: number;
   readonly rollMode: RollMode;
-  /** Any answer passes where the order of two saves decides (#1593). */
-  readonly blessDie: unknown;
+  readonly blessDie: boolean;
 };
 
 type Projection =
@@ -845,9 +846,8 @@ function quintQuestion(
   throw new Error(`Unknown question ${tag}.`);
 }
 
-function quintBlessDie(raw: unknown): unknown {
+function quintBlessDie(raw: unknown): boolean {
   const tag = quintVariantTag(raw, "blessDie");
-  if (tag === "OrderOfSavesDecides") return expect.any(Boolean);
   if (tag === "AddsBlessDie") return true;
   if (tag === "NoBlessDie") return false;
   throw new Error(`Unknown Bless die ${tag}.`);

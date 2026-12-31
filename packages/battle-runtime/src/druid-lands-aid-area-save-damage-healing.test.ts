@@ -1,7 +1,4 @@
-import {
-  settleBattleRuntimeTransaction,
-  battlePendingActionCancellationForSession,
-} from "./battle-runtime-transaction.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -96,12 +93,16 @@ describe("Druid Land's Aid area save damage and healing", () => {
       actorId: spellCasterId,
       procedureRef: landsAidProcedureRef(state),
     });
-    expect(requireHole(act.initialHoles, "savingThrowOutcome")).toMatchObject({
+    expect(act.initialHoles.map(({ kind }) => kind)).toEqual([
+      "targetSpatialFacts",
+    ]);
+    const asked = holesAfterSphere(state, act);
+    expect(requireHole(asked, "savingThrowOutcome")).toMatchObject({
       ability: "con",
       dc: { kind: "fixed", dc: 13 },
       targetIds: expect.arrayContaining([spellTargetId, secondTargetId]),
     });
-    expect(act.initialHoles).toEqual(
+    expect(asked).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           kind: "rolledDice",
@@ -134,7 +135,10 @@ describe("Druid Land's Aid area save damage and healing", () => {
       }),
     );
     const act = landsAidAct(raging);
-    const save = requireHole(act.initialHoles, "savingThrowOutcome");
+    const save = requireHole(
+      holesAfterSphere(raging, act),
+      "savingThrowOutcome",
+    );
     if (!("relationshipFactRequest" in save)) {
       throw new Error("Expected Land's Aid relationship fact request.");
     }
@@ -344,7 +348,7 @@ describe("Druid Land's Aid area save damage and healing", () => {
       const state = landsAidBattle({ druidLevel, healingTargetHp: 5 });
       const act = landsAidAct(state);
 
-      expect(act.initialHoles).toEqual(
+      expect(holesAfterSphere(state, act)).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             kind: "rolledDice",
@@ -400,21 +404,45 @@ describe("Druid Land's Aid area save damage and healing", () => {
     if (result.tag === "needsHoles") {
       expect(
         battleResolutionHolesForTest(result).map((hole) => hole.kind),
-      ).toEqual([
-        "savingThrowOutcome",
-        "targetSpatialFacts",
-        "rolledDice",
-        "targetChoice",
-        "rolledDice",
-      ]);
+      ).toEqual(["targetSpatialFacts"]);
     }
+  });
+
+  // GH-1567: the saves and the healing are of creatures in the Sphere, so the
+  // Sphere is asked first, and the next questions name only its creatures.
+  test("asks who is in the Sphere first, then only of those creatures", () => {
+    const state = landsAidBattle();
+    const act = landsAidAct(state);
+    const asked = holesAfterSphere(state, act, [
+      spellTargetId,
+      healingTargetId,
+    ]);
+    expect(asked.map(({ kind }) => kind)).toEqual([
+      "savingThrowOutcome",
+      "rolledDice",
+      "targetChoice",
+      "rolledDice",
+    ]);
+    const saves = requireHole(asked, "savingThrowOutcome");
+    expect("targetIds" in saves ? saves.targetIds : undefined).toEqual([
+      spellTargetId,
+      healingTargetId,
+    ]);
+    expect(requireHole(asked, "targetChoice").choices).toEqual([
+      spellTargetId,
+      healingTargetId,
+    ]);
   });
 
   test("returns only the remaining holes after each partial fill", () => {
     const state = landsAidBattle();
     const act = landsAidAct(state);
     const { savingThrow, healingTarget, damageRoll, healingRoll } =
-      landsAidHoles(act);
+      landsAidHoles(state, act);
+    const sphere = landsAidSphereFill(act.initialHoles, [
+      spellTargetId,
+      healingTargetId,
+    ]);
     const fills = [
       landsAidSavingThrowFill(savingThrow, [
         {
@@ -427,12 +455,13 @@ describe("Druid Land's Aid area save damage and healing", () => {
       targetChoiceFill(healingTarget, healingTargetId),
       rolledDiceFill(healingRoll, [3, 4]),
     ] as const satisfies readonly BattleFill[];
+    const afterSphere = [savingThrow, damageRoll, healingTarget, healingRoll];
 
     for (const fill of fills) {
       const result = resolveBattleSubject({
         state,
         subject: act.subject,
-        fills: [fill],
+        fills: [sphere, fill],
       });
       if (result.tag !== "needsHoles") {
         throw new Error(`Expected partial Land's Aid holes: ${result.tag}.`);
@@ -443,7 +472,7 @@ describe("Druid Land's Aid area save damage and healing", () => {
         ),
       ).toEqual(
         new Set(
-          act.initialHoles
+          afterSphere
             .filter((hole) => hole.holeId !== fill.holeId)
             .map((hole) => hole.holeId),
         ),
@@ -451,67 +480,96 @@ describe("Druid Land's Aid area save damage and healing", () => {
     }
   });
 
-  test("continues retained saves and original rolls with the advertised Sphere input", () => {
+  // GH-1567: a save sent before the Sphere was kept, the Sphere was then
+  // refused, and the battle was stuck.
+  test("refuses a save before the Sphere and a save for a creature outside it, and the question stays open", () => {
     const session = landsAidSession({ healingTargetHp: 1 });
-    const state = session.state;
-    const act = landsAidAct(state);
+    const act = landsAidAct(session.state);
     const { savingThrow, healingTarget, damageRoll, healingRoll } =
-      landsAidHoles(act);
-    const retained: readonly BattleFill[] = [
+      landsAidHoles(session.state, act);
+    const outsider = landsAidSavingThrowFill(savingThrow, [
+      { targetId: secondTargetId, succeeded: false, withoutRoll: true },
+    ]);
+    // So is any other answer before the Sphere. No die is rolled then, so
+    // cancel stays open.
+    for (const early of [
+      outsider,
+      targetChoiceFill(healingTarget, healingTargetId),
+      rolledDiceFill(damageRoll, [4, 4]),
+      rolledDiceFill(healingRoll, [2, 5]),
+    ]) {
+      expect(
+        settleBattleRuntimeTransaction({
+          session,
+          transaction: null,
+          operation: {
+            kind: "ordinarySubject",
+            subject: act.subject,
+            fills: [early],
+          },
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        resolution: {
+          message:
+            "Magic Action damage and healing needs to know who is in the Sphere before the Saving Throws, the healing target and the dice.",
+        },
+      });
+    }
+
+    const sphereAsked = settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: act.subject,
+        fills: [
+          landsAidSphereFill(act.initialHoles, [
+            spellTargetId,
+            healingTargetId,
+          ]),
+        ],
+      },
+    });
+    if (sphereAsked.tag !== "needsHoles")
+      throw new Error(`Expected the saves: ${sphereAsked.tag}`);
+    const answer = (fills: readonly BattleFill[]) =>
+      settleBattleRuntimeTransaction({
+        session: sphereAsked.resolution.session,
+        transaction: sphereAsked.transaction,
+        operation: { kind: "ordinarySubject", subject: act.subject, fills },
+      });
+    expect(answer([outsider])).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        message:
+          "Magic Action damage and healing target must be in the supplied Sphere area.",
+      },
+    });
+
+    const settled = answer([
       landsAidSavingThrowFill(savingThrow, [
         { targetId: spellTargetId, succeeded: false, withoutRoll: true },
       ]),
       targetChoiceFill(healingTarget, healingTargetId),
       rolledDiceFill(damageRoll, [4, 4]),
       rolledDiceFill(healingRoll, [2, 5]),
-    ];
-    const pending = settleBattleRuntimeTransaction({
-      session,
-      transaction: null,
-      operation: {
-        kind: "ordinarySubject",
-        subject: act.subject,
-        fills: retained,
-      },
-    });
-    if (pending.tag !== "needsHoles")
-      throw new Error(`Expected retained-input continuation: ${pending.tag}`);
-    const frontier = pending.resolution.envelope.frontier;
-    if (frontier.kind === "interruptDecision")
-      throw new Error("Expected ordinary Sphere input.");
-    const holes = frontier.holes;
-    expect(
-      battlePendingActionCancellationForSession(
-        pending.transaction,
-        pending.resolution.session,
-      ),
-    ).toEqual({ kind: "unavailable", reason: "acceptedOutcome" });
-    expect(holes).toHaveLength(1);
-    expect(holes[0]).toMatchObject({
-      kind: "targetSpatialFacts",
-      sphereFactRequest: { originWithinRangeFeet: 60, radiusFeet: 10 },
-    });
-    const continued = settleBattleRuntimeTransaction({
-      session: pending.resolution.session,
-      transaction: pending.transaction,
-      operation: {
-        kind: "ordinarySubject",
-        subject: act.subject,
-        fills: [landsAidSphereFill(holes, [spellTargetId, healingTargetId])],
-      },
-    });
-    if (continued.tag !== "settled")
-      throw new Error(`Expected repaired continuation: ${continued.tag}`);
-    const resolved = continued.resolution.session.state;
+    ]);
+    if (settled.tag !== "settled")
+      throw new Error(`Expected Land's Aid to settle: ${settled.tag}`);
+    const resolved = settled.resolution.session.state;
     expect(currentHp(resolved, healingTargetId)).toBe(8);
     expect(currentHp(resolved, spellTargetId)).toBe(12);
+    expect(currentHp(resolved, secondTargetId)).toBe(
+      currentHp(session.state, secondTargetId),
+    );
     expect(wildShapeUsesRemaining(resolved)).toBe(1);
   });
 
   test("rejects malformed membership and known contradictory selections before requesting rolls", () => {
     const state = landsAidBattle();
     const act = landsAidAct(state);
-    const { savingThrow, healingTarget } = landsAidHoles(act);
+    const { savingThrow, healingTarget } = landsAidHoles(state, act);
     const sphere = landsAidSphereFill(act.initialHoles, [spellTargetId]);
     const save = landsAidSavingThrowFill(savingThrow, [
       { targetId: secondTargetId, succeeded: false, withoutRoll: true },
@@ -922,7 +980,7 @@ function resolveLandsAid(
     healingTarget: target,
     damageRoll: damage,
     healingRoll: healing,
-  } = landsAidHoles(act);
+  } = landsAidHoles(state, act);
   return resolveBattleSubject({
     state,
     subject: act.subject,
@@ -937,11 +995,31 @@ function resolveLandsAid(
   });
 }
 
-function landsAidHoles(act: ReturnType<typeof landsAidAct>) {
+/** What Land's Aid asks once the table has said who is in the Sphere. */
+function holesAfterSphere(
+  state: BattleState,
+  act: ReturnType<typeof landsAidAct>,
+  targetIds: readonly CombatantId[] = [...state.combatants.keys()],
+): readonly BattleHole[] {
+  const result = resolveBattleSubject({
+    state,
+    subject: act.subject,
+    fills: [landsAidSphereFill(act.initialHoles, targetIds)],
+  });
+  if (result.tag !== "needsHoles")
+    throw new Error(`Expected the questions after the Sphere: ${result.tag}.`);
+  return battleResolutionHolesForTest(result);
+}
+
+function landsAidHoles(
+  state: BattleState,
+  act: ReturnType<typeof landsAidAct>,
+) {
   const procedureRef = act.subject.procedureRef;
-  const savingThrow = requireHole(act.initialHoles, "savingThrowOutcome");
-  const healingTarget = requireHole(act.initialHoles, "targetChoice");
-  const rolls = act.initialHoles.filter(
+  const asked = holesAfterSphere(state, act);
+  const savingThrow = requireHole(asked, "savingThrowOutcome");
+  const healingTarget = requireHole(asked, "targetChoice");
+  const rolls = asked.filter(
     (hole): hole is Extract<BattleHole, { readonly kind: "rolledDice" }> =>
       hole.kind === "rolledDice",
   );

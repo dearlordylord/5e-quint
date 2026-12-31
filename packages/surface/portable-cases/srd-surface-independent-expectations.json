@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "ebb4e0b16ffa2a6169e1f27c18b020c745f5a784c783a7662e1c90e3c2a9f287",
+  "schemaSha256": "9a3a9df0f3ba7ed0095e67d7ab6c61d4529a4e8cd5c150d43bf674ef17f86675",
   "dependencyContractSha256": "3b7b5bff720a75b0a28c857e71b39539fec7c28188b6c109d31e690c280ef3c6",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "fbfc89c843c7e234f26e2bc647a61e1fdfe58cfd077e5e8c4de943839d1b8e52",
+      "inputSha256": "7b4bf0f49852d5bac9be38c8e10e89032e7ef028c8a286e975ba17035a1aeb6f",
       "expected": {
         "tag": "accepted"
       }
@@ -423,7 +423,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "be34017a6db4b8640e202ac4937e76c561a9104899b37c84c85df3111c826ab2",
+      "inputSha256": "3f202f8980705f208fdc9bf72b02a054fc82443210316a298963373d9b4d22d8",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2592,7 +2592,28 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[88].mechanics.creature.monsterId",
+            "path": "$.units[88].mechanics.castings[2].spellId",
+            "targetKind": "unit",
+            "targetId": "wall_of_fire",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[88].mechanics.castings[1].spellId",
+            "targetKind": "unit",
+            "targetId": "fireball",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[88].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "burning_hands",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[89].mechanics.creature.monsterId",
             "targetKind": "statBlock",
             "targetId": "stat_block_riding_horse",
             "relation": "monster-reference"

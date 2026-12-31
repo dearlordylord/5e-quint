@@ -6591,9 +6591,21 @@ function itemChargeSpellCastingIssues(
   return issues;
 }
 
+/** What the item gives for as long as its holder has it in hand. */
+const HeldItemPassiveSchema = Schema.Struct({
+  condition: Schema.Struct({ kind: Schema.Literal("holding_item") }),
+  grants: Schema.NonEmptyArray(
+    Schema.Struct({
+      kind: Schema.Literal("grant_resistance"),
+      damageType: DamageTypeSchema,
+    }),
+  ),
+});
+
 /** SRD 5.2.1 magic-items.md "Spells Cast from Items". */
 export const SpellcastingChargePoolMagicItemMechanicsSchema = Schema.Struct({
   family: Schema.Literal("spellcasting_charge_pool"),
+  passive: exactOptional(HeldItemPassiveSchema),
   pool: SharedItemChargePoolSchema,
   castings: Schema.NonEmptyArray(ItemChargeSpellCastingSchema),
 }).check(
@@ -6621,6 +6633,17 @@ export const SpellcastingChargePoolMagicItemMechanicsSchema = Schema.Struct({
     });
   }),
 );
+
+/** The damage types a charged item gives its holder Resistance to. */
+export function chargedItemHolderResistances(
+  mechanics:
+    | typeof SharedChargePoolMagicItemMechanicsSchema.Type
+    | typeof SpellcastingChargePoolMagicItemMechanicsSchema.Type,
+): readonly (typeof DamageTypeSchema.Type)[] {
+  return mechanics.family === "spellcasting_charge_pool"
+    ? (mechanics.passive?.grants ?? []).map(({ damageType }) => damageType)
+    : [];
+}
 
 /**
  * A worn item whose charges its wearer throws, and which detonate together as

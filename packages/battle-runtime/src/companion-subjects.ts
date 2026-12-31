@@ -12,8 +12,10 @@ import type {
   BattleCompanionReappearancePlacementHole,
   BattleSpawnedCompanionConnectionHole,
   BattleHeldObjectFactsHole,
+  BattleSpellAttackFactRequest,
   BattleSpellTargetSpatialFactRequest,
   BattleTargetChoiceHole,
+  BattleTargetingSaveInterdictionOutcomeHole,
 } from "./battle-state-execution.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { CombatantId } from "./identity.ts";
@@ -46,19 +48,14 @@ export function spawnedCompanionTouchDeliveryTargetHoles(
 ): readonly BattleHole[] {
   const asked = holes.filter(({ kind }) => kind !== "objectTargetChoice");
   return asked.map((hole) => {
+    if (hole.kind === "targetingSaveInterdictionOutcome")
+      return familiarTouchWardHole(hole, familiarId);
     if (hole.kind !== "targetChoice") return hole;
     const { spellTargetSpatialFactRequest, spellAttackFactRequests, ...rest } =
       hole;
     return {
       ...rest,
-      // The familiar's fact says the target's cover.
-      ...nonEmptyArrayProperty(
-        "spellAttackFactRequests",
-        (spellAttackFactRequests ?? []).filter(
-          (request) =>
-            request.kind !== "spellTarget" || request.field !== "cover",
-        ),
-      ),
+      ...withoutCasterCover(spellAttackFactRequests),
       label: COMPANION_TOUCH_DELIVERY_TARGET_LABEL,
       requiresTableSpatialFact: true,
       ...(spellTargetSpatialFactRequest === undefined
@@ -67,6 +64,57 @@ export function spawnedCompanionTouchDeliveryTargetHoles(
     };
   });
 }
+
+/** The familiar's fact says the target's cover. */
+const withoutCasterCover = (
+  requests: readonly BattleSpellAttackFactRequest[] | undefined,
+) =>
+  nonEmptyArrayProperty(
+    "spellAttackFactRequests",
+    (requests ?? []).filter(
+      (request) => request.kind !== "spellTarget" || request.field !== "cover",
+    ),
+  );
+
+/**
+ * Sanctuary's new target for the spell, which the familiar touches too: it
+ * names the familiar's fact in place of the caster's range.
+ */
+function familiarTouchWardHole(
+  hole: BattleTargetingSaveInterdictionOutcomeHole,
+  familiarId: CombatantId,
+): BattleTargetingSaveInterdictionOutcomeHole {
+  const request = hole.spellTargetSpatialFactRequest;
+  // Only the caster's own spell meets the ward here.
+  if (request?.casterId !== hole.triggeringCombatantId) return hole;
+  const targetSpatialFactRequest = familiarTouchRequest(request, familiarId);
+  if (hole.replacementTargetKind === "nonAttack") {
+    const { spellTargetSpatialFactRequest: _caster, ...rest } = hole;
+    return { ...rest, targetSpatialFactRequest };
+  }
+  const {
+    spellTargetSpatialFactRequest: _caster,
+    spellAttackFactRequests,
+    ...rest
+  } = hole;
+  return {
+    ...rest,
+    ...withoutCasterCover(spellAttackFactRequests),
+    targetSpatialFactRequest,
+  };
+}
+
+/** The familiar's fact for a target it touches. */
+const familiarTouchRequest = (
+  request: BattleSpellTargetSpatialFactRequest,
+  familiarId: CombatantId,
+) =>
+  ({
+    kind: "spawnedCompanionTouchSpellTarget",
+    ownerId: request.casterId,
+    familiarId,
+    sourceProcedureRef: request.sourceProcedureRef,
+  }) as const;
 
 /** The familiar's fact for the target, and what the spell asks of the target itself. */
 function familiarTouchTarget(
@@ -80,12 +128,7 @@ function familiarTouchTarget(
   | "requiresSpiritDecision"
 > {
   return {
-    targetSpatialFactRequest: {
-      kind: "spawnedCompanionTouchSpellTarget",
-      ownerId: request.casterId,
-      familiarId,
-      sourceProcedureRef: request.sourceProcedureRef,
-    },
+    targetSpatialFactRequest: familiarTouchRequest(request, familiarId),
     ...optionalProperty(
       "requiresKnownWillingTarget",
       request.requiresKnownWillingTarget,

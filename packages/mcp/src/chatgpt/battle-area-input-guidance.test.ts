@@ -144,7 +144,7 @@ describe("Battle area input guidance", () => {
       "unitFeatureVisibleTargetWithinRange",
     );
     expect(guidance.instructions.join(" ")).toContain(
-      "Keep accepted Saving Throw outcomes and dice",
+      "The battle asks this first; it then asks for the Saving Throws",
     );
   });
 

@@ -48,6 +48,7 @@ _Read when working on:_ D20 rerolls, added dice, saving throws, Magic/Legendary 
 - [A224](docs/assumptions/rolls-hits-and-reactions.md#a224-storms-thunder-is-offered-once-a-creatures-damage-is-dealt-and-its-1d8-is-damage-from-the-goliath): Storm's Thunder is offered once a creature's damage is dealt, and its 1d8 is damage from the Goliath
 - [A226](docs/assumptions/rolls-hits-and-reactions.md#a226-a-readied-attack-that-a-ward-stops-can-turn-to-another-creature-it-reaches): A readied attack that a ward stops can turn to another creature it reaches
 - [A228](docs/assumptions/rolls-hits-and-reactions.md#a228-cleave-can-follow-the-one-melee-attack-of-a-reaction): Cleave can follow the one melee attack of a Reaction
+- [A229](docs/assumptions/rolls-hits-and-reactions.md#a229-one-damage-takes-its-concentration-saves-in-the-order-of-the-damage): One damage takes its Concentration saves in the order of the damage
 
 ### Stat Block Attacks and On-Hit Effects
 

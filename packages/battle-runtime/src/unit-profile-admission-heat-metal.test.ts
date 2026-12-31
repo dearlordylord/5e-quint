@@ -7,7 +7,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import type { DiceAmount, SpellRecord } from "@dnd/surface/surface/types";
 import { describe, expect, test } from "vitest";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
-import type { BattleActiveEffect } from "./index.ts";
+import type { BattleActiveEffect, BattleFill, CombatantId } from "./index.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
   concentrationSavingThrowFill,
@@ -35,12 +35,14 @@ import {
   spellAct,
   spellManufacturedMetalObjectTargetFill,
   spellObjectContactTargetsFill,
+  withResistanceEffect,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   battleObjectId,
   breakBattleConcentration,
+  combatantId,
   elapsedTimeTicks,
   endTurn,
   Hp,
@@ -1408,3 +1410,156 @@ function requireHeatMetalOngoingEffectMechanics(
   }
   return spell.mechanics;
 }
+
+// spells.md:4632: a creature under Resistance "reduces the total damage taken
+// by 1d4" when it takes damage of the chosen type.
+describe("Heat Metal and the Resistance die", () => {
+  const secondHolderId = combatantId("heat-metal-second-holder");
+  const dieQuestions = (result: ReturnType<typeof resolveBattleSubject>) =>
+    result.tag === "needsHoles" && result.frontier.kind === "holes"
+      ? result.frontier.holes.flatMap((hole) =>
+          hole.kind === "rolledDice" && "spellDamageReduction" in hole
+            ? [hole]
+            : [],
+        )
+      : [];
+  const dieFill = (
+    hole: ReturnType<typeof dieQuestions>[number],
+    results: readonly number[],
+  ) => damageRollFillWithGroups(hole, [results]);
+
+  /** Heat Metal on a chain that both creatures hold, for 7 Fire. */
+  function heatedChain(
+    ward: "fire" | "cold",
+    wardedIds: readonly CombatantId[],
+    usedThisTurn = false,
+  ) {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(heatMetalUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+      targetHp: 20,
+      targetMaxHp: 20,
+      extraTargetIds: [secondHolderId],
+      extraTargetHp: 20,
+      extraTargetMaxHp: 20,
+    });
+    const state = wardedIds.reduce(
+      (warded, id) => withResistanceEffect(warded, id, ward, usedThisTurn),
+      session.state,
+    );
+    const act = spellAct({ session, spellId: heatMetalUnitId, slotLevel: 2 });
+    const resolve = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state, subject: act.subject, fills: [...fills] });
+    const objectFill = spellManufacturedMetalObjectTargetFill({
+      hole: requireHole(act.initialHoles, "objectTargetChoice"),
+      objectId: battleObjectId("heat-metal-warded-chain"),
+      spellId: heatMetalUnitId,
+      casterId: spellCasterId,
+    });
+    const contactFill = spellObjectContactTargetsFill({
+      hole: requireResultHole(resolve(objectFill), "objectContactTargets"),
+      targetIds: [spellTargetId, secondHolderId],
+    });
+    const damage = damageRollFillWithGroups(
+      requireResultHole(resolve(objectFill, contactFill), "rolledDice"),
+      [[3, 4]],
+    );
+    const heated = [objectFill, contactFill, damage] as const;
+    return {
+      heat: (...fills: readonly BattleFill[]) => resolve(...heated, ...fills),
+      heatUntouched: (...fills: readonly BattleFill[]) =>
+        resolve(
+          objectFill,
+          spellObjectContactTargetsFill({
+            hole: requireResultHole(
+              resolve(objectFill),
+              "objectContactTargets",
+            ),
+            targetIds: [],
+          }),
+          ...fills,
+        ),
+    };
+  }
+  const hpOf = (
+    result: ReturnType<typeof resolveBattleSubject>,
+    id: CombatantId,
+  ) => {
+    if (result.tag !== "resolved") {
+      throw new Error(`Expected Heat Metal to resolve: ${result.tag}`);
+    }
+    return Number(requireCombatant(result.state, id).hp);
+  };
+
+  /** Whether the holder's ward gave its die this turn. */
+  const wardUsed = (
+    result: ReturnType<typeof resolveBattleSubject>,
+    id: CombatantId,
+  ) => {
+    if (result.tag !== "resolved") {
+      throw new Error(`Expected Heat Metal to resolve: ${result.tag}`);
+    }
+    return requireCombatant(result.state, id).activeEffects.some(
+      (effect) => effect.kind === "spellDamageReduction" && effect.usedThisTurn,
+    );
+  };
+
+  test("asks each warded holder for its own die", () => {
+    const { heat } = heatedChain("fire", [spellTargetId, secondHolderId]);
+    const dice = dieQuestions(heat());
+    expect(dice).toHaveLength(2);
+    const [first, second] = dice;
+    if (first === undefined || second === undefined) {
+      throw new Error("Expected two Resistance dice.");
+    }
+    for (const { wrong, message } of [
+      { wrong: [5], message: "filled die roll 5 is outside d4" },
+      {
+        wrong: [1, 1],
+        message: "filled dice count does not match current phase",
+      },
+    ] as const) {
+      expect(heat(dieFill(first, wrong))).toMatchObject({
+        tag: "invalid",
+        message,
+      });
+    }
+    expect(dieQuestions(heat(dieFill(first, [2])))).toEqual([second]);
+    const resolved = heat(dieFill(first, [2]), dieFill(second, [4]));
+    const lowered = new Map([
+      [first.spellDamageReduction, 2],
+      [second.spellDamageReduction, 4],
+    ]);
+    for (const [{ targetId }, die] of lowered) {
+      expect(hpOf(resolved, targetId)).toBe(20 - 7 + die);
+      expect(wardUsed(resolved, targetId)).toBe(true);
+    }
+  });
+
+  test("refuses a die when nobody touches the object", () => {
+    const { heat, heatUntouched } = heatedChain("fire", [spellTargetId]);
+    const [die] = dieQuestions(heat());
+    if (die === undefined) throw new Error("Expected the Resistance die.");
+    expect(heatUntouched()).toMatchObject({ tag: "resolved" });
+    expect(heatUntouched(dieFill(die, [2]))).toMatchObject({ tag: "invalid" });
+  });
+
+  test("asks no die of a holder whose ward was used this turn", () => {
+    const { heat } = heatedChain("fire", [spellTargetId], true);
+    expect(dieQuestions(heat())).toEqual([]);
+    expect(hpOf(heat(), spellTargetId)).toBe(13);
+  });
+
+  test("asks no die against a Cold ward, and refuses one", () => {
+    const fire = heatedChain("fire", [spellTargetId]);
+    const [die] = dieQuestions(fire.heat());
+    if (die === undefined) throw new Error("Expected the Resistance die.");
+    const { heat } = heatedChain("cold", [spellTargetId]);
+    expect(hpOf(heat(), spellTargetId)).toBe(13);
+    expect(heat(dieFill(die, [2]))).toMatchObject({
+      tag: "invalid",
+      message:
+        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+    });
+  });
+});

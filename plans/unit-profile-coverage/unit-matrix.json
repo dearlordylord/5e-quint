@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 605,
-      "numerator": 517,
-      "percent": "85.5%"
+      "numerator": 518,
+      "percent": "85.6%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 693,
-      "numerator": 604,
-      "percent": "87.2%"
+      "numerator": 605,
+      "percent": "87.3%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 605
+      "value": 606
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 322,
+      "denominator": 321,
       "numerator": 263,
-      "percent": "81.7%"
+      "percent": "81.9%"
     },
     "profileClassificationCoverage": {
-      "denominator": 605,
-      "numerator": 605,
+      "denominator": 606,
+      "numerator": 606,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 268,
-      "numerator": 263,
+      "denominator": 269,
+      "numerator": 264,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 268,
-      "numerator": 257,
+      "denominator": 269,
+      "numerator": 258,
       "percent": "95.9%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 314,
-      "numerator": 300,
-      "percent": "95.5%"
+      "denominator": 315,
+      "numerator": 301,
+      "percent": "95.6%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 314,
-      "numerator": 312,
+      "denominator": 315,
+      "numerator": 313,
       "percent": "99.4%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 311,
-      "numerator": 305,
+      "denominator": 310,
+      "numerator": 304,
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 268,
-      "numerator": 263,
+      "denominator": 269,
+      "numerator": 264,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 268,
-      "numerator": 263,
+      "denominator": 269,
+      "numerator": 264,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 278,
+      "denominator": 277,
       "numerator": 213,
-      "percent": "76.6%"
+      "percent": "76.9%"
     },
     "supportedProfileCoverage": {
-      "denominator": 518,
-      "numerator": 322,
-      "percent": "62.2%"
+      "denominator": 519,
+      "numerator": 321,
+      "percent": "61.8%"
     }
   },
   "profiles": [
@@ -9297,7 +9297,8 @@
       "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
       "taskRefs": [
         "GH648-SPELLCASTING-WANDS",
-        "GH648-FEAR-WAND-HEALING-STAFF"
+        "GH648-FEAR-WAND-HEALING-STAFF",
+        "GH648-STAFF-OF-FIRE"
       ],
       "title": "Held magic item casts a spell for its charges",
       "verificationOwners": [
@@ -9316,6 +9317,50 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.held-damage-resistance",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/character-creation-runtime/src/character-build-equipment.ts",
+        "packages/character-sheet-runtime/src/passive-defenses.ts",
+        "packages/battle-runtime/src/battle-reducer/held-item-damage-defense.ts"
+      ],
+      "sourceBoundary": "A magic item with spellcasting_charge_pool mechanics whose passive grants Resistance to one or more damage types while it is held. Its holder must have the Attunement it requires. How many charges are left doesn't matter. The Character Sheet lists the damage types beside those of worn items, and Battle reads them from the item still in hand.",
+      "taskRefs": [
+        "GH648-STAFF-OF-FIRE"
+      ],
+      "title": "A held charged item gives its holder Resistance to damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-attunement.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-battle-runtime/src/held-item-resistance.mbt.test.ts"
         }
       ]
     },
@@ -12132,13 +12177,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 314,
-        "numerator": 300,
-        "percent": "95.5%"
+        "denominator": 315,
+        "numerator": 301,
+        "percent": "95.6%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 314,
-        "numerator": 312,
+        "denominator": 315,
+        "numerator": 313,
         "percent": "99.4%"
       }
     },
@@ -16229,6 +16274,23 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ITEM.HELD_ITEM_RESISTANCE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Held charged item gives its holder Resistance to damage"
+          }
+        ],
+        "profileId": "magic-item.held-damage-resistance",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS",
             "runtime": "character-sheet",
             "status": "covered",
@@ -17607,8 +17669,8 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 311,
-          "numerator": 305,
+          "denominator": 310,
+          "numerator": 304,
           "percent": "98.1%"
         }
       },
@@ -22504,46 +22566,6 @@
               "joinStatus": "covered",
               "obligations": [
                 {
-                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
-                  "runtime": "battle",
-                  "status": "covered",
-                  "title": "Held item casts its own spell for charges"
-                }
-              ],
-              "profileId": "magic-item.held-charge-spellcasting",
-              "profileKind": "resource",
-              "qntOwners": [
-                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
-                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
-              ]
-            },
-            {
-              "joinStatus": "covered",
-              "obligations": [
-                {
-                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
-                  "runtime": "battle",
-                  "status": "covered",
-                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
-                }
-              ],
-              "profileId": "magic-item.held-last-charge-destruction",
-              "profileKind": "resource",
-              "qntOwners": [
-                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
-                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
-              ]
-            }
-          ],
-          "unitId": "magic_item_staff_of_healing"
-        },
-        {
-          "joinStatus": "covered",
-          "profiles": [
-            {
-              "joinStatus": "covered",
-              "obligations": [
-                {
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
@@ -26673,7 +26695,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 70,
+    "rowCount": 71,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -27417,13 +27439,32 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_staff_of_fire.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-spellcasting",
+            "magic-item.held-last-charge-destruction",
+            "magic-item.held-damage-resistance"
+          ],
+          "tag": "profile-subset-supported"
+        },
+        "unitId": "magic_item_staff_of_fire"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
         "support": {
           "profileIds": [
             "magic-item.held-charge-spellcasting",
             "magic-item.held-last-charge-destruction"
           ],
-          "tag": "supported-profile"
+          "tag": "profile-subset-supported"
         },
         "unitId": "magic_item_staff_of_healing"
       },
@@ -34578,6 +34619,24 @@
         "magic-item.thrown-weapon-bolt"
       ],
       "taskId": "GH648-JAVELIN-OF-LIGHTNING"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Held item spellcasting examples cover the charges of the staff's three spells, and the damage its holder takes with charges, without any, with the last-charge roll owed and after both results, with the staff out of hand or unattuned, with its holder Unconscious or inside an Antimagic Field, and with Resistance from elsewhere.",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting",
+        "magic-item.held-damage-resistance"
+      ],
+      "taskId": "GH648-STAFF-OF-FIRE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover the published staff from a character's owned copy: each spell and its charges, the holder's own save DC, Concentration on Wall of Fire, half of a Fireball's damage for the attuned holder only, Resistance after the last charge until a 1 on the d20, the staff on the ground in a Wild Shape form, an Attunement that death ends, a holder who falls Unconscious or is inside an Antimagic Field, and the damage type on the Character Sheet.",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting",
+        "magic-item.held-damage-resistance"
+      ],
+      "taskId": "GH648-STAFF-OF-FIRE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -58885,14 +58944,11 @@
       "sourceRecordPath": "packages/surface/content/wall_of_fire.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-wall-area-save-damage"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/staff-of-fire-play.test.ts"
+        ]
       },
       "unitId": "wall_of_fire"
     },
@@ -59721,7 +59777,7 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "magic item record, equipment, attunement, and property-projection owner",
-              "reason": "The SRD magic-item corpus is not represented as battle Unit records or runtime equipment/property effects at this boundary, so Antimagic Field must not add a parallel magic-item suppression registry before the magic-item owner exists."
+              "reason": "The Resistance of a held item, the Staff of Fire, stops inside the aura. Worn items still give theirs there. Suppressing them belongs to the owner of their effects, so Antimagic Field must not add a parallel magic-item suppression registry."
             },
             "followUpTaskId": "L3-FOLLOWUP-ANTIMAGIC-MAGIC-ITEM-SUPPRESSION",
             "mechanic": "magical properties of magic items do not work inside the aura or on anything inside it"
@@ -61173,7 +61229,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/staff-of-fire-play.test.ts"
+        ]
       },
       "unitId": "burning_hands"
     },
@@ -65535,7 +65593,8 @@
         "missing": [],
         "status": "played",
         "testPaths": [
-          "packages/mcp/src/magic-item-tools-play.test.ts"
+          "packages/mcp/src/magic-item-tools-play.test.ts",
+          "packages/mcp/src/staff-of-fire-play.test.ts"
         ]
       },
       "unitId": "fireball"
@@ -74917,6 +74976,7 @@
           "packages/mcp/src/remove-curse-played.test.ts",
           "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
+          "packages/mcp/src/staff-of-fire-play.test.ts",
           "packages/mcp/src/steed-bonus-actions-played.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
@@ -77846,6 +77906,7 @@
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts",
+          "packages/mcp/src/staff-of-fire-play.test.ts",
           "packages/mcp/src/worn-item-detonation-play.test.ts"
         ]
       },
@@ -82953,7 +83014,8 @@
           "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
           "taskRefs": [
             "GH648-SPELLCASTING-WANDS",
-            "GH648-FEAR-WAND-HEALING-STAFF"
+            "GH648-FEAR-WAND-HEALING-STAFF",
+            "GH648-STAFF-OF-FIRE"
           ],
           "title": "Held magic item casts a spell for its charges",
           "verificationOwners": [
@@ -82972,6 +83034,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
             }
           ]
         },
@@ -83068,7 +83134,8 @@
           "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
           "taskRefs": [
             "GH648-SPELLCASTING-WANDS",
-            "GH648-FEAR-WAND-HEALING-STAFF"
+            "GH648-FEAR-WAND-HEALING-STAFF",
+            "GH648-STAFF-OF-FIRE"
           ],
           "title": "Held magic item casts a spell for its charges",
           "verificationOwners": [
@@ -83087,6 +83154,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
             }
           ]
         },
@@ -83181,7 +83252,8 @@
           "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
           "taskRefs": [
             "GH648-SPELLCASTING-WANDS",
-            "GH648-FEAR-WAND-HEALING-STAFF"
+            "GH648-FEAR-WAND-HEALING-STAFF",
+            "GH648-STAFF-OF-FIRE"
           ],
           "title": "Held magic item casts a spell for its charges",
           "verificationOwners": [
@@ -83200,6 +83272,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
             }
           ]
         },
@@ -83296,7 +83372,8 @@
           "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
           "taskRefs": [
             "GH648-SPELLCASTING-WANDS",
-            "GH648-FEAR-WAND-HEALING-STAFF"
+            "GH648-FEAR-WAND-HEALING-STAFF",
+            "GH648-STAFF-OF-FIRE"
           ],
           "title": "Held magic item casts a spell for its charges",
           "verificationOwners": [
@@ -83315,6 +83392,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
             }
           ]
         },
@@ -83381,6 +83462,12 @@
         "status": "installed"
       },
       "claim": {
+        "deferredMechanics": [
+          {
+            "followUpTaskId": "GH-648",
+            "mechanic": "wielding the staff as a nonmagical Quarterstaff or using it as an Arcane Focus"
+          }
+        ],
         "profileIds": [
           "magic-item.held-charge-spellcasting",
           "magic-item.held-last-charge-destruction"
@@ -83391,7 +83478,7 @@
           "Spending the last charge asks for a d20 before the turn ends, and a 1 destroys the staff.",
           "The Character Sheet regains 1d6 + 4 charges at dawn, up to 10."
         ],
-        "tag": "supported-profile"
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
       "evidence": [],
@@ -83412,7 +83499,8 @@
           "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
           "taskRefs": [
             "GH648-SPELLCASTING-WANDS",
-            "GH648-FEAR-WAND-HEALING-STAFF"
+            "GH648-FEAR-WAND-HEALING-STAFF",
+            "GH648-STAFF-OF-FIRE"
           ],
           "title": "Held magic item casts a spell for its charges",
           "verificationOwners": [
@@ -83431,6 +83519,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
             }
           ]
         },
@@ -83474,7 +83566,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
       "tablePlays": {
-        "isSubset": false,
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -83779,6 +83871,175 @@
         ]
       },
       "unitId": "magic_item_javelin_of_lightning"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "deferredMechanics": [
+          {
+            "followUpTaskId": "GH-648",
+            "mechanic": "wielding the staff as a nonmagical Quarterstaff or using it as an Arcane Focus"
+          },
+          {
+            "followUpTaskId": "GH-648",
+            "mechanic": "the staff on the ground after its Unconscious holder dropped it: a holder who wakes has it in hand again, like every other held item"
+          },
+          {
+            "followUpTaskId": "GH-648",
+            "mechanic": "the Resistance of a Druid whose Wild Shape form holds the staff in limbs that can handle objects"
+          }
+        ],
+        "profileIds": [
+          "magic-item.held-charge-spellcasting",
+          "magic-item.held-last-charge-destruction",
+          "magic-item.held-damage-resistance"
+        ],
+        "supportedMechanics": [
+          "Held by its attuned owner, a Druid, Sorcerer, Warlock or Wizard, the staff casts Burning Hands at level 1 for 1 of its 10 charges, Fireball at level 3 for 3 and Wall of Fire at level 4 for 4, with a Magic action, the holder's own spell save DC and no Spell Slot or components.",
+          "It gives its attuned holder Resistance to Fire damage, with or without charges left, but not to an Unconscious holder or inside an Antimagic Field.",
+          "Spending the last charge asks for a d20 before the turn ends, and a 1 destroys the staff.",
+          "The Character Sheet regains 1d6 + 4 charges at dawn, up to 10."
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-spellcasting",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/held-item-spell-access.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF",
+            "GH648-STAFF-OF-FIRE"
+          ],
+          "title": "Held magic item casts a spell for its charges",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-damage-resistance",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/character-build-equipment.ts",
+            "packages/character-sheet-runtime/src/passive-defenses.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-damage-defense.ts"
+          ],
+          "sourceBoundary": "A magic item with spellcasting_charge_pool mechanics whose passive grants Resistance to one or more damage types while it is held. Its holder must have the Attunement it requires. How many charges are left doesn't matter. The Character Sheet lists the damage types beside those of worn items, and Battle reads them from the item still in hand.",
+          "taskRefs": [
+            "GH648-STAFF-OF-FIRE"
+          ],
+          "title": "A held charged item gives its holder Resistance to damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-attunement.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-battle-runtime/src/held-item-resistance.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_staff_of_fire.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/staff-of-fire-play.test.ts"
+        ]
+      },
+      "unitId": "magic_item_staff_of_fire"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -87243,24 +87504,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_sovereign_glue.json",
       "unitId": "magic_item_sovereign_glue"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_staff_of_fire.json",
-      "unitId": "magic_item_staff_of_fire"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

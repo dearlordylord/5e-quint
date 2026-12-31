@@ -6,7 +6,7 @@ import {
 } from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { withDamageCurse } from "./bestow-curse.test-support.ts";
-import { STRAY_REACTION_ANSWER_MESSAGE } from "./battle-runtime-stray-reaction-answer.ts";
+import { STRAY_REACTION_ANSWER_MESSAGE } from "./battle-runtime-stray-answer.ts";
 import { battleTable } from "./battle-table.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV69B hellish_rebuke

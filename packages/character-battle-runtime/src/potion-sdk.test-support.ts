@@ -95,13 +95,16 @@ export function settle(
   opening: BattleRuntimeSession,
   subject: BattleSubject,
   answers: readonly ((holes: readonly BattleHole[]) => BattleFill)[],
+  /** Answers to questions that come after those, and only sometimes. */
+  ifAsked: typeof answers = [],
 ): BattleRuntimeSession {
   let result = settleBattleRuntimeTransaction({
     session: opening,
     transaction: null,
     operation: { kind: "ordinarySubject", subject, fills: [] },
   });
-  for (const answer of answers) {
+  for (const [index, answer] of [...answers, ...ifAsked].entries()) {
+    if (index >= answers.length && result.tag === "settled") break;
     if (
       result.tag !== "needsHoles" ||
       result.resolution.envelope.frontier.kind !== "holes"

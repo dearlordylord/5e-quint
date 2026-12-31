@@ -168,7 +168,7 @@ import {
   unaskedTableFactIssue,
 } from "./asked-table-facts.ts";
 import { battleHoleAcceptsFill } from "./battle-reducer/hole-helpers.ts";
-import { strayReactionAnswerIssue } from "./battle-runtime-stray-reaction-answer.ts";
+import { strayAnswerIssue } from "./battle-runtime-stray-answer.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import type { HeldOwnedItem, ReadonlyNonEmptyArray } from "@dnd/shared/types";
@@ -3228,12 +3228,12 @@ function resolveOperation(
   return input.isReplay === true
     ? resolution
     : (unaskedAnswerRefusal(input, resolution) ??
-        strayReactionAnswerRefusal(input, resolution) ??
+        strayAnswerRefusal(input, resolution) ??
         resolution);
 }
 
-/** The refusal of a stray answer to a Reaction. Its window or question stays open. */
-function strayReactionAnswerRefusal(
+/** The refusal of a stray answer. The window or question stays open. */
+function strayAnswerRefusal(
   input: OperationToResolve,
   resolution: BattleRuntimeResolutionResult,
 ): InvalidResolution | null {
@@ -3243,7 +3243,7 @@ function strayReactionAnswerRefusal(
       ? reactionChosen(input.session, operation.fill)
       : pendingQuestionsOf(input.pendingData, operation.subject);
   if (answered === null) return null;
-  const message = strayReactionAnswerIssue({
+  const message = strayAnswerIssue({
     ...answered,
     fills: answersOf(operation),
     resolution,
@@ -3262,7 +3262,7 @@ function strayReactionAnswerRefusal(
 }
 
 type AnsweredProcedure = {
-  readonly reaction: BattleSubject;
+  readonly subject: BattleSubject;
   readonly offered: readonly BattleHole[];
 };
 
@@ -3276,19 +3276,22 @@ function reactionChosen(
     return null;
   const choice = interruptChoiceTaken(frontier.choices, value);
   return choice?.kind === "nestedProcedure"
-    ? { reaction: choice.subject, offered: choice.initialHoles }
+    ? { subject: choice.subject, offered: choice.initialHoles }
     : null;
 }
 
-/** The pending procedure that the subject names, with its open questions. */
+/** The act that the subject names, with its open questions if it is pending. */
 const pendingQuestionsOf = (
   pending: BattlePendingTransactionData | null,
   subject: BattleSubject,
-): AnsweredProcedure | null =>
-  pending?.frontier.kind === "ordinaryHoles" &&
-  sameBattleSubject(pending.subject, subject)
-    ? { reaction: subject, offered: pending.frontier.holes }
-    : null;
+): AnsweredProcedure => ({
+  subject,
+  offered:
+    pending?.frontier.kind === "ordinaryHoles" &&
+    sameBattleSubject(pending.subject, subject)
+      ? pending.frontier.holes
+      : [],
+});
 
 /**
  * Refuses an operation that answers what no open question asks: a fact of the

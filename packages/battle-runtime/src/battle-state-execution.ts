@@ -7348,6 +7348,7 @@ export type BattleWardNewTargetFactRequest =
   | BattleChosenTargetFactRequest<
       | "cleaveSecondTargetWithin5FeetOfFirstTarget"
       | "hordeBreakerSecondTargetEligible"
+      | "spawnedCompanionTouchSpellTarget"
     >;
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -11447,6 +11448,8 @@ export type BattleTargetingSaveInterdictionOutcomeHole =
       | {
           readonly replacementTargetKind: "nonAttack";
           readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
+          /** A familiar delivers the Touch spell to the new target. */
+          readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<"spawnedCompanionTouchSpellTarget">;
         }
     );
 export type BattleAttackDamageDispositionHole = {

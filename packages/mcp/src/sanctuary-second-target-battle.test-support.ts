@@ -28,18 +28,19 @@ import {
 export const CLERIC = "cleric";
 export const WIZARD = "wizard";
 
-/** The path with this spell prepared in place of that one. */
-const preparing = (
+/** The path with this spell prepared, or chosen, in place of that one. */
+export const preparing = (
   scenario: ClassLevelPathScenario,
   spell: string,
   inPlaceOf: string,
+  choiceKey: string = CLASS_PREPARED_SPELL_CHOICE_KEY,
 ): ClassLevelPathScenario => ({
   ...scenario,
   levels: {
     ...scenario.levels,
     8: {
       choices: scenario.levels[8].choices.map((choice) =>
-        choice.choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY
+        choice.choiceKey === choiceKey
           ? {
               ...choice,
               optionIds: choice.optionIds.map((id) =>
@@ -52,7 +53,7 @@ const preparing = (
   },
 });
 
-const sheet = (
+export const sheet = (
   id: string,
   build: Parameters<typeof characterSheet>[0]["build"],
   initiative: number,

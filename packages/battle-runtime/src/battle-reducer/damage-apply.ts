@@ -2599,20 +2599,6 @@ export function concentrationSavingThrowHole(
     return null;
   }
   const holeKey = `${CONCENTRATION_SAVING_THROW_HOLE_INSTANCE_PREFIX}:${combatant.combatantId}`;
-  const contributions = savingThrowContributions(state, combatant, {
-    ability: "con",
-    // The damage taken asks for this save, even when a spell dealt it
-    // (ASSUMPTIONS.md A136).
-    against: AGAINST_NONMAGICAL_EFFECT,
-    procedureSources: {
-      rollModes: concentrationProcedureRollModes(
-        combatant,
-        combatant.concentration,
-      ),
-      automaticSuccessTargetIds: [],
-      bonuses: [],
-    },
-  });
   return {
     kind: "concentrationSavingThrow",
     damageOccurrence: { kind: "untrackedDamage" },
@@ -2622,6 +2608,32 @@ export function concentrationSavingThrowHole(
     combatantId: combatant.combatantId,
     dc: concentrationSavingThrowDc(effectiveDamage),
     damageAmount: toDamageAmount(effectiveDamage),
+    ...concentrationSavingThrowModifiers(
+      state,
+      combatant,
+      combatant.concentration,
+    ),
+  };
+}
+
+/** What changes the creature's save to maintain this Concentration. */
+export function concentrationSavingThrowModifiers(
+  state: BattleState,
+  combatant: BattleCreatureState,
+  concentration: BattleConcentration,
+): Pick<BattleConcentrationSavingThrowHole, "targetBonuses" | "rollMode"> {
+  const contributions = savingThrowContributions(state, combatant, {
+    ability: "con",
+    // The damage taken asks for this save, even when a spell dealt it
+    // (ASSUMPTIONS.md A136).
+    against: AGAINST_NONMAGICAL_EFFECT,
+    procedureSources: {
+      rollModes: concentrationProcedureRollModes(combatant, concentration),
+      automaticSuccessTargetIds: [],
+      bonuses: [],
+    },
+  });
+  return {
     targetBonuses: savingThrowBonusesFromContributions(contributions),
     ...optionalProperty(
       "rollMode",

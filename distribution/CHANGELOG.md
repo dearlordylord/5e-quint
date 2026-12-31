@@ -218,6 +218,14 @@
   of one spell can be told apart.
 - Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
   on another spell when the area came from a Glyph of Warding.
+- Breaking: Land's Aid asks one question first, who is in the Sphere. The saves,
+  the healing target and the dice are asked after it, and only creatures in the
+  Sphere can be named. The act's `initialHoles` had all five questions before.
+- Fixed: when a spell such as Fireball damages several concentrating creatures,
+  their Concentration saves are taken in the order of the listed saves, one at a
+  time where an earlier one could change a later one. A save no longer keeps the
+  help of a spell that has ended in the same damage, such as Bless's d4
+  (ASSUMPTIONS A229).
 - Fixed: Breath Weapon, Land's Aid and Sear Undead asked what their damage to a
   creature leads to, and then refused the answer, so the feature could never
   finish. This happened when they dropped a creature to 0 Hit Points in a battle
@@ -621,6 +629,12 @@
   distance went on. The true facts now end the Reaction with no attack, it stays
   unspent, and the battle goes on. The attack's target question says so with the
   new `attack.endsReactionIfImpossible`.
+- Fixed: a battle got stuck when a familiar delivered a damaging Touch spell to a
+  creature that could take a Reaction to the damage, such as Hellish Rebuke or
+  Storm's Thunder. Cutting Words also didn't lower the attack roll of a spell that
+  a familiar delivered. When Sanctuary turns such a spell to a new target, the
+  question asks for the familiar's fact (`spawnedCompanionTouchSpellTarget`) and
+  cover, not the caster's.
 - Fixed: a battle could get stuck when a readied spell was released and its target
   was out of range or behind Total Cover. The true facts now end the release: the
   Reaction stays unspent, the spell stays readied with its Concentration, and the
@@ -937,6 +951,13 @@
   repeat its saving throw against Sleep or the Cockatrice's Bite repeats it at
   the end of the first turn it takes after it is revived. It used to be never
   asked for.
+- Fixed: Chromatic Orb, Ice Knife's burst and Heat Metal ask for the Resistance
+  die of the creature they damage.
+- Breaking: a die of Resistance or Ray of Enfeeblement that an SDK host sends
+  before the damage asks for it is refused at once, in every act; a die that no
+  damage asked for used to block the battle. A host that sends all answers at
+  once must now hold back Resistance's 1d4 and Ray of Enfeeblement's 1d8 until
+  they are asked, if a Reaction can come before them.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target
@@ -1932,6 +1953,12 @@
   It asks for the creatures in the Line, their saves and who could take a
   Reaction to the damage in one `savingThrowOutcome`, then for the one damage
   roll, and the javelin is back in hand (ASSUMPTIONS A170).
+- The Staff of Fire is published. Its 10 charges cast Burning Hands, Fireball and
+  Wall of Fire with the holder's own spell save DC, for a Druid, Sorcerer, Warlock
+  or Wizard attuned to it. While it is in hand it also gives that holder
+  Resistance to Fire damage, with or without charges left, in battle and in the
+  Character Sheet's `damageResistances`. In battle it ends when the holder falls
+  Unconscious, and it doesn't work inside an Antimagic Field.
 - Owned equipment can carry `weaponDawnUses`: how many copies of a magic weapon
   have spent a use that returns at dawn. Settling a battle records the bolts it
   spent, and `applyCharacterSheetWeaponDawnReset` gives them back for an
@@ -1999,6 +2026,9 @@
 - Surface: a magic item can have `thrown_spell_detonation` mechanics: a worn item
   with a pool of charges that never return, thrown to detonate together as the
   spell it names. The record of the Necklace of Fireballs changes to it.
+- Surface: `spellcasting_charge_pool` mechanics can have a `passive`, the
+  Resistance an item gives while it is held. The record of the Staff of Fire
+  changes to this family from `composite`.
 - Surface: a magic weapon template can be for one named weapon
   (`template: "named_weapon_magic"` with `weaponApplicability.kind:
 "named_weapon"`), and a variant can have `thrown_weapon_bolt` mechanics. The

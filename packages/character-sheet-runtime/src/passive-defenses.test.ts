@@ -2,7 +2,8 @@ import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.passive-defense-projection
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
-// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.held-damage-resistance
+// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS BATTLE.ITEM.HELD_ITEM_RESISTANCE
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L110D-08-LAND-AND-FIEND-RESISTANCES druid_natures_ward warlock_fiendish_resilience
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET monk_self_restoration paladin_aura_of_courage wizard_empowered_evocation
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L110D-08-LAND-AND-FIEND-RESISTANCES druid_natures_ward warlock_fiendish_resilience
@@ -10,6 +11,7 @@ import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-IDENTITY-REPLAY: L110D-08-LAND-AND-FIEND-RESISTANCES warlock_fiendish_resilience doSelectWarlockFiendishResilience
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import { resourceCount } from "@dnd/shared/types";
 import { describe, expect, it, test } from "vitest";
 import { srdStatBlockCollection } from "@dnd/surface/surface/stat-block-catalog";
 import { buildStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
@@ -460,6 +462,41 @@ describe("Character Sheet runtime / passive defenses", () => {
         failure: { message: "Worn item instance brooch:one is not owned." },
       });
     });
+  });
+
+  test("a magic item in hand adds what its holder resists, once attuned", () => {
+    const staff = {
+      ...ownedWornItem("staff:one", "magic_item_staff_of_fire"),
+      remaining: resourceCount(10),
+    };
+    const resistancesWith = (
+      equipment: Partial<ReturnType<typeof paladinLevelTenBuild>["equipment"]>,
+    ) => {
+      const build = paladinLevelTenBuild();
+      return requireSuccess(
+        characterSheetPassiveDefenseProjection({
+          sheet: {
+            build: {
+              ...build,
+              equipment: {
+                ...build.equipment,
+                owned: [...build.equipment.owned, staff],
+                ...equipment,
+              },
+            },
+          },
+          unitLibrary,
+        }),
+      ).damageResistances;
+    };
+    const { instanceId } = staff;
+    const inHand = {
+      loadout: { heldItem: { instanceId, hand: "left" } },
+    } as const;
+    const attunements = [attunedWornItem("staff:one")] as const;
+    expect(resistancesWith({ ...inHand, attunements })).toEqual(["fire"]);
+    expect(resistancesWith(inHand)).toEqual([]);
+    expect(resistancesWith({ attunements })).toEqual([]);
   });
 
   test(auraOfCouragePassiveDefenseProjectionTestName, () => {

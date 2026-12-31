@@ -54,7 +54,7 @@ import {
 } from "./battle-runtime-transaction.ts";
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { battleTablePositionId } from "./identity.ts";
-import { STRAY_REACTION_ANSWER_MESSAGE } from "./battle-runtime-stray-reaction-answer.ts";
+import { STRAY_REACTION_ANSWER_MESSAGE } from "./battle-runtime-stray-answer.ts";
 import {
   BattleHoleIdSchema,
   discoverBattleActCandidates,

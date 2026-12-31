@@ -92,6 +92,12 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-hit-point-state.ts";
 
+import {
+  requireSpellDamageReductionHole,
+  withResistanceEffect,
+  withSyntheticConcentration,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+
 const spellCasterId = combatantId("chromatic-orb-caster");
 const linkedDefenseResistanceDamageShareCasterId = combatantId(
   "chromatic-orb-warding-bond-caster",
@@ -2357,3 +2363,159 @@ function characterCreature(input: {
 }
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
+
+// spells.md:4632: a creature under Resistance "reduces the total damage taken
+// by 1d4" when it takes damage of the chosen type.
+describe("Chromatic Orb and the Resistance die", () => {
+  const WRONG_D4S = [
+    { wrong: [5], message: "filled die roll 5 is outside d4" },
+    {
+      wrong: [1, 1],
+      message: "filled dice count does not match current phase",
+    },
+  ] as const;
+  const dieFill = (
+    hole: ReturnType<typeof requireSpellDamageReductionHole>,
+    results: readonly number[],
+  ) =>
+    ({
+      kind: "rolledDice",
+      holeId: hole.holeId,
+      value: [{ results: results.map((result) => DieRollResult(result)) }],
+    }) satisfies Extract<BattleFill, { readonly kind: "rolledDice" }>;
+  const fireOrbAt = (state: BattleState, damageFaces: readonly number[]) =>
+    chromaticOrbDamageFills(state, {
+      damageType: "fire",
+      targetId: firstTargetId,
+      attackTotal: 18,
+      naturalD20: 12,
+      damageFaces,
+    });
+  const wardedAgainst = (damageType: "fire" | "cold", ...ids: CombatantId[]) =>
+    ids.reduce(
+      (state, id) => withResistanceEffect(state, id, damageType, false),
+      chromaticOrbBattle({ spellLevel: 1 }),
+    );
+
+  test("asks for the die of a target warded against the chosen type", () => {
+    const state = wardedAgainst("fire", firstTargetId);
+    const { subject, fills } = fireOrbAt(state, [1, 2, 3]);
+    const die = requireSpellDamageReductionHole(
+      battleResolutionHolesForTest(resolveNeedsHoles(state, subject, fills)),
+    );
+    for (const { wrong, message } of WRONG_D4S) {
+      expect(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [...fills, dieFill(die, wrong)],
+        }),
+      ).toMatchObject({ tag: "invalid", message });
+    }
+    const resolved = resolveResolved(state, subject, [
+      ...fills,
+      dieFill(die, [2]),
+    ]);
+    // 12, less 6 Fire lowered by 2.
+    expect(resolved.state.combatants.get(firstTargetId)?.hp).toBe(8);
+  });
+
+  test("the target's Concentration save is for the damage left after the die", () => {
+    const state = withSyntheticConcentration(
+      wardedAgainst("fire", firstTargetId),
+      firstTargetId,
+    );
+    const { subject, fills } = fireOrbAt(state, [1, 2, 3]);
+    const die = requireSpellDamageReductionHole(
+      battleResolutionHolesForTest(resolveNeedsHoles(state, subject, fills)),
+    );
+    expect(
+      requireHole(
+        battleResolutionHolesForTest(
+          resolveNeedsHoles(state, subject, [...fills, dieFill(die, [2])]),
+        ),
+        "concentrationSavingThrow",
+      ),
+    ).toMatchObject({ combatantId: firstTargetId, damageAmount: 4 });
+  });
+
+  test("asks no die of a target warded against another type, and refuses one", () => {
+    const fireWard = wardedAgainst("fire", firstTargetId);
+    const fire = fireOrbAt(fireWard, [1, 2, 3]);
+    const die = requireSpellDamageReductionHole(
+      battleResolutionHolesForTest(
+        resolveNeedsHoles(fireWard, fire.subject, fire.fills),
+      ),
+    );
+    const state = wardedAgainst("cold", firstTargetId);
+    const { subject, fills } = fireOrbAt(state, [1, 2, 3]);
+    expect(
+      resolveResolved(state, subject, fills).state.combatants.get(firstTargetId)
+        ?.hp,
+    ).toBe(6);
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...fills, dieFill(die, [2])],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+    });
+  });
+
+  test("a leap asks the next warded target for its own die", () => {
+    const state = wardedAgainst("fire", firstTargetId, secondTargetId);
+    const first = fireOrbAt(state, [2, 2, 5]);
+    const firstDie = dieFill(
+      requireSpellDamageReductionHole(
+        battleResolutionHolesForTest(
+          resolveNeedsHoles(state, first.subject, first.fills),
+        ),
+      ),
+      [1],
+    );
+    const leapTargetFill = spellLeapTargetFill(
+      requireHole(
+        battleResolutionHolesForTest(
+          resolveNeedsHoles(state, first.subject, [...first.fills, firstDie]),
+        ),
+        "targetChoice",
+      ),
+      firstTargetId,
+      secondTargetId,
+      true,
+    );
+    const leapDamageFills = chainedStepAttackAndDamageFills(
+      state,
+      first.subject,
+      [...first.fills, firstDie, leapTargetFill],
+      { attackTotal: 18, naturalD20: 12, damageFaces: [1, 1, 1] },
+    );
+    const leapFills = [
+      ...first.fills,
+      firstDie,
+      leapTargetFill,
+      ...leapDamageFills,
+    ];
+    const secondDie = requireSpellDamageReductionHole(
+      battleResolutionHolesForTest(
+        resolveNeedsHoles(state, first.subject, leapFills),
+      ),
+    );
+    expect(secondDie.holeId).not.toBe(firstDie.holeId);
+    const resolved = resolveResolved(state, first.subject, [
+      ...leapFills,
+      dieFill(secondDie, [3]),
+    ]);
+    for (const id of [firstTargetId, secondTargetId])
+      expect(resolved.state.combatants.get(id)?.activeEffects).toMatchObject([
+        { kind: "spellDamageReduction", usedThisTurn: true },
+      ]);
+    // 12, less 9 lowered by 1; 12, less 3 lowered by 3.
+    expect(resolved.state.combatants.get(firstTargetId)?.hp).toBe(4);
+    expect(resolved.state.combatants.get(secondTargetId)?.hp).toBe(12);
+  });
+});

@@ -1,6 +1,9 @@
 // How the table answers the target question of a familiar's touch.
 import { Schema } from "effect";
-import type { Answer } from "./damage-reaction-table.test-support.ts";
+import type { Answer, Json } from "./damage-reaction-table.test-support.ts";
+
+export const TOUCH_REFUSAL =
+  "Companion touch delivery requires a table fact that the familiar can deliver the Touch spell to the selected target.";
 
 const FamiliarTouchHoleSchema = Schema.Struct({
   targetSpatialFactRequest: Schema.Struct({
@@ -15,10 +18,13 @@ const FamiliarTouchHoleSchema = Schema.Struct({
 
 /**
  * The familiar delivers the Touch spell to the target, which is willing if
- * the question asks.
+ * the question asks. Reports what `reports` says.
  */
 export const touchesThroughFamiliar =
-  (targetId: string): Answer =>
+  (
+    targetId: string,
+    reports: (hole: Json) => readonly Json[] = () => [],
+  ): Answer =>
   (hole) => {
     if (hole.kind !== "targetChoice") return undefined;
     const {
@@ -44,6 +50,18 @@ export const touchesThroughFamiliar =
               },
             ]
           : []),
+        ...reports(hole),
       ],
     };
   };
+
+/** The familiar is within the range that lets it deliver the touch. */
+export const connects: Answer = (hole) =>
+  hole.kind === "spawnedCompanionConnection"
+    ? { value: { withinRange: true } }
+    : undefined;
+
+/** What the question asks the familiar's fact to name. */
+export const familiarTouchRequestOf = (hole: unknown) =>
+  Schema.decodeUnknownSync(FamiliarTouchHoleSchema)(hole)
+    .targetSpatialFactRequest;
