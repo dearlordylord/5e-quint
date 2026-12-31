@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 import {
   armorClass,
   abilityModifier,
@@ -359,18 +360,33 @@ test.each(
         };
       },
     );
-    await runMbt({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-brutal-shield.mbt.qnt",
-      ),
-      init: "init",
-      step: hit ? "hitStep" : "missStep",
-      maxSteps: hit ? 4 : 3,
-      needsAllSteps: true,
-      driver,
-      stateCheck: check,
-    });
+    if (hit) {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-brutal-shield.mbt.qnt",
+        ),
+        init: "init",
+        step: "hitStep",
+        maxSteps: 4,
+        needsAllSteps: true,
+        driver,
+        stateCheck: check,
+      });
+    } else {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-brutal-shield.mbt.qnt",
+        ),
+        init: "init",
+        step: "missStep",
+        maxSteps: 3,
+        needsAllSteps: true,
+        driver,
+        stateCheck: check,
+      });
+    }
   },
   MBT_TEST_TIMEOUT_MS,
 );

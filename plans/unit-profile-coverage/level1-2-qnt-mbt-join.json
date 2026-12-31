@@ -431,6 +431,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -522,6 +536,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -565,6 +593,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -765,6 +807,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -812,6 +868,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3214,6 +3284,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3359,6 +3443,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3451,6 +3549,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5874,6 +5986,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5946,6 +6072,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6211,6 +6351,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7616,6 +7770,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7696,6 +7864,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8824,6 +9006,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed retained-hit history runs live and through save/restore. It submits an illegal initial Advantage roll, accepts a normal Strength-based Brutal Strike roll, takes Shield, and applies the same-type Brutal die. Imported independent rule owners supply selection, damage dice and the Armor Class bonus; the driver checks final hit points, the accepted roll, one spell slot, one Reaction and the turn expenditure. This bounded walk does not establish all Brutal Strike options, arbitrary rerolls or general once-only costs.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "hitStep"
+        },
+        {
+          "deterministicReplayRationale": "The fixed Shield-turned-miss history runs live and through save/restore. It rejects the first Advantage answer, preserves the accepted normal roll, spends one Shield slot and Reaction, and ends the attack without a Brutal damage question. The imported rule owners determine the selection and Shield boundary. This bounded walk does not establish all armor classes, arbitrary rerolls or general reaction nesting.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/brutal-shield.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-brutal-shield.mbt.qnt",
+          "stepAction": "missStep"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
