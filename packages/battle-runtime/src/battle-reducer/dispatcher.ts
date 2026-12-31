@@ -1,3 +1,4 @@
+import { weaponRollContinuationForRoute } from "./weapon-roll-continuation.ts";
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
@@ -1294,6 +1295,7 @@ function resolveCharacterExtraAttackSubject(
 }
 
 function interruptConsumerRouteOptions(
+  subject: BattleSubject,
   options: BattleInterruptRouteOptions,
   occurrence: ReturnType<typeof handledInterruptOccurrenceForRoute>,
   handledInterruptRouteOption: ReturnType<
@@ -1315,6 +1317,10 @@ function interruptConsumerRouteOptions(
   ) {
     return {
       replayingInterruptedProcedure: true as const,
+      ...optionalProperty(
+        "weaponRollContinuation",
+        weaponRollContinuationForRoute(subject, options),
+      ),
       handledInterruptTrigger: occurrence.trigger,
       ...replayParentRouteOption,
       ...optionalProperty(
@@ -1355,6 +1361,7 @@ function handledSaveFailedOccurrenceForRoute(
 }
 
 function battleSubjectInterruptRouteProjection(
+  subject: BattleSubject,
   options: BattleInterruptRouteOptions,
 ) {
   const handledInterruptOccurrence =
@@ -1381,6 +1388,7 @@ function battleSubjectInterruptRouteProjection(
     replayParentRouteOption,
     replayObjectOutcomesOption: replayObjectOutcomesRouteOption(options),
     interruptConsumerOptions: interruptConsumerRouteOptions(
+      subject,
       options,
       handledInterruptOccurrence,
       handledInterruptRouteOption,
@@ -1948,7 +1956,10 @@ function resolveBattleSubjectAfterD20TestRerolls(
   options: ResolveBattleSubjectInternalOptions,
 ): BattleResolutionResult {
   const interruptRouteOptions = options.interruptRouteOptions;
-  const route = battleSubjectInterruptRouteProjection(interruptRouteOptions);
+  const route = battleSubjectInterruptRouteProjection(
+    input.subject,
+    interruptRouteOptions,
+  );
   const {
     handledInterruptTrigger,
     handledInterruptRouteOption,

@@ -1,3 +1,4 @@
+import { weaponRollContinuationMatches } from "./weapon-roll-continuation.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import {
   attackSpellDamageRollAbilityModifiersIssue,
@@ -2227,6 +2228,29 @@ function resolveSelectedAttackBeforeDamage<
     }),
   });
 
+  const rollContinuation = input.weaponRollContinuation;
+  if (
+    input.attackHitOrderProgress !== undefined &&
+    (rollContinuation?.kind !== "settledHit" ||
+      rollContinuation.progress !== input.attackHitOrderProgress)
+  ) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "The continued hit order needs its own Runtime roll evidence.",
+    );
+  }
+  if (
+    rollContinuation !== undefined &&
+    !weaponRollContinuationMatches(rollContinuation, input.subject, input.fills)
+  ) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "The continued weapon roll must preserve this attack's accepted roll.",
+    );
+  }
+
   const initialRequiredRollMode = requiredAttackRollMode(
     input.state,
     attackerId,
@@ -2312,8 +2336,7 @@ function resolveSelectedAttackBeforeDamage<
       attackerId,
       attack,
       fillSet.attackRoll.activatedOngoingFeatureProcedureRef,
-      input.replayingInterruptedProcedure === true ||
-        fillSet.damageRoll != null,
+      rollContinuation !== undefined || fillSet.damageRoll != null,
     );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
@@ -2339,27 +2362,24 @@ function resolveSelectedAttackBeforeDamage<
       requiredRollMode,
       brutalStrikeSelected,
     ),
-    hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
+    hitReactionsAreDone: rollContinuation !== undefined,
   });
-  const attackRollModeWasEstablishedBeforeReplay =
-    input.replayingInterruptedProcedure === true;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !attackRollModeWasEstablishedBeforeReplay &&
-    !brutalStrikeSelected &&
-    fillSet.attackRoll.activatedOngoingFeatureProcedureRef !== undefined &&
-    !attackRollModeMatches(fillSet.attackRoll, requiredRollMode)
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Attack roll mode does not match the activated ongoing feature rule.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const brutalStrikeRollIssue =
-    attackRollModeWasEstablishedBeforeReplay || !brutalStrikeSelected
+  if (rollContinuation === undefined) {
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    if (
+      !brutalStrikeSelected &&
+      fillSet.attackRoll.activatedOngoingFeatureProcedureRef !== undefined &&
+      !attackRollModeMatches(fillSet.attackRoll, requiredRollMode)
+    ) {
+      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+      return invalidResult(
+        input.state,
+        "invalidFill",
+        "Attack roll mode does not match the activated ongoing feature rule.",
+      );
+    }
+    /* v8 ignore stop -- @preserve */
+    const brutalStrikeRollIssue = !brutalStrikeSelected
       ? null
       : brutalStrikeAttackRollIssue({
           state: input.state,
@@ -2368,24 +2388,24 @@ function resolveSelectedAttackBeforeDamage<
           activation: activatedOngoingFeatureProfile,
           requiredRollMode,
         });
-  if (brutalStrikeRollIssue !== null)
-    return invalidResult(input.state, "invalidFill", brutalStrikeRollIssue);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !attackRollModeWasEstablishedBeforeReplay &&
-    !brutalStrikeSelected &&
-    !attackRollModeMatches(fillSet.attackRoll, requiredRollMode)
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Attack roll mode does not match the current attack-roll rule.",
-    );
+    if (brutalStrikeRollIssue !== null)
+      return invalidResult(input.state, "invalidFill", brutalStrikeRollIssue);
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    if (
+      !brutalStrikeSelected &&
+      !attackRollModeMatches(fillSet.attackRoll, requiredRollMode)
+    ) {
+      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+      return invalidResult(
+        input.state,
+        "invalidFill",
+        "Attack roll mode does not match the current attack-roll rule.",
+      );
+    }
+    /* v8 ignore stop -- @preserve */
   }
-  /* v8 ignore stop -- @preserve */
   const rollStage =
-    input.attackHitOrderProgress === undefined
+    rollContinuation?.kind !== "settledHit"
       ? resolveAttackRollStage({
           input,
           attack,
@@ -2406,7 +2426,7 @@ function resolveSelectedAttackBeforeDamage<
       : attackRollStageOfResumedHit({
           input,
           attackerId,
-          settled: input.attackHitOrderProgress.hit,
+          settled: rollContinuation.progress.hit,
         });
   if (rollStage.tag !== "rolled") return rollStage;
   const { attacker, attackRolledState, hit, settled } = rollStage;

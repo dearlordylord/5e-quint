@@ -12604,6 +12604,7 @@ export type BattleInterruptRouteOptions =
       readonly handledInterruptTrigger?: BattleInterruptTrigger;
       readonly handledInterruptOccurrence?: never;
       readonly recordedFills?: never;
+      readonly recordedSubject?: never;
       readonly replayParentPosition?: never;
       readonly pendingAttackDamageReductions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
@@ -12615,6 +12616,7 @@ export type BattleInterruptRouteOptions =
       readonly replayingInterruptedProcedure: true;
       /** The answers the interrupted procedure had accepted before its window. */
       readonly recordedFills?: readonly BattleFill[];
+      readonly recordedSubject?: BattleSubject;
       readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
       readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
@@ -12623,9 +12625,23 @@ export type BattleInterruptRouteOptions =
       readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
       readonly attackHitOrderProgress?: BattleAttackHitOrderProgress;
     });
+/** Runtime-owned evidence for the weapon roll of this exact interrupted subject. */
+export type BattleWeaponRollContinuation = {
+  readonly subject: BattleSubject;
+  readonly accepted: Extract<BattleFill, { readonly kind: "attackRoll" }>;
+  readonly target: Extract<BattleFill, { readonly kind: "targetChoice" }>;
+} & (
+  | { readonly kind: "acceptedRoll" }
+  | {
+      readonly kind: "settledHit";
+      readonly progress: BattleAttackHitOrderProgress;
+    }
+);
+
 export type BattleInterruptConsumerOptions =
   | {
       readonly replayingInterruptedProcedure?: never;
+      readonly weaponRollContinuation?: never;
       readonly handledInterruptTrigger?: BattleInterruptTrigger;
       readonly replayParentPosition?: never;
       readonly pendingAttackDamageReductions?: never;
@@ -12636,6 +12652,7 @@ export type BattleInterruptConsumerOptions =
     }
   | {
       readonly replayingInterruptedProcedure: true;
+      readonly weaponRollContinuation?: BattleWeaponRollContinuation;
       readonly handledInterruptTrigger: BattleInterruptTrigger;
       readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;

@@ -1144,6 +1144,33 @@ describe.each(REACTIONS)("$reaction", (reaction) => {
       },
     );
 
+    if (
+      reaction.reaction === "Shield, a miss, and a Bardic Inspiration die" &&
+      action.action === "a Longsword"
+    ) {
+      const rolls = taken.asked.filter(({ question }) =>
+        question.startsWith("attackRoll:"),
+      );
+      expect(rolls).toHaveLength(2);
+      expect(rolls[0]!.bardicInspirationOffered).toBeUndefined();
+      expect(rolls[1]!.bardicInspirationOffered).toBe(true);
+      const addedDie = taken.asked.indexOf(rolls[1]!);
+      const damage = taken.asked.findIndex(({ question }) =>
+        question.startsWith("rolledDice:"),
+      );
+      expect(damage).toBeGreaterThan(addedDie);
+      expect(
+        state.combatants
+          .get(attackerId)
+          ?.activeEffects.some(({ kind }) => kind === "bardicInspirationDie"),
+      ).toBe(true);
+      expect(
+        taken.end.combatants
+          .get(attackerId)
+          ?.activeEffects.some(({ kind }) => kind === "bardicInspirationDie"),
+      ).toBe(false);
+    }
+
     expect.soft(taken.offered).toEqual(offered);
     expect.soft(alike.offered).toEqual([]);
     expect.soft(without(taken.asked, reaction.asks ?? [])).toEqual(alike.asked);

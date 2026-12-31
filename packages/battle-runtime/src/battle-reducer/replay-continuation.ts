@@ -511,6 +511,7 @@ function replayInterruptRouteOptions(
     replayingInterruptedProcedure: true,
     ...handledInterruptRouteProjection(handledInterruptOccurrence),
     recordedFills: continuation.fills,
+    recordedSubject: continuation.subject,
     ...optionalProperty("replayParentPosition", continuation.parentPosition),
     ...optionalProperty(
       "spellAttackSequenceProgress",

@@ -121,6 +121,7 @@ export type Question = {
   readonly question: string;
   /** The mode asked of an attack roll, "normal" when the question names none. */
   readonly rollMode?: string;
+  readonly bardicInspirationOffered?: true;
 };
 
 export type Played = {
@@ -150,6 +151,10 @@ export function played(play: Play): Played {
         question: `${hole.kind}: ${hole.label}`,
         ...(hole.kind === "attackRoll"
           ? { rollMode: hole.rollMode ?? "normal" }
+          : {}),
+        ...(hole.kind === "attackRoll" &&
+        hole.bardicInspirationDice !== undefined
+          ? { bardicInspirationOffered: true as const }
           : {}),
       });
       if (hole.kind !== "attackRoll") return answerTo(hole, at);
