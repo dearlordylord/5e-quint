@@ -145,3 +145,24 @@ export function admitAttackDamageRedirectFill(
     );
   return undefined;
 }
+
+export type CollectedAttackDamageRedirectFills = {
+  readonly fills: AttackDamageRedirectFills;
+  readonly accepted: ReadonlySet<BattleFill>;
+};
+
+export function collectAttackDamageRedirectFills(
+  fills: readonly BattleFill[],
+):
+  | ({ readonly tag: "ok" } & CollectedAttackDamageRedirectFills)
+  | { readonly tag: "invalid"; readonly message: string } {
+  const collected = emptyAttackDamageRedirectFills();
+  const accepted = new Set<BattleFill>();
+  for (const fill of fills) {
+    const admission = admitAttackDamageRedirectFill(fill, collected);
+    if (admission === undefined) continue;
+    if (admission !== null) return admission;
+    accepted.add(fill);
+  }
+  return { tag: "ok", fills: collected, accepted };
+}

@@ -1,4 +1,8 @@
 import {
+  collectAttackDamageRedirectFills,
+  type CollectedAttackDamageRedirectFills,
+} from "./attack-damage-redirect-fills.ts";
+import {
   redirectRejectionReasons,
   redirectSourceDamageRollPenaltyRolls,
   resolveAttackDamageReductionZeroDamageRedirectAfterReduction,
@@ -2673,10 +2677,53 @@ function resolveSpectralForceWithoutAttack({
   );
 }
 
+type SpellAttackRedirectReplies = CollectedAttackDamageRedirectFills & {
+  readonly resolve: typeof resolveAttackDamageReductionZeroDamageRedirectAfterReduction;
+};
+
 function resolveSpellActInternal(
   unresolvedInput: SpellActInternalInput,
   executionRegistry: SpellProcedureExecutionRegistry,
   options: ResolveSpellActInternalOptions,
+): BattleResolutionResult {
+  const collected = collectAttackDamageRedirectFills(unresolvedInput.fills);
+  if (collected.tag === "invalid")
+    return invalidResult(
+      unresolvedInput.state,
+      "invalidFill",
+      collected.message,
+    );
+  let reachedRedirect = false;
+  const result = resolveSpellActBody(
+    unresolvedInput,
+    executionRegistry,
+    options,
+    {
+      ...collected,
+      resolve: (input) => {
+        reachedRedirect = true;
+        return resolveAttackDamageReductionZeroDamageRedirectAfterReduction(
+          input,
+        );
+      },
+    },
+  );
+  return result.tag === "invalid" ||
+    collected.accepted.size === 0 ||
+    reachedRedirect
+    ? result
+    : invalidResult(
+        unresolvedInput.state,
+        "invalidFill",
+        "Redirect replies require the attack's zero-damage redirect continuation.",
+      );
+}
+
+function resolveSpellActBody(
+  unresolvedInput: SpellActInternalInput,
+  executionRegistry: SpellProcedureExecutionRegistry,
+  options: ResolveSpellActInternalOptions,
+  redirectReplies: SpellAttackRedirectReplies,
 ): BattleResolutionResult {
   const lane = spellActLane(unresolvedInput);
   const input = lane.input;
@@ -2944,6 +2991,7 @@ function resolveSpellActInternal(
     invocation.sourceProcedureRef,
     subject.actorId,
     input.state,
+    redirectReplies,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (fillSet.tag === "invalid") {
@@ -3302,7 +3350,7 @@ function resolveSpellActInternal(
           replacement: interdictionCheck,
         });
 
-      return resolveSpellActInternal(
+      return resolveSpellActBody(
         {
           ...input,
           fills: fillsWithMovedTarget({
@@ -3313,6 +3361,7 @@ function resolveSpellActInternal(
         },
         executionRegistry,
         options,
+        redirectReplies,
       );
     }
   }
@@ -4107,7 +4156,7 @@ function resolveSpellActInternal(
         message:
           "Spell damage reduction roll does not match a damage question.",
       };
-    return resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
+    return redirectReplies.resolve({
       state: spellDamageBaseState,
       reductions: pendingReductions,
       originalDamageEvent: {

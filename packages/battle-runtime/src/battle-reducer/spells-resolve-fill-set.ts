@@ -1,7 +1,7 @@
 import {
-  admitAttackDamageRedirectFill,
   emptyAttackDamageRedirectFills,
   type AttackDamageRedirectFills,
+  type CollectedAttackDamageRedirectFills,
 } from "./attack-damage-redirect-fills.ts";
 import { isMovementNotTaken } from "./movement-holes.ts";
 import { spellSaveProtectedCreaturesHoleId } from "./spell-save-protected-creatures.ts";
@@ -678,6 +678,7 @@ export function spellFillSet(
   sourceProcedureRef: BattleProcedureExecutionRef,
   actorId: CombatantId,
   state: BattleState,
+  collectedRedirect?: CollectedAttackDamageRedirectFills,
 ): SpellFillSet {
   const attackRelationshipDecisionRequired =
     ongoingFeatureEnemyRelationshipDecisionRequired(
@@ -691,7 +692,8 @@ export function spellFillSet(
       actorId,
       "enemySavingThrow",
     );
-  const redirectFills = emptyAttackDamageRedirectFills();
+  const redirectFills =
+    collectedRedirect?.fills ?? emptyAttackDamageRedirectFills();
   let targetId: CombatantId | undefined;
   let objectTarget:
     | {
@@ -843,13 +845,11 @@ export function spellFillSet(
   const { ordinaryFills, temporaryHitPointChoices } =
     partitionSpellTemporaryHitPointChoices(castFills, invocation);
   for (const fill of ordinaryFills) {
-    if (invocation.procedure === "spellAttackDamage") {
-      const redirect = admitAttackDamageRedirectFill(fill, redirectFills);
-      if (redirect !== undefined) {
-        if (redirect !== null) return redirect;
-        continue;
-      }
-    }
+    if (
+      invocation.procedure === "spellAttackDamage" &&
+      collectedRedirect?.accepted.has(fill)
+    )
+      continue;
     const enemyProximity = qualifySpellSpatialFill({
       fill,
       invocation,
