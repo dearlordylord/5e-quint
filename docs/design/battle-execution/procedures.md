@@ -95,6 +95,8 @@ The total exceeded the 1.5× ceiling. Several models expected the obsolete save.
 
 A search for another caller on `556b4cca11` also found no straightforward reuse. Blocked Dimension Door always requests an order under A172. DEO ordinarily refuses an order answer when order cannot matter. Keeping both questions would duplicate ownership. Glyph had its own answer arrays and no place to return the new choice. Showing that two existing callers depend on DEO would establish reuse there. Compare an independent second implementation with its native alternative before claiming savings.
 
+The separate [level 3 authoring trial](authoring.md#could-a-programmer-publish-echo) holds the interpreter fixed and varies the author's language. The failed universal interpreter and the ability to combine supported operations at publication answer different questions.
+
 ## What can a procedure read or change?
 
 **Leading candidate.** The [ordered-hit trial](experiments/ordered-hit/README.md) exercises the proposed composition in a small world. A developer can write a local query or combine operations without adding a case to an interpreter. The [comparison of ordinary calls and commands](README.md#does-every-operation-need-a-command) found no need for a command per read. Whether some proposed changes need to be inspectable as data remains open.
@@ -117,6 +119,8 @@ function* checkHit(targetId, roll) {
 ```
 
 If B declines, 16 still hits and the caller needs damage. If [Shield](../../../.references/srd-5.2.1/spells.md#shield) takes effect, B spends a Reaction and a slot in this example, AC rises to 20 and the attack misses. The first `true` is historical. The query can run again because it keeps B's identity and the roll. Passing B's old record into it would freeze AC at 15. Pass identities across calls for things that can change. Keep snapshots for questions about the past.
+
+The [TypeScript lifetime probe](../../../.artifacts/bedr-hapsland/README.md#callback-ac-и-история) showed that a scoped reader can reject a late callback while a copied AC still reaches hit resolution. Verify the post-Shield hit separately from recording its history.
 
 A **witness** can carry the local evidence that a check succeeded, such as which hit qualified for a choice. It cannot guarantee that the hit still qualifies after another call or tell Runtime how to continue. [Reusing a payment after another declaration](#can-the-procedure-spend-the-same-reaction-twice) illustrates why the operation must check which use it is settling.
 
@@ -145,6 +149,24 @@ Start with the [spell vocabulary](../../../UBIQUITOUS_LANGUAGE.md#spell-ownershi
 | E has one target.                                                       | The target leaves.                                 | A rule that allows a later target can keep E alive with none. A rule that ends E on losing its last target must end it here.                 |
 
 Use one authoritative [Concentration](../../../.references/srd-5.2.1/rules-glossary.md#concentration) relationship. A transfer need not recreate the effect. Give occurrences distinct identities wherever the rule must tell them apart, including a repeated application within one effect. These cases constrain behavior without fixing classes or storage.
+
+### Why did Shield block a different spell with the same mechanics?
+
+[Shield](../../../.references/srd-5.2.1/spells.md#L4909-L4915) names Magic Missile twice. Being targeted by Magic Missile can open a Reaction. Once Shield is active, the target takes no damage from that spell until the start of its next turn. Both decisions need to know which **Spell Definition** the [author referenced](../../../packages/surface/content/shield.dhall#L29).
+
+The [production investigation](https://github.com/dearlordylord/5e-quint/issues/1810) on `7fc59f8a472d` gave two casters Magic Missile (A) and a synthetic spell (B) with identical mechanics. Treating B as a distinct definition was a test premise. Shield named A. Each row starts with a fresh target at 30 HP and AC 10. Each cast sends three darts at that target, rolling three ones for 6 damage.
+
+| Casts before the target's next turn                     | Production reducer                                           | In-memory trial preserving the reference    |
+| ------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------- |
+| B alone                                                 | Shield offered. Accepting spent the Reaction and left 30 HP. | No Shield offer. Reaction available, 24 HP. |
+| Accept Shield against A, then the second caster casts B | 30 HP, AC 15                                                 | 24 HP, AC 15                                |
+| Accept Shield against A, then the second caster casts A | 30 HP, AC 15                                                 | 30 HP, AC 15                                |
+
+The [profile](../../../packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/triggered-armor-defense.ts#L776) reduces the named protection to a flag. Both spells use the same damage procedure. Comparing their full mechanics would also merge them. The trial carried a definition key into the [Reaction offer](../../../packages/battle-runtime/src/battle-reducer/triggered-armor-defense-reaction.ts#L23) and [damage check](../../../packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts#L2820). Removing either comparison independently reproduced the corresponding failure. Redirecting both authored references to B reversed which spell qualified.
+
+This evidence concerns what survives admission. It leaves open when to resolve the reference and whether other rules need the same representation. The trial used battle fixtures and patched modules in memory. Restoring an active Shield between casts would test whether the distinction survives persistence. Neither restoration nor Quint MBT or MCP was exercised here.
+
+The [admission controls](authoring.md#what-does-shield-need-from-admission) distinguish missing, renamed and wrong-role sources. Compare [Cunning Strike](authoring.md#when-does-search-stop-helping), where a particular contribution pays, with [Bane](verification.md#why-can-bane-return-after-concentration-ends), where the lifetime of one casting matters.
 
 ## When can a rule intervene?
 
@@ -191,7 +213,7 @@ A table setting with a default remains a proposal. First ask whether a second re
 
 [Scorching Ray](../../../.references/srd-5.2.1/spells.md#L4711-L4720) calls for an attack per ray. [Each attack starts with target choice](../../../.references/srd-5.2.1/playing-the-game.md#L1021-L1025). The [Sage Advice Compendium](https://www.dndbeyond.com/sources/dnd/sae/sage-advice-compendium#SpellAttacks) explicitly allows choosing the next target after resolving the previous attack. Declaring all targets first is optional. The project uses [SRD 5.2.1 as its authority](../../../ARCHITECTURE.md#reading-and-formalizing-rules). Sage Advice is evidence for reconsidering the local choice. Instantaneous duration alone cannot group attacks like simultaneous darts.
 
-[Project ruling A180](../../assumptions/spells-items-weapons-and-classes.md#L177-L181) and the [target prompt](../../../packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts#L581-L590) require all targets first. If the first ray makes a familiar disappear, a later ray already aimed at it is lost. Could the caster instead leave that ray unassigned and then choose a surviving enemy? Check that question after a restore as well. Review [A190](../../assumptions/rolls-hits-and-reactions.md#L503-L511) for an interrupted caster and [A193](../../assumptions/spells-items-weapons-and-classes.md#L321-L326) for a displaced target before revising A180. Track the production discrepancy in [#1790](https://github.com/dearlordylord/5e-quint/issues/1790). This comparison of text and code changes no ruling.
+[Project ruling A180](../../assumptions/spells-items-weapons-and-classes.md#a180-a-ray-aimed-at-a-familiar-that-is-gone-is-lost) and the [target prompt](../../../packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts#L581-L590) require all targets first. If the first ray makes a familiar disappear, a later ray already aimed at it is lost. Could the caster instead leave that ray unassigned and then choose a surviving enemy? Check that question after a restore as well. Review [A190](../../assumptions/rolls-hits-and-reactions.md#a190-what-has-begun-goes-on-after-its-creature-drops-to-0-hit-points) for an interrupted caster and [A193](../../assumptions/spells-items-weapons-and-classes.md#a193-repelling-blast-pushes-at-the-hit-before-the-beams-damage) for a displaced target before revising A180. Track the production discrepancy in [#1790](https://github.com/dearlordylord/5e-quint/issues/1790). This comparison of text and code changes no ruling.
 
 ## Can the trial run with published data?
 
@@ -223,13 +245,15 @@ The [attack rule](../../../.references/srd-5.2.1/playing-the-game.md#attack-roll
 
 In the [production case](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/action-after-reaction.test.ts#L738-L762), the attacker has an unused Inspiration die and the defender can cast Shield with a slot. Use an ordinary longsword roll totaling 14 against AC 10. Keep the same d20 throughout. The following branches give the expected decisions.
 
-| Defender's choice | Current result | Attacker's next choice and cost |
-| --- | --- | --- |
-| Decline Shield | 14 hits AC 10 | Roll damage. Keep Inspiration. The defender keeps the slot and Reaction. |
-| Cast Shield, spending slot and Reaction | 14 misses AC 15 | Decline Inspiration and keep the die. The attack misses. |
-| Same Shield, attacker rolls 1 on the Inspiration die | 15 hits AC 15 | Spend the die and roll damage. Shield remains active. |
+| Defender's choice                                    | Current result  | Attacker's next choice and cost                                          |
+| ---------------------------------------------------- | --------------- | ------------------------------------------------------------------------ |
+| Decline Shield                                       | 14 hits AC 10   | Roll damage. Keep Inspiration. The defender keeps the slot and Reaction. |
+| Cast Shield, spending slot and Reaction              | 14 misses AC 15 | Decline Inspiration and keep the die. The attack misses.                 |
+| Same Shield, attacker rolls 1 on the Inspiration die | 15 hits AC 15   | Spend the die and roll damage. Shield remains active.                    |
 
 As a control, start at 15. Shield raises AC to 15 and the roll still hits. Offering Inspiration here is an error. [Production settlement](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/attack-main.ts#L1510-L1556) passes a current miss test to the [after-roll procedure](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/attack-roll-after-roll-decisions.ts#L74-L94). Neither rule has to name the other. A procedure that simply returns “miss” after Shield loses a legal choice. The [experimental assertion](https://github.com/dearlordylord/5e-quint/blob/5509772864/packages/battle-runtime/src/action-after-reaction.test.ts#L1147-L1173) checks the new offer before damage and consumption of the die. It does not establish every branch in the table.
+
+The BEDR investigators reported a production control with [Barkskin](../../../.references/srd-5.2.1/spells.md#barkskin). It kept effective AC at 17 despite the new +5 effect. The slot and Reaction were spent. Total 18 still hit and Runtime asked for damage without offering Inspiration. [A66](../../assumptions/space-sight-movement-and-areas.md#a66-cover-adds-after-an-ac-floor) places the creature's bonuses before the floor. Compare the [Lean controls without Shield](verification.md#can-an-attack-work-without-shield).
 
 ## Who orders the effects of one hit?
 
@@ -311,6 +335,8 @@ This is a third question. Linear types track exactly one use and affine types at
 The same mistake surfaced in a [spell payment experiment](https://github.com/dearlordylord/5e-quint/blob/251eb22ddbafbdb186916a7cbd493261ac5788aa/research/1349/comparison/original/variants/Commands/payment-reuse.test.ts.fixture). A countered Orb freed its slot. The same caster then declared Shield. A function retained from the Orb could settle the newer reservation as either spent or released because the check only asked whether that caster had a pending spell. Checking immediately after the Orb had missed the bug. The test needed to run the old function **after another declaration**.
 
 The payment operation now closes over a flag that it sets on the first successful settlement. A failed attempt leaves it usable. This protects that function within one execution. A host that can replace a pending claim through another route still needs to check which declaration owns it. In both prototypes the caller owns the check that a particular event permits Shield.
+
+The [TypeScript payment probe](../../../.artifacts/bedr-hapsland/README.md#payment-и-reaction) also checked the two obligations at return: completion settles the reservation, and a technical Retry leaves it open for the corrected answer.
 
 ### Which facts belong to a casting?
 

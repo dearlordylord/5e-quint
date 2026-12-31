@@ -6,6 +6,52 @@
 
 Production stays native. Use the following comparison to inform [phase 4](#phase-4-extend-a-shared-attack). Its original exit conditions still apply. The decision to scale in [phase 5](#phase-5-decide-whether-to-scale) remains open.
 
+### Why did Whispers reject the Spike Growth roll?
+
+Production at [8e90dd4eef](https://github.com/dearlordylord/5e-quint/blob/8e90dd4eef/packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts) could return to the original damage event after movement. The question was whether the author could write what follows movement without assembling the Opportunity Attack replay. A callback in the Command prototype did that. Dissonant Whispers initially needed one rule file and no changes to the eight frozen files shared with Command. That comparison ended too early.
+
+The Bard casts [Dissonant Whispers](../../../.references/srd-5.2.1/spells.md#dissonant-whispers). A Druid fails the Wisdom save. The Druid knows the [Spike Growth](../../../.references/srd-5.2.1/spells.md#spike-growth) they cast and has no safer route away. Whispers requires the safest available route. The spikes deal 2d4 per 5 feet travelled even when a spell compels the move. A Wizard has readied a response to damage.
+
+```text
+Whispers deals 12. Druid keeps Concentration.           30 → 18 HP
+  Druid spends Reaction to move. Bard attacks and misses, spending Reaction.
+  Move crosses 15 feet of spikes.                      waiting for 6d4
+    Six ones deal 6. Druid saves again.               18 → 12 HP
+  Move returns. Its save is complete.
+Whispers offers the Wizard Ready for the original 12. Wizard declines.
+```
+
+The native Whispers paths in the comparison skipped the spikes. Preserving that result would preserve a rules error. The first shared version asked for 6d4, then Whispers read the reply as a second parent damage roll and returned `staleSubject`. Routing the reply to Move fixed the clean run. Restoring at the dice question exposed another failure.
+
+| Input at the restored question                           | What the trial retained                                                      | Next observable difference                                                           |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Try to change the original 12 to 13                      | The first routing fix kept 12 HP damage but copied 13 into the child history | A valid later save failed. The Wizard never got the offer.                           |
+| Same attempt, record only fills Move confirmed consuming | Parent damage stayed 12. The child accepted nothing from that attempt.       | The same dice question remained. Six ones and the second save led to Ready at 12 HP. |
+
+Both Concentration saves had the same Hole ID. Runtime needed the particular call as well. Returning a question again did not by itself prove that the attempt was harmless. The second version ignored the extra answer. [Whether to reject a whole submission](recovery.md#why-did-the-order-question-come-back) is a separate decision.
+
+**Did Topple erase the original offer?** In a separate production control at `3aed203daf`, the Bard hit for 4 and the target failed the Topple save. The Wizard declined Ready on those 4 and received a fresh offer on the original 12. The first observer searched for a condition string and reported that Topple failed. The snapshot's `prone` boolean was true at both windows and after completion. Inspection of the movement code explains why the declared 30-foot walk stops. The public trace alone did not show the distance.
+
+**Would accepting only one answer work?** In the Command: Approach control, the creature crossed 10 feet of spikes after a missed Opportunity Attack. An independent restored run exposed a d8 penalty on the damage roll. The original restored call accepted four ones on 4d4 and a 1 on that d8 together. Three damage left 27 HP. One Concentration save and one parent save followed. Movement cost 20 feet. Rejecting every extra fill would lose a legal group. The fixture supplies the penalty and the later Constitution save through a separate weakening effect. Spike Growth itself grants neither.
+
+**What actually disappeared?** In the local ER trial, `movement-procedures.ts` reported consumed answers to `owned-movement-return.ts`. The FG copy removed `movementThenAfterDamageSequence` and its handlers. Relative to ER this removed 34 lines and added three across six files. Relative to production the full trial still added 663 and removed 135 across 13 product files, including a new 257-line helper. Runtime binds the call and reconstructs its parent. Whispers still selects the route, accounts for the Reaction and reconstructs the original damage event. A correct native repair would also have to carry that event through mandatory area damage.
+
+Runtime typechecking and eight tests in five files passed on the deletion copy. The generated MCP descriptor still named the old variant. These local checks did not rerun MBT or qualify publication. The container artifacts were `1349-codex-fg-delete-special-continuation` under `/tmp`, especially `es-command-batched-child.test.ts` and `es-whispers-unaccepted-parent.test.ts`, and the sibling `1349-codex-fh-tests.log`. The later Command fixture used a level-three Wizard. An earlier fixture gave a level-one Wizard second-level slots. Treat the earlier run as a diagnostic.
+
+### Can the parent immediately call again?
+
+The synthetic FJ test in `/tmp/1349-codex-fj-sequential-calls` makes the parent start call 1 as soon as call 0 completes. The reply still names call 0. The FK control in `/tmp/1349-codex-fk-sequential-restore` reproduced this live and after restoration. Probing the second call separately exposed a real question of the same kind. The owner rejects entry with `invalidFill` and “The reply belongs to another waiting child call.” The first observer expected one entry and saw two. The corrected test checks the binding on repeated entries. Its pass reproduces the refusal. This is a constructed caller, with no claim that a published spell takes that path.
+
+**Would clearing the reply suffice?** The FL copy deleted `frame.reply` immediately before returning control to the parent. In both runs the second entry no longer carried the old reply and its isolated probe produced a dice question. The transaction still returned `invalidFill` where the test expected `needsHoles`. It now reported a repeated roll followed by an answer to no open question. The two failures in `/tmp/1349-codex-fl-tests.log` rule out that change alone. In that copy, `sendsAnswerAheadOfRoll` compares the new Hole IDs with kept and submitted fills for the same subject. The second call asks for the same dice as the first. A retained roll looks open again and the first call's later answer looks premature. Keep the guard against genuinely premature answers. The missing distinction is which call owns each occurrence.
+
+A call index alone did not retire the old reply. [Compare a repair with native execution](ROADMAP.md#how-much-of-the-engine-should-change) before extending the mechanism. Misty Step would give weak evidence because its interruption precedes teleportation and no parent decision follows. [Shield followed by Bardic Inspiration](procedures.md#shield-and-bardic-inspiration) already has a native owner. Rewrapping it would remove no obligation from the Bardic Inspiration author.
+
+### What would a fair native comparison cost?
+
+The initial native trial at `8e90dd4eef` stopped before implementation. Its special continuation can retain the original damage event. A pause in Move does not by itself say which submitted answers Move consumed. The shared trial had already changed that contract. Requiring native code to make do without the same information would charge only one side for the problem.
+
+Give both candidates access to confirmed consumption and price that change separately. First check whether existing admission and the returned question can distinguish the legal 4d4 plus d8 group from the unaccepted 13. Then compare the remaining work to preserve the original Ready event, pay once and resume the right caller. The native candidate may keep its special continuation. It need not adopt the shared call history. No cost advantage follows from the stopped attempt.
+
 ### What can a readied weapon borrow from Ray?
 
 [Ready Ray](experiments/core-ray-ready/README.md) established that a selected shared attack could affect public play. [Shield against Ray](experiments/admitted-step-boundary/ready-shield/README.md) tests the important split. Keep the accepted roll. After the defense, compare it with current AC. In [the focused runs](experiments/admitted-step-boundary/ready-shield/README.md#qualified-defense-components-and-combined-replay), total 14 hits AC 10 if Shield is declined and misses AC 15 if accepted. Total 15 still hits after Shield. [Reusing AC 10](experiments/admitted-step-boundary/ready-shield/900-stale-ac-arm.log) made selected Ray ask for damage at 14 while native Ready still passed. An implementation that always cancels the hit on Shield would fail at 15.
@@ -140,6 +186,11 @@ Move both `attackHitOrderReplay` sites together. Preserve earlier pushes and rel
 **Hypothesis.** Checks can distinguish a rule that owns a decision from one that reconstructs past execution.
 
 After the phase 2 review, bring [#1661](https://github.com/dearlordylord/5e-quint/issues/1661) onto the implementation frontier. Have a fresh agent derive a list of criteria from the design decisions, both production migrations and historical failures before seeing the draft. Compare the lists. Ask the agent to review its own conclusions against counterexamples and flag omissions, contradictions and preferences mistaken for requirements. Reconcile the differences in the issue. Classify obligation separately from verification method. Design deterministic checks and Hapsland reviews with positive and negative examples. Plan implementation in separate issues. Record misses, false alarms and which findings need a human decision.
+
+Two checks from the TypeScript probes still need production verification.
+
+- **Payment and Reaction.** Battle Runtime must reject duplicate settlement, another caster's reservation and a closed reservation. Check slot and Reaction costs separately. After a Retry, the corrected answer must settle the original cast once. [Payment probe](procedures.md#can-the-procedure-spend-the-same-reaction-twice).
+- **Current AC after Shield.** In production MBT, compare Quint traces with the same roll. Declining Shield gives a hit. Accepting Shield raises AC enough to give a miss. Reusing the old AC must fail this comparison. [Lifetime probe](procedures.md#what-can-a-procedure-read-or-change).
 
 **Exit** with a prioritized implementation backlog and the minimum checks required before phase 6. **Stop** promotion of any check that rewards a particular syntax while missing the underlying mistake.
 

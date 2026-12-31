@@ -1,3 +1,5 @@
+<!-- Before editing any BEDR document, follow AGENTS.md in this directory and read the linked design rationale methodology. -->
+
 # How does an action continue after a Reaction?
 
 ## Resume the design session
@@ -11,6 +13,10 @@
 **Start with the rules.** Establish [what counts as the same battle state](#when-are-two-battle-states-the-same). Compare execution with production by default. Label comparisons between experiments explicitly.
 
 **Next design question.** [How much of the engine should change?](ROADMAP.md#how-much-of-the-engine-should-change) A larger redesign remains a research priority. Compare it with the smallest correct native change on a call where a rule still has a decision to make after another procedure returns. Check [what changes for the next author](#what-makes-a-good-design) and whether [Shield can still open Bardic Inspiration](procedures.md#shield-and-bardic-inspiration). A [short experiment](ROADMAP.md#how-much-evidence-does-a-research-question-need) can answer a design question before anyone proposes shipping code.
+
+**Where the comparison stopped.** [Command and Dissonant Whispers](migration.md#why-did-whispers-reject-the-spike-growth-roll) shared a return from movement. The prototype removed a special continuation but kept the first child's reply when the parent called again. Even after clearing that reply, the transaction refused a repeated roll. Can Runtime distinguish the two requests without each rule managing reply ownership? Compare with a [native repair on equal terms](migration.md#what-would-a-fair-native-comparison-cost). Both can report which answers movement consumed. Scaling remains open. No owner input is needed for this comparison.
+
+Two related investigations constrain that comparison. [Lean's Bane example](verification.md#why-can-bane-return-after-concentration-ends) shows when the returning procedure has already lost a fact it needs. [Shield and Echo](authoring.md) ask which relationships a programmer can supply in content. Neither selects a replacement engine.
 
 A separate open check concerns [two readied attacks](migration.md#can-a-second-readied-attack-start-while-the-first-waits). [Ray and a weapon](migration.md#what-can-a-readied-weapon-borrow-from-ray) shared the hit decision across Shield. Two attacks using the same weapon implementation also returned in order. Can a different implementation take the second attack without changing Runtime or bypassing a waiting caller? [Move](migration.md#can-a-selected-move-silently-change-implementation) shows why correct damage can hide that mistake. [Two Rays after restart](recovery.md#what-did-two-rays-prove-about-replay) show what nested calls already preserve.
 
@@ -39,12 +45,14 @@ Start with the [SRD 5.2.1 rules](../../../ARCHITECTURE.md#reading-and-formalizin
 
 We first asked whether matching future play would suffice. A list of available actions already misses a simpler test. [Current HP](../../../.references/srd-5.2.1/playing-the-game.md#hit-points) is itself a game fact. A creature at 1 HP and one at 5 HP can have the same actions and still be in different states. Storing the same facts in an object or a map makes no difference. Require agreement on the facts **now**, then check the choices, costs and consequences at each subsequent step under the same inputs.
 
+A GM plans to have a goblin throw an axe next turn. Saying so aloud still creates no obligation under the rules in this example. Taking the Ready action would spend an action and could give the goblin a choice when the trigger occurs. Start from the rule that gives the declaration force. A plan may affect what the table chooses later without becoming a fact the engine has to restore.
+
 **Can the choice to release a readied spell disappear with HP unchanged?** Under [Ready](../../../.references/srd-5.2.1/rules-glossary.md#ready-action), holding a spell and having the right to release it now are distinct facts. In the [Dissonant Whispers trial](https://github.com/dearlordylord/5e-quint/blob/4bc9a2e402/packages/battle-runtime/src/dissonant-whispers-owned-after-damage.test.ts#L87-L290), a Wizard readied Ray of Frost for damage. A third creature failed its save against the Bard's [Dissonant Whispers](../../../.references/srd-5.2.1/spells.md#dissonant-whispers) and took 12 damage. It spent its Reaction moving away. The Bard spent a Reaction on an Opportunity Attack and missed. That miss caused no new damage.
 
-| After the miss | Target HP | Bard and target Reactions | Wizard's next choice |
-| --- | --- | --- | --- |
-| Restored call | 18 | Both spent | Release the Ray in response to the 12 damage from Whispers or decline |
-| Original damage event deliberately discarded | 18 | Both spent | None. The procedure finished early. |
+| After the miss                               | Target HP | Bard and target Reactions | Wizard's next choice                                                  |
+| -------------------------------------------- | --------- | ------------------------- | --------------------------------------------------------------------- |
+| Restored call                                | 18        | Both spent                | Release the Ray in response to the 12 damage from Whispers or decline |
+| Original damage event deliberately discarded | 18        | Both spent                | None. The procedure finished early.                                   |
 
 The comparison held the target's HP and two Reaction spends equal. The battle states differed. The [production BattleState](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-state-execution.ts#L6714-L6753) stores held spells in `readiedSpells` and open interrupts in `interruptStack`. The trial checked the damage event and the Wizard's actual offer, then declined it on the intact path. It did not test releasing the Ray. The engine's `afterDamage` label and stack are implementation choices.
 
@@ -77,30 +85,34 @@ The production interface and storage mechanism remain open. [Nested Counterspell
 
 A Reaction can change the conditions under which an action began. The engine has to remember what happened and use the new conditions for the steps ahead. In the historical example below, a turn went wrong even though the caster declined the Reaction and nobody closed the game.
 
-| If you're looking for…                                         | Start here                                                                                                                                                              |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Battle state, identical HP, missing Ready decision | [What the rules distinguish from storage](#when-are-two-battle-states-the-same) |
-| Shield → Bardic Inspiration, width | [Who gets the next choice after a hit becomes a miss?](procedures.md#shield-and-bardic-inspiration) |
-| Locality, extensibility, production baseline | [How to compare interpreters](procedures.md#rule-locality-and-engine-extensibility) and [how much evidence to collect](ROADMAP.md#how-much-evidence-does-a-research-question-need) |
-| Command: Flee, `staleSubject`, or the save after fleeing       | [Why the answer is rejected](#why-does-the-engine-reject-an-answer-to-its-own-question) and [why restart matters](#why-restart-the-game)                                |
-| Hellish Rebuke missing after a new source of damage, #1338     | [Who checks visibility](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log) and [where replay begins](#where-should-replay-begin)                       |
-| Readied actions, movement, or a held spell                     | [When the trigger finishes](#when-does-a-readied-action-run) and [what survives the Ready action](#what-remains-after-the-ready-action-ends)                            |
-| Counterspell against Counterspell and which slots are spent    | [Expected outcomes](#nested-counterspell) and [what dquickts restored](#what-did-a-new-process-restore)                                                                 |
-| Vertical calls, horizontal rules, Find Familiar outside battle | [Which direction does a rule extend?](procedures.md#which-direction-does-a-rule-extend)                                                                                 |
-| Required arguments, capabilities, a spell seeing the wrong hit | [What the caller supplies](procedures.md#how-does-a-procedure-require-its-arguments) and [the five observations](procedures.md#why-should-the-trace-be-a-null-b-null-a) |
-| Decline, cancellation, invalid input, missing events           | [What happens when the player says no?](#what-happens-when-the-player-says-no) and [when the table sees events](#when-can-the-table-see-an-event)                       |
-| Effect.ts, generators, invalid answers                         | [Live execution probes](procedures.md#what-did-effect-and-the-generator-actually-buy)                                                                                   |
-| Applicative, selective and monadic composition, optics         | [When to read HP](procedures.md#which-branches-can-we-inspect-before-play)                                                                                              |
-| Chromatic Orb, DAG, Trace, shared hole names                   | [Which orb can leap?](procedures.md#which-orb-can-leap)                                                                                                                 |
-| Slot use, Magic Initiate, Grease, #1702, #1716                 | [Who can still cast Shield?](#who-can-still-cast-shield) and [why a failed save matters](migration.md#which-cast-owns-the-slot)                                         |
-| Missing Elementals damage, delayed Rebuke, #1659, #1660        | [The leap to F](#what-survives-the-leap-to-f)                                                                                                                           |
-| Design criteria, Uncanny Dodge, stale choices                  | [Extension test](#what-did-adding-uncanny-dodge-cost) and [limits on authority](#which-mistakes-can-a-rule-make)                                                        |
-| Stale healing, State, Writer, lenses, commands or lists        | [Four implementations](#how-should-we-compare-ways-to-change-the-world) and [which world to use](#which-world-should-a-heal-use)                                        |
-| Topple before damage or a missing bonus after a leap           | [Ordering one hit](procedures.md#who-orders-the-effects-of-one-hit) and [what to index](#can-we-reuse-the-first-hits-bonus)                                             |
-| How to write Core procedures, Shield and stale values          | [Query, Transition and Procedure](procedures.md#what-can-a-procedure-read-or-change) and [compatible approaches](#which-ideas-work-together)                            |
-| Two sources, one pool, or an old effect ending a new one       | [Which effect did the call mean?](procedures.md#which-effect-did-the-call-mean)                                                                                         |
-| Damage to several targets, simultaneous effects                | [What happens together?](procedures.md#what-happens-together)                                                                                                           |
-| Fact, Window, or a response before movement                    | [When can a rule intervene?](procedures.md#when-can-a-rule-intervene)                                                                                                   |
+| If you're looking for…                                         | Start here                                                                                                                                                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Battle state, identical HP, missing Ready decision             | [What the rules distinguish from storage](#when-are-two-battle-states-the-same)                                                                                                    |
+| Shield → Bardic Inspiration, width                             | [Who gets the next choice after a hit becomes a miss?](procedures.md#shield-and-bardic-inspiration)                                                                                |
+| Locality, extensibility, production baseline                   | [How to compare interpreters](procedures.md#rule-locality-and-engine-extensibility) and [how much evidence to collect](ROADMAP.md#how-much-evidence-does-a-research-question-need) |
+| Spike Growth roll rejected, second movement refused            | [Whose answer survived the return?](migration.md#why-did-whispers-reject-the-spike-growth-roll)                                                                                    |
+| Stale order after Shield, invalid answer in a batch            | [What did Runtime accept?](recovery.md#why-did-the-order-question-come-back)                                                                                                       |
+| Bane returns, Moonbeam reappears, Cloudkill damage disappears  | [What survives Concentration loss?](verification.md#why-can-bane-return-after-concentration-ends)                                                                                  |
+| Glue, Dhall, Echo or two identical sources of dice             | [What can the author bind?](authoring.md)                                                                                                                                          |
+| Command: Flee, `staleSubject`, or the save after fleeing       | [Why the answer is rejected](#why-does-the-engine-reject-an-answer-to-its-own-question) and [why restart matters](#why-restart-the-game)                                           |
+| Hellish Rebuke missing after a new source of damage, #1338     | [Who checks visibility](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log) and [where replay begins](#where-should-replay-begin)                                  |
+| Readied actions, movement, or a held spell                     | [When the trigger finishes](#when-does-a-readied-action-run) and [what survives the Ready action](#what-remains-after-the-ready-action-ends)                                       |
+| Counterspell against Counterspell and which slots are spent    | [Expected outcomes](#nested-counterspell) and [what dquickts restored](#what-did-a-new-process-restore)                                                                            |
+| Vertical calls, horizontal rules, Find Familiar outside battle | [Which direction does a rule extend?](procedures.md#which-direction-does-a-rule-extend)                                                                                            |
+| Required arguments, capabilities, a spell seeing the wrong hit | [What the caller supplies](procedures.md#how-does-a-procedure-require-its-arguments) and [the five observations](procedures.md#why-should-the-trace-be-a-null-b-null-a)            |
+| Decline, cancellation, invalid input, missing events           | [What happens when the player says no?](#what-happens-when-the-player-says-no) and [when the table sees events](#when-can-the-table-see-an-event)                                  |
+| Effect.ts, generators, invalid answers                         | [Live execution probes](procedures.md#what-did-effect-and-the-generator-actually-buy)                                                                                              |
+| Applicative, selective and monadic composition, optics         | [When to read HP](procedures.md#which-branches-can-we-inspect-before-play)                                                                                                         |
+| Chromatic Orb, DAG, Trace, shared hole names                   | [Which orb can leap?](procedures.md#which-orb-can-leap)                                                                                                                            |
+| Slot use, Magic Initiate, Grease, #1702, #1716                 | [Who can still cast Shield?](#who-can-still-cast-shield) and [why a failed save matters](migration.md#which-cast-owns-the-slot)                                                    |
+| Missing Elementals damage, delayed Rebuke, #1659, #1660        | [The leap to F](#what-survives-the-leap-to-f)                                                                                                                                      |
+| Design criteria, Uncanny Dodge, stale choices                  | [Extension test](#what-did-adding-uncanny-dodge-cost) and [limits on authority](#which-mistakes-can-a-rule-make)                                                                   |
+| Stale healing, State, Writer, lenses, commands or lists        | [Four implementations](#how-should-we-compare-ways-to-change-the-world) and [which world to use](#which-world-should-a-heal-use)                                                   |
+| Topple before damage or a missing bonus after a leap           | [Ordering one hit](procedures.md#who-orders-the-effects-of-one-hit) and [what to index](#can-we-reuse-the-first-hits-bonus)                                                        |
+| How to write Core procedures, Shield and stale values          | [Query, Transition and Procedure](procedures.md#what-can-a-procedure-read-or-change) and [compatible approaches](#which-ideas-work-together)                                       |
+| Two sources, one pool, or an old effect ending a new one       | [Which effect did the call mean?](procedures.md#which-effect-did-the-call-mean)                                                                                                    |
+| Damage to several targets, simultaneous effects                | [What happens together?](procedures.md#what-happens-together)                                                                                                                      |
+| Fact, Window, or a response before movement                    | [When can a rule intervene?](procedures.md#when-can-a-rule-intervene)                                                                                                              |
 
 This design rationale records the investigation in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349). The examples describe the linked revisions. For the current protocol, see [Battle Runtime](../../../packages/battle-runtime/README.md), [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md).
 
@@ -716,6 +728,8 @@ An internal test passed B's Shield to another caster who also knew Shield. The f
 The #1703 prototype also granted some operations permission to replace the entire battle state. [Later trials](#what-must-survive-a-change-while-damage-waits) moved this power behind the damage operation. Target admission and damage choices still reconstruct existing fills, and Shield eligibility repeats some checks because the production query expects a continuation. Retire each workaround against a concrete case. Try to change an unrelated creature's HP, swap two damage sources or offer a second Reaction. Keep the checks that reject those mistakes when the adapter goes away.
 
 ### Which answers can travel together?
+
+Distinguish a [legal group consumed by one call](migration.md#why-did-whispers-reject-the-spike-growth-roll) from [a mixed request with an invalid tail](recovery.md#why-did-the-order-question-come-back). The latter raises a separate question about how much to reject.
 
 Two casts using the same battle ID, creatures, dice and previous answers accepted one another's replies in the prototype. A renamed mark even produced the same retained mechanics. The corrected driver took identifiers for the invocation and immutable starting snapshot from the caller. It rejected a foreign reply and accepted the correction. Independent production code still has to own that binding.
 

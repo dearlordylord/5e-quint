@@ -2,7 +2,7 @@
 
 These are paper traces for [roadmap item 1](ROADMAP.md#1-what-survives-a-reaction). The test is whether the same sequence can retain the attack roll through Shield, stop an optional use after death, and still finish a save already owed when its granting spell ends. The smallest counterexamples are a second attack-roll question after Shield, a Topple question for a dead target, and an absent Holy Aura save after the Concentration failure.
 
-Apply [A88, A90 and A102](../../assumptions/rolls-hits-and-reactions.md#L325). Values below are concrete fixtures. They assume no other eligible rules or damage defenses unless stated. Questions use game terms rather than the names of runtime holes.
+Apply [A88](../../assumptions/rolls-hits-and-reactions.md#a88-the-turns-creature-orders-the-uses-at-an-attacks-outcome-point-and-each-is-decided-when-its-turn-comes), [A90](../../assumptions/rolls-hits-and-reactions.md#a90-a-reaction-to-a-step-of-a-hits-order-comes-right-after-that-step) and [A102](../../assumptions/rolls-hits-and-reactions.md#a102-holy-auras-blinding-save-happens-whatever-the-hits-damage-does-to-the-spell). Values below are concrete fixtures. They assume no other eligible rules or damage defenses unless stated. Questions use game terms rather than the names of runtime holes.
 
 ## Barbarian with Brutal Strike and Topple
 
@@ -54,7 +54,7 @@ A Fiend attacks with a melee weapon at Disadvantage and hits a protected Cleric 
 | Fiend, then Cleric | Roll 12 damage. Cleric saves for Concentration at Advantage against DC 10 and fails. | Damage and its Concentration check resolve before the ordered aura save.                                                        | Cleric goes 40 → 28. Concentration and the aura end.                                                                                             |
 | Fiend              | Constitution save against the captured DC 17. Fiend fails.                           | The save is from the qualifying hit, as specified by A102. It remains due after the Cleric loses Concentration.                 | Use current modifiers for the Fiend's save. On failure apply Blinded until the end of the Fiend's next turn. No aura protection on a new attack. |
 
-See [Holy Aura](../../../.references/srd-5.2.1/spells.md#L3220), [Concentration](../../../.references/srd-5.2.1/rules-glossary.md#L451) and [A102](../../assumptions/rolls-hits-and-reactions.md#L406).
+See [Holy Aura](../../../.references/srd-5.2.1/spells.md#L3220), [Concentration](../../../.references/srd-5.2.1/rules-glossary.md#L451) and [A102](../../assumptions/rolls-hits-and-reactions.md#a102-holy-auras-blinding-save-happens-whatever-the-hits-damage-does-to-the-spell).
 
 ## What the shared attack must preserve
 

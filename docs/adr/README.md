@@ -26,6 +26,11 @@ review scope, targeted repairs, and limits of the executable replacements.
 | [Pending procedure identity](0010-battle-pending-procedures-derive-from-execution-requests.md) | Canonical requests instead of a second persisted cursor.              |
 | [Proposed · Battle procedure recovery](0011-battle-procedures-and-recovery.md)                 | How Runtime would resume nested calls while Core resolves the rules.  |
 
+For the open [battle execution comparison](../design/battle-execution/ROADMAP.md#how-much-of-the-engine-should-change),
+read 0009 and 0010 as the current contract and 0011 as a proposal. The
+[verification examples](../design/battle-execution/verification.md#what-does-lean-tell-us-about-a-replacement-interpreter)
+explain how Lean complements the Quint checks in 0001.
+
 The format follows [Nygard](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions),
 [AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html),
 and [Microsoft](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record).

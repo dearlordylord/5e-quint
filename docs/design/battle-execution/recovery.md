@@ -59,6 +59,18 @@ Accepting B would require resolving that response before returning to A. This ru
 
 A second failure explains why names cannot substitute for occurrences. On `5155aac409`, renaming Spark made a restored hit deal damage again (18 → 14 HP). A fresh Ray labelled Spark could instead be refused. The [fixture repair](https://github.com/dearlordylord/5e-quint/blob/78b76034a408084880d942201c8c9d165bb329a6/docs/design/battle-execution/experiments/admitted-step-boundary/spark-admission/README.md) gave the battle owner a number per admission. This distinguishes a new call from a replay even when labels collide. It leaves public request identity and exclusive publication to Runtime.
 
+## Why did the order question come back?
+
+In the [Brutal Strike retry comparison](../../../formal/lean-battle-core/oracle/reports/2026-12-30-wave16-continuation-retry.md), 12 + 3 still hit AC 10 + 5 after Shield. The Wizard had spent the slot and Reaction. The table put Brutal Strike before damage and appended an invalid Concentration answer using the order Hole. Inspect the first reply before a helper answers another order automatically.
+
+| Request                         | Observation on E1 replay and retained execution at `6b376c872a`                                                                           |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Order alone                     | The Barbarian can choose Hamstring Blow.                                                                                                  |
+| Order and invalid tail together | Both retained the order and asked for it again. An empty reply on the returned transaction exposed Hamstring without repeating the order. |
+
+Both routes finished at 191 of 200 HP with one speed reduction. Trying the preceding transaction instead worked on replay and failed with `foreignTransaction` on the retained path. The [stale question](https://github.com/dearlordylord/5e-quint/issues/1805) also appeared on the native baseline `fc97aeaefa`. The preceding-token difference belongs to the experiment. Neither route tested a restart here.
+
+The owner was open to **atomic rejection of the latest request**. With that policy a mixed request would discard both new answers and legitimately ask for order again. Keeping the accepted prefix would instead require showing Hamstring immediately. If the order succeeded in a separate request, both policies keep it. Both keep Shield. No atomic policy was installed by this comparison. An SDK host could collect hit and damage dice together while still submitting each only when due. That convenience cannot authorize [recording unconsumed answers](migration.md#why-did-whispers-reject-the-spike-growth-roll).
 
 ## Can a repeated command answer the next question?
 

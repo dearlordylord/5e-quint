@@ -22,5 +22,18 @@ to abandon durable interrupt checkpoints. Making the product protocol follow
 that wire contract was rejected because conformance evaluation does not own
 product state.
 
+## Evidence about the checkpoint
+
+Compare [Whispers with and without the original damage event](../design/battle-execution/README.md#when-are-two-battle-states-the-same).
+Both runs leave 18 HP and two spent Reactions. Only one lets the Wizard
+release a held spell. The opportunity to respond is a fact of play even
+when Runtime derives it. [ADR 0010](0010-battle-pending-procedures-derive-from-execution-requests.md)
+explains which request supplies that choice.
+
+[Two readied Rays](../design/battle-execution/recovery.md#what-did-two-rays-prove-about-replay)
+resumed across processes with native interrupt frames. Both responses
+were declined. That result leaves the [proposed replacement](0011-battle-procedures-and-recovery.md)
+and the cost of reconstructing an accepted nested response open.
+
 This decision supersedes [ADR 0006](0006-battle-runtime-holes-do-not-expose-partial-state.md).
 The [Battle protocol](../../packages/battle-runtime/README.md) owns current API details.

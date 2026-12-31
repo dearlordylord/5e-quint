@@ -18,6 +18,20 @@ Battle-opening turn start has no ending actor. Its active request owns the
 presented frontier until it closes, then resumed execution derives the pending
 occurrence from the retained sequence.
 
+## What can go wrong if the question looks the same?
+
+In the [Spike Growth trial](../design/battle-execution/migration.md#why-did-whispers-reject-the-spike-growth-roll),
+Whispers and movement both asked for a Concentration save with the same
+Hole ID. The first save had finished. The second belonged to damage from
+the spikes. A display cursor could reproduce the prompt without proving
+which answers the child had consumed.
+
+The [Brutal Strike retry](../design/battle-execution/recovery.md#why-did-the-order-question-come-back)
+also exposed a stale prompt after Runtime retained an order. Check the
+first question on the returned transaction before a client retries.
+Whether a rejected batch retains a valid prefix remains a separate policy
+question. This decision identifies the source of the prompt.
+
 [Execution requests](../../packages/battle-runtime/src/battle-state-execution.ts),
 [pending procedures](../../packages/battle-runtime/src/battle-pending-procedure.ts),
 and [frontier projection](../../packages/battle-runtime/src/battle-mechanical-frontier.ts)
