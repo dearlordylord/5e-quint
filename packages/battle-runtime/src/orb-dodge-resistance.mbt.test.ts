@@ -77,12 +77,15 @@ function hit(useDodge: boolean) {
       { className: "cleric", level: 1 },
     ],
     targetD20Statistics: testCharacterD20Statistics({ dex: 16, wis: 16 }),
-    targetSpellcasting: wizardSpellcasting({
-      className: "cleric",
-      cantrips: [spellRecord("resistance")],
-      preparedSpells: [],
-      spellSlots: [],
-    }),
+    targetSpellcasting: {
+      ...wizardSpellcasting({
+        className: "cleric",
+        cantrips: [spellRecord("resistance")],
+        preparedSpells: [],
+        spellSlots: [],
+      }),
+      proficiencyBonus: proficiencyBonus(3),
+    },
     targetUnitFeatures: [
       characterBattleFeatureInitForTest(uncannyDodgeUnit(), [
         { className: "rogue", level: classLevel(5) },
