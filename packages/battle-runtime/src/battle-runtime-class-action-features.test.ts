@@ -106,7 +106,7 @@ import {
   characterBattleResourceUsage,
   characterBattleFeatureInitForTest,
   difficultyClass,
-  resolveBattleRuntimeSubject,
+  battleCheckpointFrontierEnvelope,
   discoverBattleActCandidates,
   discoverBattleActs,
   endTurn,
