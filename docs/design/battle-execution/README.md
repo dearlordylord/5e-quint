@@ -6,9 +6,13 @@
 
 **What must the author of the next rule know and change?** Define [what the rule supplies and what Core guarantees](procedures.md#who-writes-the-next-rule-and-who-makes-it-work-with-the-others). Core should call other procedures in play order without reconstructing payments or pauses. Runtime should return the result to the right caller without learning the rules of Reactions.
 
-**Production stays native.** The [universal rule language](procedures.md#why-stop-building-a-universal-rule-language) made some rules easy to execute but left many impossible to write. The first [shared damage ordering procedure](procedures.md#who-orders-damage-to-several-creatures) corrected three fights and failed two original criteria. Neither result decides how far shared attacks can go.
+**Production currently runs native procedures.** The [universal rule language](procedures.md#why-stop-building-a-universal-rule-language) made some rules easy to execute but left many impossible to write. The first [shared damage ordering procedure](procedures.md#who-orders-damage-to-several-creatures) corrected three fights and failed two original criteria. Neither result decides how far shared attacks can go.
 
-**Resume with [two readied attacks](migration.md#can-a-second-readied-attack-start-while-the-first-waits).** [Ray and a weapon](migration.md#what-can-a-readied-weapon-borrow-from-ray) shared the hit decision across Shield. Two attacks using the same weapon implementation also returned in order. Can a different implementation take the second attack without changing Runtime or bypassing a waiting caller? [Move](migration.md#can-a-selected-move-silently-change-implementation) shows why correct damage can hide that mistake. [Two Rays after restart](recovery.md#what-did-two-rays-prove-about-replay) show what nested calls already preserve.
+**Start with the rules.** Establish [what counts as the same battle state](#when-are-two-battle-states-the-same). Compare execution with production by default. Label comparisons between experiments explicitly.
+
+**Next design question.** [How much of the engine should change?](ROADMAP.md#how-much-of-the-engine-should-change) A larger redesign remains a research priority. Compare it with the smallest correct native change on a call where a rule still has a decision to make after another procedure returns. Check [what changes for the next author](#what-makes-a-good-design) and whether [Shield can still open Bardic Inspiration](procedures.md#shield-and-bardic-inspiration). A [short experiment](ROADMAP.md#how-much-evidence-does-a-research-question-need) can answer a design question before anyone proposes shipping code.
+
+A separate open check concerns [two readied attacks](migration.md#can-a-second-readied-attack-start-while-the-first-waits). [Ray and a weapon](migration.md#what-can-a-readied-weapon-borrow-from-ray) shared the hit decision across Shield. Two attacks using the same weapon implementation also returned in order. Can a different implementation take the second attack without changing Runtime or bypassing a waiting caller? [Move](migration.md#can-a-selected-move-silently-change-implementation) shows why correct damage can hide that mistake. [Two Rays after restart](recovery.md#what-did-two-rays-prove-about-replay) show what nested calls already preserve.
 
 Before continuing, read the [project architecture](../../../ARCHITECTURE.md) and use the [context map](../../../CONTEXT-MAP.md) to check which decisions already govern the examples below.
 
@@ -28,6 +32,23 @@ These constraints guide the design session. [ADR 0009](../../adr/0009-battle-con
 - We can rewrite mechanics when changing execution technology. Judge the resulting play and responsibilities. Restrict how developers write Core procedures when a restriction buys a specific guarantee.
 
 Keep one owner through completion. [Correct HP can hide a turn that cannot end](#can-the-wizard-end-the-turn). Finish [responses to each hit](#what-can-change-before-the-orb-leaps) before asking for the next target. Reject premature answers, preserve [legal ways to pay](#who-can-still-cast-shield) and never ask for the same decision twice because [reporting it failed](#when-can-the-table-see-an-event).
+
+### When are two battle states the same?
+
+Start with the [SRD 5.2.1 rules](../../../ARCHITECTURE.md#reading-and-formalizing-rules). What mechanic is in play? Which facts, choices and obligations does the text establish? Identify any project ruling that fills a gap. Only then ask how an implementation represents them and whether continuing play preserves them.
+
+We first asked whether matching future play would suffice. A list of available actions already misses a simpler test. [Current HP](../../../.references/srd-5.2.1/playing-the-game.md#hit-points) is itself a game fact. A creature at 1 HP and one at 5 HP can have the same actions and still be in different states. Storing the same facts in an object or a map makes no difference. Require agreement on the facts **now**, then check the choices, costs and consequences at each subsequent step under the same inputs.
+
+**Can the choice to release a readied spell disappear with HP unchanged?** Under [Ready](../../../.references/srd-5.2.1/rules-glossary.md#ready-action), holding a spell and having the right to release it now are distinct facts. In the [Dissonant Whispers trial](https://github.com/dearlordylord/5e-quint/blob/4bc9a2e402/packages/battle-runtime/src/dissonant-whispers-owned-after-damage.test.ts#L87-L290), a Wizard readied Ray of Frost for damage. A third creature failed its save against the Bard's [Dissonant Whispers](../../../.references/srd-5.2.1/spells.md#dissonant-whispers) and took 12 damage. It spent its Reaction moving away. The Bard spent a Reaction on an Opportunity Attack and missed. That miss caused no new damage.
+
+| After the miss | Target HP | Bard and target Reactions | Wizard's next choice |
+| --- | --- | --- | --- |
+| Restored call | 18 | Both spent | Release the Ray in response to the 12 damage from Whispers or decline |
+| Original damage event deliberately discarded | 18 | Both spent | None. The procedure finished early. |
+
+The comparison held the target's HP and two Reaction spends equal. The battle states differed. The [production BattleState](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-state-execution.ts#L6714-L6753) stores held spells in `readiedSpells` and open interrupts in `interruptStack`. The trial checked the damage event and the Wizard's actual offer, then declined it on the intact path. It did not test releasing the Ray. The engine's `afterDamage` label and stack are implementation choices.
+
+For ordinary questions, read the [checkpoint and frontier together](../../../packages/battle-runtime/README.md#runtime-protocol). The checkpoint preserves committed facts. The frontier says what the table can answer now. [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) derives that question from the active request. A rule-defined choice matters even when the engine can derive it without storing another field.
 
 ### What a restart must preserve
 
@@ -58,6 +79,9 @@ A Reaction can change the conditions under which an action began. The engine has
 
 | If you're looking for…                                         | Start here                                                                                                                                                              |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Battle state, identical HP, missing Ready decision | [What the rules distinguish from storage](#when-are-two-battle-states-the-same) |
+| Shield → Bardic Inspiration, width | [Who gets the next choice after a hit becomes a miss?](procedures.md#shield-and-bardic-inspiration) |
+| Locality, extensibility, production baseline | [How to compare interpreters](procedures.md#rule-locality-and-engine-extensibility) and [how much evidence to collect](ROADMAP.md#how-much-evidence-does-a-research-question-need) |
 | Command: Flee, `staleSubject`, or the save after fleeing       | [Why the answer is rejected](#why-does-the-engine-reject-an-answer-to-its-own-question) and [why restart matters](#why-restart-the-game)                                |
 | Hellish Rebuke missing after a new source of damage, #1338     | [Who checks visibility](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log) and [where replay begins](#where-should-replay-begin)                       |
 | Readied actions, movement, or a held spell                     | [When the trigger finishes](#when-does-a-readied-action-run) and [what survives the Ready action](#what-remains-after-the-ready-action-ends)                            |
@@ -85,6 +109,8 @@ This design rationale records the investigation in [#1349](https://github.com/de
 The [draft in #1661](https://github.com/dearlordylord/5e-quint/issues/1661) separates obligations from ways to test them. These questions guide comparison. [Phase 3](migration.md#phase-3-calibrate-the-design-checks) still needs to check for omissions against two migrations and historical failures. A single score would let an easy edit compensate for a lost Reaction.
 
 **What must every candidate preserve?** Follow an attack through Shield. Keep the accepted roll, read current AC and charge the right creature once. Reject a stale answer without advancing the battle. After a restart, the same legal choices must remain. Ask who has the authority to change HP and what prevents a rule from spending another hit's payment. Keep the deterministic immutable reducer and [shared rule procedures](../../../ARCHITECTURE.md#authored-content). A rule should never need to know how its caller resumes.
+
+**Whose code are we comparing?** For execution design, compare the production interpreter with the candidate interpreter. A short Dhall declaration shows what a content author supplies. It cannot tell us how much execution code a developer must change. Score [rule locality and engine extensibility](procedures.md#rule-locality-and-engine-extensibility) independently.
 
 **What makes a correct design easier to change?** Compare readability, ease of writing, locality, composability and extensibility separately. Can a reader predict the next question after Shield? Can a new author write a bonus from the immediate contract? Which unrelated rules must they read or edit? Can the bonus coexist with an independently written response? Can a second source reuse it? A short rule that requires the author to reconstruct hidden registration order fails the locality test. A longer shared procedure may earn its cost by making that mistake impossible.
 

@@ -2,6 +2,26 @@
 
 ## Which decision comes next?
 
+### How much of the engine should change?
+
+Keep the larger architecture question active. Compare a shared execution mechanism and a smaller change to native procedures on the same rule. The goal is to let one procedure call another in play order without teaching the caller how to pause, restore and resume. Production rollout remains a separate decision.
+
+**Baseline.** Unless explicitly comparing two named experiments, “before” means production. Pin the production revision and path, identify the candidate and hold the game inputs fixed. Credit production for behavior it already has. The [Shield and Bardic Inspiration example](procedures.md#shield-and-bardic-inspiration) sets a minimum for width. A design that handles deeper calls but drops that choice loses an existing capability.
+
+**Why keep both approaches?** In [production Flee](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts#L1318-L1342), the rule constructs the parent continuation to end the turn. The [bound EndTurn experiment](https://github.com/dearlordylord/5e-quint/blob/b19bd868ed/packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts#L1275-L1281) removed that work from Approach, Flee and Drop. The rule supplies the current world, remaining answers and, for Drop, the objects dropped. Ending the turn is its last call. This says little about a caller that still has a decision to make.
+
+**Experiment against experiment.** The [movement prototype](https://github.com/dearlordylord/5e-quint/blob/2bcfcfb831/packages/battle-runtime/src/battle-reducer/compelled-movement-execution.ts#L66-L155) builds on bound EndTurn. After an Opportunity Attack the caller can inspect the returned world. If damage ended [Turn Undead](../../../.references/srd-5.2.1/classes.md#level-2-channel-divinity), the creature may keep the rest of its turn. [Command](../../../.references/srd-5.2.1/spells.md#command) itself does not end on damage. The prototype still distinguishes Approach from Flee and rejects a second movement call. It demonstrates a return on these paths. It leaves open how much a generator contributed.
+
+**Next comparison.** Use the [lost Ready decision after Dissonant Whispers](README.md#when-are-two-battle-states-the-same) as a control. [Production](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts#L2636-L2676) already carries the damage events across movement. Preserve that choice before crediting a shorter caller. Can a second kind of caller regain control without a new branch naming the caller, a special restore path or knowledge of its child's interruptions? Compare what disappears from both rules and what the shared engine must learn. Favor the smaller change where it achieves the same separation. A recurring obligation that survives those changes is a reason to pursue a larger redesign.
+
+### How much evidence does a research question need?
+
+For BEDR exploration, a useful experiment can take fifteen minutes and be discarded. State the question, the production behavior, the result that would change the decision and what happened. Try the smallest distinguishing example. Keep the reason for the conclusion and its limits. Fifteen minutes is an example, not a deadline. A failed experiment can settle a design question.
+
+Reserve [delivery checks](../../../CONTRIBUTING.md#before-opening-a-pr) for a change proposed for production. A sketch or a targeted counterexample makes no readiness claim. Existing [Quint expectations and Runtime comparisons](../../../ARCHITECTURE.md#executable-owners) still govern claims of rule parity. No prototype changes the requirements for shipping.
+
+### Which nested return remains open?
+
 **30 December, research only.** [Hellish Rebuke and Slow](migration.md#why-does-hellish-rebuke-finish-before-the-attack-can-return) showed why closing a Reaction window can be too early to return. [Two readied attacks](migration.md#can-a-second-readied-attack-start-while-the-first-waits) then exposed a separate question of who can start the second call. Wave B stopped at a refusal to start the second attack. A follow-up reproduced the intended order with one shared implementation. Before authorizing another transfer, check whether the result depends on both attackers using that implementation. The original defender must get the pending response back. A return that skips a waiting caller must still fail. Preserve the [original phase 4 tests](migration.md#phase-4-extend-a-shared-attack). The ordinary attack and production cutover remain open.
 
 | Question                                                                                          | What changes the next step                                                                                                                                    |
@@ -11,7 +31,7 @@
 | [Can a selected call fall back?](migration.md#can-a-selected-move-silently-change-implementation) | Inspect the returned result after an interruption and require refusal when the selected implementation cannot run.                                            |
 | [Does recovery compose?](recovery.md#what-did-two-rays-prove-about-replay)                        | Two declined offers survived process replacement. Keep the nested Counterspell branches and exclusive publication as separate checks.                         |
 
-After wave B, pause to discuss a possible maintainer article using BEDR and the ADRs. Bring a code example showing what a second author changes as well as how deeply calls nest. The discussion is separate from the decision to scale.
+The wave B checkpoint also called for a separate discussion of a possible maintainer article using BEDR and the ADRs. Bring a code example showing what a second author changes as well as how deeply calls nest. The discussion is separate from the decision to scale.
 
 ## Earlier checkpoints and their original next steps
 

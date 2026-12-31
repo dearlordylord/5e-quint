@@ -23,6 +23,21 @@ These are responsibilities. Native TypeScript still performs much of the interpr
 
 A second author also needs a way to publish the rule. [Trip's new source of dice](experiments/surface-second-author/README.md) survived Dhall publication but a Unit decoder expected provenance on every member. The collection declared it once. A fixture overlay can supply the missing record without proving a character can earn that pool. [Installing the collection](experiments/surface-second-author/coinstall-c70/README.md) tests coexistence and collision refusal. At play time, make two pools eligible and check which one pays. A plausible damage total cannot identify the source.
 
+### Rule locality and engine extensibility
+
+Compare the **execution code** in [production at cba84c0018](https://github.com/dearlordylord/5e-quint/tree/cba84c0018/packages/battle-runtime/src/battle-reducer) with the proposed interpreter on the same interaction. A declaration in Surface answers a separate question about writing content.
+
+- **Rule locality.** To add or change one rule, which other rules must the developer understand or edit? A shared decision point can let two rules combine without either naming the other.
+- **Engine extensibility.** When the existing decision point cannot express an outcome, which shared procedures, callers and ways of resuming play must change? Check the cost again on a second caller.
+
+[Uncanny Dodge](../../../.references/srd-5.2.1/classes.md#level-5-uncanny-dodge) illustrates the distinction. [Production](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/reaction-modifiers.ts#L569-L593) checks sight and offers a reduction. [Accepting the Reaction](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts#L1324-L1347) records it on the interrupted attack. The [production weapon attack](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/attack-main.ts#L2633-L2647) already applies accepted reductions to a whole damage event. The [shared calculation](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/attack-damage-events.ts#L149-L194) halves the total, rounding down, or subtracts a rolled amount. Its name describes reductions only. It neither gathers extra damage nor runs a subsequent player choice. The absence of a Rogue check here was already a property of production.
+
+The [production Orb path](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts#L1165-L1185) could omit that step. The [spell experiment](https://github.com/dearlordylord/5e-quint/blob/b738838cf4/packages/battle-runtime/src/battle-reducer/spell-attack-damage.ts#L36-L60) matches accepted reductions to the target **and the roll within the current call**. In a [three-ray control](https://github.com/dearlordylord/5e-quint/blob/6a3e44bd60/packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts), the first two rays hit the same Rogue for 9 each before reductions. The third missed. The Rogue used Uncanny Dodge on the first hit. The Resistance cantrip reduced that hit by another 3. Matching only the target let that Dodge halve the second hit from 9 to 4. Correct matching left it at 9. That control tests which hit owns the reduction. It does not establish that every future attack will call this procedure.
+
+Now try [Deflect Energy](../../../.references/srd-5.2.1/classes.md#level-13-deflect-energy). In this case the Monk has no other defense. [Deflect Attacks](../../../.references/srd-5.2.1/classes.md#level-3-deflect-attacks) reduces the hit to zero, so the Monk can spend a Focus Point to redirect it. This example leaves open what happens when a second defense removes the last point. In [the Fire Bolt comparison](https://github.com/dearlordylord/5e-quint/issues/1809), production spent the Reaction and dealt all 9 damage. The experiment spent it and dealt 0, but still closed the attack without offering the Monk a choice. The [weapon procedure](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/attack-damage-redirect.ts#L566-L576) already handles that decision. Supporting it on spells requires carrying the offer and accepting the reply. That is a cost of extending execution even if no neighboring Unit needs an edit.
+
+A readable explicit call is acceptable when enforcing its use everywhere would cost more than the mistakes it prevents. Revisit enforcement if another caller omits the step, applies it twice or has to reconstruct which hit owns it. Compare the code the author can delete with the obligations added to Runtime.
+
 ### Why did independent rules break a working attack?
 
 The [ordered attack](experiments/ordered-hit/README.md) could ask a child and continue. But a retaliation that writes HP itself can leave a dead attacker choosing Topple. And a procedure combining Sneak Attack and Trip by hand demonstrates only the combination its author anticipated. Can two authors install their contributions independently?
@@ -199,6 +214,22 @@ Battle is one context. A character can [perform the Find Familiar ritual](../../
 How does casting find that option? We considered querying current state, registering active rules when their sources appear, and assembling a character's rules in advance. A separate registry can drift from the world. A fixed list can miss another creature's ability or a change during the call. One hypothesis is to use a query to find the rules that apply now and let Core order and combine them. An event bus alone leaves ordering, conflicts and return values unspecified. Which contributions survive a change of state matters too. [Holy Aura](README.md#what-changes-during-one-call) can leave a save due after the aura ends.
 
 One tentative distinction in Core calls a pure input to a calculation a `Contribution` and a procedure that can run in a [Window](#when-can-a-rule-intervene) an `Intervention`. We still need to test whether the distinction helps and whether ordinary actions and interventions can share a representation.
+
+### Shield and Bardic Inspiration
+
+Use this as a **width benchmark** for any proposed attack procedure. Two independently defined rules affect one roll. Can the second rule become eligible because the first changed the world?
+
+The [attack rule](../../../.references/srd-5.2.1/playing-the-game.md#attack-rolls) compares the total with AC. [Shield](../../../.references/srd-5.2.1/spells.md#shield) adds 5 AC against the triggering attack. [Bardic Inspiration](../../../.references/srd-5.2.1/classes.md#level-1-bardic-inspiration) lets the roller add a die on failure. The SRD leaves their relative timing open. [Project ruling A70](../../assumptions/rolls-hits-and-reactions.md#a70-a-die-added-to-a-missed-attack-roll-or-failed-ability-check-answers-the-result-as-it-stands) evaluates failure after the Reaction.
+
+In the [production case](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/action-after-reaction.test.ts#L738-L762), the attacker has an unused Inspiration die and the defender can cast Shield with a slot. Use an ordinary longsword roll totaling 14 against AC 10. Keep the same d20 throughout. The following branches give the expected decisions.
+
+| Defender's choice | Current result | Attacker's next choice and cost |
+| --- | --- | --- |
+| Decline Shield | 14 hits AC 10 | Roll damage. Keep Inspiration. The defender keeps the slot and Reaction. |
+| Cast Shield, spending slot and Reaction | 14 misses AC 15 | Decline Inspiration and keep the die. The attack misses. |
+| Same Shield, attacker rolls 1 on the Inspiration die | 15 hits AC 15 | Spend the die and roll damage. Shield remains active. |
+
+As a control, start at 15. Shield raises AC to 15 and the roll still hits. Offering Inspiration here is an error. [Production settlement](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/attack-main.ts#L1510-L1556) passes a current miss test to the [after-roll procedure](https://github.com/dearlordylord/5e-quint/blob/cba84c0018/packages/battle-runtime/src/battle-reducer/attack-roll-after-roll-decisions.ts#L74-L94). Neither rule has to name the other. A procedure that simply returns “miss” after Shield loses a legal choice. The [experimental assertion](https://github.com/dearlordylord/5e-quint/blob/5509772864/packages/battle-runtime/src/action-after-reaction.test.ts#L1147-L1173) checks the new offer before damage and consumption of the die. It does not establish every branch in the table.
 
 ## Who orders the effects of one hit?
 
