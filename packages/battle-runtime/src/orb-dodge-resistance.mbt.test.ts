@@ -327,14 +327,16 @@ function hit(useDodge: boolean) {
   const nextAttack = requireResultHole(run(), "attackRoll");
   fills.push(
     attackRollFill(nextAttack, {
-      naturalD20: 2,
-      total: 2 + Number(nextAttack.attackBonus),
+      naturalD20: 12,
+      total: 12 + Number(nextAttack.attackBonus),
       rollMode: "normal",
     }),
   );
+  const nextDamage = requireResultHole(run(), "rolledDice");
+  fills.push(damageRollFillWithGroups(nextDamage, [[4, 4, 5]]));
   const complete = run();
   if (complete.tag !== "resolved")
-    throw new Error(`Expected completed miss: ${complete.tag}`);
+    throw new Error(`Expected completed leap: ${complete.tag}`);
   expect(wardUsed(complete.state)).toBe(true);
   const caster = requireCombatant(complete.state, spellCasterId);
   if (caster.origin.kind !== "character")
@@ -345,9 +347,9 @@ function hit(useDodge: boolean) {
   expect(
     requireCombatant(complete.state, spellTargetId).concentration,
   ).not.toBeNull();
-  expect(requireCombatant(complete.state, nextId).hp).toBe(60);
   const observed = {
     damage: 60 - Number(requireCombatant(complete.state, spellTargetId).hp),
+    nextDamage: 60 - Number(requireCombatant(complete.state, nextId).hp),
     reaction: requireCombatant(complete.state, spellTargetId).reactionAvailable,
     leap: true,
   };
@@ -356,10 +358,10 @@ function hit(useDodge: boolean) {
 }
 
 const driver = defineDriver({ init: {}, doDecline: {}, doDodge: {} }, () => {
-  let observed = { damage: 0, reaction: true, leap: false };
+  let observed = { damage: 0, nextDamage: 0, reaction: true, leap: false };
   return {
     init: () => {
-      observed = { damage: 0, reaction: true, leap: false };
+      observed = { damage: 0, nextDamage: 0, reaction: true, leap: false };
     },
     doDecline: () => {
       observed = hit(false);
@@ -369,6 +371,7 @@ const driver = defineDriver({ init: {}, doDecline: {}, doDodge: {} }, () => {
     },
     getState: () => ({
       minDamage: observed.damage,
+      nextDamage: observed.nextDamage,
       maxDamage: observed.damage,
       reaction: observed.reaction,
       leap: observed.leap,
@@ -380,6 +383,7 @@ const check = stateCheck(
     const s = quintRecordField(quintStateRecord(raw), "s");
     return {
       minDamage: numberFromQuintInt(s["minDamage"], "minDamage"),
+      nextDamage: numberFromQuintInt(s["nextDamage"], "nextDamage"),
       maxDamage: numberFromQuintInt(s["maxDamage"], "maxDamage"),
       reaction: booleanField(s, "reaction"),
       leap: booleanField(s, "leap"),
@@ -390,13 +394,14 @@ const check = stateCheck(
     expect([expected.minDamage, expected.maxDamage]).toContain(
       actual.minDamage,
     );
+    expect(actual.nextDamage).toBe(expected.nextDamage);
     expect(actual.reaction).toBe(expected.reaction);
     expect(actual.leap).toBe(expected.leap);
     return true;
   },
 );
 test(
-  "L ordinary Orb applies both Dodge and Resistance cantrip across choice",
+  "M the next Orb hit does not inherit the first recipient defense",
   async () => {
     await runMbt({
       spec: mbtSpecPath(
