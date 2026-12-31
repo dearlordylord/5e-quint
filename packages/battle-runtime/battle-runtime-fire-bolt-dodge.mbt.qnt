@@ -2,12 +2,12 @@
 module fireBoltDodge {
   import actionTurnProcedures.* from "../shared-algebras/proofs/rule-core/action-turn-procedures"
   import unitFeatureUncannyDodgeCore.* from "../shared-algebras/proofs/rule-core/unit-feature-uncanny-dodge-core"
-  type State = { phase: int, damage: int, reactionSpent: bool, actionSpent: bool }
+  type State = { phase: int, damage: int, reaction: bool, actionSpent: bool }
   var s: State
-  action init = s' = { phase: 0, damage: 0, reactionSpent: true, actionSpent: false }
+  action init = s' = { phase: 0, damage: 0, reaction: true, actionSpent: false }
   action doDecline = all {
     s.phase == 0,
-    s' = { phase: 1, damage: 9, reactionSpent: true, actionSpent: true },
+    s' = { phase: 1, damage: 9, reaction: true, actionSpent: true },
   }
   action doDodge = {
     val damage = uncannyDodgeDamage({
