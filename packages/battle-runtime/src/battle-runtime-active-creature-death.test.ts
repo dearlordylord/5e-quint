@@ -2,6 +2,7 @@
 import { movementFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 import { zeroHpLifecycleIsTerminal } from "./battle-reducer/creature-state-leaves.ts";
+import { statBlockLegendaryActionWindowIsOpen } from "./battle-reducer/creature-state-execution.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { startBattleOpeningTurn } from "./battle-start.ts";
 import {
@@ -35,6 +36,7 @@ import {
   testLongswordAttack,
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
+import { combatantId } from "./identity.ts";
 
 test("a fatal Death Saving Throw advances to the next living actor's start", () => {
   const session = startBattleSessionRight({
@@ -95,11 +97,13 @@ test("a fatal Death Saving Throw advances to the next living actor's start", () 
 });
 
 test("a fatal Opportunity Attack passes the interrupted mover's turn", () => {
+  const bystanderId = combatantId("bystander");
   const beforeDash = startBattleRight({
     battleId: battleId("fatal-opportunity-attack"),
     combatants: [
       characterSeed({ initiative: 10, attack: testLongswordAttack() }),
       statBlockCreatureInit({ initiative: 20, currentHp: 1 }),
+      characterSeed({ combatantId: bystanderId, initiative: 5 }),
     ],
   });
   const state = requireResolved(
@@ -215,4 +219,12 @@ test("a fatal Opportunity Attack passes the interrupted mover's turn", () => {
   ).toEqual([
     { tag: "runtimeCommand", actorId: fighterId, command: "startTurn" },
   ]);
+
+  // A Legendary Action can follow the turn that the death ended.
+  const started = requireResolved(
+    startTurn({ state: result.state, actorId: fighterId }),
+  );
+  expect(statBlockLegendaryActionWindowIsOpen(started.state, bystanderId)).toBe(
+    true,
+  );
 });
