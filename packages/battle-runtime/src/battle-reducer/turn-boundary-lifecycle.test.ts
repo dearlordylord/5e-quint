@@ -692,12 +692,24 @@ describe("turn-boundary active-effect occurrence updates", () => {
     if (replacementEffect?.kind !== "activeEffect") {
       throw new Error("Expected a replacement turn-end damage occurrence.");
     }
-    const staleFillResult = endTurn({
+    // The roll for the replaced occurrence answers no open question, so it
+    // is refused when it is sent (GH-1568).
+    expect(
+      endTurn({
+        state: replacement.state,
+        actorId: spellTargetId,
+        fills: [laterDamageFill],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "End Turn received a fill unrelated to its current turn-boundary holes.",
+    });
+    const replacementAsked = endTurn({
       state: replacement.state,
       actorId: spellTargetId,
-      fills: [laterDamageFill],
     });
-    expect(staleFillResult).toMatchObject({
+    expect(replacementAsked).toMatchObject({
       tag: "needsHoles",
       frontier: {
         kind: "holes",
@@ -711,11 +723,11 @@ describe("turn-boundary active-effect occurrence updates", () => {
         ],
       },
     });
-    if (staleFillResult.tag !== "needsHoles") {
+    if (replacementAsked.tag !== "needsHoles") {
       throw new Error("Expected the replacement occurrence's exact roll hole.");
     }
     expect(replacementEffect.effect.effectRef).not.toBe(checkpointEffectRef);
-    expect(staleFillResult.state.combatants.get(spellTargetId)?.hp).toBe(
+    expect(replacementAsked.state.combatants.get(spellTargetId)?.hp).toBe(
       target.hp,
     );
 
@@ -842,7 +854,7 @@ describe("turn-boundary active-effect occurrence updates", () => {
       ).toBe(true);
     }
     const replacementDamageHole = requireResultHole(
-      staleFillResult,
+      replacementAsked,
       "rolledDice",
     );
     const replacementDamageFill = damageRollFillWithGroups(
@@ -861,6 +873,8 @@ describe("turn-boundary active-effect occurrence updates", () => {
     expect(replacementDispositionHole.holeId).not.toBe(
       checkpointDispositionHole.holeId,
     );
+    // The disposition for the replaced damage answers no open question
+    // either, so it is refused when it is sent (GH-1568).
     const staleDownstreamFillResult = endTurn({
       state: replacement.state,
       actorId: spellTargetId,
@@ -872,11 +886,9 @@ describe("turn-boundary active-effect occurrence updates", () => {
       ],
     });
     expect(staleDownstreamFillResult).toMatchObject({
-      tag: "needsHoles",
-      frontier: {
-        kind: "holes",
-        holes: [{ holeId: replacementDispositionHole.holeId }],
-      },
+      tag: "invalid",
+      message:
+        "End Turn received a fill unrelated to its current turn-boundary holes.",
     });
   });
 

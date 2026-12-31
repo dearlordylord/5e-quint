@@ -3108,65 +3108,103 @@ function invalidTransactionWithRetryOwner(
   },
   resolution: InvalidResolution,
 ): BattleRuntimeTransactionResult {
-  const acceptedOperation = acceptedOperationBeforeInvalid(input);
-  if (
-    acceptedOperation === null ||
-    resolution.envelope.frontier.kind !== "holes" ||
-    !sameBattleSubject(
-      acceptedOperation.subject,
-      resolution.envelope.frontier.replaySubject,
-    )
-  ) {
-    return transactionInvalidResult(
-      input.transaction === null
-        ? resolution
-        : {
-            ...resolution,
-            ...invalidTransactionRetryResolution(
-              input.session,
-              input.transaction,
-              resolution,
-            ),
-          },
-      input.transaction,
-    );
-  }
-  if (input.transaction !== null && acceptedOperation.fills.length === 0) {
-    return transactionInvalidResult(
-      invalidTransactionRetryResolution(
-        input.session,
-        input.transaction,
-        resolution,
-      ),
-      input.transaction,
-    );
-  }
-  const frontier = resolution.envelope.frontier;
-  const retryResolution: NeedsHolesResolution = {
-    tag: "needsHoles",
-    session: resolution.session,
-    envelope: { ...resolution.envelope, frontier },
-  };
+  const answers = answersKeptBeforeInvalid(input, resolution.envelope.frontier);
+  if (answers === null) return refusedWithTheActAsBefore(input, resolution);
+  const { operation, resolution: kept, subject } = answers;
   const transaction = transactionForNeedsHoles(
-    { ...input, operation: acceptedOperation },
-    retryResolution,
-    frontier.replaySubject,
+    { ...input, operation },
+    kept,
+    subject,
   );
   return Result.isFailure(transaction)
     ? transactionDefectResult(resolution, transaction.failure)
     : rememberPendingTransactionStep(
         input,
-        acceptedOperation,
-        transactionInvalidResult(resolution, transaction.success.transaction),
+        operation,
+        transactionInvalidResult(
+          { ...resolution, session: kept.session, envelope: kept.envelope },
+          transaction.success.transaction,
+        ),
       );
 }
 
-function acceptedOperationBeforeInvalid(
+/**
+ * The answers before the refused one that the act keeps, and where it stands
+ * after them: the refusal shows the questions that come then, not those that
+ * they answered. Null if the act stays as it was before the message.
+ */
+function answersKeptBeforeInvalid(
   input: OperationToResolve,
-): Extract<
+  refusedAt: InvalidResolution["envelope"]["frontier"],
+) {
+  if (refusedAt.kind !== "holes") return null;
+  const accepted = acceptedBeforeInvalid(input);
+  if (
+    accepted === null ||
+    !sameBattleSubject(accepted.operation.subject, refusedAt.replaySubject)
+  )
+    return null;
+  const { frontier } = accepted.resolution.envelope;
+  return frontier.kind !== "holes" ||
+    keepsTheActAsBefore(input, accepted.operation, frontier.holes)
+    ? null
+    : { ...accepted, subject: frontier.replaySubject };
+}
+
+/** The refusal, with the battle where it stood before the refused message. */
+function refusedWithTheActAsBefore(
+  { session, transaction }: Pick<OperationToResolve, "session" | "transaction">,
+  resolution: InvalidResolution,
+): BattleRuntimeTransactionResult {
+  return transactionInvalidResult(
+    {
+      ...resolution,
+      ...invalidTransactionRetryResolution(session, transaction, resolution),
+    },
+    transaction,
+  );
+}
+
+type AcceptedOrdinaryOperation = Extract<
   BattleRuntimeTransactionOperation,
   { readonly kind: "ordinarySubject" }
-> | null {
+>;
+
+/**
+ * A refused answer keeps the pending act as it was when it takes no answer. A
+ * refused first answer keeps the act unbegun when beginning it would lose the
+ * question that only its offer lists: who could react to the casting
+ * (Counterspell).
+ */
+function keepsTheActAsBefore(
+  input: OperationToResolve,
+  accepted: AcceptedOrdinaryOperation,
+  asked: readonly BattleHole[],
+): boolean {
+  return input.transaction === null
+    ? dropsOfferedQuestion(input, accepted, asked)
+    : accepted.fills.length === 0;
+}
+
+function dropsOfferedQuestion(
+  input: OperationToResolve,
+  accepted: AcceptedOrdinaryOperation,
+  asked: readonly BattleHole[],
+): boolean {
+  const kept = new Set([
+    ...accepted.fills.map(({ holeId }) => holeId),
+    ...asked.map(({ holeId }) => holeId),
+  ]);
+  return questionsOffered(input).some(
+    (hole) => "spellCastReactionRequests" in hole && !kept.has(hole.holeId),
+  );
+}
+
+/** The answers before the refused one, and where the battle stands after them. */
+function acceptedBeforeInvalid(input: OperationToResolve): {
+  readonly operation: AcceptedOrdinaryOperation;
+  readonly resolution: NeedsHolesResolution;
+} | null {
   if (
     input.operation.kind !== "ordinarySubject" ||
     input.operation.fills.length === 0
@@ -3198,7 +3236,7 @@ function acceptedOperationBeforeInvalid(
       }),
       input.session,
     );
-    if (next.tag === "invalid") return operation;
+    if (next.tag === "invalid") return { operation, resolution: prefix };
   }
   return null;
 }
