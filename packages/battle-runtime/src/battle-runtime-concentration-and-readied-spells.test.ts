@@ -944,7 +944,7 @@ describe("battle runtime: Concentration and readied spells", () => {
           wizardId,
           cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
         ),
-        mode: { tag: "ready", trigger: "attackHit" },
+        mode: { tag: "ready", trigger: "saveFailed" },
       },
       fills: [],
     });
@@ -1198,7 +1198,7 @@ describe("battle runtime: Concentration and readied spells", () => {
             wizardId,
             cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
           ),
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: "saveFailed" },
         },
         fills: [],
       }),

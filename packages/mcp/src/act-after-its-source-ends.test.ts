@@ -118,6 +118,11 @@ const ONLY_LOSES_CONCENTRATION: Bolt = {
   struck: [losesConcentration],
 };
 
+const aimedAt = (targetId: string): readonly Answer[] => [
+  castsAt(targetId, undefined, { distanceFeet: 30 }),
+  hits,
+];
+
 /** The readied Fire Bolt strikes this creature, and then the act goes on. */
 const releasedAt = (
   table: Table,
@@ -127,12 +132,23 @@ const releasedAt = (
   rest: readonly Answer[],
 ) =>
   table.react(offered, "releaseReadiedSpell", [
-    castsAt(targetId, undefined, { distanceFeet: 30 }),
-    hits,
+    ...aimedAt(targetId),
     inTurn(rollsSpellDamage(...dice)),
     ...struck,
     ...rest,
   ]);
+
+/** The same, for a Wizard who could cast Shield at the bolt's hit, but doesn't. */
+const releasedAtWizard = async (
+  table: Table,
+  offered: Played,
+  { dice, struck }: Bolt,
+  rest: readonly Answer[],
+) =>
+  table.passesOnce(
+    await table.react(offered, "releaseReadiedSpell", aimedAt(WIZARD)),
+    [inTurn(rollsSpellDamage(...dice)), ...struck, ...rest],
+  );
 
 const lostBetween = (before: Played, after: Played, id: string) =>
   (hitPointsOf(before, id) ?? 0) - (hitPointsOf(after, id) ?? 0);
@@ -260,9 +276,12 @@ describe.each(SURFACES)(
             await before?.(table);
             table.opensEveryGame();
             const offered = await table.act(takes, untilHit);
-            const done = await releasedAt(table, offered, creature, bolt, [
-              rollsDamage,
-            ]);
+            const done =
+              creature === WIZARD
+                ? await releasedAtWizard(table, offered, bolt, [rollsDamage])
+                : await releasedAt(table, offered, creature, bolt, [
+                    rollsDamage,
+                  ]);
             expect(lostBetween(offered, done, OGRE)).toBe(damage);
             expect(done.operation.result.envelope.frontier.kind).toBe("acts");
             expect(
@@ -430,7 +449,7 @@ describe.each(SURFACES)(
               ({ summary }) => summary.includes("Attack action with"),
               [attacksFrom(OGRE, 5), hits],
             );
-            const done = await releasedAt(table, offered, WIZARD, bolt, [
+            const done = await releasedAtWizard(table, offered, bolt, [
               rollsTwos,
             ]);
             expect(lostBetween(offered, done, OGRE)).toBeGreaterThan(0);

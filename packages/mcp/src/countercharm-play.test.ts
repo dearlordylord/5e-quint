@@ -662,9 +662,12 @@ describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
                 }
               : undefined,
         ]);
-        const released = await table.react(offered, "releaseReadiedSpell", [
+        const hit = await table.react(offered, "releaseReadiedSpell", [
           castsAt(CURSER, undefined, { distanceFeet: 30 }),
           attackRolls(19),
+        ]);
+        // The Wizard whom the ray hits doesn't cast Shield.
+        const released = await table.passesOnce(hit, [
           (hole) =>
             hole.kind === "rolledDice"
               ? { value: [{ results: [8, 8] }] }

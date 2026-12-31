@@ -119,7 +119,7 @@ describe("Automatic Critical Hits on Paralyzed and Unconscious creatures", () =>
 
   test("a readied spell released at an adjacent Paralyzed target takes the critical damage dice", () => {
     const state = withCondition(
-      fighterTurnWithReadiedRay("attackHit"),
+      fighterTurnWithReadiedRay("saveFailed"),
       goblinId,
       "paralyzed",
     );
