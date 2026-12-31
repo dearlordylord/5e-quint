@@ -322,6 +322,7 @@ function poisonedState(
       speed: null,
       sourceCombatantId: subject.actorId,
       sourceProcedureRef,
+      outlivesSource: true,
       expiresAt: { kind: "duration", durationTicks },
     }),
   );

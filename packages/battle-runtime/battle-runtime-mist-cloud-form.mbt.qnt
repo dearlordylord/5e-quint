@@ -17,7 +17,9 @@ module battleRuntimeMistCloudFormMbt {
   // a Bonus Action, and Dispel Magic leaves it (ASSUMPTIONS A123). Before all
   // that, the dispeller may have cast Moonbeam on a creature, which can't take
   // the form while the dispeller concentrates. Any creature can drop to 0 Hit
-  // Points, and is healed at once. The runtime
+  // Points, and is healed at once. Once the potion is used, the caster can leave
+  // the battle: its casting ends with its Concentration, and the form that the
+  // potion gave another creature goes on (ASSUMPTIONS A123). The runtime
   // refuses the targets that the model refuses, offers the acts that the model
   // allows, and moves each creature as fast as the model says.
 
@@ -45,6 +47,7 @@ module battleRuntimeMistCloudFormMbt {
     qActed: bool,
     qBonusActionSpent: bool,
     qHoldsPotion: bool,
+    qCasterLeft: bool,
     qHeldInTrueForm: Set[str],
     // The creatures that are misty from the potion.
     qPotionMisty: Set[str],
@@ -63,6 +66,15 @@ module battleRuntimeMistCloudFormMbt {
 
   pure def actor(state: MistWitnessState): str = INITIATIVE[state.qTurnOf]
 
+  pure def present(state: MistWitnessState): Set[str] =
+    if (state.qCasterLeft) CREATURES.exclude(Set(CASTER)) else CREATURES
+
+  // The creature after this one in Initiative that is still in the battle.
+  pure def nextTurnOf(state: MistWitnessState): int = {
+    val following = (state.qTurnOf + 1) % 3
+    if (present(state).contains(INITIATIVE[following])) following else (following + 1) % 3
+  }
+
   pure def isMisty(state: MistWitnessState, creature: str): bool =
     or {
       state.qCasting.misty.contains(creature),
@@ -70,7 +82,10 @@ module battleRuntimeMistCloudFormMbt {
     }
 
   pure def speedOf(state: MistWitnessState, creature: str): int =
-    creatureSpeed(if (isMisty(state, creature)) mistSpeedCircumstances(WALKING, []) else WALKING)
+    // A creature that isn't in the battle has none here.
+    if (not(present(state).contains(creature))) 0
+    else creatureSpeed(
+      if (isMisty(state, creature)) mistSpeedCircumstances(WALKING, []) else WALKING)
 
   // Whether the creature whose turn it is can still use its action for this.
   pure def canAct(state: MistWitnessState, activity: Activity): bool =
@@ -103,6 +118,7 @@ module battleRuntimeMistCloudFormMbt {
     qActed: false,
     qBonusActionSpent: false,
     qHoldsPotion: true,
+    qCasterLeft: false,
     qHeldInTrueForm: heldInTrueForm,
     qPotionMisty: Set(),
     qCasting: castingOn(Set()),
@@ -176,7 +192,7 @@ module battleRuntimeMistCloudFormMbt {
 
   action doDispel = all {
     qState.qOffersDispel,
-    nondet creature = CREATURES.oneOf()
+    nondet creature = present(qState).oneOf()
     // The check that a casting above the slot's level asks for.
     nondet checkBeatsDc = Set(true, false).oneOf()
     val ends = qState.qSlotLevel <= DISPEL_SLOT_LEVEL or checkBeatsDc
@@ -191,7 +207,7 @@ module battleRuntimeMistCloudFormMbt {
   // It drops to 0 Hit Points and gets its Hit Points back. Every form on it ends,
   // and its Concentration does.
   action doDropToZeroHitPoints = {
-    nondet dropped = CREATURES.oneOf()
+    nondet dropped = present(qState).oneOf()
     val casting = afterFormEnd(qState.qCasting, DropsToZeroHitPoints(dropped))
     qState' = observed({
       ...qState,
@@ -212,10 +228,28 @@ module battleRuntimeMistCloudFormMbt {
     }),
   }
 
+  // On its own turn the next creature acts. Nothing about a potion's text
+  // ties what it gives to whoever administered it: "for 1 hour".
+  action doCasterLeaves = all {
+    not(qState.qHoldsPotion),
+    not(qState.qCasterLeft),
+    val left = { ...qState, qCasterLeft: true }
+    val ownTurn = actor(qState) == CASTER
+    qState' = observed({
+      ...left,
+      qTurnOf: if (ownTurn) nextTurnOf(left) else qState.qTurnOf,
+      qActed: not(ownTurn) and qState.qActed,
+      qBonusActionSpent: not(ownTurn) and qState.qBonusActionSpent,
+      qRefused: false,
+      qCasting: afterFormEnd(qState.qCasting, SpellEnds),
+      qPotionMisty: qState.qPotionMisty.exclude(Set(CASTER)),
+    }),
+  }
+
   action doEndTurn =
     qState' = observed({
       ...qState,
-      qTurnOf: (qState.qTurnOf + 1) % 3,
+      qTurnOf: nextTurnOf(qState),
       qActed: false,
       qBonusActionSpent: false,
       qRefused: false,
@@ -229,6 +263,7 @@ module battleRuntimeMistCloudFormMbt {
     doDispel,
     doDropToZeroHitPoints,
     doEndConcentration,
+    doCasterLeaves,
     doEndTurn,
   }
 }

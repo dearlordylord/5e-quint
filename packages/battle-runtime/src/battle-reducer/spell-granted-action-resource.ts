@@ -16,6 +16,7 @@ import type { CombatantId } from "../identity.ts";
 import { sameSpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 
 type SpellGrantedActionResourceEffect = Extract<
   BattleActiveEffect,
@@ -33,6 +34,17 @@ export function spellGrantedActionResourceTurnResources(
   return turnResourcesWithGrantedActions(
     resources,
     combinedSpellEffects(spellGrantedActions(actor), equallyPotent),
+  );
+}
+
+/** What a creature's turn starts with, before anything limits it. */
+export function startingTurnResources(
+  previous: BattleTurnResources,
+  actor: BattleCreatureState | undefined,
+): BattleTurnResources {
+  return spellGrantedActionResourceTurnResources(
+    resetBattleTurnResources(previous),
+    actor,
   );
 }
 

@@ -36,7 +36,7 @@ import {
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
 import { creatureWithOtherTemporaryHitPoints } from "../active-effect/assumed-form.ts";
-import { activeEffectOutlivesSource } from "../active-effect/source.ts";
+import { activeEffectName } from "../active-effect/source.ts";
 import {
   combatantAfterTransportsLastedFullDuration,
   combatantBackFromEtherealPlane,
@@ -349,7 +349,7 @@ import { battleStateAfterDodgeAction } from "./dodge-action.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import {
   battleStateWithoutSpellGrantedActionsEndedSince,
-  spellGrantedActionResourceTurnResources,
+  startingTurnResources,
 } from "./spell-granted-action-resource.ts";
 import {
   combatantsWithoutEndedAreaRestraints,
@@ -1779,8 +1779,8 @@ function prepareStartingTurn(state: BattleState): BattleState {
   const stateAfterCompelledHalt = applyCompelledHaltAtTurnStart({
     ...stateAfterStartTimings,
     combatants: combatantsAfterDamageReductionReset,
-    currentTurnResources: spellGrantedActionResourceTurnResources(
-      resetBattleTurnResources(state.currentTurnResources),
+    currentTurnResources: startingTurnResources(
+      state.currentTurnResources,
       combatantsAfterDamageReductionReset.get(actorId),
     ),
   });
@@ -2930,12 +2930,7 @@ function conditionEndTurnSavingThrowOutcomeHole(
     }),
     conditionEndTurnSave: {
       targetId,
-      ...(activeEffectOutlivesSource(effect)
-        ? { effectRef: effect.effectRef }
-        : {
-            sourceProcedureRef: effect.sourceProcedureRef,
-            sourceCombatantId: effect.sourceCombatantId,
-          }),
+      ...activeEffectName(effect),
       conditions: effect.conditions,
       save: effect.end.save,
       ...optionalProperty(

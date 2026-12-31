@@ -82,6 +82,7 @@ import {
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
 import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
+import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import type { BattleTurnAnchor } from "../active-effect/types.ts";
 import type { LaterSpellDamageRollSource } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
@@ -699,11 +700,11 @@ export type AttackDamageComponent = {
   readonly curseDamageTo?: CombatantId;
 };
 
-function spellDamageRollSource(rider: {
-  readonly sourceCombatantId: CombatantId;
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly castOn: BattleTurnAnchor | null;
-}): { readonly spellDamageRoll?: LaterSpellDamageRollSource } {
+function spellDamageRollSource(
+  rider:
+    | { readonly castOn: null }
+    | (BattleActiveEffectSource & { readonly castOn: BattleTurnAnchor | null }),
+): { readonly spellDamageRoll?: LaterSpellDamageRollSource } {
   return rider.castOn === null
     ? {}
     : {
