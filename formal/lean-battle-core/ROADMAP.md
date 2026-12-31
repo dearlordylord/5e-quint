@@ -34,6 +34,8 @@ The planner’s independent review compared source and existing evidence against
 
 ## Completed campaigns
 
+[Wave23](oracle/reports/2026-12-31-wave23-target-lifetime.md) reaches a separate Bane lifetime defect under synthetic Lean interruption: earlier curses clear, later recipients recreate penalties from the ended casting. Owed saves and payment remain. First-success/later-failure rejects an effect-presence guard. Production groups all outcomes atomically; postcast keep/break controls behave correctly. No product defect or repair is claimed. Decide pending target effects' lifetime authority before extending semantics.
+
 [Wave22](oracle/reports/2026-12-31-wave22-source-install.md) implements an isolated optional once-per-cast source hook. Corrected Moonbeam histories finish both initial saves without restoring an ended beam; intact, empty-area and Fireball controls remain. Generic laws and synthetic cancellation/eligibility controls qualify the bounded contract. Production, translator and MBT are unchanged; supervisor review precedes acceptance.
 
 [Wave21](oracle/reports/2026-12-31-wave21-cast-setup.md) locates the missing direct owner for once-per-cast setup after successful payment. Checked equations show the whole body copied per recipient and announcements generated per distinct target. The Moonbeam counterexample remains unchanged because no new phase was authorized. Empty-cast, later half-damage and an independent Fireball contrast keep the boundary concrete. Bane target-side lifetime and translated anchored setup remain source-only risks. Next decide the setup phase contract before repairing owners; no production or MBT result is inferred.
