@@ -9,6 +9,7 @@ import {
   battleAfterOwnPlaceOfMount,
   battleWithMountsAtTurnStart,
 } from "./mounted-combat.ts";
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
@@ -8888,7 +8889,52 @@ function resolveEndingTurnEtherealPhase(
   );
 }
 
+/**
+ * What follows the ending turn's own questions: Blink's die, then the start of
+ * the next turn. An answer that nothing has asked for is refused while one of
+ * these is open: without it, the battle would ask exactly the same.
+ */
 function resolveStartTurnAfterEndTurn(
+  ...[input, parent, outgoing, outgoingFills]: Parameters<
+    typeof startNextTurnAfterEndTurn
+  >
+): BattleResolutionResult {
+  const start = (fills: readonly BattleFill[]) =>
+    startNextTurnAfterEndTurn(
+      { ...input, fills },
+      parent,
+      outgoing,
+      outgoingFills,
+    );
+  const result = start(input.fills);
+  // An area that moves or strikes as the turn starts (Cloudkill, Faithful Hound)
+  // asks the same after a save against it as before, so nothing shows a stray.
+  if (
+    result.tag !== "needsHoles" ||
+    result.frontier.kind !== "holes" ||
+    input.fills.some(isStartTurnAreaFill)
+  )
+    return result;
+  const { holes } = result.frontier;
+  const asked = canonicalStructuralKey(result.frontier);
+  const isStray = (fill: BattleFill, index: number) => {
+    if (
+      outgoingFills.some(acceptsEndTurnFill(fill)) ||
+      holes.some(({ holeId }) => holeId === fill.holeId)
+    )
+      return false;
+    const without = start(input.fills.filter((_, other) => other !== index));
+    return (
+      without.tag === "needsHoles" &&
+      canonicalStructuralKey(without.frontier) === asked
+    );
+  };
+  return input.fills.some(isStray)
+    ? invalidResult(input.state, "invalidFill", UNRELATED_END_TURN_FILL)
+    : result;
+}
+
+function startNextTurnAfterEndTurn(
   input: EndTurnResolutionInput,
   parent: ReplayParentContinuation,
   settledOutgoing: BattleState,

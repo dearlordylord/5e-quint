@@ -2,16 +2,21 @@
 // is sent: a wrong one is refused while the other question is still open, and
 // the open questions stay as they were. Kept, it would make every later answer
 // wrong and the battle could not go on (#1476).
+import { resetDeathSaveRuntimeState } from "@dnd/shared-algebras/death-saves-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { Hp } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   battleProcedureExecutionRefForTest,
+  concentrationSavingThrowFill,
+  deathSavingThrowFill,
   requireResolved,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { submitToBattle } from "./battle-play.test-support.ts";
 import { type CombatantId, combatantId } from "./identity.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import type {
@@ -143,6 +148,8 @@ function casts(
       return spellId === slowUnitId
         ? failsSaveInSlowsCube(hole, targetId)
         : failsSave(targetId)(hole);
+    if (hole.kind === "concentrationSavingThrow")
+      return concentrationSavingThrowFill(hole, true);
     throw new Error(`Unexpected ${hole.kind}.`);
   });
 }
@@ -653,4 +660,139 @@ describe("the saves that damage at End Turn asks for", () => {
     ).state;
     expect(currentActorId(after)).not.toBe(SHARED_TARGET);
   });
+});
+
+// GH-1568: the last answer to the open questions leads to another question. A
+// foreign answer sent with it is refused as well; kept, it would make every
+// right answer to the next question wrong.
+describe("a foreign answer sent with the last right one", () => {
+  /** The target burns from Acid Arrow as its turn ends, after its own spell. */
+  function burningAfter(spellId: "blur" | "blink" | null) {
+    const { session, on } = twoCasters(
+      [acidArrowUnitId],
+      spellId === null ? [] : [spellId],
+      [
+        { spellLevel: 2, count: 1 },
+        { spellLevel: 3, count: 1 },
+      ],
+    );
+    const targetsTurn = endedTurn(session.state);
+    const cast =
+      spellId === null
+        ? targetsTurn
+        : casts(
+            on(targetsTurn),
+            spellId,
+            spellId === "blink" ? 3 : 2,
+            spellTargetId,
+          );
+    // Blink's 3 leaves its caster on the battlefield.
+    const afterTarget = settles(cast, endTurnOf(spellTargetId), (hole) =>
+      damageRollFillWithGroups(requireHole([hole], "rolledDice"), [[3]]),
+    );
+    const burning = endedTurn(
+      casts(on(endedTurn(afterTarget)), acidArrowUnitId, 2, spellTargetId),
+    );
+    return { on, burning };
+  }
+
+  /** Ray of Enfeeblement's 1d8 on the damage that the caster deals. */
+  const enfeebledCaster = (state: BattleState) =>
+    battleStateWithAllocatedEffectForTest({
+      state,
+      ownerId: spellCasterId,
+      effect: {
+        kind: "sourceDamageRollPenalty",
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          rayOfEnfeeblementUnitId,
+        ),
+        sourceCombatantId: SHARED_TARGET,
+        amount: { dice: 1, dieSize: 8 },
+        expiresAt: { kind: "concentration", combatantId: SHARED_TARGET },
+      },
+    });
+
+  /** The creature whose turn is next has 0 Hit Points. */
+  const nextIsDying = (state: BattleState): BattleState => {
+    const next = requireCombatant(state, SHARED_TARGET);
+    return {
+      ...state,
+      combatants: new Map(state.combatants).set(SHARED_TARGET, {
+        ...next,
+        hp: Hp(0),
+        zeroHpLifecycle: {
+          policy: "usesDeathSavingThrows",
+          deathSaves: resetDeathSaveRuntimeState(),
+        },
+      } as typeof next),
+    };
+  };
+
+  const holesOf = ({
+    resolution,
+  }: Extract<
+    ReturnType<typeof submitToBattle>,
+    { tag: "needsHoles" }
+  >): readonly BattleHole[] =>
+    resolution.envelope.frontier.kind === "holes"
+      ? resolution.envelope.frontier.holes
+      : [];
+
+  const answerTo = (hole: BattleHole): BattleFill =>
+    hole.kind === "deathSavingThrow"
+      ? deathSavingThrowFill(hole, 12)
+      : hole.kind === "concentrationSavingThrow"
+        ? concentrationSavingThrowFill(hole, true)
+        : damageRollFillWithGroups(requireHole([hole], "rolledDice"), [[3]]);
+
+  test.each([
+    ["the die that lowers the damage", null, "1d8", enfeebledCaster],
+    ["the Concentration save", "blur", "Concentration", null],
+    ["Blink's die", "blink", "Ethereal Plane", null],
+    ["the next creature's Death Saving Throw", null, "Death", nextIsDying],
+  ] as const)(
+    "is refused before %s, and the turn still ends",
+    (_next, spellId, label, change) => {
+      const { on, burning } = burningAfter(spellId);
+      const session = on(change === null ? burning : change(burning));
+      const subject = endTurnOf(spellTargetId);
+      const submit = (
+        play: Pick<
+          Extract<ReturnType<typeof submitToBattle>, { tag: "needsHoles" }>,
+          "resolution" | "transaction"
+        > | null,
+        ...fills: readonly BattleFill[]
+      ) =>
+        submitToBattle(
+          play?.resolution.session ?? session,
+          play?.transaction ?? null,
+          { kind: "ordinarySubject", subject, fills },
+        );
+      const asked = submit(null);
+      if (asked.tag !== "needsHoles") throw new Error("Expected the acid.");
+      const [acid, ...others] = holesOf(asked);
+      if (acid === undefined || others.length > 0)
+        throw new Error("Expected the acid only.");
+      const roll = damageRollFillWithGroups(requireHole([acid], "rolledDice"), [
+        [2, 2],
+      ]);
+      const foreign: BattleFill = { ...roll, holeId: holeId("not-asked") };
+
+      const refused = submit(asked, roll, foreign);
+      expect(refused).toMatchObject({
+        tag: "invalid",
+        resolution: {
+          message:
+            "End Turn received a fill unrelated to its current turn-boundary holes.",
+        },
+      });
+
+      const next = submit(asked, roll);
+      if (next.tag !== "needsHoles") throw new Error("Expected a question.");
+      const [hole] = holesOf(next);
+      if (hole === undefined) throw new Error("Expected a question.");
+      expect(hole.label).toContain(label);
+      expect(submit(next, answerTo(hole)).tag).toBe("settled");
+    },
+  );
 });
