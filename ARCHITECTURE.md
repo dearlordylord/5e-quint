@@ -6,6 +6,13 @@ Use the [context map](CONTEXT-MAP.md) to find the relevant vocabulary,
 rulings and package contracts. Check the [decision records](docs/adr/README.md)
 for the status of a proposal before treating it as current behavior.
 
+**Core must work without Shield.** Imagine the catalog omits that spell and a
+user supplies a private Reaction that adds 3 to AC on a hit. The same attack
+procedure must recheck the hit using the supplied effect. Adding a Unit made
+of supported mechanics should require no new Core branch, public copy of the
+Unit or knowledge of its identity in the interpreter. This applies equally
+when designing a replacement interpreter or authoring language.
+
 ## Reading And Formalizing Rules
 
 These principles apply whenever we read rules: during domain discussion,

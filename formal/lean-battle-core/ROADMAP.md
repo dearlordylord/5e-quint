@@ -2,6 +2,24 @@
 
 Use whole battles to find mistakes that survive isolated rule checks. Count a new production finding only when someone can replay it on a named revision and explain the expected result from the SRD or a documented ruling. [Quint MBT](../../ARCHITECTURE.md#executable-owners) continues to check the production implementation against the rule slices.
 
+## Choosing a research question
+
+Start with a decision about a rule or an interaction. State what observation
+would change the decision. Report the smallest case that distinguishes the
+alternatives, the evidence and its limits. Keep record counts in translator
+maintenance reports. A translated spell may expose only its cost.
+
+Ask what would still hold in a game without Shield. For example, a private
+Reaction grants +3 AC to a defender at AC 10. An ordinary total of 12 must
+miss and 13 must hit after the Reaction. A proof about Shield's +5 alone
+cannot establish that the interpreter reads the supplied bonus. A comparison
+that feeds both engines the same mistranslated bonus can also miss the error.
+
+Separate the law from the execution choices used to test it. Say which
+choices the result depends on and what Quint already specifies. A small
+experiment can settle a local question while the feasibility of a complete
+independent SDK remains open.
+
 ## Current decision · Independent checks for BEDR
 
 The BEDR planner commissions checks and decides what a result changes. Use [the delegation brief](BEDR-VERIFICATION.md) and [the execution laws](EXECUTION-LAWS.md). The work continues across planner changes. The verifier can run a check without a permanent Lean session.
