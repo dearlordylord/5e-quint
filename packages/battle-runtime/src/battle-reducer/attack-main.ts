@@ -3012,7 +3012,7 @@ function resolveSelectedAttackBeforeDamage<
     !hit &&
     (fillSet.damageRoll != null ||
       fillSet.damageDispositionFilled ||
-      fillSet.sourceDamageRollPenaltyRolls.length > 0)
+      firstAttackPenaltyDice(input.fills).length > 0)
   ) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(

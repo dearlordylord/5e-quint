@@ -2,6 +2,7 @@
 // is sent: a wrong one is refused while the other question is still open, and
 // the open questions stay as they were. Kept, it would make every later answer
 // wrong and the battle could not go on (#1476).
+import { d20Roll } from "@dnd/shared/types";
 import { resetDeathSaveRuntimeState } from "@dnd/shared-algebras/death-saves-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -795,7 +796,11 @@ describe("a foreign answer sent with the last right one", () => {
       // An answer of another kind under that question's own id is foreign too.
       const otherKind: BattleFill =
         hole.kind === "rolledDice"
-          ? { kind: "deathSavingThrow", holeId: hole.holeId, value: 12 }
+          ? {
+              kind: "deathSavingThrow",
+              holeId: hole.holeId,
+              value: d20Roll(12),
+            }
           : { ...roll, holeId: hole.holeId };
       expect(submit(asked, roll, otherKind).tag).toBe("invalid");
       expect(submit(next, answerTo(hole)).tag).toBe("settled");

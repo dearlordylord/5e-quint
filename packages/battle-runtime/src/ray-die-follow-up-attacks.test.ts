@@ -6,6 +6,8 @@
 import { describe, expect, test } from "vitest";
 import {
   FIRST,
+  HIT,
+  MISS,
   RAY_DIE,
   RESISTANCE_DIE,
   SECOND,
@@ -154,6 +156,21 @@ test.each([
     expect(table.lost(SECOND)).toBe(DAMAGE.Cleave);
   },
 );
+
+// classes.md:6823, Horde Breaker follows an attack, not a hit.
+test("Horde Breaker's hit asks for its die after the first attack missed", () => {
+  const table = followUpTable(
+    followUpBattle({ uses: ["Horde Breaker"], ...lowered }),
+    { rolls: [MISS, HIT] },
+  );
+  const { asked } = playedOut(table, "declines");
+  expect(loweringDiceIn(asked)).toEqual([
+    "Ray die of Horde Breaker",
+    `Resistance die of ${SECOND}`,
+  ]);
+  expect(table.lost(FIRST)).toBe(0);
+  expect(table.lost(SECOND)).toBe(DAMAGE["Horde Breaker"]);
+});
 
 test.each(["Cleave", "Horde Breaker"] as const)(
   "%s's Concentration save is taken with its damage roll after a Reaction to its hit",

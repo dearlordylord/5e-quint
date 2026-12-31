@@ -1,8 +1,8 @@
 // The one owner of the refusal of a stray answer, which no question asks for. For a
 // Reaction that is any answer, sent with its choice or later. For any other act it is
 // a die that lowers damage (Resistance's d4, Ray of Enfeeblement's d8). In every act
-// it is also a decision to use Cleave or Horde Breaker sent before the first attack
-// has all its dice.
+// it is also a decision to use Cleave or Horde Breaker sent before the attack ahead
+// of it has all its dice.
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { isFollowUpAttackDecisionFill } from "./battle-reducer/attack-hit-answers.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -104,9 +104,9 @@ function strayAnswer(
 
 /**
  * Whether the answers before a decision to use Cleave or Horde Breaker don't lead
- * to its question. The decision is where the first attack's answers end, so a die
- * of the first attack that comes after it would never be found. A Reaction to the
- * damage comes after all those dice, so the decision can wait behind it.
+ * to its question. The decision is where the answers of the attack ahead of it end,
+ * so a die of that attack that comes after it would never be found. A Reaction to
+ * the damage comes after all those dice, so the decision can wait behind it.
  */
 function sendsFollowUpDecisionEarly({
   offered,
