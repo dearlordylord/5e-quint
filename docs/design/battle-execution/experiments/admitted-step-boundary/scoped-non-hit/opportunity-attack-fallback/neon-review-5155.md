@@ -1,0 +1,52 @@
+### 1. Concrete Contract Violations
+
+**1. Silent native fallback on Opportunity-Attack-provoked `Move` (High)**
+
+- **Locations:** [battle-runtime-transaction.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-runtime-transaction.ts#L3427-L3440), [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L297-L315), [interrupt-continuation.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts#L473-L496), [battle-session-execution.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-session-execution.ts#L1248-L1290), [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L1722), [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L1807-L1819).
+- **Mechanism (read in code):** `moveDamageImplementationForOperation` selects `moveDamageImplementationId` for every fresh `"move"` command and persists it in `pendingReplay.operations[0]`. If the movement fill declares `provokedOpportunityAttacks`, two independent bypasses occur:
+  - When an OA window opens and closes, `resumeMovementContinuation` omits `moveDamageCallee` and sets `subjectResolutionPhase.admittedMovement`; on the subsequent Spike Growth dice fill, `resolveSubjectMechanicalContinuation` drops `input.moveDamageCallee` when calling `resolveMoveAfterMovement`.
+  - Even if no OA window opens (e.g. reactor already spent its Reaction), `supportsScopedMoveDamage` requires `movement.provokedOpportunityAttacks.length === 0`, leaving `prepareDamage === undefined`, so `applyOrPrepareMovementDamage` silently executes native `apply()`.
+- **Sequence (inferred):** Deploy `moveDamageDeployment`. Druid casts Spike Growth; Ray Wizard readies on `afterDamage`; an enemy stands adjacent to Mover. Mover executes `Move` leaving enemy reach (`provokedOpportunityAttacks` non-empty) and crossing 5 ft of Spike Growth; enemy declines OA (or lacks a Reaction); Mover rolls Spike Growth dice.
+- **Expected:** Selected callee handles the single prepared mover damage, or the runtime refuses selection/execution explicitly.
+- **Actual (inferred):** Native damage applies and native `settledMoveResult` opens `afterDamage`; `moveDamageCallee` runs 0 times while `moveDamageImplementationId` stays recorded on the pending transaction.
+
+**2. Silent native fallback on carried-creature or multi-hazard `Move` (High)**
+
+- **Locations:** [battle-runtime-transaction.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-runtime-transaction.ts#L3427-L3440), [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L1683-L1691), [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L1722), [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L1807-L1819).
+- **Mechanism (read in code):** After `moveDamageImplementationId` is already selected on `Move`, `supportsScopedMoveDamage` returns `false` if `carriedCreaturePlacement !== undefined` (even with `areaCrossing: "none"`, leaving one mover hazard), and `movementDamagePreparation` returns `undefined` if `requests.length !== 1` or `requests[0].targetId !== moverId`. `applyOrPrepareMovementDamage` then silently executes native `apply()`.
+- **Sequence (inferred):** Deploy `moveDamageDeployment`. (a) Monk with Step of the Wind carries an ally (`areaCrossing: "none"`) and executes `Move` 5 ft through Spike Growth; or (b) Mover executes `Move` through two overlapping Spike Growths. Roll damage dice.
+- **Expected:** Callee executes for the single mover damage in (a), and out-of-scope multi-hazard `Move` in (b) refuses or never selects the callee.
+- **Actual (inferred):** Native damage applies with 0 callee calls.
+
+**3. Restore accepts a saved pending `Move` with a rejecting callee when fallback occurred (High)**
+
+- **Locations:** [battle-runtime-transaction.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-runtime-transaction.ts#L2361-L2375), [battle-runtime-transaction.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-runtime-transaction.ts#L2440-L2492).
+- **Mechanism (read in code):** `restoreMoveDamageDependency` only checks map presence for `operations[0].moveDamageImplementationId`; replay then runs through Violations 1–2 without invoking the callee.
+- **Sequence (inferred):** Save a pending OA-provoked (or carried/two-Spike) `Move` at `afterDamage`, then call `restoreBattleRuntimeContinuation` with `implementationId` bound to a rejecting callee `() => ({ tag: "rejected" })`.
+- **Expected:** Restore fails because the bound callee rejects the prepared damage.
+- **Actual (inferred):** Replay silently falls back to native and succeeds.
+
+**4. Host allows zero application, lost movement cost/outcome, and forged reaction offers from an injected callee (Medium)**
+
+- **Locations:** [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L1821-L1869), [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L2004-L2011).
+- **Mechanism (read in code):** `settlePreparedMoveDamage` prevents double application by clearing `pending = undefined` in `applyOnce`, but never checks after `callee` returns `{ tag: "resolved", result }` that `applyOnce` ran, succeeded, or supplied the `state`/`receipt` passed to `withoutResponse`/`respondToDamage`. Returning `host.withoutResponse({ state: initial, receipt })` without calling `applyOnce` hits `before === after` in `settledMoveOutcomes`, returning `{ tag: "resolved", state: initial }` with no movement spend and no `movements` outcome.
+- **Sequence (inferred):** Inject a faulty `MoveDamageCallee` that skips `applyOnce` and returns `{ tag: "resolved", result: host.withoutResponse(...) }` or arbitrary `BattleResolutionResult` during `Move` through Spike Growth.
+- **Expected:** Host refuses unless `applyOnce` executed once and produced the settled state/receipt.
+- **Actual (inferred):** Host accepts zero damage application, lost movement cost/outcome, or skipped/duplicated/forged reaction offers. (Read in code: the built-in [non-hit-damage.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/non-hit-damage.ts#L24-L42) calls `applyOnce` once and branches on `applied.receipt.amount > 0`, so this requires a defective injected callee.)
+
+**Other contract checks (read in code):** No double HP application found (replays in `unaskedReplyRefusal` / `encodeOpenablePlaySessionContinuation` operate on immutable state without double-committing). Default behaviour without `moveDamageDeployment` is unchanged across all modified runtime and MCP entrypoints. Missing-dependency restore is refused when `moveDamageDependencies` omits `operations[0].moveDamageImplementationId` ([battle-runtime-transaction.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-runtime-transaction.ts#L2361-L2375), [play-session-continuation-restore.ts](file:///tmp/1349-5155-mcp-qualification/packages/mcp/src/play-session-continuation-restore.ts#L63-L67)).
+
+---
+
+### 2. Quint Model Independence & Blind Spot
+
+- **Independence (read in code):** Partially independent for arithmetic, non-independent as a protocol model. [battle-runtime-scoped-nonhit-move.mbt.qnt](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/battle-runtime-scoped-nonhit-move.mbt.qnt#L4-L7) imports shared SRD rule-core Quint functions (`movementCostFeet`, `applyResolvedDamageToPositiveHitPoints`, `resolveAttackRoll`, `persistentAreaMovementDamageAmount`) to compute movement cost, Temp HP absorption, HP loss, and attack hits independently of TypeScript. However, the choreography is a fixed 16-step linear script (`maxSteps: 16, needsAllSteps: true` in [scoped-nonhit-move.mbt.test.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/scoped-nonhit-move.mbt.test.ts#L682-L683)) where every `nondet` is a singleton (`Set(2).oneOf()`, `Set(10).oneOf()`, `Set(4).oneOf()` at lines 92–93, 108–109, 121, 130). `crossSpike` (lines 77–89) hardcodes `amount > 0` and unconditionally transitions to `afterDamage`; it never models `amount == 0`, callee selection/rejection, save/restore, or duplicate-answer refusal (all checked imperatively in [scoped-nonhit-move.mbt.test.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/scoped-nonhit-move.mbt.test.ts#L436-L479)).
+- **Wrong implementation not caught by model + tests (read in code / inferred):** Silently falling back to native damage whenever `Move` provokes an Opportunity Attack (even declined), carries a creature, or crosses two Spike Growths—already present in this commit—passes the Quint model and all unit/MCP tests because every test uses `provokedOpportunityAttacks: []`, one Spike Growth, and no carried creature.
+
+---
+
+### 3. Verdict
+
+**BLOCK**
+
+**Strongest reason (read in code):** `moveDamageImplementationForOperation` selects and retains `moveDamageImplementationId` for every `Move` command when deployed ([battle-runtime-transaction.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-runtime-transaction.ts#L3427-L3440)), yet ordinary `Move` paths that provoke an Opportunity Attack (even declined), carry a creature, or cross two hazards silently bypass `moveDamageCallee` and execute native damage application ([battle-session-execution.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-session-execution.ts#L1281-L1288), [interrupt-continuation.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts#L481-L486), [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L1683-L1691), [movement-procedures.ts](file:///tmp/1349-5155-mcp-qualification/packages/battle-runtime/src/battle-reducer/movement-procedures.ts#L1807-L1819)), directly violating the no-silent-fallback contract.

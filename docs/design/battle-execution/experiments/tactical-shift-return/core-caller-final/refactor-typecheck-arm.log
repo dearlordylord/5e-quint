@@ -1,0 +1,15 @@
+64110f020f6a5fe7ba12ef587a89e3327f7086d7
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: env at 2026-12-29T10:02:44Z holder: 2026-12-29T10:01:25Z pid=447804 event=broad-workspace-check command=pnpm;2026-12-29T10:02:44Z pid=451637 event=broad-workspace-check command=bash
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 8 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: env at 2026-12-29T10:04:06Z after 82412ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-core-caller-quint/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/battle-core-wait.ts(119,37): error TS2339: Property 'state' does not exist on type 'BattleResolutionResult'.
+  Property 'state' does not exist on type '{ readonly tag: "invalid"; readonly reason: "invalidFill" | "missingCombatant" | "staleSubject" | "unsupportedActOption" | "unsupportedSubject" | "wrongActor"; readonly message: string; readonly snapshot: BattleSnapshot; readonly routeEvents?: BattleReducerRouteEvents; readonly reactionCannotReachTarget?: true; }'.
+/workspace/typescript/dnd-1349-core-caller-quint/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2

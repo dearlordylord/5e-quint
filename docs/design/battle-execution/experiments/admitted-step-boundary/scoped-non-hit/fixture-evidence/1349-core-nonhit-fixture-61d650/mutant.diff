@@ -1,0 +1,11 @@
+--- /srv/logs/1349-core-nonhit-fixture-61d650/original.ts	2026-12-29 19:06:18.749655315 +0000
++++ packages/battle-runtime/src/non-hit-damage.ts	2026-12-29 19:06:18.785655912 +0000
+@@ -26,7 +26,7 @@
+   return {
+     tag: "resolved",
+     result:
+-      applied.receipt.amount > 0
++      applied.receipt.hpLoss > 0
+         ? host.respondToDamage(applied)
+         : host.withoutResponse(applied),
+   };

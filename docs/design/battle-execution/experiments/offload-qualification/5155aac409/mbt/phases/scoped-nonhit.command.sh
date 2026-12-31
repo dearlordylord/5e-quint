@@ -1,0 +1,1 @@
+pnpm --dir packages/battle-runtime exec vitest run src/scoped-nonhit-move.mbt.test.ts --maxWorkers=1 --bail=1 --reporter=verbose --reporter=json --outputFile.json=/srv/logs/1349-next-unified-mbt-5155aac409cfbcef955189422829d5b5f22e28ce-qualification54/scoped-nonhit.vitest.json 

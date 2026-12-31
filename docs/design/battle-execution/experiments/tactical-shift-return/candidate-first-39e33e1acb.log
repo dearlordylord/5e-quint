@@ -1,0 +1,39 @@
+v22.22.2
+10.29.3
+39e33e1acb9202879c825dc6f3fc763d957fa0f9 ef13c20c43f87b5837ed9ceafee78c14abf8ac77 feat(battle): resume bonus-action healing after movement damage
+/tmp/dnd-1349-tactical-shift-core-return/packages/surface
+/tmp/dnd-1349-tactical-shift-core-return/packages/shared
+[broad-workspace-check] waiting: pnpm at 2026-12-29T04:56:43Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash;2026-12-29T04:52:55Z pid=1263780 event=broad-workspace-check command=bash
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 12 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T05:17:50Z after 1267115ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-tactical-shift-core-return/packages/battle-runtime
+
+ ❯ src/tactical-shift-core-return.test.ts (1 test | 1 failed) 5941ms
+   × a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage 5938ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-core-return.test.ts > a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/tactical-shift-core-return.test.ts:306:1
+    304| }
+    305|
+    306| test("a restored Core Ray returns to the pending Tactical Shift healin…
+       | ^
+    307|   const spikeDamage = openSpikeRoll(startFighterTurn());
+    308|   const state = spikeDamage.resolution.session.state;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:18:11
+   Duration  243.57s (transform 171.25s, setup 0ms, import 235.53s, tests 5.94s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-tactical-shift-core-return/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/tactical-shift-core-return.test.ts --pool=threads --maxWorkers=1

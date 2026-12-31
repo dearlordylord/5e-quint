@@ -1,0 +1,20 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T05:50:22Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash;2026-12-29T05:50:21Z pid=1998262 event=mbt-proof-check command=bash
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 12 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T05:52:58Z after 155309ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/dnd-1349-current-replay/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/battle-reducer/directed-move-procedures.ts(279,44): error TS2741: Property 'damageResults' is missing in type '{ readonly state: BattleState; readonly remainingFills: readonly BattleFill[]; tag: "resolved"; }' but required in type '{ readonly tag: "resolved"; readonly state: BattleState; readonly remainingFills: readonly BattleFill[]; readonly damageResults: readonly BattleDamageResult[]; }'.
+src/tactical-shift-core-return.mbt.test.ts(660,7): error TS2322: Type 'SimpleRunStateCheck<{ actor: unknown; frontier: unknown; pendingOwner: unknown; hp: number; maxHp: number; tempHp: number; speed: number; regularMovementSpent: number; normalMoveBudget: number; movementCount: number; movementCost: number; ... 8 more ...; receipt: ...; }>' is not assignable to type 'SimpleRunStateCheck<{ actor: string; frontier: string; pendingOwner: string; hp: Hp | KnockedOutOneHp; maxHp: Hp; tempHp: Hp; speed: number & Brand<"MovementFeet">; ... 12 more ...; receipt: ...; }>'.
+  Types of property 'compareState' are incompatible.
+    Type '(spec: { actor: unknown; frontier: unknown; pendingOwner: unknown; hp: number; maxHp: number; tempHp: number; speed: number; regularMovementSpent: number; normalMoveBudget: number; movementCount: number; movementCost: number; ... 8 more ...; receipt: ...; }, impl: ...) => boolean' is not assignable to type '(spec: { actor: string; frontier: string; pendingOwner: string; hp: Hp | KnockedOutOneHp; maxHp: Hp; tempHp: Hp; speed: number & Brand<"MovementFeet">; ... 12 more ...; receipt: ...; }, impl: ...) => boolean'.
+      Types of parameters 'spec' and 'spec' are incompatible.
+        Type '{ actor: string; frontier: string; pendingOwner: string; hp: Hp | KnockedOutOneHp; maxHp: Hp; tempHp: Hp; speed: number & Brand<"MovementFeet">; regularMovementSpent: number & Brand<...>; ... 11 more ...; receipt: ...; }' is not assignable to type '{ actor: unknown; frontier: unknown; pendingOwner: unknown; hp: number; maxHp: number; tempHp: number; speed: number; regularMovementSpent: number; normalMoveBudget: number; movementCount: number; movementCost: number; ... 8 more ...; receipt: { source: unknown; target: unknown; hit: boolean; amount: number; hpLoss:...'.
+          Types of property 'secondWindUses' are incompatible.
+            Type '(number & Brand<"ResourceCount">) | undefined' is not assignable to type 'number'.
+              Type 'undefined' is not assignable to type 'number'.
+src/tactical-shift-core-return.test.ts(45,3): error TS2459: Module '"./battle-state-execution.ts"' declares 'BattleSubject' locally, but it is not exported.
+/tmp/dnd-1349-current-replay/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2

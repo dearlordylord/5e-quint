@@ -1,0 +1,22 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-29T02:38:54Z holder: 2026-12-29T02:38:33Z pid=3974693 event=broad-workspace-check command=pnpm;2026-12-29T02:38:35Z pid=56837 event=broad-workspace-check command=bash
+[mbt-proof-check] position 2 in the queue of this machine
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 10 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T02:46:19Z after 445256ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-combined-ea-independent/packages/mcp
+
+(node:216321) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster accept Shield during slotted Grease 18678ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster decline Shield during slotted Grease 21578ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets other-shield-caster accept Shield during slotted Grease 20381ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on regular > lets grease-caster accept Shield during free Grease 18198ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster accept Shield during slotted Grease 21313ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster decline Shield during slotted Grease 22097ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets other-shield-caster accept Shield during slotted Grease 20944ms
+ ✓ src/suspended-grease-shield-play.test.ts > Shield during a suspended Grease cast on chatgpt > lets grease-caster accept Shield during free Grease 23660ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  18:46:22
+   Duration  207.44s (transform 30.91s, setup 0ms, import 40.18s, tests 166.85s, environment 0ms)

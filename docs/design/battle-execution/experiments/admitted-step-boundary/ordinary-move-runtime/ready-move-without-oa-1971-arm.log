@@ -1,0 +1,56 @@
+[offload] dependencies installed in 4s
+1971f7666bed8fbdd76a3d22a9faf7501d796b51
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:47:13Z holder: 2026-12-29T14:46:06Z pid=1656412 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:47:14Z after 268ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ready-move-no-oa/packages/battle-runtime[39m
+
+ [31m❯[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m4 skipped[39m[2m)[22m[33m 1012[2mms[22m[39m
+   [2m[90m↓[39m[22m returns to the original Move through 'direct Ray'
+   [2m[90m↓[39m[22m returns to the original Move through 'nested Ready Move before Ray'
+   [2m[90m↓[39m[22m returns Tactical Shift's earlier movement before the nested Ready Move
+   [2m[90m↓[39m[22m restores ordinary Move ownership with an earlier Ready movement in the result
+[31m   [31m×[31m reports a nested Ready Move without an Opportunity Attack[39m[33m 1009[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mreports a nested Ready Move without an Opportunity Attack
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [ ObjectContaining{…}, …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -17,11 +17,6 @@[39m
+[2m      "moverId": "move-turn-owner",[22m
+[2m      "provokedOpportunityAttacks": [],[22m
+[2m      "speedKind": "walk",[22m
+[2m      "spendsTurnMovement": true,[22m
+[2m    },[22m
+[32m-   ObjectContaining {[39m
+[32m-     "movementCostFeet": 5,[39m
+[32m-     "moverId": "move-ready-fighter",[39m
+[32m-     "spendsTurnMovement": false,[39m
+[32m-   },[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/ordinary-move-spike-core-return.test.ts:[2m962:41[22m[39m
+    [90m960|[39m   [34mexpectMover[39m(returned[33m.[39msession[33m.[39mstate[33m,[39m [34m15[39m[33m,[39m [34m10[39m[33m,[39m [34m20[39m)[33m;[39m
+    [90m961|[39m   [34mexpectCastingCosts[39m(returned[33m.[39msession[33m.[39mstate)[33m;[39m
+    [90m962|[39m   [34mexpect[39m(returned[33m.[39mresolution[33m.[39mmovements)[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                         [31m^[39m
+    [90m963|[39m     expect[33m.[39m[34mobjectContaining[39m({
+    [90m964|[39m       moverId[33m,[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m4 skipped[39m[90m (5)[39m
+[2m   Start at [22m 14:47:15
+[2m   Duration [22m 23.41s[2m (transform 16.00s, setup 0ms, import 22.17s, tests 1.01s, environment 0ms)[22m
+
+[offload] exit 1 after 26s on 16-core server
+[offload] changed files brought back

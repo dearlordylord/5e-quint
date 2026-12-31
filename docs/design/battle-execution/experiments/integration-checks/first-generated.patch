@@ -1,0 +1,60 @@
+diff --git a/plans/unit-profile-coverage/unit-matrix.json b/plans/unit-profile-coverage/unit-matrix.json
+index 9892955167..084c89e2d3 100644
+--- a/plans/unit-profile-coverage/unit-matrix.json
++++ b/plans/unit-profile-coverage/unit-matrix.json
+@@ -6795,7 +6795,7 @@
+         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+         "packages/battle-runtime/src/active-effect/lifecycle.ts"
+       ],
+-      "sourceBoundary": "Battle Unit admission consumes the authored Surface cunning_strike shape for Sneak Attack damage exchange, retaining option ids only as selection keys while projecting executable equipment-gated condition save, size-gated condition save, and post-damage movement facts. Battle runtime consumes the retained profile only from eligible selected rogue_sneak_attack damage riders, subtracts the option die cost before validating the damage roll, and reuses existing Saving Throw, active condition/effect, end-turn lifecycle, movement, Opportunity Attack, and tool-possession witness owners for the post-damage option effects without duplicating Sneak Attack dice, condition, movement, or inventory state.",
++      "sourceBoundary": "Battle Unit admission consumes the authored Surface cunning_strike shape for Sneak Attack damage exchange, retaining option ids only as selection keys while projecting executable equipment-gated condition save, size-gated condition save, and post-damage movement facts. Battle runtime consumes the retained profile only from the eligible selected damage rider named by the trigger, subtracts the option die cost before validating the damage roll, and reuses existing Saving Throw, active condition/effect, end-turn lifecycle, movement, Opportunity Attack, and tool-possession witness owners for the post-damage option effects without duplicating Sneak Attack dice, condition, movement, or inventory state.",
+       "taskRefs": [
+         "L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME"
+       ],
+@@ -6812,6 +6812,10 @@
+         {
+           "kind": "runtime-test",
+           "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
++        },
++        {
++          "kind": "focused-mbt",
++          "ownerPath": "packages/battle-runtime/src/cunning-strike-source-pools.mbt.test.ts"
+         }
+       ]
+     },
+@@ -44708,7 +44712,7 @@
+             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+             "packages/battle-runtime/src/active-effect/lifecycle.ts"
+           ],
+-          "sourceBoundary": "Battle Unit admission consumes the authored Surface cunning_strike shape for Sneak Attack damage exchange, retaining option ids only as selection keys while projecting executable equipment-gated condition save, size-gated condition save, and post-damage movement facts. Battle runtime consumes the retained profile only from eligible selected rogue_sneak_attack damage riders, subtracts the option die cost before validating the damage roll, and reuses existing Saving Throw, active condition/effect, end-turn lifecycle, movement, Opportunity Attack, and tool-possession witness owners for the post-damage option effects without duplicating Sneak Attack dice, condition, movement, or inventory state.",
++          "sourceBoundary": "Battle Unit admission consumes the authored Surface cunning_strike shape for Sneak Attack damage exchange, retaining option ids only as selection keys while projecting executable equipment-gated condition save, size-gated condition save, and post-damage movement facts. Battle runtime consumes the retained profile only from the eligible selected damage rider named by the trigger, subtracts the option die cost before validating the damage roll, and reuses existing Saving Throw, active condition/effect, end-turn lifecycle, movement, Opportunity Attack, and tool-possession witness owners for the post-damage option effects without duplicating Sneak Attack dice, condition, movement, or inventory state.",
+           "taskRefs": [
+             "L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME"
+           ],
+@@ -44725,6 +44729,10 @@
+             {
+               "kind": "runtime-test",
+               "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
++            },
++            {
++              "kind": "focused-mbt",
++              "ownerPath": "packages/battle-runtime/src/cunning-strike-source-pools.mbt.test.ts"
+             }
+           ]
+         }
+diff --git a/scripts/authored-id-collision-sites.jsonl b/scripts/authored-id-collision-sites.jsonl
+index 9fe0681032..a3fa025213 100644
+--- a/scripts/authored-id-collision-sites.jsonl
++++ b/scripts/authored-id-collision-sites.jsonl
+@@ -460,9 +460,9 @@
+ {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/interrupt-execution.ts","spellId":"command","role":"discriminant-literal","identifier":"runtimeCommand","siteFingerprint":"FunctionDeclaration:a52ff798b1ca95d1ecf892074b1bb0ad44560b2ad0c386f1ace98eaf9107fe92"},"count":1}
+ {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/interrupt-execution.ts","spellId":"command","role":"discriminant-literal","identifier":"runtimeCommand","siteFingerprint":"FunctionDeclaration:afb8925efb27ef4abcd754d96eacb779224397e2b3f25e02a71939ab56c3cb06"},"count":1}
+ {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts","spellId":"command","role":"declaration-identifier","identifier":"BattleReactionCommand","siteFingerprint":"ImportDeclaration:2254fe6b21f5e5035dbeae402901746f6069d854a1ed790cba63f25fd8e22007"},"count":1}
+-{"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts","spellId":"command","role":"declaration-identifier","identifier":"command","siteFingerprint":"FunctionDeclaration:8e906d41419d831ed625092d48e3a0886ba1555403cd9d57ba93995052d40197"},"count":2}
+ {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts","spellId":"command","role":"declaration-identifier","identifier":"command","siteFingerprint":"FunctionDeclaration:bab6a7369bf48deb6253e6b8fee1949447be83cd52523c961dc54dbea15d1a60"},"count":1}
+-{"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts","spellId":"command","role":"declaration-identifier","identifier":"commandIssue","siteFingerprint":"FunctionDeclaration:8e906d41419d831ed625092d48e3a0886ba1555403cd9d57ba93995052d40197"},"count":1}
++{"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts","spellId":"command","role":"declaration-identifier","identifier":"command","siteFingerprint":"FunctionDeclaration:fe826c684f5ed54d24bb7e075ffcb444156bcbf7af2b0cf6a44e265186468a6f"},"count":2}
++{"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts","spellId":"command","role":"declaration-identifier","identifier":"commandIssue","siteFingerprint":"FunctionDeclaration:fe826c684f5ed54d24bb7e075ffcb444156bcbf7af2b0cf6a44e265186468a6f"},"count":1}
+ {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts","spellId":"command","role":"declaration-identifier","identifier":"reactionCommandIssue","siteFingerprint":"ImportDeclaration:c7d4b4c6a8ef7d8abb649f53229a85b3096fdddd90887db074f9da59d6fbf33f"},"count":1}
+ {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/light-exposure-report.ts","spellId":"command","role":"declaration-identifier","identifier":"command","siteFingerprint":"TypeAliasDeclaration:87fd67a96183da957ecb06f600f4e2e3afb2e2c43903f1071aa3dddad31fe21a"},"count":1}
+ {"site":{"relativePath":"packages/battle-runtime/src/battle-reducer/light-exposure-report.ts","spellId":"command","role":"discriminant-literal","identifier":"runtimeCommand","siteFingerprint":"TypeAliasDeclaration:87fd67a96183da957ecb06f600f4e2e3afb2e2c43903f1071aa3dddad31fe21a"},"count":1}

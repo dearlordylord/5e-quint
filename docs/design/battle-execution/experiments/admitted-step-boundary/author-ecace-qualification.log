@@ -1,0 +1,87 @@
+v24.22.3
+10.29.3
+ecace88a4e516efae3227d4e85ac8b6b22853e7a
+[broad-workspace-check] waiting: bash at 2026-12-29T08:33:32Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T08:33:32Z after 248ms
+check node scripts/run-oxlint.mjs packages/battle-runtime/src/lab1349-paid-owner/candidate-attack-execution.ts packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts packages/battle-runtime/src/tactical-shift-core-return.test.ts
+{
+  "diagnostics": [],
+  "number_of_files": 3,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 2.002507321,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+exit 0
+check pnpm --filter @dnd/battle-runtime run typecheck
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/dnd-1349-core-admission-minimal/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/tactical-shift-core-return.test.ts(632,9): error TS2379: Argument of type '{ standaloneConditions: ConditionState; positiveHpUnconscious: null; combatantId: string & Brand<"CreatureId"> & Brand<"CombatantId">; initiative: InitiativeScore; ... 22 more ...; hp: Hp | KnockedOutOneHp; } | ...' is not assignable to parameter of type 'BattleCreatureState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Type '{ standaloneConditions: KnockedOutConditionState; positiveHpUnconscious: BattlePositiveHpUnconscious; combatantId: CombatantId; initiative: InitiativeScore; maxHp: Hp; hitPointMaximumReduction: Hp; ... 20 more ...; hp: Hp | KnockedOutOneHp; }' is not assignable to type 'BattleCreatureState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Type '{ standaloneConditions: KnockedOutConditionState; positiveHpUnconscious: BattlePositiveHpUnconscious; combatantId: CombatantId; initiative: InitiativeScore; maxHp: Hp; hitPointMaximumReduction: Hp; ... 20 more ...; hp: Hp | KnockedOutOneHp; }' is not assignable to type 'BattleCreatureStateCommon & { readonly hp: KnockedOutOneHp; readonly standaloneConditions: KnockedOutConditionState; readonly positiveHpUnconscious: BattlePositiveHpUnconscious; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type '{ standaloneConditions: KnockedOutConditionState; positiveHpUnconscious: BattlePositiveHpUnconscious; combatantId: CombatantId; initiative: InitiativeScore; maxHp: Hp; hitPointMaximumReduction: Hp; ... 20 more ...; hp: Hp | KnockedOutOneHp; }' is not assignable to type '{ readonly hp: KnockedOutOneHp; readonly standaloneConditions: KnockedOutConditionState; readonly positiveHpUnconscious: BattlePositiveHpUnconscious; }'.
+        Types of property 'hp' are incompatible.
+          Type 'Hp | KnockedOutOneHp' is not assignable to type 'KnockedOutOneHp'.
+            Type 'Hp' is not assignable to type 'KnockedOutOneHp'.
+              Type 'Hp' is not assignable to type 'Brand<"KnockedOutOneHp">'.
+                Types of property '[TypeId]' are incompatible.
+                  Property 'KnockedOutOneHp' is missing in type '{ readonly NonNegativeInteger: "NonNegativeInteger"; } & { readonly Hp: "Hp"; }' but required in type '{ readonly KnockedOutOneHp: "KnockedOutOneHp"; }'.
+src/tactical-shift-core-return.test.ts(639,11): error TS2375: Type '{ standaloneConditions: ConditionState; positiveHpUnconscious: null; combatantId: string & Brand<"CreatureId"> & Brand<"CombatantId">; initiative: InitiativeScore; ... 22 more ...; hp: Hp | KnockedOutOneHp; } | ...' is not assignable to type 'BattleCreatureState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Type '{ standaloneConditions: KnockedOutConditionState; positiveHpUnconscious: BattlePositiveHpUnconscious; combatantId: CombatantId; initiative: InitiativeScore; maxHp: Hp; hitPointMaximumReduction: Hp; ... 20 more ...; hp: Hp | KnockedOutOneHp; }' is not assignable to type 'BattleCreatureState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Type '{ standaloneConditions: KnockedOutConditionState; positiveHpUnconscious: BattlePositiveHpUnconscious; combatantId: CombatantId; initiative: InitiativeScore; maxHp: Hp; hitPointMaximumReduction: Hp; ... 20 more ...; hp: Hp | KnockedOutOneHp; }' is not assignable to type 'BattleCreatureStateCommon & { readonly hp: KnockedOutOneHp; readonly standaloneConditions: KnockedOutConditionState; readonly positiveHpUnconscious: BattlePositiveHpUnconscious; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type '{ standaloneConditions: KnockedOutConditionState; positiveHpUnconscious: BattlePositiveHpUnconscious; combatantId: CombatantId; initiative: InitiativeScore; maxHp: Hp; hitPointMaximumReduction: Hp; ... 20 more ...; hp: Hp | KnockedOutOneHp; }' is not assignable to type '{ readonly hp: KnockedOutOneHp; readonly standaloneConditions: KnockedOutConditionState; readonly positiveHpUnconscious: BattlePositiveHpUnconscious; }'.
+        Types of property 'hp' are incompatible.
+          Type 'Hp | KnockedOutOneHp' is not assignable to type 'KnockedOutOneHp'.
+            Type 'Hp' is not assignable to type 'KnockedOutOneHp'.
+              Type 'Hp' is not assignable to type 'Brand<"KnockedOutOneHp">'.
+                Types of property '[TypeId]' are incompatible.
+                  Property 'KnockedOutOneHp' is missing in type '{ readonly NonNegativeInteger: "NonNegativeInteger"; } & { readonly Hp: "Hp"; }' but required in type '{ readonly KnockedOutOneHp: "KnockedOutOneHp"; }'.
+/tmp/dnd-1349-core-admission-minimal/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 typecheck: `tsc --noEmit --singleThreaded`
+Exit status 2
+exit 2
+check pnpm check:test-table-facts
+
+> @ check:test-table-facts /tmp/dnd-1349-core-admission-minimal
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+exit 0
+check pnpm check:complexity
+
+> @ check:complexity /tmp/dnd-1349-core-admission-minimal
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 448 existing violations across 199 files; new production functions must be at most 8.
+exit 0
+check pnpm --filter @dnd/battle-runtime test src/tactical-shift-core-return.test.ts src/battle-runtime-cunning-strike.test.ts
+
+> @dnd/battle-runtime@0.0.0 test /tmp/dnd-1349-core-admission-minimal/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/tactical-shift-core-return.test.ts src/battle-runtime-cunning-strike.test.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-1349-core-admission-minimal/packages/battle-runtime[39m
+
+ [32m✓[39m src/battle-runtime-cunning-strike.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 6374[2mms[22m[39m
+   [33m[2m✓[22m[39m restore failed Cunning Strike then release Ray of Frost and finish outer attack [33m 372[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points [33m 858[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points [33m 539[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points [33m 500[2mms[22m[39m
+   [33m[2m✓[22m[39m Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":false,"withSlowSling":true} [33m 309[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1240[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 431[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 809[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 08:36:36
+[2m   Duration [22m 30.53s[2m (transform 16.24s, setup 0ms, import 22.71s, tests 7.61s, environment 0ms)[22m
+
+exit 0
+[offload] exit 1 after 216s on 16-core server
+[offload] changed files brought back

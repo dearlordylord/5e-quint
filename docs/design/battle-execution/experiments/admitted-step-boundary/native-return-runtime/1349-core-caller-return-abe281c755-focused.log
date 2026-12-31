@@ -1,0 +1,25 @@
+abe281c7556394458eb9edcc34e2feef9e291a48
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:48:52Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:48:52Z after 250ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 5263[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 959[2mms[22m[39m
+   [33m[2m✓[22m[39m selected Ready Ray can read the Fighter's HP after applying damage [32m 300[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Ready Ray returns only after an accepted miss (unasked damage) [33m 338[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 436[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 448[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 1029[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 629[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 839[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 09:48:53
+[2m   Duration [22m 28.02s[2m (transform 16.19s, setup 0ms, import 22.57s, tests 5.26s, environment 0ms)[22m
+
+[offload] exit 0 after 30s on 16-core server
+exit=0

@@ -1,0 +1,45 @@
+{
+  "id": "mastery_nick",
+  "name": "Nick",
+  "srd": [
+    {
+      "at": "equipment.md:102",
+      "quote": "When you make the extra attack of the Light property, you can make it as part of the Attack action instead of as a Bonus Action. You can make this extra attack only once per turn."
+    },
+    {
+      "at": "equipment.md:76",
+      "quote": "That extra attack must be made with a different Light weapon, and you don't add your ability modifier to the extra attack's damage unless that modifier is negative."
+    }
+  ],
+  "omits": [
+    "instead of as a Bonus Action. (If Light is also there, it still offers its Bonus Action when this is declined.)"
+  ],
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "attack_over",
+        "attacker": "me",
+        "target": "anyone",
+        "weapon": {
+          "is": "light",
+          "but": "this_item"
+        }
+      },
+      "may": {
+        "by": "me",
+        "pay": "nothing",
+        "oncePerTurn": "light extra attack"
+      },
+      "do": [
+        {
+          "kind": "attack",
+          "by": "me",
+          "weapon": "this_item",
+          "at": "another",
+          "withoutModifier": true
+        }
+      ]
+    }
+  ]
+}

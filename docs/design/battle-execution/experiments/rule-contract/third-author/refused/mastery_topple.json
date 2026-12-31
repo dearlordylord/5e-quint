@@ -1,0 +1,55 @@
+{
+  "id": "mastery_topple",
+  "name": "Topple",
+  "srd": [
+    {
+      "at": "equipment.md:110",
+      "quote": "If you hit a creature with this weapon, you can force the creature to make a Constitution saving throw (DC 8 plus the ability modifier used to make the attack roll and your Proficiency Bonus). On a failed save, the creature has the Prone condition."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "attack_hit",
+        "attacker": "me",
+        "target": "anyone",
+        "weapon": "this_item"
+      },
+      "may": {
+        "by": "me",
+        "pay": "nothing"
+      },
+      "do": [
+        {
+          "kind": "save",
+          "who": "target",
+          "ability": "con",
+          "dc": {
+            "kind": "attack_save_dc"
+          },
+          "onSuccess": [],
+          "onFail": [
+            {
+              "kind": "begin",
+              "on": "target",
+              "lasts": {
+                "kind": "until_it_is_ended"
+              },
+              "statements": [
+                {
+                  "kind": "give",
+                  "effect": {
+                    "kind": "condition",
+                    "condition": "prone"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

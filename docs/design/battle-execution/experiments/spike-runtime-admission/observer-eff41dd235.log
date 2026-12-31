@@ -1,0 +1,49 @@
+eff41dd23581729086a0d0ad8331ab0d37415121 a2a20ae02e9479671a675edfc3bd7b2ae5f52858 test(battle): freeze Spike Growth admission and response contrast
+[broad-workspace-check] waiting: pnpm at 2026-12-29T04:03:07Z holder: 2026-12-29T04:00:37Z pid=958949 event=mbt-proof-check command=vitest
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 44 of 44 GiB and 1 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T04:03:56Z after 48873ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-spike-runtime-admission/packages/battle-runtime
+
+ ❯ src/spike-runtime-admission.test.ts (4 tests | 1 failed | 3 skipped) 194ms
+   × Spike Growth makes its non-hit damage available to the next damage response 193ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/spike-runtime-admission.test.ts > Spike Growth makes its non-hit damage available to the next damage response
+AssertionError: expected { tag: 'settled', hp: 18, …(4) } to match object { tag: 'needsHoles', hp: 18, …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "checkpoint": "afterDamage",
++   "checkpoint": null,
+    "hp": 18,
+    "movementSpentFeet": 10,
+    "reactionAvailable": true,
+-   "tag": "needsHoles",
++   "tag": "settled",
+  }
+
+ ❯ src/spike-runtime-admission.test.ts:400:6
+    398|     checkpoint: checkpoint?.trigger ?? null,
+    399|     frontier: damaged.resolution.envelope.frontier.kind,
+    400|   }).toMatchObject({
+       |      ^
+    401|     tag: "needsHoles",
+    402|     hp: 18,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  20:03:57
+   Duration  20.19s (transform 14.43s, setup 0ms, import 19.60s, tests 194ms, environment 0ms)
+
+undefined
+/tmp/dnd-1349-spike-runtime-admission/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/spike-runtime-admission.test.ts --pool=threads --maxWorkers=1 -t makes its non-hit damage available

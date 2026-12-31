@@ -1,0 +1,45 @@
+
+> @dnd/battle-runtime@0.0.0 test:mbt:cunning-strike-source-pools /tmp/dnd-1349-source-pool-independent/packages/battle-runtime
+> . ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/cunning-strike-source-pools.mbt.test.ts --reporter=verbose
+
+[mbt-proof-check] waiting: vitest at 2026-12-29T01:30:25Z holder: 2026-12-29T01:28:28Z pid=3431279 event=mbt-proof-check command=pnpm;2026-12-29T01:30:17Z pid=3472381 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 3 in the queue of this machine
+[mbt-proof-check] position 2 in the queue of this machine
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 10 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: vitest at 2026-12-29T01:34:35Z after 250216ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-source-pool-independent/packages/battle-runtime
+
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Reef Edge'
+[quint-connect] seed: 0x11 (compiled-input path)
+
+stdout | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Reef Edge'
+[mbt] battle-runtime-cunning-strike-source-pools.mbt.qnt: 4 traces, cache hit 19 ms, simulation 86 ms, replay 735 ms. Repeat from the repository root: QUINT_SEED=17 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=4 pnpm --dir packages/battle-runtime exec vitest run src/cunning-strike-source-pools.mbt.test.ts
+
+ ✓ src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Reef Edge' 842ms
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Trip'
+[quint-connect] seed: 0x11 (compiled-input path)
+
+stdout | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Trip'
+[mbt] battle-runtime-cunning-strike-source-pools.mbt.qnt: 4 traces, cache hit 5 ms, simulation 35 ms, replay 364 ms. Repeat from the repository root: QUINT_SEED=17 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=4 pnpm --dir packages/battle-runtime exec vitest run src/cunning-strike-source-pools.mbt.test.ts
+
+ ✓ src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Trip' 405ms
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and failing the save'
+[quint-connect] seed: 0x11 (compiled-input path)
+
+stdout | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and failing the save'
+[mbt] battle-runtime-cunning-strike-source-pools.mbt.qnt: 4 traces, cache hit 5 ms, simulation 41 ms, replay 404 ms. Repeat from the repository root: QUINT_SEED=17 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=4 pnpm --dir packages/battle-runtime exec vitest run src/cunning-strike-source-pools.mbt.test.ts
+
+ ✓ src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and failing the save' 451ms
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and succeeding on the save'
+[quint-connect] seed: 0x11 (compiled-input path)
+
+stdout | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and succeeding on the save'
+[mbt] battle-runtime-cunning-strike-source-pools.mbt.qnt: 4 traces, cache hit 54 ms, simulation 52 ms, replay 822 ms. Repeat from the repository root: QUINT_SEED=17 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=4 pnpm --dir packages/battle-runtime exec vitest run src/cunning-strike-source-pools.mbt.test.ts
+
+ ✓ src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and succeeding on the save' 929ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  17:34:37
+   Duration  25.77s (transform 18.21s, setup 0ms, import 22.98s, tests 2.63s, environment 0ms)

@@ -1,0 +1,10 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/cunning-strike.ts b/packages/battle-runtime/src/battle-reducer/cunning-strike.ts
+index 8418eb0dad..5dfde9725b 100644
+--- a/packages/battle-runtime/src/battle-reducer/cunning-strike.ts
++++ b/packages/battle-runtime/src/battle-reducer/cunning-strike.ts
+@@ -369 +369 @@ function cunningStrikeOptionUsed(input: {
+-    (rider) => rider.procedureRef === context.sourceDamageRiderProcedureRef,
++    (rider) => rider.procedureRef !== context.sourceDamageRiderProcedureRef,
+@@ -388 +388 @@ function cunningStrikeOptionUsed(input: {
+-      rider.procedureRef === context.sourceDamageRiderProcedureRef
++      rider.procedureRef === sourceRider?.procedureRef

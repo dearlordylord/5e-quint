@@ -1,0 +1,5 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:40:26Z holder: 2026-12-29T18:39:38Z pid=636753 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:40:26Z after 261ms
+PASS Reckless Attack then Faerie Fire: accept, decline, miss, second attack with spent use
+PASS Faerie Fire then Reckless Attack: accept, decline, miss, second attack with spent use
+PASS canceled Reckless Attack, Faerie Fire without Reckless Attack, mixed grants from one rule, and multiple choice providers

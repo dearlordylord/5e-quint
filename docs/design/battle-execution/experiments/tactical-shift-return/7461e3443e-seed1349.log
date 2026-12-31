@@ -1,0 +1,15 @@
+
+> @dnd/battle-runtime@0.0.0 test:mbt:tactical-shift-core-return /tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime
+> . ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/tactical-shift-core-return.mbt.test.ts --bail=1
+
+[mbt-proof-check] waiting: vitest at 2026-12-29T05:42:41Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash;2026-12-29T05:42:19Z pid=1871308 event=broad-workspace-check command=bash
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 12 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: vitest at 2026-12-29T05:43:28Z after 47268ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  21:43:29
+   Duration  29.61s (transform 12.51s, setup 0ms, import 16.18s, tests 13.27s, environment 0ms)

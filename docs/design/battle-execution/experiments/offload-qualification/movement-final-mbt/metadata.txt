@@ -1,0 +1,28 @@
+Before the Rust series
+HEAD e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+tree b2463575679eca9f573af5e4ab6ab10ddd6df86b
+Linux 6.1.0-59-arm64 aarch64
+v24.22.3
+10.29.3
+0.35.1
+vitest/4.1.11 linux-arm64 node-v24.22.3
+Git status
+After the Rust series
+HEAD e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+tree b2463575679eca9f573af5e4ab6ab10ddd6df86b
+Linux 6.1.0-59-arm64 aarch64
+v24.22.3
+10.29.3
+0.35.1
+vitest/4.1.11 linux-arm64 node-v24.22.3
+Git status
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/current-reach.jsonl
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/current-result.txt
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/current.log
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/historical-reach.jsonl
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/historical-result.txt
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/historical.log
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/metadata.txt
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/movement-reach.jsonl
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/movement-result.txt
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/movement.log

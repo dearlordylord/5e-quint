@@ -1,0 +1,15 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/spells-resolve.ts b/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+index ca9cffcc81..26a51500f3 100644
+--- a/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
++++ b/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+@@ -713,9 +713,1 @@
+-  const checkpoint = input.siphoningSpellCastCommitCheckpoint;
+-  if (checkpoint?.kind !== "siphoningSpellCastCommitApplied") return undefined;
+-  return invocation !== undefined &&
+-    isSiphoningInitialCast(invocation) &&
+-    input.handledInterruptTrigger === "attackHit" &&
+-    checkpoint.actorId === input.subject.actorId &&
+-    checkpoint.sourceProcedureRef === invocation.sourceProcedureRef
+-    ? checkpoint
+-    : undefined;
++  return undefined;

@@ -1,0 +1,56 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-29T03:14:27Z holder: 2026-12-29T03:10:12Z pid=440322 event=broad-workspace-check command=pnpm;2026-12-29T03:14:22Z pid=439108 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 2 in the queue of this machine
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 10 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T03:20:00Z after 332330ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-independent/packages/battle-runtime
+
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Surface rejects malformed same-family Cunning Strike records
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Surface rejects malformed same-family Cunning Strike option grants
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > exposes typed Cunning Strike options from an eligible Sneak Attack damage rider
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > declining Cunning Strike rolls the hit's whole Sneak Attack
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > offers Cunning Strike only when the hit's Sneak Attack is taken
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > exposes Supreme Sneak Stealth Attack from the option-grant Surface profile
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Stealth Attack preserves Hide invisibility only with qualifying end-turn cover
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > continuation fill equality compares the chosen Cunning Strike option
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > rejects a Cunning Strike option from a procedure the hit did not offer
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip forgoes one Sneak Attack die before rolling and applies Prone after damage
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip staged resume keeps attack damage single-applied
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip staged resume keeps off-hand attack damage single-applied
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip staged resume keeps Opportunity Attack damage single-applied
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > an Opportunity Attack with a flat-damage weapon still rolls Sneak Attack
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > an attack with a flat-damage weapon asks for no roll when Sneak Attack is declined
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > an Opportunity Attack with a flat-damage weapon asks for no roll when Sneak Attack is declined
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Opportunity Attack refuses a Cunning Strike option the hit did not offer
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Opportunity Attack refuses a Cunning Strike fill when the hit declined Sneak Attack
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip survives attack damage continuations and resolves immediately after damage
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Withdraw continues through Concentration before requesting movement
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Vex survives reopening Cunning Strike Trip after Concentration
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison continues through Concentration before requesting tool possession
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Stealth Attack continues through Concentration before requesting cover
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip eligibility uses effective target size
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison doesn't affect a target immune to Poisoned
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison requires Poisoner's Kit possession, then applies Poisoned with an end-turn repeat save
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison's failed save leaves a Stat Block immune to Poisoned unaffected
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison gives a target who wears a Periapt of Proof against Poison no condition
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > asks every end-of-turn condition save together, then counted saves
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Withdraw moves up to half Speed after damage without provoking Opportunity Attacks or spending turn movement
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's failed save opens the window after the damage, and the attack ends once it closes
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's failed save after a declined Reaction to the attack's damage opens the window
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > a host answers Trip's save alone, then declines the window, and the attack ends
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's failed save at an Opportunity Attack opens no window (ASSUMPTIONS.md A90)
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Poison's failed save opens the window once the Poisoner's Kit is shown
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's failed save at an Opportunity Attack opens no window after a Reaction to its damage roll either
+ ↓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's successful save opens no window
+ ↓ src/battle-runtime-cunning-strike.test.ts > restore failed Cunning Strike then release Ray of Frost and finish outer attack
+ ✓ src/battle-runtime-cunning-strike.test.ts > a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points 1118ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points 439ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points 339ms
+ ↓ src/battle-runtime-cunning-strike.test.ts > Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":false,"withSlowSling":false}
+ ↓ src/battle-runtime-cunning-strike.test.ts > Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":true,"withSlowSling":false}
+ ↓ src/battle-runtime-cunning-strike.test.ts > Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":false,"withSlowSling":true}
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 41 skipped (44)
+   Start at  19:20:02
+   Duration  51.76s (transform 40.53s, setup 0ms, import 49.72s, tests 1.90s, environment 0ms)

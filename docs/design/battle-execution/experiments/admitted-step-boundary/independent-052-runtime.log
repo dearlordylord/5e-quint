@@ -1,0 +1,28 @@
+[offload] dependencies installed in 5s
+052f5625967932887355f2a387fc0b371552be8e
+v24.22.3
+10.29.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T08:40:12Z holder: 2026-12-29T08:37:35Z pid=330118 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: pnpm at 2026-12-29T08:40:12Z after 256ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-structured-ray-final/packages/battle-runtime[39m
+
+ [32m✓[39m src/battle-runtime-cunning-strike.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 6555[2mms[22m[39m
+   [33m[2m✓[22m[39m restore failed Cunning Strike then release Ray of Frost and finish outer attack [33m 360[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points [33m 856[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points [33m 527[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points [33m 504[2mms[22m[39m
+   [33m[2m✓[22m[39m Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":false,"withSlowSling":true} [33m 317[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1206[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 434[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 772[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 08:40:13
+[2m   Duration [22m 33.31s[2m (transform 18.36s, setup 0ms, import 25.34s, tests 7.76s, environment 0ms)[22m
+
+[offload] exit 0 after 36s on 16-core server
+[offload] changed files brought back
+
+offload exit: 0

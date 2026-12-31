@@ -1,0 +1,17 @@
+[mbt-proof-check] waiting: bash at 2026-12-29T21:30:07Z holder: 2026-12-29T21:28:50Z pid=1254413 event=broad-workspace-check command=bash
+[mbt-proof-check] acquired: bash at 2026-12-29T21:30:07Z after 252ms
+worktree /tmp/1349-5155-mbt-qualification
+commit 5155aac409cfbcef955189422829d5b5f22e28ce
+tree bde12040ebe221c30839cc9e28a5b439d5cc711a
+QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1
+v24.22.3
+10.29.3
+0.35.1
+vitest/4.1.11 linux-arm64 node-v24.22.3
+historical-movement 1 traces passed
+historical-rest 38 traces passed
+current 9 traces passed
+movement 5 traces passed
+scoped-nonhit 1 traces passed
+54 passed trace/replay records on 5155aac409cfbcef955189422829d5b5f22e28ce
+locked result 0

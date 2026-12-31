@@ -1,0 +1,3 @@
+PASS drop-parent-events: after doDeclineRayResponse and before responding as V, V ordinary HP 6 and R ordinary HP 26 stayed equal; V Rebuke and the Dagger receipt disappeared.
+PASS amount-as-hp-loss: after doDeclineRayResponse and before responding as V, V ordinary HP 16 and Dagger amount 18 stayed equal; reported HP loss was 18 instead of 8.
+PASS clean-partial: one walk reached real End Turn after restoring and correcting Ray and answering Rebuke.

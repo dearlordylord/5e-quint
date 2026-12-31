@@ -1,0 +1,14 @@
+[regenerate] Surface Dhall JSON peers
+[regenerate] Surface aggregates and publications
+[regenerate] Surface portable cases
+[regenerate] MCP continuation descriptor
+[regenerate] Opaque Oracle schemas
+[regenerate] Opaque Oracle corpus
+[regenerate] Stat-block procedure pressure
+[regenerate] Stat-block execution reconciliation
+[regenerate] RAW coverage reports
+[regenerate] Rules-kernel coverage reports
+[regenerate] Unit-profile coverage reports
+[regenerate] SDK/RAW integration inventory
+[regenerate] Spell lifecycle owner manifest
+[regenerate] Authored-id site certificate

@@ -1,0 +1,14 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T19:39:33Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T19:39:33Z after 253ms
+
+> @ check:qnt-inventory /tmp/1349-core-nonhit-scoped-move
+> node scripts/check-qnt-inventory.cjs
+
+QNT inventory check passed.
+- 1091 QNT files
+- 1091 files reachable from executable QNT roots
+- 1 battle-inductive-proof
+- 13 package-or-source-referenced-qnt
+- 210 referenced-mbt-driver
+- 361 run-block-proof
+- 20 shared-inductive-proof

@@ -1,0 +1,47 @@
+[offload] dependencies installed in 7s
+++ git rev-parse HEAD
++ test c70a08a63a41e41703543b36ec54a135298bde5e = c70a08a63a41e41703543b36ec54a135298bde5e
+++ git rev-parse 'HEAD^{tree}'
++ test 226607d60675a6e76f264f7e9c57f0c558dbe7ff = 226607d60675a6e76f264f7e9c57f0c558dbe7ff
+++ git status --porcelain
++ test -z ''
++ node --version
+v24.22.3
++ . scripts/resource-lock-owner.sh
++ with_resource_lock_owner scripts/with-resource-lock.sh broad bash -c '
+  set -eux
+  pnpm --filter @dnd/surface typecheck
+  command -v dhall-to-json
+  dhall-to-json --version
+  test "$(dhall-to-json --version)" = 1.7.12
+  pnpm --dir packages/surface exec vitest run src/surface/mixed-unit-catalog.test.ts src/surface/unit-catalog.test.ts --bail=1 --maxWorkers=1
+  pnpm check:complexity
+  pnpm circular
+'
++ '[' 5 -eq 0 ']'
+++ uname -s
++ '[' Linux = Darwin ']'
++ establish_resource_lock_owner
++ owner_pid=969706
++ '[' '!' -r /proc/969706/stat ']'
+++ sed 's/^.*) //' /proc/969706/stat
+++ awk '{ print $20 }'
++ owner_start_time=1065441
++ case "$owner_start_time" in
++ export DND_RESOURCE_LOCK_OWNER_PID=969706
++ DND_RESOURCE_LOCK_OWNER_PID=969706
++ export DND_RESOURCE_LOCK_OWNER_START_TIME=1065441
++ DND_RESOURCE_LOCK_OWNER_START_TIME=1065441
++ scripts/with-resource-lock.sh broad bash -c '
+  set -eux
+  pnpm --filter @dnd/surface typecheck
+  command -v dhall-to-json
+  dhall-to-json --version
+  test "$(dhall-to-json --version)" = 1.7.12
+  pnpm --dir packages/surface exec vitest run src/surface/mixed-unit-catalog.test.ts src/surface/unit-catalog.test.ts --bail=1 --maxWorkers=1
+  pnpm check:complexity
+  pnpm circular
+'
+[broad-workspace-check] waiting: bash at 2026-12-29T20:17:58Z holder: 2026-12-29T20:16:24Z pid=963003 event=broad-workspace-check command=pnpm
+[broad-workspace-check] canceled: original parent 969706 exited
+[offload] exit 125 after 0s on 16-core server

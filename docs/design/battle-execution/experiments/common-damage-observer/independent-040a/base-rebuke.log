@@ -1,0 +1,23 @@
+{
+  "seed": 1349,
+  "requestedSeededRuns": 0,
+  "owners": {
+    "ordered-hit": {
+      "runs": 2,
+      "passing": 1,
+      "knownFailures": 1,
+      "unexpectedFailures": 0,
+      "interactions": 1,
+      "configuredSetsWithAnyPassingRun": 1,
+      "configuredSetsWithFailures": 1,
+      "verifiedInteractionSets": 1,
+      "nestedRuns": 0,
+      "inputVariants": 2,
+      "registrationOrders": 1,
+      "questions": 2,
+      "dialogues": 2,
+      "configuredSetsWithAllRunsPassing": 0
+    }
+  }
+}
+{"case":"attack+observer+rebuke","known":"observer misses non-hit damage","registration":["observer","rebuke"],"first":{"label":"observer misses non-hit damage","actual":[{"source":"striker","target":"target","loss":4,"hit":"swing"}],"expected":[{"source":"striker","target":"target","loss":4,"hit":"swing"},{"source":"target","target":"striker","loss":10}]},"replay":[["swing attack",[8]],["swing damage weapon",[4]],["swing Hellish Rebuke?",true],["swing Hellish Rebuke save succeeds",true],["swing Hellish Rebuke damage",[10,10]]],"answered":5}

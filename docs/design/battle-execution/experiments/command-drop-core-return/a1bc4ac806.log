@@ -1,0 +1,23 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T10:06:36Z holder: 2026-12-29T10:04:06Z pid=455953 event=broad-workspace-check command=env;2026-12-29T10:06:32Z pid=488213 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 8 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-29T10:06:58Z after 21792ms
+a1bc4ac80659f9fc55791e9c385a7b9c1ac1a2fd
+bedr-offload-1
+v24.22.3
+10.29.3
+
+> @dnd/battle-runtime@0.0.0 test /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/cloudkill-turn-boundary-movement.test.ts -t 'Command Drop returns through|preserves Command Drop outcomes through interrupted' --maxWorkers=1 --bail=1
+
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+
+ ✓ src/cloudkill-turn-boundary-movement.test.ts (46 tests | 43 skipped) 1993ms
+     ✓ preserves Command Drop outcomes through interrupted Cloudkill movement replay  315ms
+     ✓ Command Drop returns through a restored damage response (native Ray)  940ms
+     ✓ Command Drop returns through a restored damage response (selected Core Ray)  734ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 43 skipped (46)
+   Start at  10:06:59
+   Duration  25.44s (transform 16.45s, setup 0ms, import 23.24s, tests 1.99s, environment 0ms)

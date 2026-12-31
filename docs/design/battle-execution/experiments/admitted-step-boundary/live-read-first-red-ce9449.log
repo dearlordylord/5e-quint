@@ -1,0 +1,46 @@
+[offload] dependencies installed in 4s
+ce9449c492b2d24496c7c860396217a647e4028f
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T08:43:32Z holder: 2026-12-29T08:42:16Z pid=346216 event=broad-workspace-check command=bash;2026-12-29T08:43:15Z pid=349763 event=mbt-proof-check command=env
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T08:43:52Z after 20019ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [31m❯[39m src/tactical-shift-core-return.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1890[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 807[2mms[22m[39m
+[31m   [31m×[31m selected Ready Ray can read the Fighter's HP after applying damage[39m[32m 245[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 836[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22mselected Ready Ray can read the Fighter's HP after applying damage
+[31m[1mAssertionError[22m: expected [ 18 ] to deeply equal [ 14 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   14,[39m
+[31m+   18,[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/tactical-shift-core-return.test.ts:[2m640:22[22m[39m
+
+    [90m638|[39m   [34mreadyRayResponse[39m(pending[33m.[39msession)[33m;[39m
+    [90m639|[39m   [34mexpect[39m([34mfighterState[39m(pending[33m.[39msession[33m.[39mstate)[33m.[39mhp)[33m.[39m[34mtoBe[39m([34m14[39m)[33m;[39m
+    [90m640|[39m   [34mexpect[39m(observedHp)[33m.[39m[34mtoEqual[39m([[34m14[39m])[33m;[39m
+    [90m   |[39m                      [31m^[39m
+    [90m641|[39m })[33m;[39m
+    [90m642|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 08:43:53
+[2m   Duration [22m 24.08s[2m (transform 15.73s, setup 0ms, import 22.00s, tests 1.89s, environment 0ms)[22m
+
+[offload] exit 1 after 46s on 16-core server
+exit=1

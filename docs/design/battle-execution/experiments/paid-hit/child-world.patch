@@ -1,0 +1,22 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts b/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
+index 302945cac7..5674ba747e 100644
+--- a/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
++++ b/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
+@@ -967,0 +968,17 @@
++  if (input.frame.trigger === "attackHit") {
++    console.info("Closed hit window before parent resume", {
++      phase: continuedState.subjectResolutionPhase.kind,
++      stack: continuedState.interruptStack.map((entry) => entry.kind),
++      combatants: [...continuedState.combatants.values()].map((creature) => ({
++        actorId: creature.combatantId,
++        hp: creature.hp,
++        concentrated: Boolean(creature.concentration),
++        reactionAvailable: creature.reactionAvailable,
++      })),
++    });
++    return {
++      tag: "resolved",
++      state: continuedState,
++      snapshot: snapshotBattle(continuedState),
++    };
++  }

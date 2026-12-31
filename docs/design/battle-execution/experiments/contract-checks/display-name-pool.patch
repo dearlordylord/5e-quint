@@ -1,0 +1,9 @@
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/core.ts b/docs/design/battle-execution/experiments/ordered-hit/core.ts
+index 7315c6d95a..95694a5a55 100644
+--- a/docs/design/battle-execution/experiments/ordered-hit/core.ts
++++ b/docs/design/battle-execution/experiments/ordered-hit/core.ts
+@@ -297,2 +297,2 @@ export function* resolveAttack<A>(
+-          const index = poolIndexes.get(poolGrant);
+-          if (index === undefined) continue;
++          const index = sources.findIndex((source) => source.name === "Sneak Attack");
++          if (index < 0) continue;

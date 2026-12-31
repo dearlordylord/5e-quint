@@ -1,0 +1,10 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:24:32Z holder: 2026-12-29T14:23:14Z pid=1562056 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:24:32Z after 308ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-ordinary-move-quint/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[offload] exit 0 after 158s on 16-core server
+[offload] changed files brought back

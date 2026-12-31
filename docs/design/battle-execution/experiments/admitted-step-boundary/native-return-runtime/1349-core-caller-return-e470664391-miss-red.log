@@ -1,0 +1,105 @@
+e470664391232d458c12b6c6b4196538d1ec20bd
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:43:15Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:43:15Z after 254ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [31m❯[39m src/tactical-shift-core-return.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m2 failed[39m[2m | [22m[33m7 skipped[39m[2m)[22m[33m 784[2mms[22m[39m
+   [2m[90m↓[39m[22m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage
+   [2m[90m↓[39m[22m selected Ready Ray can read the Fighter's HP after applying damage
+[31m   [31m×[31m a selected Ready Ray returns only after an accepted miss (miss)[39m[33m 494[2mms[22m[39m
+[31m   [31m×[31m a selected Ready Ray returns only after an accepted miss (unasked damage)[39m[32m 288[2mms[22m[39m
+   [2m[90m↓[39m[22m a selected Core return cannot publish a session that failed final settlement
+   [2m[90m↓[39m[22m a Core caller of selected Ready Ray waits for the Fighter's response (decline)
+   [2m[90m↓[39m[22m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke)
+   [2m[90m↓[39m[22m a Core caller of selected Ready Ray waits for the Fighter's response (throw)
+   [2m[90m↓[39m[22m restored Ready Ray asks for its response once and another Ready Ray applies independently
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (miss)
+[31m[1mAssertionError[22m: expected [ { ready: true, …(2) } ] to deeply equal [ { ready: false, …(2) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "concentrating": false,[39m
+[31m+     "concentrating": true,[39m
+[2m      "reaction": false,[22m
+[32m-     "ready": false,[39m
+[31m+     "ready": true,[39m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m src/tactical-shift-core-return.test.ts:[2m714:25[22m[39m
+    [90m712|[39m     })[33m;[39m
+    [90m713|[39m     expect(finished.session.state.readiedSpells.has(wizardId)).toBe(fa…
+    [90m714|[39m     [34mexpect[39m(callerReads)[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                         [31m^[39m
+    [90m715|[39m       { ready[33m:[39m [35mfalse[39m[33m,[39m concentrating[33m:[39m [35mfalse[39m[33m,[39m reaction[33m:[39m [35mfalse[39m }[33m,[39m
+    [90m716|[39m     ])[33m;[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[33m7 skipped[39m[90m (9)[39m
+[2m   Start at [22m 09:43:16
+[2m   Duration [22m 22.64s[2m (transform 15.37s, setup 0ms, import 21.66s, tests 784ms, environment 0ms)[22m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (unasked damage)
+[31m[1mAssertionError[22m: expected [ { ready: true, …(2) }, …(5) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "concentrating": true,[39m
+[31m+     "reaction": false,[39m
+[31m+     "ready": true,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "concentrating": true,[39m
+[31m+     "reaction": false,[39m
+[31m+     "ready": true,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "concentrating": true,[39m
+[31m+     "reaction": false,[39m
+[31m+     "ready": true,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "concentrating": true,[39m
+[31m+     "reaction": false,[39m
+[31m+     "ready": true,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "concentrating": true,[39m
+[31m+     "reaction": false,[39m
+[31m+     "ready": true,[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "concentrating": true,[39m
+[31m+     "reaction": false,[39m
+[31m+     "ready": true,[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/tactical-shift-core-return.test.ts:[2m705:27[22m[39m
+    [90m703|[39m       [35mconst[39m refused [33m=[39m [34manswer[39m(targeted[33m,[39m ray[33m,[39m miss[33m,[39m unaskedDamage)[33m;[39m
+    [90m704|[39m       [34mexpect[39m(refused[33m.[39mtag)[33m.[39m[34mtoBe[39m([32m"invalid"[39m)[33m;[39m
+    [90m705|[39m       [34mexpect[39m(callerReads)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m706|[39m       [35mreturn[39m[33m;[39m
+    [90m707|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+[offload] exit 1 after 24s on 16-core server
+exit=1

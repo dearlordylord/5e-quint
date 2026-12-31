@@ -1,0 +1,67 @@
+[offload] dependencies installed in 4s
+25030013a0575522fa3d6d97df0d26ae276ba757
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:25:09Z holder: 2026-12-29T10:24:06Z pid=556830 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:25:09Z after 252ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-second-selected-core-red/packages/battle-runtime[39m
+
+ [31m❯[39m src/tactical-shift-core-return.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m9 skipped[39m[2m)[22m[33m 599[2mms[22m[39m
+   [2m[90m↓[39m[22m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage
+[31m   [31m×[31m a second selected Ready Ray can begin while the first Core Ray waits[39m[33m 596[2mms[22m[39m
+   [2m[90m↓[39m[22m selected Ready Ray can read the Fighter's HP after applying damage
+   [2m[90m↓[39m[22m a selected Ready Ray returns only after an accepted miss (miss)
+   [2m[90m↓[39m[22m a selected Ready Ray returns only after an accepted miss (unasked damage)
+   [2m[90m↓[39m[22m a selected Core return cannot publish a session that failed final settlement
+   [2m[90m↓[39m[22m a Core caller of selected Ready Ray waits for the Fighter's response (decline)
+   [2m[90m↓[39m[22m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke)
+   [2m[90m↓[39m[22m a Core caller of selected Ready Ray waits for the Fighter's response (throw)
+   [2m[90m↓[39m[22m restored Ready Ray asks for its response once and another Ready Ray applies independently
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22ma second selected Ready Ray can begin while the first Core Ray waits
+[31m[1mAssertionError[22m: expected { tag: 'defect', …(3) } to deeply equal { tag: 'needsHoles', …(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "questions": [[39m
+[32m-     "targetChoice",[39m
+[32m-   ],[39m
+[32m-   "subject": {[39m
+[32m-     "actorId": "shift-fighter",[39m
+[32m-     "command": "releaseReadiedSpell",[39m
+[32m-     "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-second-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-     "readiedSpellCasterId": "shift-second-ray-wizard",[39m
+[32m-     "tag": "runtimeCommand",[39m
+[31m+   "frontier": "interruptDecision",[39m
+[31m+   "issue": {[39m
+[31m+     "tag": "foreignTransaction",[39m
+[2m    },[22m
+[32m-   "tag": "needsHoles",[39m
+[31m+   "message": "A second selected procedure cannot begin while Core is waiting for its native response.",[39m
+[31m+   "tag": "defect",[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/tactical-shift-core-return.test.ts:[2m725:6[22m[39m
+    [90m723|[39m       [33m?[39m { message[33m:[39m selected[33m.[39mresolution[33m.[39mmessage }
+    [90m724|[39m       [33m:[39m {})[33m,[39m
+    [90m725|[39m   })[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m      [31m^[39m
+    [90m726|[39m     tag[33m:[39m [32m"needsHoles"[39m[33m,[39m
+    [90m727|[39m     subject[33m:[39m secondRay[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m9 skipped[39m[90m (10)[39m
+[2m   Start at [22m 10:25:10
+[2m   Duration [22m 23.53s[2m (transform 16.37s, setup 0ms, import 22.74s, tests 599ms, environment 0ms)[22m
+
+[offload] exit 1 after 25s on 16-core server
+[offload] changed files brought back
+exit=1

@@ -1,0 +1,2 @@
+usage: scripts/with-resource-lock.sh <broad|mbt> <command> [args...]
+[offload] exit 64 after 1s on 16-core server

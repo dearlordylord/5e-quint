@@ -1,0 +1,452 @@
+[offload] dependencies installed in 5s
+Before the Rust series
+HEAD e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+tree b2463575679eca9f573af5e4ab6ab10ddd6df86b
+Linux 6.1.0-59-arm64 aarch64
+v24.22.3
+10.29.3
+0.35.1
+vitest/4.1.11 linux-arm64 node-v24.22.3
+Git status
+historical
+[mbt-proof-check] waiting: bash at 2026-12-29T15:28:27Z holder: 2026-12-29T15:27:07Z pid=1828121 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 6 GiB: 3 of 22 GiB and 1 of 1 commands are taken
+[mbt-proof-check] acquired: bash at 2026-12-29T15:28:37Z after 9364ms
+Movement first
+
+ RUN  v4.1.11 /tmp/1349-movement-final-mbt/packages/battle-runtime
+
+stderr | src/rule-core-movement.mbt.test.ts > rule-core Movement focused MBT > replays QCORE7 Movement, Grapple, and OA-decline against battle-runtime reducers
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/rule-core-movement.mbt.test.ts > rule-core Movement focused MBT > replays QCORE7 Movement, Grapple, and OA-decline against battle-runtime reducers
+[mbt] rule-core-movement.mbt.qnt: 1 traces, cache miss 2991 ms, simulation 110 ms, replay 198 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/rule-core-movement.mbt.test.ts
+
+ ✓ src/rule-core-movement.mbt.test.ts > rule-core Movement focused MBT > replays QCORE7 Movement, Grapple, and OA-decline against battle-runtime reducers 3304ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:28:38
+   Duration  25.90s (transform 16.13s, setup 0ms, import 22.37s, tests 3.31s, environment 0ms)
+
+Five remaining historical suites
+
+ RUN  v4.1.11 /tmp/1349-movement-final-mbt/packages/battle-runtime
+
+stderr | src/touch-ray-touch.mbt.test.ts > native Runtime Action Touch and Ray follows Quint for initFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > native Runtime Action Touch and Ray follows Quint for initFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache miss 2319 ms, simulation 127 ms, replay 1425 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > native Runtime Action Touch and Ray follows Quint for initFailed 3875ms
+stderr | src/touch-ray-touch.mbt.test.ts > native Runtime Action Touch and Ray follows Quint for initHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > native Runtime Action Touch and Ray follows Quint for initHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache miss 2243 ms, simulation 78 ms, replay 908 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > native Runtime Action Touch and Ray follows Quint for initHeld 3230ms
+stderr | src/touch-ray-touch.mbt.test.ts > native Runtime Quickened Touch and Ray follows Quint for initQuickenedFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > native Runtime Quickened Touch and Ray follows Quint for initQuickenedFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache miss 2176 ms, simulation 82 ms, replay 887 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > native Runtime Quickened Touch and Ray follows Quint for initQuickenedFailed 3146ms
+stderr | src/touch-ray-touch.mbt.test.ts > native Runtime Quickened Touch and Ray follows Quint for initQuickenedHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > native Runtime Quickened Touch and Ray follows Quint for initQuickenedHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache miss 2330 ms, simulation 88 ms, replay 796 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > native Runtime Quickened Touch and Ray follows Quint for initQuickenedHeld 3216ms
+stderr | src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache miss 2193 ms, simulation 92 ms, replay 1012 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingFailed 3298ms
+stderr | src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache miss 2273 ms, simulation 92 ms, replay 1004 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingHeld 3370ms
+stderr | src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingCriticalFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingCriticalFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache miss 2304 ms, simulation 80 ms, replay 954 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingCriticalFailed 3337ms
+stderr | src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingCriticalHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingCriticalHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache miss 2439 ms, simulation 95 ms, replay 991 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > native Runtime Seeking Touch and Ray follows Quint for initSeekingCriticalHeld 3526ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Touch Action Touch and Ray follows Quint for initFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Touch Action Touch and Ray follows Quint for initFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 15 ms, simulation 92 ms, replay 492 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Touch Action Touch and Ray follows Quint for initFailed 600ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Touch Action Touch and Ray follows Quint for initHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Touch Action Touch and Ray follows Quint for initHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 16 ms, simulation 93 ms, replay 503 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Touch Action Touch and Ray follows Quint for initHeld 613ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Touch Quickened Touch and Ray follows Quint for initQuickenedFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Touch Quickened Touch and Ray follows Quint for initQuickenedFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 14 ms, simulation 82 ms, replay 510 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Touch Quickened Touch and Ray follows Quint for initQuickenedFailed 606ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Touch Quickened Touch and Ray follows Quint for initQuickenedHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Touch Quickened Touch and Ray follows Quint for initQuickenedHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 14 ms, simulation 84 ms, replay 519 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Touch Quickened Touch and Ray follows Quint for initQuickenedHeld 619ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 16 ms, simulation 79 ms, replay 526 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingFailed 621ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 17 ms, simulation 87 ms, replay 535 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingHeld 639ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingCriticalFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingCriticalFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 14 ms, simulation 81 ms, replay 503 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingCriticalFailed 598ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingCriticalHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingCriticalHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 13 ms, simulation 87 ms, replay 530 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Touch Seeking Touch and Ray follows Quint for initSeekingCriticalHeld 631ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Ray Action Touch and Ray follows Quint for initFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Ray Action Touch and Ray follows Quint for initFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 15 ms, simulation 91 ms, replay 734 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Ray Action Touch and Ray follows Quint for initFailed 840ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Ray Action Touch and Ray follows Quint for initHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Ray Action Touch and Ray follows Quint for initHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 19 ms, simulation 100 ms, replay 711 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Ray Action Touch and Ray follows Quint for initHeld 831ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Ray Quickened Touch and Ray follows Quint for initQuickenedFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Ray Quickened Touch and Ray follows Quint for initQuickenedFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 27 ms, simulation 99 ms, replay 791 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Ray Quickened Touch and Ray follows Quint for initQuickenedFailed 917ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Ray Quickened Touch and Ray follows Quint for initQuickenedHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Ray Quickened Touch and Ray follows Quint for initQuickenedHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 17 ms, simulation 101 ms, replay 827 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Ray Quickened Touch and Ray follows Quint for initQuickenedHeld 946ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 15 ms, simulation 94 ms, replay 935 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingFailed 1045ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 15 ms, simulation 106 ms, replay 884 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingHeld 1005ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingCriticalFailed
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingCriticalFailed
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 16 ms, simulation 99 ms, replay 849 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingCriticalFailed 964ms
+stderr | src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingCriticalHeld
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingCriticalHeld
+[mbt] battle-runtime-touch-ray-touch.mbt.qnt: 1 traces, cache hit 13 ms, simulation 90 ms, replay 859 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ray-touch.mbt.test.ts
+
+ ✓ src/touch-ray-touch.mbt.test.ts > candidate Ray Seeking Touch and Ray follows Quint for initSeekingCriticalHeld 962ms
+stderr | src/rule-core-reactions.mbt.test.ts > rule-core Reaction focused MBT > replays QCORE8 Reaction, continuation, Readied Movement, and Concentration parity
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/rule-core-reactions.mbt.test.ts > rule-core Reaction focused MBT > replays QCORE8 Reaction, continuation, Readied Movement, and Concentration parity
+[mbt] rule-core-reactions.mbt.qnt: 1 traces, cache miss 3547 ms, simulation 111 ms, replay 124 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/rule-core-reactions.mbt.test.ts
+
+ ✓ src/rule-core-reactions.mbt.test.ts > rule-core Reaction focused MBT > replays QCORE8 Reaction, continuation, Readied Movement, and Concentration parity 3783ms
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+[mbt] battle-runtime-trip-ray-rebuke.mbt.qnt: 1 traces, cache miss 2665 ms, simulation 111 ms, replay 755 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+ ✓ src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp) 3533ms
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[mbt] battle-runtime-trip-ray-rebuke.mbt.qnt: 1 traces, cache miss 2673 ms, simulation 114 ms, replay 625 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+ ✓ src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp) 3413ms
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+[mbt] battle-runtime-trip-ray-rebuke.mbt.qnt: 1 traces, cache miss 2740 ms, simulation 111 ms, replay 615 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+ ✓ src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp) 3467ms
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Reef Edge'
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Reef Edge'
+[mbt] battle-runtime-cunning-strike-source-pools.mbt.qnt: 1 traces, cache miss 1358 ms, simulation 53 ms, replay 197 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/cunning-strike-source-pools.mbt.test.ts
+
+ ✓ src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Reef Edge' 1609ms
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Trip'
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Trip'
+[mbt] battle-runtime-cunning-strike-source-pools.mbt.qnt: 1 traces, cache miss 1396 ms, simulation 57 ms, replay 172 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/cunning-strike-source-pools.mbt.test.ts
+
+ ✓ src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'declining Trip' 1625ms
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and failing the save'
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and failing the save'
+[mbt] battle-runtime-cunning-strike-source-pools.mbt.qnt: 1 traces, cache miss 1365 ms, simulation 56 ms, replay 173 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/cunning-strike-source-pools.mbt.test.ts
+
+ ✓ src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and failing the save' 1596ms
+stderr | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and succeeding on the save'
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and succeeding on the save'
+[mbt] battle-runtime-cunning-strike-source-pools.mbt.qnt: 1 traces, cache miss 1360 ms, simulation 63 ms, replay 162 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/cunning-strike-source-pools.mbt.test.ts
+
+ ✓ src/cunning-strike-source-pools.mbt.test.ts > keeps Trip's exact damage pool when 'paying Trip and succeeding on the save' 1585ms
+stderr | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeAccept)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeAccept)
+[mbt] battle-runtime-suspended-grease-shield.mbt.qnt: 1 traces, cache miss 1716 ms, simulation 70 ms, replay 834 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/suspended-grease-shield.mbt.test.ts
+
+ ✓ src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeAccept) 2621ms
+stderr | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeDecline)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeDecline)
+[mbt] battle-runtime-suspended-grease-shield.mbt.qnt: 1 traces, cache miss 1768 ms, simulation 86 ms, replay 747 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/suspended-grease-shield.mbt.test.ts
+
+ ✓ src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeDecline) 2601ms
+stderr | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeUnavailable)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeUnavailable)
+[mbt] battle-runtime-suspended-grease-shield.mbt.qnt: 1 traces, cache miss 1783 ms, simulation 74 ms, replay 514 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/suspended-grease-shield.mbt.test.ts
+
+ ✓ src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeUnavailable) 2371ms
+stderr | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initOtherAccept)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initOtherAccept)
+[mbt] battle-runtime-suspended-grease-shield.mbt.qnt: 1 traces, cache miss 1810 ms, simulation 70 ms, replay 463 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/suspended-grease-shield.mbt.test.ts
+
+ ✓ src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initOtherAccept) 2343ms
+stderr | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initOtherDecline)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initOtherDecline)
+[mbt] battle-runtime-suspended-grease-shield.mbt.qnt: 1 traces, cache miss 1768 ms, simulation 68 ms, replay 475 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/suspended-grease-shield.mbt.test.ts
+
+ ✓ src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initOtherDecline) 2311ms
+stderr | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeGreaseSlottedShield)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeGreaseSlottedShield)
+[mbt] battle-runtime-suspended-grease-shield.mbt.qnt: 1 traces, cache miss 1731 ms, simulation 71 ms, replay 484 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/suspended-grease-shield.mbt.test.ts
+
+ ✓ src/suspended-grease-shield.mbt.test.ts > matches Quint for Shield during suspended Grease (initFreeGreaseSlottedShield) 2287ms
+
+ Test Files  5 passed (5)
+      Tests  38 passed (38)
+   Start at  15:29:05
+   Duration  97.19s (transform 16.11s, setup 0ms, import 22.39s, tests 74.59s, environment 0ms)
+
+current
+[mbt-proof-check] waiting: pnpm at 2026-12-29T15:30:43Z holder: 2026-12-29T15:28:55Z pid=1838623 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 6 of 22 GiB and 1 of 1 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T15:31:28Z after 44654ms
+
+ RUN  v4.1.11 /tmp/1349-movement-final-mbt/packages/battle-runtime
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+[mbt] battle-runtime-tactical-shift-core-return.mbt.qnt: 1 traces, cache miss 3949 ms, simulation 150 ms, replay 975 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit) 5078ms
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+[mbt] battle-runtime-tactical-shift-core-return.mbt.qnt: 1 traces, cache miss 3890 ms, simulation 133 ms, replay 594 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit) 4618ms
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+[mbt] battle-runtime-tactical-shift-core-return.mbt.qnt: 1 traces, cache miss 3606 ms, simulation 135 ms, replay 452 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss) 4193ms
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response
+[mbt] battle-runtime-core-caller-ray-response.mbt.qnt: 1 traces, cache miss 2244 ms, simulation 75 ms, replay 471 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response 2793ms
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initMiss)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initMiss)
+[mbt] battle-runtime-nested-core-ready-rays.mbt.qnt: 1 traces, cache miss 2368 ms, simulation 80 ms, replay 723 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initMiss) 3172ms
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initHit)
+[mbt] battle-runtime-nested-core-ready-rays.mbt.qnt: 1 traces, cache miss 2408 ms, simulation 84 ms, replay 849 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initHit) 3342ms
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield)
+[mbt] battle-runtime-ready-ray-shield.mbt.qnt: 1 traces, cache miss 2497 ms, simulation 86 ms, replay 503 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initAcceptShield) 3087ms
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield)
+[mbt] battle-runtime-ready-ray-shield.mbt.qnt: 1 traces, cache miss 2380 ms, simulation 82 ms, replay 520 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts > matches Quint for Shield against the same selected Ready Ray roll (initDeclineShield) 2983ms
+stderr | src/touch-ready-ray-shield.mbt.test.ts > restores Shield against the selected Ready Ray and finishes the same Vampiric Touch
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ready-ray-shield.mbt.test.ts > restores Shield against the selected Ready Ray and finishes the same Vampiric Touch
+[mbt] battle-runtime-touch-ready-ray-shield.mbt.qnt: 1 traces, cache miss 1640 ms, simulation 57 ms, replay 506 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ready-ray-shield.mbt.test.ts
+
+ ✓ src/touch-ready-ray-shield.mbt.test.ts > restores Shield against the selected Ready Ray and finishes the same Vampiric Touch 2205ms
+
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Start at  15:31:29
+   Duration  56.03s (transform 17.60s, setup 0ms, import 24.33s, tests 31.47s, environment 0ms)
+
+movement
+[mbt-proof-check] waiting: pnpm at 2026-12-29T15:32:25Z holder: 2026-12-29T15:31:36Z pid=1864861 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 6 of 22 GiB and 1 of 1 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T15:32:28Z after 2384ms
+
+ RUN  v4.1.11 /tmp/1349-movement-final-mbt/packages/battle-runtime
+
+stderr | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initTactical)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initTactical)
+[mbt] battle-runtime-movement-return-order.mbt.qnt: 1 traces, cache miss 2278 ms, simulation 95 ms, replay 1235 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/movement-return-order.mbt.test.ts
+
+ ✓ src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initTactical) 3611ms
+stderr | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initPrePath)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initPrePath)
+[mbt] battle-runtime-movement-return-order.mbt.qnt: 1 traces, cache miss 2235 ms, simulation 86 ms, replay 857 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/movement-return-order.mbt.test.ts
+
+ ✓ src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initPrePath) 3179ms
+stderr | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache miss 2360 ms, simulation 79 ms, replay 404 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+ ✓ src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary) 2844ms
+stderr | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache miss 2368 ms, simulation 73 ms, replay 647 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+ ✓ src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild) 3089ms
+stderr | src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes
+[mbt] battle-runtime-ready-movement-unopposed.mbt.qnt: 1 traces, cache miss 2188 ms, simulation 78 ms, replay 598 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ready-movement-unopposed.mbt.test.ts
+
+ ✓ src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes 2865ms
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Start at  15:32:29
+   Duration  39.64s (transform 17.23s, setup 0ms, import 23.87s, tests 15.59s, environment 0ms)
+
+After the Rust series
+HEAD e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+tree b2463575679eca9f573af5e4ab6ab10ddd6df86b
+Linux 6.1.0-59-arm64 aarch64
+v24.22.3
+10.29.3
+0.35.1
+vitest/4.1.11 linux-arm64 node-v24.22.3
+Git status
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/current-reach.jsonl
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/current-result.txt
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/current.log
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/historical-reach.jsonl
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/historical-result.txt
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/historical.log
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/metadata.txt
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/movement-reach.jsonl
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/movement-result.txt
+?? docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/movement.log
+[offload] exit 0 after 286s on 16-core server
+[offload] changed files brought back

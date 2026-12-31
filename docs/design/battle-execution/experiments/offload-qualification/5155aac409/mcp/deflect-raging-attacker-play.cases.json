@@ -1,0 +1,11 @@
+{
+  "file": "packages/mcp/src/deflect-raging-attacker-play.test.ts",
+  "passed": [
+    "Deflect Attacks against a raging Barbarian on the regular surface sends the force at the attacker",
+    "Deflect Attacks against a raging Barbarian on the regular surface sends the force at another creature",
+    "Deflect Attacks against a raging Barbarian on the regular surface refuses the attacker's enemy fact for the redirect, and goes on",
+    "Deflect Attacks against a raging Barbarian on the chatgpt surface sends the force at the attacker",
+    "Deflect Attacks against a raging Barbarian on the chatgpt surface sends the force at another creature",
+    "Deflect Attacks against a raging Barbarian on the chatgpt surface refuses the attacker's enemy fact for the redirect, and goes on"
+  ]
+}

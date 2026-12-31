@@ -1,0 +1,82 @@
+{
+  "integration_revision": "9dc2a643d0515213c711652d30aa387e45f3ef0d",
+  "surface_revision": "06a40474b5d67bf69b5ff0c606e78aff9299f19a",
+  "surface_public_cases": 4,
+  "combined_checks": ["trial", "authority-trial", "strict TypeScript"],
+  "controls": {
+    "shared-death-off": {
+      "exit": 1,
+      "result": "expected first divergence; no later answer"
+    },
+    "display-name-pool": {
+      "exit": 1,
+      "result": "expected first divergence; no later answer"
+    },
+    "late-settlement": {
+      "exit": 1,
+      "result": "expected first divergence; no later answer"
+    }
+  },
+  "log_format": "Terminal output with trailing blank lines removed.",
+  "sha256": {
+    "README.md": "ce39701ca556f3dd8c62fa9f286adac1f9acc67693ce293ff9f40edc8bfafa7c",
+    "combined-authority.log": "9faadc85ad55b33e2d6fcc0c24a5e88000c87027cbcef15d268ba25b2492be37",
+    "combined-full-mbt.log": "78afe6b85cf9ca7e2bd98d5c8450c424b2955bcba2cdd85430728b561b026f0f",
+    "combined-trial.log": "57abf326e5293d7b3543f63d50fa0bcb1abc153a8c33fce80dee2e067eedf472",
+    "combined-types.log": "a7d53e2a0f389ea69afee31285a72030cbd47400af16a9d3ed053ab3a7b2ea06",
+    "display-name-pool.log": "1fa6acb77ccff585bec0204ee837afb600fed930996f562861d4357d5163e5bd",
+    "display-name-pool.patch": "74e3a81b1ef5ed60a627c52c3f12d2c74cb135c862da2e90a05e941f986e9ae7",
+    "late-settlement.log": "ab4aa86d55cb16419ea10cc2d293845347de5deb168371d2126d01fcdc61433e",
+    "late-settlement.patch": "be7ae3aa684624fcb9642b055d3413b7553b1c2ce6a5fc7b24836e51072fb3e2",
+    "named-pool-mbt.log": "ddc1ceebfbf7a001241fdb938f98883592e308e6dc849b09b0d8a81eb1b9eb9e",
+    "named-pool-reach.json.txt": "b59f68ebec71497b7116d4e1456b089d807fa2f51f70a17df1fe58244e04c01f",
+    "named-pool-wrong-binding.log": "e5b9c6ed451791f17498f85fce3c2f8a800192d6f0b32ce19da77ffb1439f226",
+    "named-pool-wrong-binding.patch": "100d45355f6ce3fb1edbeae528a3b7f7ed487f9768c6406f1ec9ab56d38453ab",
+    "named-pool-wrong-cost.log": "5b093e10701113d4157ba5897e0b190a024a703eef37453cfa12ea3097aeef32",
+    "named-pool-wrong-cost.patch": "3b2cea177eda738d313ca8c33e7a787e35fa24aacc9c4e9468b8f13a97bb8e91",
+    "shared-death-off.log": "0660ccb7d657f73844cc0e10f5ae572821d4432810c8ab3055e98b62189a4bc2",
+    "shared-death-off.patch": "773a2cc92afbf4de47e3dbf23a48cc8a17827741c4f1b87279041f740ff0a493",
+    "surface-public.log": "923cdafc72e38b9f705b385094ba805715a6a2077e228bb915f1ac469b7d9173",
+    "surface-publication.json.txt": "1e640029ac302ffa23582edb7462728f0e586c6e103ee7a194beec1afd7d81ef"
+  },
+  "commands": [
+    {
+      "command": "pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/trial.ts",
+      "exit": 0
+    },
+    {
+      "command": "pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/authority-trial.ts",
+      "exit": 0
+    },
+    {
+      "command": "pnpm exec tsc --noEmit --strict --types node --skipLibCheck --module NodeNext --moduleResolution NodeNext docs/design/battle-execution/experiments/ordered-hit/*.ts",
+      "exit": 0
+    }
+  ],
+  "restored_source_sha256": {
+    "core.ts": "d47a79f5e522b1b4ba416144d9adc958ff29dff67bed54db58774ad8f133c729",
+    "trial.ts": "a43a79a9b000702e2aae313c50384036d1619d85e00134d556c321015bb1be69",
+    "cunning-strike-trip.ts": "5f6ac5358de31dded56f1eee6014d647c24af198c3efde99af39f32a4051cd42"
+  },
+  "touch_ray_mbt": {
+    "revision": "9dc2a643d0515213c711652d30aa387e45f3ef0d",
+    "passed": 24,
+    "skipped": 0,
+    "traces_per_case": 1,
+    "seed": 1349,
+    "backend": "rust"
+  },
+  "source_pool_mbt": {
+    "revision": "9d53f31650d527f4a8980b65d9472d8b89e21baa",
+    "passed": 4,
+    "skipped": 0,
+    "traces_per_case": 4,
+    "seed": 17,
+    "backend": "rust",
+    "controls": {
+      "wrong_binding": "exit 1 at first Trip source question",
+      "wrong_cost": "exit 1 at first damage-dice question"
+    },
+    "restoration": "tracked source restored; clean worktree"
+  }
+}

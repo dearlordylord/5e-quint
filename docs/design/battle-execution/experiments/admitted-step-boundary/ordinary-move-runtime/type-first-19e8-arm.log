@@ -1,0 +1,25 @@
+19e82e0e23c0f0bbb1004e05fd34c98e12e3efd9
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: bash at 2026-12-29T14:19:52Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T14:19:52Z after 300ms
+
+> @ check:complexity /workspace/typescript/dnd-1349-ordinary-move-spike-ray
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 447 existing violations across 198 files; new production functions must be at most 8.
+src/battle-reducer/object-outcome-accumulation.ts(50,5): error TS2345: Argument of type 'readonly BattleObjectDamageOutcome[] | undefined' is not assignable to parameter of type 'ReadonlyNonEmptyArray<BattleObjectDamageOutcome> | undefined'.
+  Type 'readonly BattleObjectDamageOutcome[]' is not assignable to type 'readonly [BattleObjectDamageOutcome, ...BattleObjectDamageOutcome[]]'.
+    Source provides no match for required element at position 0 in target.
+src/battle-reducer/object-outcome-accumulation.ts(54,5): error TS2345: Argument of type 'readonly BattleObjectIgnitionOutcome[] | undefined' is not assignable to parameter of type 'ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome> | undefined'.
+  Type 'readonly BattleObjectIgnitionOutcome[]' is not assignable to type 'readonly [BattleObjectIgnitionOutcome, ...BattleObjectIgnitionOutcome[]]'.
+    Source provides no match for required element at position 0 in target.
+src/battle-reducer/object-outcome-accumulation.ts(61,38): error TS2345: Argument of type 'readonly BattleShovePushOutcome[] | undefined' is not assignable to parameter of type 'ReadonlyNonEmptyArray<BattleShovePushOutcome> | undefined'.
+  Type 'readonly BattleShovePushOutcome[]' is not assignable to type 'readonly [BattleShovePushOutcome, ...BattleShovePushOutcome[]]'.
+    Source provides no match for required element at position 0 in target.
+src/battle-reducer/object-outcome-accumulation.ts(62,36): error TS2345: Argument of type 'readonly BattleMovementOutcome[] | undefined' is not assignable to parameter of type 'ReadonlyNonEmptyArray<BattleMovementOutcome> | undefined'.
+  Type 'readonly BattleMovementOutcome[]' is not assignable to type 'readonly [BattleMovementOutcome, ...BattleMovementOutcome[]]'.
+    Source provides no match for required element at position 0 in target.
+[offload] exit 2 after 166s on 16-core server
+[offload] changed files brought back

@@ -1,0 +1,42 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T02:15:22Z holder: 2026-12-29T02:05:44Z pid=3972982 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 44 GiB: 6 of 44 GiB and 1 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T02:30:27Z after 904511ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-combined-ea-independent/packages/mcp
+
+(node:34165) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route native) 8156ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route declined) 11919ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route selected) 49096ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route selected) 108897ms
+ ✓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save failed, route selected) 42043ms
+ ✓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route selected) 53619ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core) 39010ms
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-miss) 14245ms
+(node:104496) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold) 91942ms
+   → MCP error -32001: Request timed out
+ · src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route core-cold)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold)
+McpError: MCP error -32001: Request timed out
+ ❯ Function.fromError ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.30.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/types.ts:2330:15
+ ❯ Timeout.timeoutHandler ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.30.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/src/shared/protocol.ts:1216:57
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: -32001, data: { timeout: 90000 } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (10)
+   Start at  18:30:29
+   Duration  477.02s (transform 38.10s, setup 0ms, import 56.08s, tests 420.38s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-combined-ea-independent/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/selected-ray-public-admission.test.ts --bail=1 --reporter=verbose

@@ -1,0 +1,7 @@
+{
+  "file": "packages/mcp/src/two-core-rays-public.test.ts",
+  "passed": [
+    "two selected Core Rays on regular restore at the second Wizard's roll",
+    "two selected Core Rays on chatgpt restore at the second Wizard's roll"
+  ]
+}

@@ -1,0 +1,23 @@
+The first run of scenes.ts, before anything was corrected.
+
+second-wind passes, questions: 1
+second-wind-to-the-maximum passes, questions: 1
+second-wind-at-0 passes, questions: 0
+second-wind-after-a-dash passes, questions: 0
+topple-after-the-damage passes, questions: 6
+topple-a-made-save passes, questions: 5
+topple-a-corpse passes, questions: 4
+topple-after-the-rebuke passes, questions: 8
+rebuke-kills-the-toppler passes, questions: 6
+topple-a-blessed-creature passes, questions: 6
+aid-for-three passes, questions: 0
+aid-with-a-higher-slot passes, questions: 0
+aid-comes-before-the-damage passes, questions: 3
+aid-ends-with-damage-taken passes, questions: 2
+aid-ends-at-the-brink Error: modify_max_hp takes hp of orc, and has not said so
+aid-ends-and-takes-two-spells-with-it Error: modify_max_hp takes hp of cleric, and has not said so
+entangle passes, questions: 5
+hold-person-lets-the-entangled-go hold-person-lets-the-entangled-go after 0 questions: the question is ["Entangle slot","druid"], not ["str save","fighter"]
+fireball-on-the-entangled passes, questions: 5
+a-broken-concentration-frees-the-entangled passes, questions: 4
+entangle-around-the-caster entangle-around-the-caster after 0 questions: the question is ["str save","druid"], not ["str save","goblin"]

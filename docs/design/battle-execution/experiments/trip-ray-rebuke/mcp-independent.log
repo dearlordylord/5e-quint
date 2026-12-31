@@ -1,0 +1,16 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-29T03:35:02Z holder: 2026-12-29T03:10:12Z pid=440322 event=broad-workspace-check command=pnpm;2026-12-29T03:34:55Z pid=641809 event=broad-workspace-check command=node
+[mbt-proof-check] position 2 in the queue of this machine
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T03:36:27Z after 85236ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-mcp-independent/packages/mcp
+
+(node:808395) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/trip-ray-rebuke-public.test.ts > regular preserves Trip's damage response through a selected Core Ray and SQLite reopen 29745ms
+ ✓ src/trip-ray-rebuke-public.test.ts > chatgpt preserves Trip's damage response through a selected Core Ray and SQLite reopen 37299ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  19:36:30
+   Duration  118.88s (transform 40.13s, setup 0ms, import 51.50s, tests 67.05s, environment 1ms)

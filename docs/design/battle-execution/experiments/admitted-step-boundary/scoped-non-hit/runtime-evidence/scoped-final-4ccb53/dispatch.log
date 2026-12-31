@@ -1,0 +1,6 @@
+[31m[1mError[22m: Expected afterDamage decision, got settled.[39m
+AssertionError [ERR_ASSERTION]: A positive amount must notify after Temporary HP absorbs it
+[31m[1mError[22m: Expected afterDamage decision, got settled.[39m
+[32m-   "failure": "Saved lasting spell has no retained casting.",[39m
+    [90m881|[39m     [33mResult[39m[33m.[39m[34mfail[39m([32m"Saved lasting spell has no retained casting."[39m)[33m,[39m
+[offload] exit 0 after 362s on 16-core server

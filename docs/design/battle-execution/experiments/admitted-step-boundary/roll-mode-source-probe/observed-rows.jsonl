@@ -1,0 +1,5 @@
+{"scene":"Neither","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack","answerAccepted":true,"matches":true}
+{"scene":"Faerie Fire","dice":[8,9],"expectedQuestion":"shot attack (advantage)","firstQuestion":"shot attack (advantage)","answerAccepted":true,"matches":true}
+{"scene":"Poisoned","dice":[8,9],"expectedQuestion":"shot attack (disadvantage)","firstQuestion":"shot attack (disadvantage)","answerAccepted":true,"matches":true}
+{"scene":"Faerie Fire then Poisoned","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack (disadvantage)","answerAccepted":false,"refusal":"Invalid fixture answer: shot attack (disadvantage)","matches":false}
+{"scene":"Poisoned then Faerie Fire","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack (advantage)","answerAccepted":false,"refusal":"Invalid fixture answer: shot attack (advantage)","matches":false}

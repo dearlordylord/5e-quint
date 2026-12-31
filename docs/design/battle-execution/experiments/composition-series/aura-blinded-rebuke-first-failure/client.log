@@ -1,0 +1,74 @@
+[offload] dependencies installed in 4s
+[broad-workspace-check] waiting: bash at 2026-12-29T21:23:07Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T21:23:08Z after 247ms
+v24.22.3
+10.29.3
+
+sighted exit 0
+{"variant":"sighted","questions":["aura strike attack (disadvantage)","aura strike damage first?","aura strike damage Shortsword","aura strike Concentration DC 10 at Advantage fails?","aura strike Holy Aura Constitution DC 17 fails?","sword reply attack","sword reply damage Longsword","sword reply Hellish Rebuke?","sword reply Hellish Rebuke save succeeds","sword reply Hellish Rebuke damage"],"world":{"creatures":{"fiend":{"hp":23,"maxHp":30,"ac":15,"reaction":false,"slot":false,"dead":false},"caster":{"hp":23,"maxHp":30,"ac":15,"aura":{"id":"holy aura","dc":17},"dead":false},"sword user":{"hp":25,"maxHp":30,"ac":15,"dead":false}},"turn":1,"losses":{"aura strike":7,"sword reply":7,"sword reply Hellish Rebuke":5}}}
+
+blinded exit 1
+{"variant":"blinded","index":7,"expected":"completion","actual":"sword reply Hellish Rebuke?","state":{"creatures":{"fiend":{"hp":23,"maxHp":30,"ac":15,"reaction":true,"slot":true,"blinded":true,"dead":false},"caster":{"hp":23,"maxHp":30,"ac":15,"aura":{"id":"holy aura","dc":17},"dead":false},"sword user":{"hp":30,"maxHp":30,"ac":15}},"turn":1,"losses":{"aura strike":7,"sword reply":7}}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: First differing question
++ actual - expected
+
++ 'sword reply Hellish Rebuke?'
+- undefined
+
+    at observeQuestion (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts:112:16)
+    at execute (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/ordered-hit/core.ts:134:11)
+    at execute (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/ordered-hit/core.ts:129:13)
+    at run (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/ordered-hit/core.ts:146:18)
+    at assert (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts:94:38)
+    at Object.<anonymous> (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts:136:58)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/tmp/1349-aura-blinded-rebuke-series/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'sword reply Hellish Rebuke?',
+  expected: undefined,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+
+drop-live-source exit 1
+{"variant":"drop-live-source","index":5,"expected":"sword reply attack (advantage)","actual":"sword reply attack","state":{"creatures":{"fiend":{"hp":30,"maxHp":30,"ac":15,"reaction":true,"slot":true,"blinded":true},"caster":{"hp":23,"maxHp":30,"ac":15,"aura":{"id":"holy aura","dc":17},"dead":false},"sword user":{"hp":30,"maxHp":30,"ac":15}},"turn":1,"losses":{"aura strike":7}}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: First differing question
++ actual - expected
+
++ 'sword reply attack'
+- 'sword reply attack (advantage)'
+                     ^
+
+    at observeQuestion (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts:112:16)
+    at execute (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/ordered-hit/core.ts:134:11)
+    at run (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/ordered-hit/core.ts:146:18)
+    at assert (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts:94:38)
+    at Object.<anonymous> (/tmp/1349-aura-blinded-rebuke-series/docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts:136:58)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/tmp/1349-aura-blinded-rebuke-series/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'sword reply attack',
+  expected: 'sword reply attack (advantage)',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+[offload] exit 1 after 10s on 16-core server

@@ -1,0 +1,71 @@
+[mbt-proof-check] waiting: env at 2026-12-29T03:05:46Z holder: 2026-12-29T03:04:36Z pid=309491 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 2 in the queue of this machine
+[mbt-proof-check] acquired: env at 2026-12-29T03:09:19Z after 212681ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+ ❯ src/trip-ray-rebuke.mbt.test.ts (3 tests | 3 failed) 17401ms
+   × matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp) 10088ms
+   × matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp) 4191ms
+   × matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp) 3116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+ FAIL  src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+ FAIL  src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+AssertionError: expected { actor: 'R', …(16) } to deeply equal { actor: 'R', …(16) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "actionSpent": false,
++   "actionSpent": true,
+    "actor": "R",
+    "frontier": "saveFailed:W:releaseReadiedSpell",
+    "prone": true,
+    "receipt": {
+      "amount": 0,
+
+ ❯ Object.compareState src/trip-ray-rebuke.mbt.test.ts:634:24
+    633|       ),
+    634|       init,
+    635|       step: "step",
+       |            ^
+    636|       driver: driver(),
+    637|       maxSteps: 19,
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/state-check.ts:47:25
+ ❯ IteratorImpl.~effect/Effect/successCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1496:27
+ ❯ PrimitiveImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1041:30
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  19:09:21
+   Duration  91.42s (transform 60.95s, setup 0ms, import 73.77s, tests 17.40s, environment 0ms)

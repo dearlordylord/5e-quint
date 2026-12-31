@@ -1,0 +1,3 @@
+PASS Reckless Attack then Faerie Fire: accept, decline, miss, second attack with spent use
+PASS Faerie Fire then Reckless Attack: accept, decline, miss, second attack with spent use
+PASS canceled Reckless Attack, Faerie Fire without Reckless Attack, mixed grants from one rule, and multiple choice providers

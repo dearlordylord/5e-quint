@@ -1,0 +1,75 @@
+9eb4f167e3315a68eca520e9315c9461d62db909
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T12:25:39Z holder: 2026-12-29T12:24:56Z pid=920600 event=mbt-proof-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T12:25:39Z after 276ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ready-defense/packages/battle-runtime[39m
+
+ [31m×[39m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22ma selected Ready Ray miss after Shield yields the native Vampiric Touch damage question[33m 504[2mms[22m[39m
+[31m   → expected { tag: 'defect', …(3) } to deeply equal { tag: 'needsHoles', …(3) }[39m
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Action"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Action"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Quickened"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Quickened"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Seeking"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Seeking"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mSeeking replacementMiss finishes the paid cast without Ray or another reroll
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mSeeking decline finishes the paid cast without Ray or another reroll
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mdamage validator refuses a well-shaped roll carrying the attack hole identity
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22minvocation rejects foreign owners, foreign tokens and a consumed step token
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mnative child returns once and retires its invocation before Touch damage
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mnative child return releases a grapple when Ray incapacitates its holder
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":false}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate Ray returns to native Touch {"maintained":true,"restoreRay":false}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":true}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate Ray returns to native Touch {"maintained":true,"restoreRay":true}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate refuses the corrected save after recovery
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m17 skipped[39m[90m (18)[39m
+[2m   Start at [22m 12:25:40
+[2m   Duration [22m 24.64s[2m (transform 17.27s, setup 0ms, import 23.92s, tests 507ms, environment 0ms)[22m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22ma selected Ready Ray miss after Shield yields the native Vampiric Touch damage question
+[31m[1mAssertionError[22m: expected { tag: 'defect', …(3) } to deeply equal { tag: 'needsHoles', …(3) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "detail": undefined,[39m
+[32m-   "kind": [[39m
+[32m-     "rolledDice",[39m
+[32m-   ],[39m
+[32m-   "subject": {[39m
+[32m-     "actorId": "wizard",[39m
+[32m-     "mode": {[39m
+[32m-       "tag": "cast",[39m
+[32m-     },[39m
+[32m-     "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"readied-ray-interrupts-vampiric-touch\\\",\\\"combatantId\\\":\\\"wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-     "tag": "actionSpell",[39m
+[32m-   },[39m
+[32m-   "tag": "needsHoles",[39m
+[31m+   "detail": "The selected Core return failed final settlement.",[39m
+[31m+   "kind": undefined,[39m
+[31m+   "subject": "interruptDecision",[39m
+[31m+   "tag": "defect",[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/lab1349-paid-owner/composed-caller.test.ts:[2m309:6[22m[39m
+    [90m307|[39m         [33m?[39m frontier[33m.[39mholes[33m.[39m[34mmap[39m(({ kind }) [33m=>[39m kind)
+    [90m308|[39m         [33m:[39m undefined[33m,[39m
+    [90m309|[39m   })[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m      [31m^[39m
+    [90m310|[39m     tag[33m:[39m [32m"needsHoles"[39m[33m,[39m
+    [90m311|[39m     detail[33m:[39m undefined[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[offload] exit 1 after 27s on 16-core server
+[offload] changed files brought back

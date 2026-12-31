@@ -1,0 +1,10 @@
+[broad-workspace-check] waiting: bash at 2026-12-30T01:10:51Z holder: unknown
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 10 of 22 GiB and 2 of 1 commands are taken
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 4 of 22 GiB and 1 of 1 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-30T01:11:23Z after 32405ms
+
+> @ check:test-table-facts /tmp/1349-5155-runtime-qualification
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 10.

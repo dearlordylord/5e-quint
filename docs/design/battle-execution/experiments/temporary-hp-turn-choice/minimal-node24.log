@@ -1,0 +1,21 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T06:41:12Z holder: 2026-12-29T06:36:20Z pid=92962 event=broad-workspace-check command=pnpm;2026-12-29T06:40:50Z pid=132858 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 10 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-29T06:43:57Z after 165139ms
+v24.22.3
+35aa64d45305f03ef30869cd4ac96927ccdf7c60
+
+ RUN  v4.1.11 /tmp/dnd-1349-core-non-damage
+
+stdout | docs/design/battle-execution/experiments/temporary-hp-turn-choice/experiment.test.ts > Temporary Hit Points at the turn boundary: minimal
+{"scene":"minimal","expected":"ask whether to keep the current buffer or take 3","result":"needsHoles","activeActor":"level1-buff-mark-smite-caster","hp":7,"temporaryHp":4,"priorTemporaryHp":4,"bardSlotsRemaining":1}
+{"scene":"minimal","value":"replaceWithGranted","temporaryHp":3,"activeActor":"level1-buff-mark-smite-target"}
+{"scene":"minimal","value":"keepExisting","temporaryHp":4,"activeActor":"level1-buff-mark-smite-target"}
+
+ ✓ docs/design/battle-execution/experiments/temporary-hp-turn-choice/experiment.test.ts (4 tests | 3 skipped) 177ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  06:43:58
+   Duration  24.24s (transform 16.91s, setup 0ms, import 23.84s, tests 177ms, environment 0ms)
+
+[offload] exit 0 after 192s on 16-core server

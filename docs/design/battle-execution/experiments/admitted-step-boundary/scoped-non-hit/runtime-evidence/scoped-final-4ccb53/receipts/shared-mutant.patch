@@ -1,0 +1,13 @@
+diff --git a/packages/battle-runtime/src/non-hit-damage.ts b/packages/battle-runtime/src/non-hit-damage.ts
+index 67a4264cf..ad7234bf8 100644
+--- a/packages/battle-runtime/src/non-hit-damage.ts
++++ b/packages/battle-runtime/src/non-hit-damage.ts
+@@ -35,7 +35,7 @@ export function resolveNonHitDamage<
+   return {
+     tag: "resolved",
+     result:
+-      applied.receipt.amount > 0
++      applied.receipt.hpLoss > 0
+         ? host.respondToDamage(applied)
+         : host.withoutResponse(applied),
+   };

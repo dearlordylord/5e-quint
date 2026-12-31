@@ -1,0 +1,116 @@
+{
+  "id": "hold_person",
+  "name": "Hold Person",
+  "srd": [
+    {
+      "at": "spells.md:3214",
+      "quote": "Concentration, up to 1 minute"
+    },
+    {
+      "at": "spells.md:3216",
+      "quote": "Choose a Humanoid that you can see within range. The target must succeed on a Wisdom saving throw or have the Paralyzed condition for the duration. At the end of each of its turns, the target repeats the save, ending the spell on itself on a success."
+    },
+    {
+      "at": "spells.md:3218",
+      "quote": "You can target one additional Humanoid for each spell slot level above 2."
+    }
+  ],
+  "omits": ["Components: V, S, M (a straight piece of iron)"],
+  "spell": {
+    "level": 2,
+    "time": "action",
+    "targets": {
+      "who": "anyone",
+      "upTo": 1,
+      "morePerSlotLevel": 1,
+      "if": [
+        {
+          "kind": "sees",
+          "who": "me",
+          "whom": "target"
+        },
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 60
+        }
+      ]
+    }
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "anyone"
+      },
+      "if": [
+        {
+          "kind": "is_humanoid",
+          "who": "target"
+        }
+      ],
+      "do": [
+        {
+          "kind": "save",
+          "who": "target",
+          "ability": "wis",
+          "dc": {
+            "kind": "spell_save_dc",
+            "of": "me"
+          },
+          "onSuccess": [],
+          "onFail": [
+            {
+              "kind": "begin",
+              "on": "target",
+              "lasts": {
+                "kind": "concentration",
+                "upTo": {
+                  "amount": 1,
+                  "unit": "minute"
+                }
+              },
+              "statements": [
+                {
+                  "kind": "give",
+                  "effect": {
+                    "kind": "condition",
+                    "condition": "paralyzed"
+                  }
+                },
+                {
+                  "kind": "after",
+                  "event": {
+                    "kind": "turn_ends",
+                    "creature": "me"
+                  },
+                  "do": [
+                    {
+                      "kind": "save",
+                      "who": "me",
+                      "ability": "wis",
+                      "dc": {
+                        "kind": "spell_save_dc",
+                        "of": "source"
+                      },
+                      "onSuccess": [
+                        {
+                          "kind": "end_this"
+                        }
+                      ],
+                      "onFail": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

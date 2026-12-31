@@ -1,0 +1,4 @@
+QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1
+historical: with_resource_lock_owner scripts/with-mbt-lock.sh bash docs/design/battle-execution/experiments/offload-qualification/1060c7d88c-broader-mbt/run-locked.sh
+current: with_resource_lock_owner scripts/with-mbt-lock.sh pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts src/touch-ready-ray-shield.mbt.test.ts --maxWorkers=1 --bail=1 --reporter=verbose
+movement: with_resource_lock_owner scripts/with-mbt-lock.sh pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts src/movement-return-order.mbt.test.ts src/ready-movement-unopposed.mbt.test.ts --maxWorkers=1 --bail=1 --reporter=verbose

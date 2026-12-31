@@ -1,0 +1,53 @@
+set -eu
+out=/srv/logs/1349-core-nonhit-scoped-controls
+mkdir -p "$out"
+{
+  git rev-parse HEAD 'HEAD^{tree}'
+  git status --short
+  git diff --binary
+  node --version
+  pnpm --version
+  uname -srm
+} >"$out/metadata.txt"
+. scripts/resource-lock-owner.sh
+record() {
+  local name=$1 want=$2 rc=0
+  shift 2
+  printf '%q ' "$@" >"$out/$name.command"
+  with_resource_lock_owner scripts/with-resource-lock.sh broad "$@" >"$out/$name.log" 2>&1 || rc=$?
+  printf '%s\n' "$rc" >"$out/$name.exit"
+  test "$rc" -eq "$want"
+}
+runtime=(pnpm --filter @dnd/battle-runtime exec vitest run src/ordinary-move-spike-core-return.test.ts --maxWorkers=1 --bail=1)
+fixture=(pnpm exec tsx docs/design/battle-execution/experiments/admitted-step-boundary/non-hit-damage-fixture.ts)
+kernel=packages/battle-runtime/src/non-hit-damage.ts
+owner=packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+cp "$kernel" "$out/kernel.original"
+cp "$owner" "$out/owner.original"
+finish() {
+  rc=$?
+  cp "$out/kernel.original" "$kernel"
+  cp "$out/owner.original" "$owner"
+  printf '%s\n' "$rc" >"$out/exit.txt"
+  tar -czf "$out.tar.gz" -C /srv/logs 1349-core-nonhit-scoped-controls
+}
+trap finish EXIT
+record runtime 0 "${runtime[@]}"
+record fixture 0 "${fixture[@]}"
+sed -i 's/applied.receipt.amount > 0/applied.receipt.hpLoss > 0/' "$kernel"
+git diff -- "$kernel" >"$out/shared-mutant.patch"
+record shared-selected 1 "${runtime[@]}" -t 'retains the scoped Move damage callee'
+rg -F 'Expected afterDamage decision, got settled.' "$out/shared-selected.log"
+record shared-fixture 1 "${fixture[@]}"
+rg -F 'A positive amount must notify after Temporary HP absorbs it' "$out/shared-fixture.log"
+record shared-retained 0 "${runtime[@]}" -t 'offers Ready after Spike|shares the non-hit decision'
+cp "$out/kernel.original" "$kernel"
+sed -i 's/damage.amount <= 0/damage.hpLoss <= 0/' "$owner"
+git diff -- "$owner" >"$out/legacy-mutant.patch"
+record legacy-only 1 "${runtime[@]}" -t 'offers Ready after Spike'
+rg -F 'Expected afterDamage decision, got settled.' "$out/legacy-only.log"
+record legacy-selected 0 "${runtime[@]}" -t 'retains the scoped Move damage callee|shares the non-hit decision'
+record legacy-fixture 0 "${fixture[@]}"
+cp "$out/owner.original" "$owner"
+record typecheck 0 pnpm --filter @dnd/battle-runtime typecheck
+record complexity 0 pnpm check:complexity

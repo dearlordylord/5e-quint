@@ -1,0 +1,11 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T17:28:50Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T17:28:50Z after 46ms
+
+ RUN  v4.1.11 /tmp/1349-runtime-3be/packages/mcp
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  12:28:50
+   Duration  97.02s (transform 6.53s, setup 0ms, import 10.68s, tests 86.28s, environment 0ms)
+

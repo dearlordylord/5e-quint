@@ -1,0 +1,42 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T19:17:40Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T19:17:41Z after 249ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-core-nonhit-scoped-move/packages/battle-runtime[39m
+
+ [31m❯[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m9 skipped[39m[2m)[22m[33m 378[2mms[22m[39m
+   [2m[90m↓[39m[22m returns to the original Move through 'direct Ray'
+   [2m[90m↓[39m[22m returns to the original Move through 'nested Ready Move before Ray'
+   [2m[90m↓[39m[22m offers Ready after Spike Growth consumes only Temporary HP in native Move
+[31m   [31m×[31m retains the scoped Move damage callee through Ready and a fresh crossing[39m[33m 366[2mms[22m[39m
+   [2m[90m↓[39m[22m shares the non-hit decision for 'positive HP loss'
+   [2m[90m↓[39m[22m shares the non-hit decision for 'zero damage from immunity'
+   [2m[90m↓[39m[22m restores pending Spike before the same new crossing
+   [2m[90m↓[39m[22m returns Tactical Shift's earlier movement before the nested Ready Move
+   [2m[90m↓[39m[22m restores ordinary Move ownership with an earlier Ready movement in the result
+   [2m[90m↓[39m[22m reports a nested Ready Move without an Opportunity Attack
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mretains the scoped Move damage callee through Ready and a fresh crossing
+[31m[1mError[22m: Expected afterDamage decision, got settled.[39m
+[36m [2m❯[22m decision src/ordinary-move-spike-core-return.test.ts:[2m137:11[22m[39m
+    [90m135|[39m function decision(result: BattleRuntimeTransactionResult, trigger: str…
+    [90m136|[39m   [35mif[39m (result[33m.[39mtag [33m!==[39m [32m"needsHoles"[39m)
+    [90m137|[39m     throw new Error(`Expected ${trigger} decision, got ${result.tag}.`…
+    [90m   |[39m           [31m^[39m
+    [90m138|[39m   [35mconst[39m frontier [33m=[39m result[33m.[39mresolution[33m.[39menvelope[33m.[39mfrontier[33m;[39m
+    [90m139|[39m   if (frontier.kind !== "interruptDecision" || frontier.trigger !== tr…
+[90m [2m❯[22m rayOffer src/ordinary-move-spike-core-return.test.ts:[2m415:20[22m[39m
+[90m [2m❯[22m src/ordinary-move-spike-core-return.test.ts:[2m912:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m9 skipped[39m[90m (10)[39m
+[2m   Start at [22m 19:17:42
+[2m   Duration [22m 23.20s[2m (transform 16.18s, setup 0ms, import 22.63s, tests 378ms, environment 0ms)[22m
+
+undefined
+/tmp/1349-core-nonhit-scoped-move/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/ordinary-move-spike-core-return.test.ts --maxWorkers=1 --bail=1 -t retains the scoped Move damage callee

@@ -1,0 +1,33 @@
+d705eac34c3cb3494fabda024925e377248cc300
+v24.20.0
+10.29.3
+a1193ee6187d7baa6b9b17204732283906f6f6678638eccc387895df7a19c684  docs/design/battle-execution/experiments/ordered-hit/core.ts
+3d0764e5f31a0f94054baa3a062f561d7ce13ff72a3574e7c25c53fb5d30654a  docs/design/battle-execution/experiments/ordered-hit/rules.ts
+23ffcbf79a2b1515b173af32c482fb9d059b789e79c0749708a54941641d7323  docs/design/battle-execution/experiments/ordered-hit/roll-mode-probe.ts
+8f1da79daf53c2e6c08a230fcd043f4949e4df66d627b71223eb924c4c0eefa0  docs/design/battle-execution/experiments/ordered-hit/brutal-strike-roll-sources.ts
+9fe32b9d44a606ef0c0e86c814a4b0eb24c478ef48c8ee772e561277ebb37906  packages/battle-runtime/src/ordered-hit.ts
+pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/roll-mode-probe.ts
+roll-mode-probe.final exit 0
+pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/brutal-strike-roll-sources.ts
+brutal-strike-roll-sources.final exit 0
+pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/authority-trial.ts
+authority-trial.final exit 0
+pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/pressure.ts
+pressure.final exit 0
+pnpm exec tsx docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
+aura-shield-after-spikes.final exit 0
+pnpm exec tsx docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts
+aura-replacement-ray-shield.final exit 0
+pnpm exec tsx docs/design/battle-execution/experiments/composition-series/diverse-pending-work.ts --seed 1349 --runs 32
+diverse-pending-work.final exit 0
+pnpm exec tsx docs/design/battle-execution/experiments/composition-series/run.ts --seed 1349 --runs 512 --list-interactions
+series-512.final exit 0
+dbeb1d7b78aedafc25f111342b8e9a8a2b13268afaec67e8a453b1fb1d0916db  docs/design/battle-execution/experiments/ordered-hit/core.ts
+pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/brutal-strike-roll-sources.ts
+reckless-only.negative exit 1
+Error: Invalid fixture answer: swing attack (advantage)
+8f38cfcfd0c547b3abf162f53dabe8cdf0a8650574bd88f1ea84a2f7aa343cd7  docs/design/battle-execution/experiments/ordered-hit/core.ts
+pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/roll-mode-probe.ts
+last-writer.negative exit 1
+AssertionError [ERR_ASSERTION]: First-question projection must preserve SRD roll mode in both orders
+a1193ee6187d7baa6b9b17204732283906f6f6678638eccc387895df7a19c684  docs/design/battle-execution/experiments/ordered-hit/core.ts

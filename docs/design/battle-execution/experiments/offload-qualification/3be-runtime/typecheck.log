@@ -1,0 +1,6 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T16:37:59Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T16:37:59Z after 50ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-runtime-3be/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+

@@ -1,0 +1,30 @@
+v22.22.2
+v22.22.2 /home/node/.local/share/mise/installs/node/22.22.2/bin/node
+093e63252509c00996b824dad2df94f755669f1b 189a73cf4a0a5d594347be0417718a55ac360c00 005c97fdda7a32644979f8b187b5eb1b747d7ed5
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:08:21Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:08:21Z after 287ms
+
+> @dnd/mcp@ generate:continuation-codec /tmp/dnd-1349-current-replay/packages/mcp
+> node scripts/continuation-codec.mjs
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:09:00Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:09:00Z after 287ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/dnd-1349-current-replay/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:12:03Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:12:03Z after 279ms
+
+> @dnd/mcp@ typecheck /tmp/dnd-1349-current-replay/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /tmp/dnd-1349-current-replay/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+ M packages/mcp/src/play-session-continuation-descriptor.gen.ts
+[offload] exit 0 after 357s on 16-core server
+[offload] changed files brought back

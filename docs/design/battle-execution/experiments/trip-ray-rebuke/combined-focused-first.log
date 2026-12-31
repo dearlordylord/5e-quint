@@ -1,0 +1,159 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T03:55:44Z holder: 2026-12-29T03:54:12Z pid=935591 event=mbt-proof-check command=vitest;2026-12-29T03:55:08Z pid=945793 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T03:56:12Z after 27620ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-current-replay/packages/battle-runtime
+
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Surface rejects malformed same-family Cunning Strike records 32ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Surface rejects malformed same-family Cunning Strike option grants 1ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > exposes typed Cunning Strike options from an eligible Sneak Attack damage rider 1713ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > declining Cunning Strike rolls the hit's whole Sneak Attack 502ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > offers Cunning Strike only when the hit's Sneak Attack is taken 413ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > exposes Supreme Sneak Stealth Attack from the option-grant Surface profile 264ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Stealth Attack preserves Hide invisibility only with qualifying end-turn cover 312ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > continuation fill equality compares the chosen Cunning Strike option 166ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > rejects a Cunning Strike option from a procedure the hit did not offer 641ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip forgoes one Sneak Attack die before rolling and applies Prone after damage 338ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip staged resume keeps attack damage single-applied 355ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip staged resume keeps off-hand attack damage single-applied 182ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip staged resume keeps Opportunity Attack damage single-applied 257ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > an Opportunity Attack with a flat-damage weapon still rolls Sneak Attack 136ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > an attack with a flat-damage weapon asks for no roll when Sneak Attack is declined 61ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > an Opportunity Attack with a flat-damage weapon asks for no roll when Sneak Attack is declined 66ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Opportunity Attack refuses a Cunning Strike option the hit did not offer 117ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Opportunity Attack refuses a Cunning Strike fill when the hit declined Sneak Attack 107ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip survives attack damage continuations and resolves immediately after damage 476ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Withdraw continues through Concentration before requesting movement 274ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Vex survives reopening Cunning Strike Trip after Concentration 189ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison continues through Concentration before requesting tool possession 128ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Stealth Attack continues through Concentration before requesting cover 192ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Trip eligibility uses effective target size 204ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison doesn't affect a target immune to Poisoned 104ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison requires Poisoner's Kit possession, then applies Poisoned with an end-turn repeat save 237ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison's failed save leaves a Stat Block immune to Poisoned unaffected 76ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Poison gives a target who wears a Periapt of Proof against Poison no condition 161ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > asks every end-of-turn condition save together, then counted saves 148ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: Cunning Strike > Withdraw moves up to half Speed after damage without provoking Opportunity Attacks or spending turn movement 463ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's failed save opens the window after the damage, and the attack ends once it closes 122ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's failed save after a declined Reaction to the attack's damage opens the window 208ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > a host answers Trip's save alone, then declines the window, and the attack ends 174ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's failed save at an Opportunity Attack opens no window (ASSUMPTIONS.md A90) 169ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Poison's failed save opens the window once the Poisoner's Kit is shown 196ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's failed save at an Opportunity Attack opens no window after a Reaction to its damage roll either 260ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > battle runtime: a failed Cunning Strike save opens a saveFailed window > Trip's successful save opens no window 120ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > restore failed Cunning Strike then release Ray of Frost and finish outer attack 2136ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points 3251ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points 896ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points 754ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":false,"withSlowSling":false} 425ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":true,"withSlowSling":false} 1464ms
+ ✓ src/battle-runtime-cunning-strike.test.ts > Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":false,"withSlowSling":true} 2755ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > is offered after damage from a visible creature within 60 feet and resolves Dexterity save, Fire damage, Reaction, and slot spend 118ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > spends an Infernal Tiefling's free cast, and no Spell Slot, for 2d10 damage 101ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > adds a Fire Elemental Affinity caster's Charisma modifier to its damage roll 74ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > rejects the Elemental Affinity modifier added twice to its damage roll 78ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > adds the caster's Bestow Curse damage to its damage roll 38ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > records Elemental Affinity's use by a cast that stops for an after-damage Reaction 83ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > rejects contradictory damage-source visibility facts at the attack target boundary 28ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > deals half Fire damage on a successful Dexterity saving throw 45ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > applies a low-level source damage penalty before the damaged creature's Concentration save 57ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > Hellish Rebuke requests an advantaged Hideous Laughter save after the affected creature's delayed damage 41ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > declining the offered Reaction leaves the damaging creature and resources unchanged 32ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > rejects a stale Hellish Rebuke continuation outside the active Reaction window 40ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > rejects an ineligible responder for a pending Hellish Rebuke 112ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > rejects a pending Hellish Rebuke after its spell slot is expended 65ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > rejects a pending Hellish Rebuke after another slot use commits this turn 50ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > retains a supplied saving throw while requesting Hellish Rebuke damage 41ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > is not offered without caller-supplied visibility and range facts for the damaging creature 27ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > is not offered when caller-supplied damager facts do not establish 60-foot range 23ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > is not offered when the caster cannot see the damaging creature within 60 feet 43ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > reads a trigger range and no-sight trigger from the record 261ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > is not offered when the damaged caster has no Reaction available 62ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > is not offered when the damaged caster has no available Spell Slot 21ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > records the after-damage damager, defender, and slot continuation facts 29ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > opens an after-damage Reaction window for the damage caused by Hellish Rebuke and resumes after decline 45ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > cannot be resolved through the ordinary Magic action spell lane 14ms
+ ✓ src/hellish-rebuke-reaction-spell.test.ts > Hellish Rebuke Reaction spell > is offered after caller-supplied Magic Missile damage facts from the damaging creature 410ms
+stdout | src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Action"}
+{"maintained":false,"route":"Action","cold":8,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false}]}
+
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Action"} 4633ms
+stdout | src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Action"}
+{"maintained":true,"route":"Action","cold":8,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false}]}
+
+stdout | src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Quickened"}
+{"maintained":false,"route":"Quickened","cold":8,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":0}],"action":false,"bonus":true,"points":[3],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":false}]}
+
+ × src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Action"} 9539ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Quickened"} 3497ms
+stdout | src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Quickened"}
+{"maintained":true,"route":"Quickened","cold":8,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":0}],"action":false,"bonus":true,"points":[3],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":false}]}
+
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Quickened"} 3818ms
+stdout | src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Seeking"}
+{"maintained":false,"route":"Seeking","cold":9,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[1],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[1],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":false}]}
+
+stdout | src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Seeking"}
+{"maintained":true,"route":"Seeking","cold":9,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[1],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[1],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":false}]}
+
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Seeking"} 2723ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Seeking"} 2452ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > Seeking replacementMiss finishes the paid cast without Ray or another reroll 259ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > Seeking decline finishes the paid cast without Ray or another reroll 351ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > damage validator refuses a well-shaped roll carrying the attack hole identity 33ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > native child returns once and retires its invocation before Touch damage 364ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > native child return releases a grapple when Ray incapacitates its holder 518ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":false} 707ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate Ray returns to native Touch {"maintained":true,"restoreRay":false} 716ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":true} 1425ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate Ray returns to native Touch {"maintained":true,"restoreRay":true} 1707ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > reverse candidate refuses the corrected save after recovery 593ms
+ ✓ src/lab1349-paid-owner/composed-caller.test.ts > invocation rejects foreign owners, foreign tokens and a consumed step token 212ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > Burning Hands derives later zero-HP occurrence after keepExisting receipt 1842ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > Burning Hands derives later zero-HP occurrence after replaceWithGranted receipt 2292ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > nearby recipient settles ordered awards keepExisting then replaceWithGranted 46ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > nearby recipient settles ordered awards replaceWithGranted then keepExisting 47ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > ordinary Attack rejects absent event relationship answers and settles hit decisions 510ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > ordinary Attack rejects absent target relationship answers and settles hit decisions 1227ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > Sacred Flame settles Blessing receipt null 3388ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > Sacred Flame settles Blessing receipt 'keepExisting' 171ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > Sacred Flame settles Blessing receipt 'replaceWithGranted' 135ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > grants Temporary Hit Points when the Warlock reduces an enemy to 0 Hit Points 72ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > grants Temporary Hit Points when another creature reduces an enemy within 10 feet to 0 Hit Points 89ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > grants Temporary Hit Points when the damage source is not an enemy of the defeated target 72ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > uses the event-scoped enemy decision for each defeated target 234ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > prepared-slot spell damage threads its source into zero-HP awards 294ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > chained spell damage threads the caster as damage source into zero-HP awards 214ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > rejects another creature's zero-HP event that doesn't qualify 130ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > rejects non-enemy zero-HP events 64ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > evaluates enemy decisions independently for multiple beneficiaries 300ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > asks nothing about a dead Warlock 264ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > applies the minimum Temporary Hit Point amount 65ms
+ ✓ src/battle-runtime-dark-ones-blessing.test.ts > Dark One's Blessing zero-HP Temporary Hit Points > uses ordinary Temporary Hit Point replacement behavior 198ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lab1349-paid-owner/composed-caller.test.ts > admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Action"}
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lab1349-paid-owner/composed-caller.test.ts:162:2
+    160|   { maintained: false, route: "Seeking" as const },
+    161|   { maintained: true, route: "Seeking" as const },
+    162| ])(
+       |  ^
+    163|   "admitted caller privately resumes paid Touch after the native Ray %…
+    164|   ({ maintained, route }) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 107 passed (108)
+   Start at  19:56:15
+   Duration  320.77s (transform 210.87s, setup 0ms, import 247.79s, tests 68.49s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-current-replay/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/battle-runtime-cunning-strike.test.ts src/battle-runtime-dark-ones-blessing.test.ts src/hellish-rebuke-reaction-spell.test.ts src/lab1349-paid-owner/composed-caller.test.ts --maxWorkers=1 --reporter=verbose

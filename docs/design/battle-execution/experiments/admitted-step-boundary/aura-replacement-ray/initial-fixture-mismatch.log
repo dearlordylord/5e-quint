@@ -1,0 +1,58 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T16:56:12Z holder: 2026-12-29T16:49:04Z pid=116590 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] acquired: bash at 2026-12-29T16:57:55Z after 102822ms
+docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts 58ms
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    ac: 15,
+    aura: {
+      dc: 17,
+      id: 'Aura I'
+    },
++   dead: false,
+    hp: 18,
+    maxHp: 22,
+    reaction: true,
+    slot: true
+  }
+
+    at observeQuestion (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts:122:14)
+    at execute (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/ordered-hit/core.ts:129:11)
+    at execute (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/ordered-hit/core.ts:124:13)
+    at run (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/ordered-hit/core.ts:141:18)
+    at assert (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts:113:21)
+    at Object.<anonymous> (/tmp/1349-aura-replacement-ray/docs/design/battle-execution/experiments/composition-series/aura-replacement-ray-shield.ts:169:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/workspace/typescript/dnd/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    hp: 18,
+    maxHp: 22,
+    ac: 15,
+    reaction: true,
+    slot: true,
+    aura: { id: 'Aura I', dc: 17 },
+    dead: false
+  },
+  expected: {
+    hp: 18,
+    maxHp: 22,
+    ac: 15,
+    reaction: true,
+    slot: true,
+    aura: { id: 'Aura I', dc: 17 }
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0

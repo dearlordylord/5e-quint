@@ -1,0 +1,12 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-29T00:24:42Z holder: 2026-12-29T00:22:28Z pid=2800771 event=broad-workspace-check command=bash
+[mbt-proof-check] acquired: pnpm at 2026-12-29T00:24:42Z after 276ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-core-ray-independent/packages/mcp
+
+(node:2824298) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 6 skipped (8)
+   Start at  16:24:44
+   Duration  57.39s (transform 18.20s, setup 0ms, import 27.32s, tests 29.89s, environment 0ms)

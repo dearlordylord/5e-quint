@@ -1,0 +1,45 @@
+diff --git a/packages/surface/src/surface/surface-schema-type-owner.test.ts b/packages/surface/src/surface/surface-schema-type-owner.test.ts
+index 0dcbf63bfa..a7c1e77082 100644
+--- a/packages/surface/src/surface/surface-schema-type-owner.test.ts
++++ b/packages/surface/src/surface/surface-schema-type-owner.test.ts
+@@ -1,9 +1,10 @@
+ import { Schema } from "effect";
+-import { describe, expect, test } from "vitest";
++import { describe, expect, expectTypeOf, test } from "vitest";
+ 
+ import blessInput from "../../content/bless.json";
+ import abolethInput from "../../content/stat_block_aboleth.json";
+ import {
++  CollectionOwnedUnitRecordSchema,
+   PublishedSrdSurfaceSchema,
+   PublishedSrdUnitRecordSchema,
+   SrdSurfaceSchema,
+@@ -12,6 +13,28 @@ import {
+ import { SpellMechanicsSchema } from "./schema-spell.ts";
+ 
+ describe("Spell and SRD Surface schema publication parity", () => {
++  test("exposes member metadata from the selected Unit schema", () => {
++    type CollectionMember = typeof CollectionOwnedUnitRecordSchema.Type;
++    type EncodedCollectionMember =
++      typeof CollectionOwnedUnitRecordSchema.Encoded;
++
++    expectTypeOf<
++      Extract<"provenance", keyof CollectionMember>
++    >().toEqualTypeOf<never>();
++    expectTypeOf<
++      Extract<"provenance", keyof EncodedCollectionMember>
++    >().toEqualTypeOf<never>();
++    expectTypeOf<
++      typeof SrdUnitRecordSchema.Type.provenance.kind
++    >().toEqualTypeOf<"srd-5.2.1">();
++    expectTypeOf<
++      typeof PublishedSrdUnitRecordSchema.Type.provenance.kind
++    >().toEqualTypeOf<"srd-5.2.1">();
++    expectTypeOf<
++      typeof PublishedSrdUnitRecordSchema.Encoded.rulesExcerpt
++    >().toEqualTypeOf<string>();
++  });
++
+   test("round-trips mechanics and preserves SRD publication identity", () => {
+     const mechanics = Schema.decodeUnknownSync(SpellMechanicsSchema)(
+       blessInput.mechanics,

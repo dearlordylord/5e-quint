@@ -1,0 +1,21 @@
+diff --git a/packages/battle-runtime/src/tactical-shift-core-return.test.ts b/packages/battle-runtime/src/tactical-shift-core-return.test.ts
+index bb2e9177a0..61fa075726 100644
+--- a/packages/battle-runtime/src/tactical-shift-core-return.test.ts
++++ b/packages/battle-runtime/src/tactical-shift-core-return.test.ts
+@@ -609,0 +610 @@ test("selected Ready Ray can read the Fighter's HP after applying damage", ({
++    let sawDamage = false;
+@@ -614,0 +616 @@ test("selected Ready Ray can read the Fighter's HP after applying damage", ({
++        sawDamage = true;
+@@ -624 +626,11 @@ test("selected Ready Ray can read the Fighter's HP after applying damage", ({
+-    return step.value;
++    const result = step.value;
++    if (sawDamage && result.tag !== "invalid") {
++      const hostRead = yield { kind: "read", query: fighterState };
++      console.info("Ready Ray returned to its host", {
++        resultTag: result.tag,
++        interrupt: currentInterruptCheckpoint(result.state)?.trigger,
++        hostRead,
++        returnedState: fighterState(result.state),
++      });
++    }
++    return result;

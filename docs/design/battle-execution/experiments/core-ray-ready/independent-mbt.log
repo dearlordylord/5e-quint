@@ -1,0 +1,10 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-29T00:27:52Z holder: unknown
+[mbt-proof-check] acquired: pnpm at 2026-12-29T00:27:52Z after 105ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-core-ray-independent/packages/battle-runtime
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 23 skipped (24)
+   Start at  16:27:53
+   Duration  14.79s (transform 9.51s, setup 0ms, import 12.47s, tests 2.21s, environment 0ms)

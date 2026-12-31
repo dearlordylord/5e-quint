@@ -1,0 +1,8 @@
+ M packages/mcp/src/battle-tool-transaction.ts
+ M packages/mcp/src/battle-tools.ts
+ M packages/mcp/src/composition-root.ts
+ M packages/mcp/src/play-session-continuation-codec.ts
+ M packages/mcp/src/play-session-continuation-descriptor.gen.ts
+ M packages/mcp/src/play-session-continuation-restore.ts
+ D packages/mcp/src/scoped-nonhit-move-public.test.ts
+ M scripts/authored-id-collision-sites.jsonl

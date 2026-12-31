@@ -1,0 +1,1 @@
+env MBT_REACH_FILE=/srv/logs/1349-core-nonhit-combined-b2ac52/reach.jsonl MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 QUINT_SEED=1349 pnpm --dir packages/battle-runtime exec vitest run src/scoped-nonhit-move.mbt.test.ts --maxWorkers=1 --bail=1 

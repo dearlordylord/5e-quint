@@ -1,0 +1,56 @@
+{
+  "id": "property_light",
+  "name": "Light",
+  "srd": [
+    {
+      "at": "equipment.md:76",
+      "quote": "When you take the Attack action on your turn and attack with a Light weapon, you can make one extra attack as a Bonus Action later on the same turn. That extra attack must be made with a different Light weapon, and you don't add your ability modifier to the extra attack's damage unless that modifier is negative."
+    }
+  ],
+  "omits": [
+    "When you take the Attack action. (The table says which attacks belong to it.)"
+  ],
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "attack_over",
+        "attacker": "me",
+        "target": "anyone",
+        "weapon": {
+          "is": "light",
+          "but": "this_item"
+        }
+      },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "me",
+          "lasts": {
+            "kind": "until_end_of_turn"
+          },
+          "statements": [
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "option",
+                "name": "Light",
+                "pay": ["bonus_action"],
+                "oncePerTurn": "light extra attack",
+                "do": [
+                  {
+                    "kind": "attack",
+                    "by": "me",
+                    "weapon": "this_item",
+                    "at": "another",
+                    "withoutModifier": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

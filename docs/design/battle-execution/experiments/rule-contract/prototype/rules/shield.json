@@ -1,0 +1,111 @@
+{
+  "id": "shield",
+  "name": "Shield",
+  "srd": [
+    {
+      "at": "spells.md:4909",
+      "quote": "Reaction, which you take when you are hit by an attack roll or targeted by the _Magic Missile_ spell"
+    },
+    {
+      "at": "spells.md:4914",
+      "quote": "An imperceptible barrier of magical force protects you. Until the start of your next turn, you have a +5"
+    },
+    {
+      "at": "spells.md:4915",
+      "quote": "bonus to AC, including against the triggering attack, and you take no damage from _Magic Missile_."
+    }
+  ],
+  "omits": ["Components: V, S"],
+  "spell": {
+    "level": 1,
+    "time": "reaction"
+  },
+  "statements": [
+    {
+      "kind": "before",
+      "event": {
+        "kind": "attack_hit",
+        "attacker": "anyone",
+        "target": "me",
+        "weapon": "any"
+      },
+      "may": {
+        "by": "me",
+        "pay": ["reaction", "casting"]
+      },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "me",
+          "lasts": {
+            "kind": "until_start_of_next_turn",
+            "of": "me"
+          },
+          "statements": [
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "modify_ac",
+                "bonus": 5
+              }
+            },
+            {
+              "kind": "change",
+              "amount": "damage_taken",
+              "from": {
+                "spell": {
+                  "id": "magic_missile"
+                }
+              },
+              "by": "no_damage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "before",
+      "event": {
+        "kind": "spell_cast",
+        "spell": {
+          "id": "magic_missile"
+        },
+        "caster": "anyone",
+        "target": "me"
+      },
+      "may": {
+        "by": "me",
+        "pay": ["reaction", "casting"]
+      },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "me",
+          "lasts": {
+            "kind": "until_start_of_next_turn",
+            "of": "me"
+          },
+          "statements": [
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "modify_ac",
+                "bonus": 5
+              }
+            },
+            {
+              "kind": "change",
+              "amount": "damage_taken",
+              "from": {
+                "spell": {
+                  "id": "magic_missile"
+                }
+              },
+              "by": "no_damage"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/spells-resolve.ts b/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+index ca9cffcc81..1d2e236bb9 100644
+--- a/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
++++ b/packages/battle-runtime/src/battle-reducer/spells-resolve.ts
+@@ -2448,11 +2447,0 @@
+-    ...optionalProperty(
+-      "siphoningSpellCastCommitCheckpoint",
+-      siphoningInitialCast
+-        ? {
+-            kind: "siphoningSpellCastCommitApplied" as const,
+-            actorId: input.subject.actorId,
+-            sourceProcedureRef: invocation.sourceProcedureRef,
+-            paidMetamagicApplications: metamagicApplications ?? [],
+-          }
+-        : undefined,
+-    ),

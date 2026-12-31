@@ -1,0 +1,1229 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T19:31:14Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T19:31:14Z after 254ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-core-nonhit-scoped-move/packages/battle-runtime[39m
+
+ [31m❯[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m10 skipped[39m[2m)[22m[33m 351[2mms[22m[39m
+   [2m[90m↓[39m[22m returns to the original Move through 'direct Ray'
+   [2m[90m↓[39m[22m returns to the original Move through 'nested Ready Move before Ray'
+   [2m[90m↓[39m[22m offers Ready after Spike Growth consumes only Temporary HP in native Move
+[31m   [31m×[31m refuses a retained Spike Growth whose casting is missing[39m[33m 338[2mms[22m[39m
+   [2m[90m↓[39m[22m retains the scoped Move damage callee through Ready and a fresh crossing
+   [2m[90m↓[39m[22m shares the non-hit decision for 'positive HP loss'
+   [2m[90m↓[39m[22m shares the non-hit decision for 'zero damage from immunity'
+   [2m[90m↓[39m[22m restores pending Spike before the same new crossing
+   [2m[90m↓[39m[22m returns Tactical Shift's earlier movement before the nested Ready Move
+   [2m[90m↓[39m[22m restores ordinary Move ownership with an earlier Ready movement in the result
+   [2m[90m↓[39m[22m reports a nested Ready Move without an Opportunity Attack
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-spike-core-return.test.ts[2m > [22mrefuses a retained Spike Growth whose casting is missing
+[31m[1mAssertionError[22m: expected { Object (success) } to deeply equal { Object (failure) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "_id": "Result",[22m
+[32m-   "_tag": "Failure",[39m
+[32m-   "failure": "Saved lasting spell has no retained casting.",[39m
+[31m+   "_tag": "Success",[39m
+[31m+   "value": {[39m
+[31m+     "session": RuntimeSession {[39m
+[31m+       "context": RuntimeContext {[39m
+[31m+         "characters": Map {[39m
+[31m+           "move-druid" => {[39m
+[31m+             "displayName": "Druid",[39m
+[31m+             "resourceOwnership": [],[39m
+[31m+             "spellPresentationSources": [[39m
+[31m+               {[39m
+[31m+                 "invocation": {[39m
+[31m+                   "access": {[39m
+[31m+                     "tag": "prepared",[39m
+[31m+                   },[39m
+[31m+                   "damage": {[39m
+[31m+                     "damageType": "piercing",[39m
+[31m+                     "expr": {[39m
+[31m+                       "dice": 2,[39m
+[31m+                       "dieSize": 4,[39m
+[31m+                     },[39m
+[31m+                   },[39m
+[31m+                   "damagePerFeet": 5,[39m
+[31m+                   "durationTicks": 100,[39m
+[31m+                   "procedure": "areaMovementDistanceDamage",[39m
+[31m+                   "rangeFeet": 150,[39m
+[31m+                   "resource": {[39m
+[31m+                     "slotLevel": 2,[39m
+[31m+                     "slotPool": "spellcasting",[39m
+[31m+                     "tag": "spellSlot",[39m
+[31m+                   },[39m
+[31m+                   "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+                   "spell": {[39m
+[31m+                     "castingSource": {[39m
+[31m+                       "abilityModifier": 3,[39m
+[31m+                       "className": "druid",[39m
+[31m+                       "tag": "classSpellcasting",[39m
+[31m+                     },[39m
+[31m+                     "id": "spike_growth",[39m
+[31m+                     "name": "Spike Growth",[39m
+[31m+                     "spellAccessFreeCastResourcePoolRefs": [],[39m
+[31m+                     "spellCombiningKey": "spike_growth",[39m
+[31m+                     "spellDefinitionRuleFacts": {[39m
+[31m+                       "components": {[39m
+[31m+                         "hasMaterial": true,[39m
+[31m+                         "hasPricedOrConsumedMaterial": false,[39m
+[31m+                         "somatic": true,[39m
+[31m+                         "verbal": true,[39m
+[31m+                       },[39m
+[31m+                       "duration": {[39m
+[31m+                         "kind": "concentration",[39m
+[31m+                         "upTo": {[39m
+[31m+                           "amount": 10,[39m
+[31m+                           "unit": "minute",[39m
+[31m+                         },[39m
+[31m+                       },[39m
+[31m+                       "level": 2,[39m
+[31m+                       "range": {[39m
+[31m+                         "feet": 150,[39m
+[31m+                         "kind": "point",[39m
+[31m+                       },[39m
+[31m+                       "school": "transmutation",[39m
+[31m+                       "twinnedTargetCount": null,[39m
+[31m+                     },[39m
+[31m+                   },[39m
+[31m+                   "targeting": {[39m
+[31m+                     "kind": "pointOriginSphere",[39m
+[31m+                     "radiusFeet": 20,[39m
+[31m+                   },[39m
+[31m+                 },[39m
+[31m+                 "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+               },[39m
+[31m+             ],[39m
+[31m+             "spellcastingPresentationSource": {[39m
+[31m+               "bookOfShadowsSpellAccesses": [],[39m
+[31m+               "canCastSpells": true,[39m
+[31m+               "cantrips": [],[39m
+[31m+               "classSpellcastings": [[39m
+[31m+                 {[39m
+[31m+                   "abilityModifier": 3,[39m
+[31m+                   "className": "druid",[39m
+[31m+                 },[39m
+[31m+               ],[39m
+[31m+               "invocationSpellAccesses": [],[39m
+[31m+               "preparedSpells": [[39m
+[31m+                 {[39m
+[31m+                   "castingSource": {[39m
+[31m+                     "abilityModifier": 3,[39m
+[31m+                     "className": "druid",[39m
+[31m+                     "tag": "classSpellcasting",[39m
+[31m+                   },[39m
+[31m+                   "spell": {[39m
+[31m+                     "id": "spike_growth",[39m
+[31m+                     "kind": "spell",[39m
+[31m+                     "mechanics": {[39m
+[31m+                       "attachment": {[39m
+[31m+                         "holeId": "spike_growth_point",[39m
+[31m+                         "kind": "hole",[39m
+[31m+                         "label": "spell origin point",[39m
+[31m+                         "value": {[39m
+[31m+                           "kind": "area",[39m
+[31m+                           "origin": {[39m
+[31m+                             "kind": "point_within_range",[39m
+[31m+                           },[39m
+[31m+                           "shape": {[39m
+[31m+                             "kind": "sphere",[39m
+[31m+                             "radiusFeet": 20,[39m
+[31m+                           },[39m
+[31m+                         },[39m
+[31m+                       },[39m
+[31m+                       "authoredConditionalMechanics": [[39m
+[31m+                         {[39m
+[31m+                           "attempt": {[39m
+[31m+                             "action": "search",[39m
+[31m+                             "check": {[39m
+[31m+                               "ability": "wis",[39m
+[31m+                               "dc": {[39m
+[31m+                                 "kind": "caster_spell_save_dc",[39m
+[31m+                               },[39m
+[31m+                               "onSuccess": {[39m
+[31m+                                 "kind": "recognize_hazardous_terrain",[39m
+[31m+                                 "timing": "before_entering_area",[39m
+[31m+                               },[39m
+[31m+                               "skillOptions": [[39m
+[31m+                                 "perception",[39m
+[31m+                                 "survival",[39m
+[31m+                               ],[39m
+[31m+                             },[39m
+[31m+                           },[39m
+[31m+                           "camouflage": "looks_natural",[39m
+[31m+                           "eligibility": {[39m
+[31m+                             "kind": "unable_to_see_area_when_spell_cast",[39m
+[31m+                           },[39m
+[31m+                           "kind": "camouflaged_area_recognition",[39m
+[31m+                         },[39m
+[31m+                       ],[39m
+[31m+                       "castingTime": {[39m
+[31m+                         "kind": "action",[39m
+[31m+                       },[39m
+[31m+                       "components": {[39m
+[31m+                         "m": "seven thorns",[39m
+[31m+                         "s": true,[39m
+[31m+                         "v": true,[39m
+[31m+                       },[39m
+[31m+                       "duration": {[39m
+[31m+                         "kind": "concentration",[39m
+[31m+                         "upTo": {[39m
+[31m+                           "amount": 10,[39m
+[31m+                           "unit": "minute",[39m
+[31m+                         },[39m
+[31m+                       },[39m
+[31m+                       "family": "ongoing_effect",[39m
+[31m+                       "level": 2,[39m
+[31m+                       "operations": [[39m
+[31m+                         {[39m
+[31m+                           "effect": {[39m
+[31m+                             "kind": "area_is_difficult_terrain",[39m
+[31m+                           },[39m
+[31m+                           "trigger": {[39m
+[31m+                             "kind": "passive",[39m
+[31m+                           },[39m
+[31m+                         },[39m
+[31m+                         {[39m
+[31m+                           "effect": {[39m
+[31m+                             "amount": {[39m
+[31m+                               "expr": {[39m
+[31m+                                 "dice": 2,[39m
+[31m+                                 "dieSize": 4,[39m
+[31m+                               },[39m
+[31m+                               "kind": "fixed",[39m
+[31m+                             },[39m
+[31m+                             "damageType": "piercing",[39m
+[31m+                             "kind": "damage",[39m
+[31m+                           },[39m
+[31m+                           "trigger": {[39m
+[31m+                             "kind": "on_creature_moves",[39m
+[31m+                             "perFeet": 5,[39m
+[31m+                           },[39m
+[31m+                         },[39m
+[31m+                       ],[39m
+[31m+                       "range": {[39m
+[31m+                         "feet": 150,[39m
+[31m+                         "kind": "point",[39m
+[31m+                       },[39m
+[31m+                       "school": "transmutation",[39m
+[31m+                     },[39m
+[31m+                     "name": "Spike Growth",[39m
+[31m+                     "provenance": {[39m
+[31m+                       "kind": "srd-5.2.1",[39m
+[31m+                       "section": "spells.md#Spike Growth",[39m
+[31m+                     },[39m
+[31m+                   },[39m
+[31m+                   "spellAccessFreeCastResourcePoolRefs": [],[39m
+[31m+                 },[39m
+[31m+               ],[39m
+[31m+               "proficiencyBonus": 2,[39m
+[31m+               "spellAccesses": [],[39m
+[31m+               "spellSlots": [[39m
+[31m+                 {[39m
+[31m+                   "count": 4,[39m
+[31m+                   "expended": 0,[39m
+[31m+                   "slotPool": "spellcasting",[39m
+[31m+                   "spellLevel": 1,[39m
+[31m+                 },[39m
+[31m+                 {[39m
+[31m+                   "count": 2,[39m
+[31m+                   "expended": 0,[39m
+[31m+                   "slotPool": "spellcasting",[39m
+[31m+                   "spellLevel": 2,[39m
+[31m+                 },[39m
+[31m+               ],[39m
+[31m+               "spellbookRitualSpellAccesses": [],[39m
+[31m+             },[39m
+[31m+             "unitPresentationSources": [],[39m
+[31m+             "unitProcedureOwnership": [],[39m
+[31m+           },[39m
+[31m+           "move-ray-wizard" => {[39m
+[31m+             "displayName": "Ray Wizard",[39m
+[31m+             "resourceOwnership": [],[39m
+[31m+             "spellPresentationSources": [[39m
+[31m+               {[39m
+[31m+                 "invocation": {[39m
+[31m+                   "access": {[39m
+[31m+                     "tag": "classCantrip",[39m
+[31m+                   },[39m
+[31m+                   "attackBonus": 5,[39m
+[31m+                   "attackKind": "ranged_spell_attack",[39m
+[31m+                   "damage": {[39m
+[31m+                     "damageType": "cold",[39m
+[31m+                     "expr": {[39m
+[31m+                       "dice": 1,[39m
+[31m+                       "dieSize": 8,[39m
+[31m+                     },[39m
+[31m+                     "kind": "fixedSpellAttackDamage",[39m
+[31m+                   },[39m
+[31m+                   "laterDamage": null,[39m
+[31m+                   "missDamage": "none",[39m
+[31m+                   "objectHitEffect": {[39m
+[31m+                     "kind": "none",[39m
+[31m+                   },[39m
+[31m+                   "postDamageRiders": [[39m
+[31m+                     {[39m
+[31m+                       "deltaFeet": -10,[39m
+[31m+                       "kind": "speedDelta",[39m
+[31m+                     },[39m
+[31m+                   ],[39m
+[31m+                   "procedure": "spellAttackDamage",[39m
+[31m+                   "rangeFeet": 60,[39m
+[31m+                   "resource": {[39m
+[31m+                     "tag": "none",[39m
+[31m+                   },[39m
+[31m+                   "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+                   "spell": {[39m
+[31m+                     "castingSource": {[39m
+[31m+                       "abilityModifier": 3,[39m
+[31m+                       "className": "wizard",[39m
+[31m+                       "tag": "classSpellcasting",[39m
+[31m+                     },[39m
+[31m+                     "id": "ray_of_frost",[39m
+[31m+                     "name": "Ray of Frost",[39m
+[31m+                     "spellAccessFreeCastResourcePoolRefs": [],[39m
+[31m+                     "spellCombiningKey": "ray_of_frost",[39m
+[31m+                     "spellDefinitionRuleFacts": {[39m
+[31m+                       "components": {[39m
+[31m+                         "hasMaterial": false,[39m
+[31m+                         "hasPricedOrConsumedMaterial": false,[39m
+[31m+                         "somatic": true,[39m
+[31m+                         "verbal": true,[39m
+[31m+                       },[39m
+[31m+                       "duration": {[39m
+[31m+                         "kind": "instantaneous",[39m
+[31m+                       },[39m
+[31m+                       "level": 0,[39m
+[31m+                       "range": {[39m
+[31m+                         "feet": 60,[39m
+[31m+                         "kind": "point",[39m
+[31m+                       },[39m
+[31m+                       "school": "evocation",[39m
+[31m+                       "twinnedTargetCount": null,[39m
+[31m+                     },[39m
+[31m+                   },[39m
+[31m+                   "targeting": {[39m
+[31m+                     "kind": "singleCombatant",[39m
+[31m+                   },[39m
+[31m+                 },[39m
+[31m+                 "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+               },[39m
+[31m+             ],[39m
+[31m+             "spellcastingPresentationSource": {[39m
+[31m+               "bookOfShadowsSpellAccesses": [],[39m
+[31m+               "canCastSpells": true,[39m
+[31m+               "cantrips": [[39m
+[31m+                 {[39m
+[31m+                   "castingSource": {[39m
+[31m+                     "abilityModifier": 3,[39m
+[31m+                     "className": "wizard",[39m
+[31m+                     "tag": "classSpellcasting",[39m
+[31m+                   },[39m
+[31m+                   "spell": {[39m
+[31m+                     "id": "ray_of_frost",[39m
+[31m+                     "kind": "spell",[39m
+[31m+                     "mechanics": {[39m
+[31m+                       "castingTime": {[39m
+[31m+                         "kind": "action",[39m
+[31m+                       },[39m
+[31m+                       "components": {[39m
+[31m+                         "m": false,[39m
+[31m+                         "s": true,[39m
+[31m+                         "v": true,[39m
+[31m+                       },[39m
+[31m+                       "duration": {[39m
+[31m+                         "kind": "instantaneous",[39m
+[31m+                       },[39m
+[31m+                       "family": "activation",[39m
+[31m+                       "level": 0,[39m
+[31m+                       "phases": [[39m
+[31m+                         {[39m
+[31m+                           "attachment": {[39m
+[31m+                             "holeId": "ray_of_frost_target",[39m
+[31m+                             "kind": "hole",[39m
+[31m+                             "label": "target",[39m
+[31m+                             "value": {[39m
+[31m+                               "kind": "target",[39m
+[31m+                               "selection": {[39m
+[31m+                                 "mode": "one",[39m
+[31m+                                 "targetKinds": [[39m
+[31m+                                   "creature",[39m
+[31m+                                 ],[39m
+[31m+                               },[39m
+[31m+                             },[39m
+[31m+                           },[39m
+[31m+                           "attackKind": "ranged_spell_attack",[39m
+[31m+                           "kind": "attack_roll",[39m
+[31m+                           "onHit": [[39m
+[31m+                             {[39m
+[31m+                               "amount": {[39m
+[31m+                                 "axis": "character",[39m
+[31m+                                 "base": {[39m
+[31m+                                   "dice": 1,[39m
+[31m+                                   "dieSize": 8,[39m
+[31m+                                 },[39m
+[31m+                                 "kind": "threshold_tiers",[39m
+[31m+                                 "tiers": [[39m
+[31m+                                   {[39m
+[31m+                                     "atLevel": 5,[39m
+[31m+                                     "override": {[39m
+[31m+                                       "dice": 2,[39m
+[31m+                                     },[39m
+[31m+                                   },[39m
+[31m+                                   {[39m
+[31m+                                     "atLevel": 11,[39m
+[31m+                                     "override": {[39m
+[31m+                                       "dice": 3,[39m
+[31m+                                     },[39m
+[31m+                                   },[39m
+[31m+                                   {[39m
+[31m+                                     "atLevel": 17,[39m
+[31m+                                     "override": {[39m
+[31m+                                       "dice": 4,[39m
+[31m+                                     },[39m
+[31m+                                   },[39m
+[31m+                                 ],[39m
+[31m+                               },[39m
+[31m+                               "damageType": "cold",[39m
+[31m+                               "kind": "damage",[39m
+[31m+                             },[39m
+[31m+                             {[39m
+[31m+                               "delta": -10,[39m
+[31m+                               "kind": "modify_speed",[39m
+[31m+                               "unit": "feet",[39m
+[31m+                             },[39m
+[31m+                           ],[39m
+[31m+                           "onMiss": [[39m
+[31m+                             {[39m
+[31m+                               "kind": "none",[39m
+[31m+                             },[39m
+[31m+                           ],[39m
+[31m+                         },[39m
+[31m+                       ],[39m
+[31m+                       "range": {[39m
+[31m+                         "feet": 60,[39m
+[31m+                         "kind": "point",[39m
+[31m+                       },[39m
+[31m+                       "school": "evocation",[39m
+[31m+                     },[39m
+[31m+                     "name": "Ray of Frost",[39m
+[31m+                     "provenance": {[39m
+[31m+                       "kind": "srd-5.2.1",[39m
+[31m+                       "section": "spells.md#Ray of Frost",[39m
+[31m+                     },[39m
+[31m+                   },[39m
+[31m+                   "spellAccessFreeCastResourcePoolRefs": [],[39m
+[31m+                 },[39m
+[31m+               ],[39m
+[31m+               "classSpellcastings": [[39m
+[31m+                 {[39m
+[31m+                   "abilityModifier": 3,[39m
+[31m+                   "className": "wizard",[39m
+[31m+                 },[39m
+[31m+               ],[39m
+[31m+               "invocationSpellAccesses": [],[39m
+[31m+               "preparedSpells": [],[39m
+[31m+               "proficiencyBonus": 2,[39m
+[31m+               "spellAccesses": [],[39m
+[31m+               "spellSlots": [[39m
+[31m+                 {[39m
+[31m+                   "count": 2,[39m
+[31m+                   "expended": 0,[39m
+[31m+                   "slotPool": "spellcasting",[39m
+[31m+                   "spellLevel": 1,[39m
+[31m+                 },[39m
+[31m+               ],[39m
+[31m+               "spellbookRitualSpellAccesses": [],[39m
+[31m+             },[39m
+[31m+             "unitPresentationSources": [],[39m
+[31m+             "unitProcedureOwnership": [],[39m
+[31m+           },[39m
+[31m+           "move-turn-owner" => {[39m
+[31m+             "displayName": "Mover",[39m
+[31m+             "resourceOwnership": [],[39m
+[31m+             "spellPresentationSources": [],[39m
+[31m+             "unitPresentationSources": [],[39m
+[31m+             "unitProcedureOwnership": [],[39m
+[31m+           },[39m
+[31m+         },[39m
+[31m+         "statBlocks": Map {},[39m
+[31m+       },[39m
+[31m+       "state": {[39m
+[31m+         "battleId": "ordinary-move-spike-core-ray",[39m
+[31m+         "combatants": Map {[39m
+[31m+           "move-druid" => {[39m
+[31m+             "activeEffects": [[39m
+[31m+               {[39m
+[31m+                 "areaId": "unit-profile-spike-growth-area",[39m
+[31m+                 "castOn": {[39m
+[31m+                   "actorId": "move-druid",[39m
+[31m+                   "round": 1,[39m
+[31m+                 },[39m
+[31m+                 "effectRef": "{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":0}",[39m
+[31m+                 "expiresAt": {[39m
+[31m+                   "combatantId": "move-druid",[39m
+[31m+                   "durationTicks": 100,[39m
+[31m+                   "kind": "concentration",[39m
+[31m+                 },[39m
+[31m+                 "kind": "areaMovementDistanceDamage",[39m
+[31m+                 "sourceCombatantId": "move-druid",[39m
+[31m+                 "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle-test-procedure-reference\\\",\\\"combatantId\\\":\\\"test-procedure-owner\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":2129917269}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+               },[39m
+[31m+             ],[39m
+[31m+             "activeOngoingFeatureOccurrences": Map {},[39m
+[31m+             "ammunitionStocks": [],[39m
+[31m+             "armorClass": {[39m
+[31m+               "abilityModifiers": {[39m
+[31m+                 "cha": 0,[39m
+[31m+                 "con": 0,[39m
+[31m+                 "dex": 0,[39m
+[31m+                 "int": 0,[39m
+[31m+                 "str": 0,[39m
+[31m+                 "wis": 0,[39m
+[31m+               },[39m
+[31m+               "armorTraining": Set {},[39m
+[31m+               "base": {[39m
+[31m+                 "abilityModifiers": [[39m
+[31m+                   "dex",[39m
+[31m+                 ],[39m
+[31m+                 "base": 10,[39m
+[31m+                 "kind": "ability_sum",[39m
+[31m+                 "source": "default_unarmored",[39m
+[31m+               },[39m
+[31m+               "bonuses": [],[39m
+[31m+               "floors": [],[39m
+[31m+               "leftHandUse": "free",[39m
+[31m+               "rightHandUse": "free",[39m
+[31m+             },[39m
+[31m+             "attackRollMissToHitReplacementsUsedSinceTurnStart": [],[39m
+[31m+             "combatantId": "move-druid",[39m
+[31m+             "concentration": {[39m
+[31m+               "effectKind": "spellEffect",[39m
+[31m+               "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+             },[39m
+[31m+             "deathTime": null,[39m
+[31m+             "dodging": false,[39m
+[31m+             "exhaustionLevel": 0,[39m
+[31m+             "hidden": null,[39m
+[31m+             "hitPointMaximumReduction": 0,[39m
+[31m+             "hp": 12,[39m
+[31m+             "initiative": 20,[39m
+[31m+             "maxHp": 12,[39m
+[31m+             "movementSpentFeet": 0,[39m
+[31m+             "nextEffectOrdinal": 1,[39m
+[31m+             "origin": {[39m
+[31m+               "attack": null,[39m
+[31m+               "characterId": "fighter-character",[39m
+[31m+               "classLevels": [[39m
+[31m+                 {[39m
+[31m+                   "className": "druid",[39m
+[31m+                   "level": 3,[39m
+[31m+                 },[39m
+[31m+               ],[39m
+[31m+               "d20Statistics": {[39m
+[31m+                 "abilityScores": {[39m
+[31m+                   "cha": 10,[39m
+[31m+                   "con": 10,[39m
+[31m+                   "dex": 10,[39m
+[31m+                   "int": 10,[39m
+[31m+                   "str": 10,[39m
+[31m+                   "wis": 16,[39m
+[31m+                 },[39m
+[31m+                 "savingThrowProficiencies": [],[39m
+[31m+                 "skillExpertise": [],[39m
+[31m+                 "skillProficiencies": [],[39m
+[31m+               },[39m
+[31m+               "execution": {[39m
+[31m+                 "nextProcedureOrdinal": 1,[39m
+[31m+                 "procedureBindings": [[39m
+[31m+                   {[39m
+[31m+                     "procedure": {[39m
+[31m+                       "execution": {[39m
+[31m+                         "access": {[39m
+[31m+                           "tag": "prepared",[39m
+[31m+                         },[39m
+[31m+                         "damage": {[39m
+[31m+                           "damageType": "piercing",[39m
+[31m+                           "expr": {[39m
+[31m+                             "dice": 2,[39m
+[31m+                             "dieSize": 4,[39m
+[31m+                           },[39m
+[31m+                         },[39m
+[31m+                         "damagePerFeet": 5,[39m
+[31m+                         "durationTicks": 100,[39m
+[31m+                         "procedure": "areaMovementDistanceDamage",[39m
+[31m+                         "rangeFeet": 150,[39m
+[31m+                         "resource": {[39m
+[31m+                           "slotLevel": 2,[39m
+[31m+                           "slotPool": "spellcasting",[39m
+[31m+                           "tag": "spellSlot",[39m
+[31m+                         },[39m
+[31m+                         "spellRuleFacts": {[39m
+[31m+                           "castingSource": {[39m
+[31m+                             "abilityModifier": 3,[39m
+[31m+                             "className": "druid",[39m
+[31m+                             "tag": "classSpellcasting",[39m
+[31m+                           },[39m
+[31m+                           "components": {[39m
+[31m+                             "hasMaterial": true,[39m
+[31m+                             "hasPricedOrConsumedMaterial": false,[39m
+[31m+                             "somatic": true,[39m
+[31m+                             "verbal": true,[39m
+[31m+                           },[39m
+[31m+                           "duration": {[39m
+[31m+                             "kind": "concentration",[39m
+[31m+                             "upTo": {[39m
+[31m+                               "amount": 10,[39m
+[31m+                               "unit": "minute",[39m
+[31m+                             },[39m
+[31m+                           },[39m
+[31m+                           "level": 2,[39m
+[31m+                           "range": {[39m
+[31m+                             "feet": 150,[39m
+[31m+                             "kind": "point",[39m
+[31m+                           },[39m
+[31m+                           "school": "transmutation",[39m
+[31m+                           "twinnedTargetCount": null,[39m
+[31m+                         },[39m
+[31m+                         "targeting": {[39m
+[31m+                           "kind": "pointOriginSphere",[39m
+[31m+                           "radiusFeet": 20,[39m
+[31m+                         },[39m
+[31m+                       },[39m
+[31m+                       "kind": "spellInvocation",[39m
+[31m+                     },[39m
+[31m+                     "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+                   },[39m
+[31m+                 ],[39m
+[31m+                 "scopeRef": "{\"battleId\":\"ordinary-move-spike-core-ray\",\"combatantId\":\"move-druid\",\"kind\":\"characterExecution\",\"ordinal\":0}",[39m
+[31m+               },[39m
+[31m+               "heroicInspiration": {[39m
+[31m+                 "tag": "none",[39m
+[31m+               },[39m
+[31m+               "invocationFeatures": [],[39m
+[31m+               "kind": "character",[39m
+[31m+               "knownLanguages": [[39m
+[31m+                 "Common",[39m
+[31m+               ],[39m
+[31m+               "otherOwnedWeaponAttacks": [],[39m
+[31m+               "resources": [],[39m
+[31m+               "selectedLoadout": {},[39m
+[31m+               "speed": {[39m
+[31m+                 "walkFeet": 30,[39m
+[31m+               },[39m
+[31m+               "spellDamageRollAbilityModifierUses": [],[39m
+[31m+               "spellcasting": {[39m
+[31m+                 "canCastSpells": true,[39m
+[31m+                 "classSpellcastings": [[39m
+[31m+                   {[39m
+[31m+                     "abilityModifier": 3,[39m
+[31m+                     "className": "druid",[39m
+[31m+                   },[39m
+[31m+                 ],[39m
+[31m+                 "pactOfTheChainSpawnedCompanion": null,[39m
+[31m+                 "proficiencyBonus": 2,[39m
+[31m+                 "spawnedCompanionLifecycle": null,[39m
+[31m+                 "spellSlots": [[39m
+[31m+                   {[39m
+[31m+                     "count": 4,[39m
+[31m+                     "expended": 0,[39m
+[31m+                     "slotPool": "spellcasting",[39m
+[31m+                     "spellLevel": 1,[39m
+[31m+                   },[39m
+[31m+                   {[39m
+[31m+                     "count": 2,[39m
+[31m+                     "expended": 1,[39m
+[31m+                     "slotPool": "spellcasting",[39m
+[31m+                     "spellLevel": 2,[39m
+[31m+                   },[39m
+[31m+                 ],[39m
+[31m+               },[39m
+[31m+               "unarmedStrike": {[39m
+[31m+                 "attackAbility": "str",[39m
+[31m+                 "attackAbilityModifier": 3,[39m
+[31m+                 "attackBonus": 5,[39m
+[31m+                 "damageAbilityModifier": 3,[39m
+[31m+                 "effect": {[39m
+[31m+                   "damage": {[39m
+[31m+                     "damageType": "bludgeoning",[39m
+[31m+                     "flat": 1,[39m
+[31m+                     "kind": "base",[39m
+[31m+                   },[39m
+[31m+                   "kind": "damage",[39m
+[31m+                 },[39m
+[31m+                 "kind": "unarmedStrike",[39m
+[31m+                 "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-druid\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+               },[39m
+[31m+               "unarmoredArmorClassBases": {[39m
+[31m+                 "shielded": {[39m
+[31m+                   "abilityModifiers": [[39m
+[31m+                     "dex",[39m
+[31m+                   ],[39m
+[31m+                   "base": 10,[39m
+[31m+                   "kind": "ability_sum",[39m
+[31m+                   "source": "default_unarmored",[39m
+[31m+                 },[39m
+[31m+                 "unshielded": {[39m
+[31m+                   "abilityModifiers": [[39m
+[31m+                     "dex",[39m
+[31m+                   ],[39m
+[31m+                   "base": 10,[39m
+[31m+                   "kind": "ability_sum",[39m
+[31m+                   "source": "default_unarmored",[39m
+[31m+                 },[39m
+[31m+               },[39m
+[31m+               "weaponProficiencies": [],[39m
+[31m+             },[39m
+[31m+             "positiveHpUnconscious": null,[39m
+[31m+             "reactionAvailable": true,[39m
+[31m+             "size": "medium",[39m
+[31m+             "standaloneConditions": {[39m
+[31m+               "blinded": false,[39m
+[31m+               "charmed": false,[39m
+[31m+               "deafened": false,[39m
+[31m+               "directIncapacitated": false,[39m
+[31m+               "frightened": false,[39m
+[31m+               "grappled": false,[39m
+[31m+               "invisible": false,[39m
+[31m+               "paralyzed": false,[39m
+[31m+               "petrified": false,[39m
+[31m+               "poisoned": false,[39m
+[31m+               "prone": false,[39m
+[31m+               "restrained": false,[39m
+[31m+               "stunned": false,[39m
+[31m+               "unconscious": false,[39m
+[31m+             },[39m
+[31m+             "tempHp": 0,[39m
+[31m+             "zeroHpLifecycle": {[39m
+[31m+               "deathSaves": {[39m
+[31m+                 "deathSaves": {[39m
+[31m+                   "failures": 0,[39m
+[31m+                   "successes": 0,[39m
+[31m+                 },[39m
+[31m+                 "tag": "dying",[39m
+[31m+               },[39m
+[31m+               "policy": "usesDeathSavingThrows",[39m
+[31m+             },[39m
+[31m+           },[39m
+[31m+           "move-ray-wizard" => {[39m
+[31m+             "activeEffects": [],[39m
+[31m+             "activeOngoingFeatureOccurrences": Map {},[39m
+[31m+             "ammunitionStocks": [],[39m
+[31m+             "armorClass": {[39m
+[31m+               "abilityModifiers": {[39m
+[31m+                 "cha": 0,[39m
+[31m+                 "con": 0,[39m
+[31m+                 "dex": 0,[39m
+[31m+                 "int": 0,[39m
+[31m+                 "str": 0,[39m
+[31m+                 "wis": 0,[39m
+[31m+               },[39m
+[31m+               "armorTraining": Set {},[39m
+[31m+               "base": {[39m
+[31m+                 "abilityModifiers": [[39m
+[31m+                   "dex",[39m
+[31m+                 ],[39m
+[31m+                 "base": 10,[39m
+[31m+                 "kind": "ability_sum",[39m
+[31m+                 "source": "default_unarmored",[39m
+[31m+               },[39m
+[31m+               "bonuses": [],[39m
+[31m+               "floors": [],[39m
+[31m+               "leftHandUse": "free",[39m
+[31m+               "rightHandUse": "free",[39m
+[31m+             },[39m
+[31m+             "attackRollMissToHitReplacementsUsedSinceTurnStart": [],[39m
+[31m+             "combatantId": "move-ray-wizard",[39m
+[31m+             "concentration": {[39m
+[31m+               "effectKind": "readiedSpell",[39m
+[31m+               "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+             },[39m
+[31m+             "deathTime": null,[39m
+[31m+             "dodging": false,[39m
+[31m+             "exhaustionLevel": 0,[39m
+[31m+             "hidden": null,[39m
+[31m+             "hitPointMaximumReduction": 0,[39m
+[31m+             "hp": 12,[39m
+[31m+             "initiative": 15,[39m
+[31m+             "maxHp": 12,[39m
+[31m+             "movementSpentFeet": 0,[39m
+[31m+             "nextEffectOrdinal": 0,[39m
+[31m+             "origin": {[39m
+[31m+               "attack": null,[39m
+[31m+               "characterId": "fighter-character",[39m
+[31m+               "classLevels": [[39m
+[31m+                 {[39m
+[31m+                   "className": "wizard",[39m
+[31m+                   "level": 1,[39m
+[31m+                 },[39m
+[31m+               ],[39m
+[31m+               "d20Statistics": {[39m
+[31m+                 "abilityScores": {[39m
+[31m+                   "cha": 10,[39m
+[31m+                   "con": 10,[39m
+[31m+                   "dex": 10,[39m
+[31m+                   "int": 16,[39m
+[31m+                   "str": 10,[39m
+[31m+                   "wis": 10,[39m
+[31m+                 },[39m
+[31m+                 "savingThrowProficiencies": [],[39m
+[31m+                 "skillExpertise": [],[39m
+[31m+                 "skillProficiencies": [],[39m
+[31m+               },[39m
+[31m+               "execution": {[39m
+[31m+                 "nextProcedureOrdinal": 1,[39m
+[31m+                 "procedureBindings": [[39m
+[31m+                   {[39m
+[31m+                     "procedure": {[39m
+[31m+                       "execution": {[39m
+[31m+                         "access": {[39m
+[31m+                           "tag": "classCantrip",[39m
+[31m+                         },[39m
+[31m+                         "attackBonus": 5,[39m
+[31m+                         "attackKind": "ranged_spell_attack",[39m
+[31m+                         "damage": {[39m
+[31m+                           "damageType": "cold",[39m
+[31m+                           "expr": {[39m
+[31m+                             "dice": 1,[39m
+[31m+                             "dieSize": 8,[39m
+[31m+                           },[39m
+[31m+                           "kind": "fixedSpellAttackDamage",[39m
+[31m+                         },[39m
+[31m+                         "laterDamage": null,[39m
+[31m+                         "missDamage": "none",[39m
+[31m+                         "objectHitEffect": {[39m
+[31m+                           "kind": "none",[39m
+[31m+                         },[39m
+[31m+                         "postDamageRiders": [[39m
+[31m+                           {[39m
+[31m+                             "deltaFeet": -10,[39m
+[31m+                             "kind": "speedDelta",[39m
+[31m+                           },[39m
+[31m+                         ],[39m
+[31m+                         "procedure": "spellAttackDamage",[39m
+[31m+                         "rangeFeet": 60,[39m
+[31m+                         "resource": {[39m
+[31m+                           "tag": "none",[39m
+[31m+                         },[39m
+[31m+                         "spellCombiningKey": "ray_of_frost",[39m
+[31m+                         "spellRuleFacts": {[39m
+[31m+                           "castingSource": {[39m
+[31m+                             "abilityModifier": 3,[39m
+[31m+                             "className": "wizard",[39m
+[31m+                             "tag": "classSpellcasting",[39m
+[31m+                           },[39m
+[31m+                           "components": {[39m
+[31m+                             "hasMaterial": false,[39m
+[31m+                             "hasPricedOrConsumedMaterial": false,[39m
+[31m+                             "somatic": true,[39m
+[31m+                             "verbal": true,[39m
+[31m+                           },[39m
+[31m+                           "duration": {[39m
+[31m+                             "kind": "instantaneous",[39m
+[31m+                           },[39m
+[31m+                           "level": 0,[39m
+[31m+                           "range": {[39m
+[31m+                             "feet": 60,[39m
+[31m+                             "kind": "point",[39m
+[31m+                           },[39m
+[31m+                           "school": "evocation",[39m
+[31m+                           "twinnedTargetCount": null,[39m
+[31m+                         },[39m
+[31m+                         "targeting": {[39m
+[31m+                           "kind": "singleCombatant",[39m
+[31m+                         },[39m
+[31m+                       },[39m
+[31m+                       "kind": "spellInvocation",[39m
+[31m+                     },[39m
+[31m+                     "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+                   },[39m
+[31m+                 ],[39m
+[31m+                 "scopeRef": "{\"battleId\":\"ordinary-move-spike-core-ray\",\"combatantId\":\"move-ray-wizard\",\"kind\":\"characterExecution\",\"ordinal\":0}",[39m
+[31m+               },[39m
+[31m+               "heroicInspiration": {[39m
+[31m+                 "tag": "none",[39m
+[31m+               },[39m
+[31m+               "invocationFeatures": [],[39m
+[31m+               "kind": "character",[39m
+[31m+               "knownLanguages": [[39m
+[31m+                 "Common",[39m
+[31m+               ],[39m
+[31m+               "otherOwnedWeaponAttacks": [],[39m
+[31m+               "resources": [],[39m
+[31m+               "selectedLoadout": {},[39m
+[31m+               "speed": {[39m
+[31m+                 "walkFeet": 30,[39m
+[31m+               },[39m
+[31m+               "spellDamageRollAbilityModifierUses": [],[39m
+[31m+               "spellcasting": {[39m
+[31m+                 "canCastSpells": true,[39m
+[31m+                 "classSpellcastings": [[39m
+[31m+                   {[39m
+[31m+                     "abilityModifier": 3,[39m
+[31m+                     "className": "wizard",[39m
+[31m+                   },[39m
+[31m+                 ],[39m
+[31m+                 "pactOfTheChainSpawnedCompanion": null,[39m
+[31m+                 "proficiencyBonus": 2,[39m
+[31m+                 "spawnedCompanionLifecycle": null,[39m
+[31m+                 "spellSlots": [[39m
+[31m+                   {[39m
+[31m+                     "count": 2,[39m
+[31m+                     "expended": 0,[39m
+[31m+                     "slotPool": "spellcasting",[39m
+[31m+                     "spellLevel": 1,[39m
+[31m+                   },[39m
+[31m+                 ],[39m
+[31m+               },[39m
+[31m+               "unarmedStrike": {[39m
+[31m+                 "attackAbility": "str",[39m
+[31m+                 "attackAbilityModifier": 3,[39m
+[31m+                 "attackBonus": 5,[39m
+[31m+                 "damageAbilityModifier": 3,[39m
+[31m+                 "effect": {[39m
+[31m+                   "damage": {[39m
+[31m+                     "damageType": "bludgeoning",[39m
+[31m+                     "flat": 1,[39m
+[31m+                     "kind": "base",[39m
+[31m+                   },[39m
+[31m+                   "kind": "damage",[39m
+[31m+                 },[39m
+[31m+                 "kind": "unarmedStrike",[39m
+[31m+                 "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ray-wizard\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+               },[39m
+[31m+               "unarmoredArmorClassBases": {[39m
+[31m+                 "shielded": {[39m
+[31m+                   "abilityModifiers": [[39m
+[31m+                     "dex",[39m
+[31m+                   ],[39m
+[31m+                   "base": 10,[39m
+[31m+                   "kind": "ability_sum",[39m
+[31m+                   "source": "default_unarmored",[39m
+[31m+                 },[39m
+[31m+                 "unshielded": {[39m
+[31m+                   "abilityModifiers": [[39m
+[31m+                     "dex",[39m
+[31m+                   ],[39m
+[31m+                   "base": 10,[39m
+[31m+                   "kind": "ability_sum",[39m
+[31m+                   "source": "default_unarmored",[39m
+[31m+                 },[39m
+[31m+               },[39m
+[31m+               "weaponProficiencies": [],[39m
+[31m+             },[39m
+[31m+             "positiveHpUnconscious": null,[39m
+[31m+             "reactionAvailable": true,[39m
+[31m+             "size": "medium",[39m
+[31m+             "standaloneConditions": {[39m
+[31m+               "blinded": false,[39m
+[31m+               "charmed": false,[39m
+[31m+               "deafened": false,[39m
+[31m+               "directIncapacitated": false,[39m
+[31m+               "frightened": false,[39m
+[31m+               "grappled": false,[39m
+[31m+               "invisible": false,[39m
+[31m+               "paralyzed": false,[39m
+[31m+               "petrified": false,[39m
+[31m+               "poisoned": false,[39m
+[31m+               "prone": false,[39m
+[31m+               "restrained": false,[39m
+[31m+               "stunned": false,[39m
+[31m+               "unconscious": false,[39m
+[31m+             },[39m
+[31m+             "tempHp": 0,[39m
+[31m+             "zeroHpLifecycle": {[39m
+[31m+               "deathSaves": {[39m
+[31m+                 "deathSaves": {[39m
+[31m+                   "failures": 0,[39m
+[31m+                   "successes": 0,[39m
+[31m+                 },[39m
+[31m+                 "tag": "dying",[39m
+[31m+               },[39m
+[31m+               "policy": "usesDeathSavingThrows",[39m
+[31m+             },[39m
+[31m+           },[39m
+[31m+           "move-turn-owner" => {[39m
+[31m+             "activeEffects": [],[39m
+[31m+             "activeOngoingFeatureOccurrences": Map {},[39m
+[31m+             "ammunitionStocks": [],[39m
+[31m+             "armorClass": {[39m
+[31m+               "abilityModifiers": {[39m
+[31m+                 "cha": 0,[39m
+[31m+                 "con": 0,[39m
+[31m+                 "dex": 3,[39m
+[31m+                 "int": 0,[39m
+[31m+                 "str": 0,[39m
+[31m+                 "wis": 0,[39m
+[31m+               },[39m
+[31m+               "armorTraining": Set {},[39m
+[31m+               "base": {[39m
+[31m+                 "abilityModifiers": [[39m
+[31m+                   "dex",[39m
+[31m+                 ],[39m
+[31m+                 "base": 10,[39m
+[31m+                 "kind": "ability_sum",[39m
+[31m+                 "source": "default_unarmored",[39m
+[31m+               },[39m
+[31m+               "bonuses": [],[39m
+[31m+               "floors": [],[39m
+[31m+               "leftHandUse": "free",[39m
+[31m+               "rightHandUse": "free",[39m
+[31m+             },[39m
+[31m+             "attackRollMissToHitReplacementsUsedSinceTurnStart": [],[39m
+[31m+             "combatantId": "move-turn-owner",[39m
+[31m+             "concentration": null,[39m
+[31m+             "deathTime": null,[39m
+[31m+             "dodging": false,[39m
+[31m+             "exhaustionLevel": 0,[39m
+[31m+             "hidden": null,[39m
+[31m+             "hitPointMaximumReduction": 0,[39m
+[31m+             "hp": 22,[39m
+[31m+             "initiative": 10,[39m
+[31m+             "maxHp": 22,[39m
+[31m+             "movementSpentFeet": 0,[39m
+[31m+             "nextEffectOrdinal": 0,[39m
+[31m+             "origin": {[39m
+[31m+               "attack": null,[39m
+[31m+               "characterId": "fighter-character",[39m
+[31m+               "classLevels": [[39m
+[31m+                 {[39m
+[31m+                   "className": "wizard",[39m
+[31m+                   "level": 3,[39m
+[31m+                 },[39m
+[31m+               ],[39m
+[31m+               "d20Statistics": {[39m
+[31m+                 "abilityScores": {[39m
+[31m+                   "cha": 10,[39m
+[31m+                   "con": 14,[39m
+[31m+                   "dex": 16,[39m
+[31m+                   "int": 10,[39m
+[31m+                   "str": 10,[39m
+[31m+                   "wis": 10,[39m
+[31m+                 },[39m
+[31m+                 "savingThrowProficiencies": [],[39m
+[31m+                 "skillExpertise": [],[39m
+[31m+                 "skillProficiencies": [],[39m
+[31m+               },[39m
+[31m+               "execution": {[39m
+[31m+                 "nextProcedureOrdinal": 0,[39m
+[31m+                 "procedureBindings": [],[39m
+[31m+                 "scopeRef": "{\"battleId\":\"ordinary-move-spike-core-ray\",\"combatantId\":\"move-turn-owner\",\"kind\":\"characterExecution\",\"ordinal\":0}",[39m
+[31m+               },[39m
+[31m+               "heroicInspiration": {[39m
+[31m+                 "tag": "none",[39m
+[31m+               },[39m
+[31m+               "invocationFeatures": [],[39m
+[31m+               "kind": "character",[39m
+[31m+               "knownLanguages": [[39m
+[31m+                 "Common",[39m
+[31m+               ],[39m
+[31m+               "otherOwnedWeaponAttacks": [],[39m
+[31m+               "resources": [],[39m
+[31m+               "selectedLoadout": {},[39m
+[31m+               "speed": {[39m
+[31m+                 "walkFeet": 30,[39m
+[31m+               },[39m
+[31m+               "spellDamageRollAbilityModifierUses": [],[39m
+[31m+               "unarmedStrike": {[39m
+[31m+                 "attackAbility": "str",[39m
+[31m+                 "attackAbilityModifier": 3,[39m
+[31m+                 "attackBonus": 5,[39m
+[31m+                 "damageAbilityModifier": 3,[39m
+[31m+                 "effect": {[39m
+[31m+                   "damage": {[39m
+[31m+                     "damageType": "bludgeoning",[39m
+[31m+                     "flat": 1,[39m
+[31m+                     "kind": "base",[39m
+[31m+                   },[39m
+[31m+                   "kind": "damage",[39m
+[31m+                 },[39m
+[31m+                 "kind": "unarmedStrike",[39m
+[31m+                 "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-turn-owner\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+               },[39m
+[31m+               "unarmoredArmorClassBases": {[39m
+[31m+                 "shielded": {[39m
+[31m+                   "abilityModifiers": [[39m
+[31m+                     "dex",[39m
+[31m+                   ],[39m
+[31m+                   "base": 10,[39m
+[31m+                   "kind": "ability_sum",[39m
+[31m+                   "source": "default_unarmored",[39m
+[31m+                 },[39m
+[31m+                 "unshielded": {[39m
+[31m+                   "abilityModifiers": [[39m
+[31m+                     "dex",[39m
+[31m+                   ],[39m
+[31m+                   "base": 10,[39m
+[31m+                   "kind": "ability_sum",[39m
+[31m+                   "source": "default_unarmored",[39m
+[31m+                 },[39m
+[31m+               },[39m
+[31m+               "weaponProficiencies": [],[39m
+[31m+             },[39m
+[31m+             "positiveHpUnconscious": null,[39m
+[31m+             "reactionAvailable": true,[39m
+[31m+             "size": "medium",[39m
+[31m+             "standaloneConditions": {[39m
+[31m+               "blinded": false,[39m
+[31m+               "charmed": false,[39m
+[31m+               "deafened": false,[39m
+[31m+               "directIncapacitated": false,[39m
+[31m+               "frightened": false,[39m
+[31m+               "grappled": false,[39m
+[31m+               "invisible": false,[39m
+[31m+               "paralyzed": false,[39m
+[31m+               "petrified": false,[39m
+[31m+               "poisoned": false,[39m
+[31m+               "prone": false,[39m
+[31m+               "restrained": false,[39m
+[31m+               "stunned": false,[39m
+[31m+               "unconscious": false,[39m
+[31m+             },[39m
+[31m+             "tempHp": 0,[39m
+[31m+             "zeroHpLifecycle": {[39m
+[31m+               "deathSaves": {[39m
+[31m+                 "deathSaves": {[39m
+[31m+                   "failures": 0,[39m
+[31m+                   "successes": 0,[39m
+[31m+                 },[39m
+[31m+                 "tag": "dying",[39m
+[31m+               },[39m
+[31m+               "policy": "usesDeathSavingThrows",[39m
+[31m+             },[39m
+[31m+           },[39m
+[31m+         },[39m
+[31m+         "companions": Map {},[39m
+[31m+         "currentTurnResources": {[39m
+[31m+           "actionAndBonusActionBarred": false,[39m
+[31m+           "actionOrBonusActionExclusion": {[39m
+[31m+             "kind": "notRestricted",[39m
+[31m+           },[39m
+[31m+           "actionResources": [[39m
+[31m+             {[39m
+[31m+               "kind": "action",[39m
+[31m+               "source": "turn",[39m
+[31m+             },[39m
+[31m+           ],[39m
+[31m+           "actionTakenThisTurn": false,[39m
+[31m+           "attackDamageRidersUsedThisTurn": [],[39m
+[31m+           "attackRollDefensesTriggeredThisTurn": [],[39m
+[31m+           "attackRollMadeThisTurn": false,[39m
+[31m+           "bonusActionsBarred": false,[39m
+[31m+           "brutalStrike": {[39m
+[31m+             "kind": "available",[39m
+[31m+           },[39m
+[31m+           "compelledHalt": null,[39m
+[31m+           "currentHasBonusAction": true,[39m
+[31m+           "dashMovementBonusFeet": 0,[39m
+[31m+           "disengaged": false,[39m
+[31m+           "grapplerPunchAndGrabUsedThisTurn": [],[39m
+[31m+           "heightenedStepOfTheWindCarriedCreatures": [],[39m
+[31m+           "huntersPreyHordeBreakerUsedThisTurn": [],[39m
+[31m+           "jumpDistanceMultiplier": null,[39m
+[31m+           "levelOnePlusSpellCastsThisTurn": [],[39m
+[31m+           "movementActionBonusActionExclusion": {[39m
+[31m+             "kind": "notRestricted",[39m
+[31m+           },[39m
+[31m+           "objectInteraction": "available",[39m
+[31m+           "quickenedLevelOnePlusSpellCastsThisTurn": [],[39m
+[31m+           "recklessAttackWhileRagingUsedThisTurn": [],[39m
+[31m+           "rolledTurnBehavior": null,[39m
+[31m+           "spellSlotUsesThisTurn": [],[39m
+[31m+           "stunningStrikesUsedThisTurn": [],[39m
+[31m+           "weaponChangeAfterAttack": "unavailable",[39m
+[31m+           "weaponDamageDiceRollChoicesUsedThisTurn": [],[39m
+[31m+           "weaponMasteryCleaveAttackersUsedThisTurn": [],[39m
+[31m+         },[39m
+[31m+         "currentTurnStart": "started",[39m
+[31m+         "emanationAuraMembers": [],[39m
+[31m+         "executionScopeCursors": Map {[39m
+[31m+           "move-druid" => {[39m
+[31m+             "kind": "active",[39m
+[31m+             "nextScopeOrdinal": 2,[39m
+[31m+           },[39m
+[31m+           "move-ray-wizard" => {[39m
+[31m+             "kind": "active",[39m
+[31m+             "nextScopeOrdinal": 2,[39m
+[31m+           },[39m
+[31m+           "move-turn-owner" => {[39m
+[31m+             "kind": "active",[39m
+[31m+             "nextScopeOrdinal": 2,[39m
+[31m+           },[39m
+[31m+         },[39m
+[31m+         "grapples": [],[39m
+[31m+         "helpAbilityChecks": [],[39m
+[31m+         "helpAttacks": [],[39m
+[31m+         "hidePrerequisites": Map {},[39m
+[31m+         "initiative": {[39m
+[31m+           "alreadyActed": [[39m
+[31m+             {[39m
+[31m+               "creature": "move-druid",[39m
+[31m+               "initiative": 20,[39m
+[31m+             },[39m
+[31m+             {[39m
+[31m+               "creature": "move-ray-wizard",[39m
+[31m+               "initiative": 15,[39m
+[31m+             },[39m
+[31m+           ],[39m
+[31m+           "round": 1,[39m
+[31m+           "stillToAct": [[39m
+[31m+             {[39m
+[31m+               "creature": "move-turn-owner",[39m
+[31m+               "initiative": 10,[39m
+[31m+             },[39m
+[31m+           ],[39m
+[31m+         },[39m
+[31m+         "interruptStack": [],[39m
+[31m+         "legendaryActionWindow": {[39m
+[31m+           "afterTurnActorId": "move-ray-wizard",[39m
+[31m+           "consumed": false,[39m
+[31m+         },[39m
+[31m+         "lightEmitters": [],[39m
+[31m+         "objectCustody": Map {},[39m
+[31m+         "objectOutlines": [],[39m
+[31m+         "pendingMeleeHitRetaliatoryDamage": [],[39m
+[31m+         "readiedResponses": Map {},[39m
+[31m+         "readiedSpells": Map {[39m
+[31m+           "move-ray-wizard" => {[39m
+[31m+             "expiresAt": {[39m
+[31m+               "combatantId": "move-ray-wizard",[39m
+[31m+               "kind": "startOfTurn",[39m
+[31m+             },[39m
+[31m+             "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"ordinary-move-spike-core-ray\\\",\\\"combatantId\\\":\\\"move-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[31m+             "trigger": "afterDamage",[39m
+[31m+           },[39m
+[31m+         },[39m
+[31m+         "subjectResolutionPhase": {[39m
+[31m+           "kind": "subjectSelection",[39m
+[31m+         },[39m
+[31m+       },[39m
+[31m+     },[39m
+[31m+     "transaction": null,[39m
+[31m+   },[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/ordinary-move-spike-core-return.test.ts:[2m880:58[22m[39m
+    [90m878|[39m     })[33m,[39m
+    [90m879|[39m   }[33m;[39m
+    [90m880|[39m   [34mexpect[39m([34mrestoreBattleRuntimeContinuation[39m(inconsistent))[33m.[39m[34mtoEqual[39m(
+    [90m   |[39m                                                          [31m^[39m
+    [90m881|[39m     [33mResult[39m[33m.[39m[34mfail[39m([32m"Saved lasting spell has no retained casting."[39m)[33m,[39m
+    [90m882|[39m   )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m10 skipped[39m[90m (11)[39m
+[2m   Start at [22m 19:31:15
+[2m   Duration [22m 25.49s[2m (transform 17.99s, setup 0ms, import 24.94s, tests 351ms, environment 0ms)[22m
+
+undefined
+/tmp/1349-core-nonhit-scoped-move/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/ordinary-move-spike-core-return.test.ts --maxWorkers=1 --bail=1 -t refuses a retained Spike Growth whose casting is missing

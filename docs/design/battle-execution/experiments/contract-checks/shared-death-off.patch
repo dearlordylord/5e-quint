@@ -1,0 +1,7 @@
+diff --git a/docs/design/battle-execution/experiments/ordered-hit/core.ts b/docs/design/battle-execution/experiments/ordered-hit/core.ts
+index 7315c6d95a..5beeaaa3e7 100644
+--- a/docs/design/battle-execution/experiments/ordered-hit/core.ts
++++ b/docs/design/battle-execution/experiments/ordered-hit/core.ts
+@@ -243 +243 @@ export function applyDamage({ id, target, amount }: DamageOccurrence) {
+-      creature.dead || damageMeetsHitPointMaximumDeathTest(creature, amount);
++      creature.dead || false;

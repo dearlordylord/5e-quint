@@ -1,0 +1,21 @@
+commit f0bbb8c72f478b41bb92c6e7141e655efb02713b
+Author:     Igor Loskutov <igor.loskutoff@gmail.com>
+AuthorDate: Tue Dec 29 15:46:35 2026 -0500
+Commit:     Igor Loskutov <igor.loskutoff@gmail.com>
+CommitDate: Tue Dec 29 15:46:35 2026 -0500
+
+    Diagnostic: suppress legacy response on zero HP loss
+
+diff --git a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+index be2508dc80..640a48afae 100644
+--- a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
++++ b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+@@ -1994,7 +1994,7 @@ function singleSourcedMovementDamageEvent(
+   if (
+     damageResults.length !== 1 ||
+     damage?.sourceId === undefined ||
+-    damage.amount <= 0 ||
++    damage.hpLoss <= 0 ||
+     damage.targetId !== moverId
+   )
+     return undefined;

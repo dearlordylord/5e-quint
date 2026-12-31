@@ -1,0 +1,76 @@
+Captured offload stdout/stderr. Long checker advice omitted from the first failure.
+
+5a3307ad9c53f7b84cc8c7cf300360126dfdcf42
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: bash at 2026-12-29T08:11:05Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T08:11:05Z after 241ms
+
+> @ check:test-table-facts /tmp/bedr-surface-second-author
+> node scripts/check-test-table-facts.cjs
+
+packages/mcp/src/tactical-shift-return-public.test.ts: 1 table facts written by hand, 0 allowed (lines 206).
+ ELIFECYCLE  Command failed with exit code 1.
+[offload] exit 1 after 8s on 16-core server
+
+After cherry-picking 7b2f4eac0e9df8998eb0d05fbbc255defc4f4f1e:
+An offload invocation used bash -s with the runner's disconnected stdin.
+It exited 0 in 1s without running checks. The commands below passed the script
+as an argument instead.
+
+cb6380dc2122622ee23de4f4cffe5c1d282ac142
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: bash at 2026-12-29T08:11:58Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T08:11:58Z after 243ms
+
+> @ check:test-table-facts /tmp/bedr-surface-second-author
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+
+> @dnd/surface@0.0.0 typecheck /tmp/bedr-surface-second-author/packages/surface
+> tsc --noEmit
+
+src/mushroom-hit-dice-installation.test.ts(41,34): error TS2345: Argument of type 'string' is not assignable to parameter of type 'string & Brand<"UnitId">'.
+  Type 'string' is not assignable to type 'Brand<"UnitId">'.
+src/mushroom-hit-dice-installation.test.ts(50,32): error TS2345: Argument of type 'string' is not assignable to parameter of type 'string & Brand<"UnitId">'.
+  Type 'string' is not assignable to type 'Brand<"UnitId">'.
+/tmp/bedr-surface-second-author/packages/surface:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/surface@0.0.0 typecheck: `tsc --noEmit`
+Exit status 2
+[offload] exit 2 after 14s on 16-core server
+
+After correcting the two test catalog lookups:
+e2b816cd9d4b59c3cb1d626b8e0e973f650d21b2
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: bash at 2026-12-29T08:12:40Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T08:12:40Z after 241ms
+
+> @ check:test-table-facts /tmp/bedr-surface-second-author
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+
+> @dnd/surface@0.0.0 typecheck /tmp/bedr-surface-second-author/packages/surface
+> tsc --noEmit
+
+> @dnd/mcp@ typecheck /tmp/bedr-surface-second-author/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+> @dnd/mcp@ check:continuation-codec /tmp/bedr-surface-second-author/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+
+ RUN  v4.1.11 /tmp/bedr-surface-second-author/packages/surface
+
+ ✓ src/mushroom-hit-dice-installation.test.ts (1 test) 133ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:15:08
+   Duration  2.20s (transform 791ms, setup 0ms, import 1.85s, tests 133ms, environment 0ms)
+
+[offload] exit 0 after 151s on 16-core server

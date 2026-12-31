@@ -1,0 +1,22 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: bash at 2026-12-29T11:01:09Z holder: 2026-12-29T11:00:17Z pid=636887 event=broad-workspace-check command=pnpm;2026-12-29T11:01:08Z pid=641921 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 6 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-29T11:01:12Z after 3144ms
+{
+  "diagnostics": [],
+  "number_of_files": 1,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 2.196376255,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-depth-two-quint-candidate/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[offload] exit 0 after 161s on 16-core server
+[offload] changed files brought back

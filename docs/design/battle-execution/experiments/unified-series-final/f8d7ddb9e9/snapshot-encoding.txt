@@ -1,0 +1,3 @@
+Source entries: 6670
+Canonical source map SHA256: ad33871564375627cdc683bddec2d18bab4e39015e90b73f54668d4f461869cb
+Both archived arrays preserve every path and digest from the equal original maps.

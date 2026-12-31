@@ -1,0 +1,51 @@
+# Independent bounded source review — 06e01ebffec23ae80e0fa356fa0f8115182259b6
+
+**BLOCK for the proposed first positive run at this exact SHA.** No tests or heavy checks were run here.
+
+The positive test asserts the Ray asks for `1d8-cold` but supplies `dice([2, 2])` at `scoped-nonhit-move-public.test.ts:340–344`. Those are two die results for one die; the expected 4 damage needs the single legal result `dice([4])`. Existing ordinary Move/Ray public coverage supplies one result for this 1d8 question. Thus the planned continuation to 14 HP cannot be credited as written.
+
+Also 06e is based directly on b2ac and has no generated descriptor changes. The separately reviewed b2ac regeneration adds the optional retained `moveDamageImplementationId` to the codec descriptor; the planned SQLite proof needs that reviewed generated checkpoint integrated before running. Do not interpret an earlier prepublication failure as evidence against the Runtime without distinguishing this missing generated artifact.
+
+Subject to those fixes, plumbing follows the bounded plan: composition services snapshot the selected implementation map and leave the service absent by default; ordinary admission and fill settlement receive the same deployment; both continuation restore branches and the encode/openability validation receive its dependencies. The test starts from a prepared sheet with 22 HP and 4 Temporary HP, drives actions through regular public tools, checks a 4/0 afterDamage frame without a hit, reopens SQLite with freshly created services, and checks missing dependency rejection. It does not establish public acquisition of Temporary HP. The scalar-node check alone establishes presence of the ID, not its exact graph path; the missing-dependency and successful replay observations provide complementary evidence once run. The planned invalid retry, B refusal control, both surfaces and causal mutants remain future coverage. No production readiness is implied.
+
+## Follow-up — f0c909c542e485dfa33bcd229e9d66e4ab344cd3
+
+**ALLOW for the first focused offload typecheck, codec and one positive/missing-dependency scenario.** Source-only review; no runs performed here. The checkout is clean at this exact HEAD, tree a4edffb307526d7ef7654e14ef0bf13b497a0541. Relative to 06e the only changes are the two previously reviewed generated artifacts and the single Ray answer correction from `[2, 2]` to `[4]`. Descriptor SHA-256 `b5ce2de14f53278c174bdddceafb5f4f669e8dd3c05ae71c6d4f244a1b199d4a` and certificate SHA-256 `456fb9a4ccb9a6a7b9ded06dc9b59c5ea598c1fde93037f9e846ec216461bbdf` match the independent generated review; Git blobs also match e881f55807. The earlier BLOCK at 06e remains recorded above and applies to that earlier revision. The ALLOW permits checks; it does not assert they pass or establish public readiness.
+
+## Follow-up — e982149d4dc219180d16dfa4ff57f4034a3e29ad
+
+**ALLOW for the same focused typecheck/codec and, if those pass, one regular positive/missing-dependency SQLite case.** Clean HEAD is exact e982. The only diff from f0c is in the test: a typed creation-history predicate already used by existing prepared-sheet support, and an exact assertion of the level-one Wizard's two unspent first-level slots instead of dereferencing an optional projection. The latter preserves the intended cantrip resource check and agrees with the existing ordinary Move/Ray public test. No checks were run in this review; no claim that the new source compiles or plays yet.
+
+Preserve f0c history: first dispatch setup exited 127 before checks; the corrected run's codec passed, full MCP types stopped with two test type errors (exit 2), and SQLite was unrun. The earlier 06e BLOCK also remains above. This source review does not establish production readiness.
+
+## Follow-up — 75c60f5a0dd568a725fffbb2a75d34c0db937161
+
+**ALLOW for the same focused offload.** Clean HEAD is exact 75c; the change is confined to the test. After a fresh public `read_battle_state`, it obtains the offered Ray subject and decision hole from the returned frontier, submits that subject to the public fill tool, expects its documented `BATTLE_FILL_SUBJECT_MISMATCH`, and checks the saved record remains identical before decoding the actual returned pending Move subject and declining through the normal answer method. Neither subject is fabricated or extracted from the producer/private graph. This tests refusal and retained record equality before the corrected answer; it does not itself establish execution success.
+
+The earlier e982 run had codec and type checks pass, and observed the A 4/0 SQLite reopen and missing-dependency branch, then first stopped at decline with `INVALID_ARGUMENTS` because the fresh test Table lacked its cached subject. That observation and all older stops remain separate. No checks were run in this source review.
+
+## Follow-up — 0326f3a8a1623f0681ee8d0e7e101f220b37bd9b
+
+**ALLOW for the same focused offload**, source-only; no checks run here. Clean HEAD is exact 0326, and the only change from 75c captures the full stored record after the successful public read and before the intentional mismatch. It compares continuation and operation history to the original paused save, then compares the entire post-refusal record with the immediate pre-refusal baseline. This leaves no normalization or product change and retains a strict check that refusal publishes no change while avoiding attribution of a successful read's revision/tenure update to the refusal. The previous 75c first stop at the earlier record comparison remains in the history; successful execution on 0326 is not assumed.
+
+## Follow-up — 3559d8c1078f0ed60a4b6d64cf1bfb439bc1217c
+
+**ALLOW for the same focused offload**, source-only; no checks run here. Clean HEAD is exact 3559 and its diff from 0326 changes only the test. After the selected Ray hit the test reads the public frontier, asserts attackHit with the mover as sole eligible responder and three Shield spell presentations, and declines through the existing public Table helper. It asserts the mover retains its Reaction and compares the final sheet's slots with the explicitly checked initial 4/3/2 unspent slots. The one-d8 `[4]` answer remains intact. No production, Core or generated file changes are present.
+
+Preserve the 0326 result separately: codec and types passed; the scenario reached restored A, unchanged refusal, decline, B 4/4 and the Ray attack, then stopped at the offered Shield window before damage. The added response is statically plausible; the new run determines its behavior and type correctness.
+
+## Follow-up — 5d7a39a7172f3888de6e5421c7017b9d687d12c8
+
+**ALLOW for the focused unmutated offload and the two specifically planned causal mutations**, subject to observing each expected first assertion rather than counting arbitrary nonzero exits. Clean HEAD is exact 5d7; the diff from 3559 changes only the test. Both surfaces run the same prepared 4/0 SQLite-reopen-to-End Battle scenario; regular additionally checks mismatch refusal against its immediately preceding full record. The public fresh B poison is armed only after the movement and requested 2d4 question, returns the explicit prepared-damage refusal and checks the same frontier and retained 22 HP / 10 feet, with a positive callee rejection counter and no subsequent afterDamage offer. This is not a full-record or every-resource equality assertion on the poison branch; the completed positive branch checks reaction and spell slots.
+
+The selected branch's proof is not the scalar ID alone: it includes observed 4/0 and 4/4 callbacks, missing-dependency failure on fresh SQLite services and the named Ready frontier. The native control supplies no selected Move deployment. The shared amount-to-hpLoss mutation is expected to remove selected 4/0 Ready while native still offers it; the legacy-only mutation is expected to remove native Ready while selected remains functional. The plan correctly requires the specific named assertion after HP/Temp HP/movement checks and keeps unrelated failures as first stops. These are predictions until actually run, and do not prove public acquisition of the prepared temporary HP or production readiness. The passing regular 3559 result remains separate from this new SHA.
+
+## Follow-up — d02dfe82494f74a55c76cb4a897523a9c497f349
+
+**BLOCK for the requested complete focused proof** pending a precise assertion after poison is removed. Source-only; no checks run. The new test uses decode/retain to identify a single pending ordinary Move operation with bound implementation, one movement fill, root 22 HP / 0 Temporary HP / 10 feet and empty interrupt stack. It compares the saved continuation exactly after the failed answer, requires the invalid result and the same immediate envelope, and separately verifies a successful transport archive adds one rolledDice call. That distinguishes a recorded command from an accepted Runtime fill.
+
+However, the subsequent public read after poison is removed asserts only HP, spent movement and that there is no decision hole. It does not compare the restored frontier or its 2d4 question with `waiting`; no decision hole also holds for other frontiers. The immediate refusal envelope comparison occurs earlier and does not establish that the later decode/read returns the same B question. Capture `waiting`'s frontier and compare it with the post-poison read (including hole identity and dice question) before claiming that property. Existing 5d7 codec/types and four cases passed separately; this gap is in the new claimed proof, not evidence of a product failure.
+
+## Follow-up — b1ba4b91fb17b6cf9c05a1faffce37c64e7924ed
+
+**ALLOW for the focused repeat.** Clean HEAD/tree are b1ba / bde12040ebe221c30839cc9e28a5b439d5cc711a. The test-only diff returns the original pending B response, resets poison in `finally` before the later public read, then compares the entire restored frontier and the rolledDice question to the original. Existing retained Native continuation equality, exact invalid result and command-archive checks remain. This closes the source-level missing-assertion BLOCK on d02; the result of the new assertions remains unobserved until run. Earlier d02 and test histories remain above. No heavy checks were run in this review.

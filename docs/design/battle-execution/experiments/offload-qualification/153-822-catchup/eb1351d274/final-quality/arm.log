@@ -1,0 +1,65 @@
+eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe 1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82 822b65e5d7f3d407da07ce1b04589af0aa1dac74 df708aa7badfe2e6c1c61d5ee66100bda201f9cd
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:46:45Z holder: 2026-12-29T13:45:26Z pid=1401693 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:46:45Z after 248ms
+
+> @ check:complexity /workspace/typescript/dnd-1349-catchup-153-822
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 447 existing violations across 198 files; new production functions must be at most 8.
+
+complexity exit=0
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:47:03Z holder: 2026-12-29T13:45:26Z pid=1401693 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:47:03Z after 261ms
+
+> @ circular /workspace/typescript/dnd-1349-catchup-153-822
+> node scripts/workspace-quality-harness.mjs circular
+
+app: 0 circular dependencies (ceiling 0, target 0)
+battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-creation-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-sheet-runtime: 0 circular dependencies (ceiling 0, target 0)
+mcp: 0 circular dependencies (ceiling 0, target 0)
+opaque-oracle: 0 circular dependencies (ceiling 0, target 0)
+shared: 0 circular dependencies (ceiling 0, target 0)
+shared-algebras: 0 circular dependencies (ceiling 0, target 0)
+surface: 0 circular dependencies (ceiling 0, target 0)
+tactical-space: 0 circular dependencies (ceiling 0, target 0)
+
+circular exit=0
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:49:30Z holder: 2026-12-29T13:47:30Z pid=1413974 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:49:30Z after 298ms
+
+> @ check:test-table-facts /workspace/typescript/dnd-1349-catchup-153-822
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 10.
+
+table_facts exit=0
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:49:37Z holder: 2026-12-29T13:47:30Z pid=1413974 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:49:37Z after 275ms
+
+> @ check:authored-id-dispatch /workspace/typescript/dnd-1349-catchup-153-822
+> node scripts/check-authored-id-dispatch-boundary.cjs
+
+authored-identity dispatch boundary check passed
+authored identity literals discovered: 8104
+decoded Surface spell records: 291
+exact execution collision exemptions exercised: 1019
+reviewed execution collision sites exercised: 2011 sites / 2185 occurrences
+checked source files: 1420
+excluded files: 1904
+allowlisted files: 8
+allowlist usage by boundary:
+  - catalog-boundary: 3
+  - character-creation-support-profile-boundary: 2
+  - character-sheet-retained-companion-support-admission-boundary: 1
+  - composition-selection-boundary: 2
+
+authored_id exit=0
+worktree clean before and after
+[offload] exit 0 after 224s on 16-core server
+[offload] changed files brought back

@@ -1,0 +1,17 @@
+
+ RUN  v4.1.11 /tmp/1349-5155-mbt-qualification/packages/battle-runtime
+
+stderr | src/rule-core-movement.mbt.test.ts > rule-core Movement focused MBT > replays QCORE7 Movement, Grapple, and OA-decline against battle-runtime reducers
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/rule-core-movement.mbt.test.ts > rule-core Movement focused MBT > replays QCORE7 Movement, Grapple, and OA-decline against battle-runtime reducers
+[mbt] rule-core-movement.mbt.qnt: 1 traces, cache miss 2995 ms, simulation 129 ms, replay 190 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/rule-core-movement.mbt.test.ts
+
+ ✓ src/rule-core-movement.mbt.test.ts > rule-core Movement focused MBT > replays QCORE7 Movement, Grapple, and OA-decline against battle-runtime reducers 3317ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:30:11
+   Duration  27.35s (transform 17.04s, setup 0ms, import 23.83s, tests 3.32s, environment 0ms)
+
+JSON report written to /srv/logs/1349-next-unified-mbt-5155aac409cfbcef955189422829d5b5f22e28ce-qualification54/historical-movement.vitest.json

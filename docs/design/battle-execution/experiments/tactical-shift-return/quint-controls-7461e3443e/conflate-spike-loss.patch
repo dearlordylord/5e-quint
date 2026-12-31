@@ -1,0 +1,12 @@
+diff --git a/packages/battle-runtime/src/battle-reducer/damage-apply.ts b/packages/battle-runtime/src/battle-reducer/damage-apply.ts
+index 3536a7b897..023d666248 100644
+--- a/packages/battle-runtime/src/battle-reducer/damage-apply.ts
++++ b/packages/battle-runtime/src/battle-reducer/damage-apply.ts
+@@ -673,6 +673,6 @@ export function battleDamageResult(
+     sourceId: damageSourceId,
+     targetId: target.combatantId,
+     amount: toDamageAmount(damageAmount),
+-    hpLoss: toDamageAmount(target.hp - prepared.targetHpAfterDamage),
++    hpLoss: toDamageAmount(damageAmount),
+   };
+ }

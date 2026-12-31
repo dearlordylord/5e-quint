@@ -1,0 +1,43 @@
+server=bedr-offload-1 source=85895f5caa7b9fbab7bb45308e7a9276ac87742f snapshot=bff643740afba07c755922420ccfda3b28200bcb
+v22.22.2
+10.29.3
+[broad-workspace-check] waiting: node at 2026-12-29T06:23:15Z holder: unknown
+[broad-workspace-check] acquired: node at 2026-12-29T06:23:15Z after 238ms
+{
+  "diagnostics": [],
+  "number_of_files": 1,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 2.3616584019999998,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:23:23Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:23:24Z after 259ms
+
+> @dnd/mcp@ typecheck /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:25:46Z holder: 2026-12-29T06:25:23Z pid=38384 event=mbt-proof-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:25:46Z after 240ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-tactical-public-mcp/packages/mcp
+
+(node:41242) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/tactical-shift-return-public.test.ts (2 tests | 1 skipped) 30502ms
+   ✓ regular restores a readied Core Ray and returns to Tactical Shift's pending healing  30500ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  06:25:47
+   Duration  63.60s (transform 20.79s, setup 0ms, import 32.82s, tests 30.50s, environment 0ms)
+
+[offload] exit 0 after 218s on 16-core server

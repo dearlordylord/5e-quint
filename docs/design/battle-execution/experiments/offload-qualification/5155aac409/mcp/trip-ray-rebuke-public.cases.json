@@ -1,0 +1,9 @@
+{
+  "file": "packages/mcp/src/trip-ray-rebuke-public.test.ts",
+  "passed": [
+    "regular preserves Trip's damage response through a selected Core Ray and SQLite reopen",
+    "chatgpt preserves Trip's damage response through a selected Core Ray and SQLite reopen",
+    "regular restores Trip's damage response when the Warlock starts with 10 Temporary Hit Points",
+    "regular restores Trip's damage response when the Warlock starts with 18 Temporary Hit Points"
+  ]
+}

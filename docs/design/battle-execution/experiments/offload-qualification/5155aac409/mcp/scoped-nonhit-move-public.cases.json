@@ -1,0 +1,9 @@
+{
+  "file": "packages/mcp/src/scoped-nonhit-move-public.test.ts",
+  "passed": [
+    "regular public Move restores selected Spike Growth damage with the same SQLite deployment",
+    "chatgpt public Move restores selected Spike Growth damage with the same SQLite deployment",
+    "regular rejects fresh crossing B through the recovered Move deployment",
+    "regular native Move offers Ready after Spike Growth consumes Temporary HP"
+  ]
+}

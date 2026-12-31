@@ -1,0 +1,80 @@
+[offload] dependencies installed in 4s
+[broad-workspace-check] waiting: bash at 2026-12-29T19:04:34Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T19:04:34Z after 255ms
+92dec2f0f651bffe43e480a6ec4aeab4acaa82f7
+v24.22.3
+10.29.3
+2bfa7ad7eea1d5558624e0c42774ff3d4a5f71a13cbcd4e5846035e733bfc24e  docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts
+a1193ee6187d7baa6b9b17204732283906f6f6678638eccc387895df7a19c684  docs/design/battle-execution/experiments/ordered-hit/core.ts
+6ade823456b76cad93f62b4f505bbf88239ce5e937fcd9a80e7f3067b4459853  docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts
+control pnpm exec tsx docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts life
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Blessed Healer
+
+0 !== 3
+
+    at playLifeCure (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts:71:10)
+    at assert (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts:154:41)
+    at Object.<anonymous> (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts:173:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/tmp/1349-healing-nested-sol/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:372:15)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:244:9) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 3,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+control life exit 1
+AssertionError [ERR_ASSERTION]: Blessed Healer
+f6bf934d2386990033319ebbe81f8a1fc7041637d0d972968aa8ab1e8ecf8ee5  docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts
+control pnpm exec tsx docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts slow-fall
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: fall damage before Cure Wounds
+
+30 !== 10
+
+    at fallThenCure (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts:108:10)
+    at fallThenCure.next (<anonymous>)
+    at execute (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:128:23)
+    at run (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:146:18)
+    at play (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts:20:18)
+    at playFall (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts:125:18)
+    at assert (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts:157:41)
+    at Object.<anonymous> (/tmp/1349-healing-nested-sol/docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts:173:1)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/tmp/1349-healing-nested-sol/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 30,
+  expected: 10,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+control slow-fall exit 1
+AssertionError [ERR_ASSERTION]: fall damage before Cure Wounds
+baseline pnpm exec tsx docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts
+{"set":"Cure Wounds + Disciple of Life + Blessed Healer","target":"ally","questions":["Who receives the Life Cleric's Cure Wounds?","Cure Wounds healing (2d8)"],"healing":{"restored":10,"blessedHealing":3},"creatures":{"cleric":{"hp":8,"maxHp":24,"ac":15,"slot":false},"ally":{"hp":16,"maxHp":24,"ac":15}}}
+{"set":"Cure Wounds + Disciple of Life + Blessed Healer","target":"cleric","questions":["Who receives the Life Cleric's Cure Wounds?","Cure Wounds healing (2d8)"],"healing":{"restored":10,"blessedHealing":0},"creatures":{"cleric":{"hp":15,"maxHp":24,"ac":15,"slot":false},"ally":{"hp":6,"maxHp":24,"ac":15}}}
+{"set":"Falling + Slow Fall + Cure Wounds","accepted":true,"questions":["Spend the Monk's Reaction on Slow Fall?","Damage from the supplied 60-foot fall (6d6)","Cure Wounds healing (2d8)"],"result":{"damage":{"id":"fall","source":"fall","target":"monk","amount":10,"hpLoss":10},"restored":7},"creatures":{"monk":{"hp":9,"maxHp":12,"ac":15,"reaction":false,"dead":false,"prone":true},"cleric":{"hp":12,"maxHp":12,"ac":15,"slot":false}}}
+{"set":"Falling + Slow Fall + Cure Wounds","accepted":false,"questions":["Spend the Monk's Reaction on Slow Fall?","Damage from the supplied 60-foot fall (6d6)"],"result":{"damage":{"id":"fall","source":"fall","target":"monk","amount":30,"hpLoss":12},"restored":0},"creatures":{"monk":{"hp":0,"maxHp":12,"ac":15,"reaction":true,"dead":true},"cleric":{"hp":12,"maxHp":12,"ac":15,"slot":true}}}
+[{"layer":"fixture primitives","mechanics":[["Cure Wounds",1],["Disciple of Life",3],["Blessed Healer",6]],"variants":2,"sharedNestedDepth":0,"fixtureNestedQuestionDepth":0,"weight":91.4},{"layer":"fixture primitives","mechanics":[["Falling",1],["Slow Fall",4],["Cure Wounds",1]],"variants":2,"sharedNestedDepth":0,"fixtureNestedQuestionDepth":1,"weight":96.32}]
+baseline exit 0
+2bfa7ad7eea1d5558624e0c42774ff3d4a5f71a13cbcd4e5846035e733bfc24e  docs/design/battle-execution/experiments/composition-series/healing-and-slow-fall.ts
+a1193ee6187d7baa6b9b17204732283906f6f6678638eccc387895df7a19c684  docs/design/battle-execution/experiments/ordered-hit/core.ts
+[offload] exit 0 after 14s on 16-core server

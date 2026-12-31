@@ -1,0 +1,26 @@
+[offload] dependencies installed in 4s
+server=bedr-offload-1 source=b94a2af1150edbdb06475dac5b4b5de96a0d0861
+v24.22.3
+10.29.3
+v24.22.3
+
+STAGE complexity
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:50:13Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:50:13Z after 254ms
+
+> @ check:complexity /tmp/1349-qualification-complexity-repair
+> node scripts/workspace-quality-harness.mjs complexity
+
+file:///tmp/1349-qualification-complexity-repair/scripts/workspace-quality-harness.mjs:806
+    throw new Error(
+          ^
+
+Error: Cyclomatic complexity baseline is out of sync:
+packages/battle-runtime/src/battle-reducer/unit-features.ts :: module/binding:finishSelfBonusActionHealingUnitFeature: expected absent, found 11
+Reduce regressions; after improvements, run pnpm check:complexity:prune.
+    at checkCyclomaticComplexity (file:///tmp/1349-qualification-complexity-repair/scripts/workspace-quality-harness.mjs:806:11)
+    at async file:///tmp/1349-qualification-complexity-repair/scripts/workspace-quality-harness.mjs:2022:40
+
+Node.js v24.22.3
+ ELIFECYCLE  Command failed with exit code 1.
+[offload] exit 1 after 19s on 16-core server

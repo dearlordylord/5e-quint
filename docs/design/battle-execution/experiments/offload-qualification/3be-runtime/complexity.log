@@ -1,0 +1,8 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T16:41:54Z holder: 2026-12-29T16:40:52Z pid=37758 event=broad-workspace-check command=nice
+[broad-workspace-check] position 2 in the queue of this worktree
+[broad-workspace-check] acquired: pnpm at 2026-12-29T16:43:46Z after 111830ms
+
+> @ check:complexity /tmp/1349-runtime-3be
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 447 existing violations across 198 files; new production functions must be at most 8.

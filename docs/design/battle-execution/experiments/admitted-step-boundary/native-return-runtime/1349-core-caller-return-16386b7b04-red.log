@@ -1,0 +1,347 @@
+[offload] waiting: another run in /workspace/typescript/dnd-1349-core-live-read
+16386b7b043f46ae428b2d42c4b2adcc4bdcba57
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T09:42:05Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T09:42:05Z after 262ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [31m❯[39m src/tactical-shift-core-return.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 3982[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 845[2mms[22m[39m
+   [32m✓[39m selected Ready Ray can read the Fighter's HP after applying damage[32m 253[2mms[22m[39m
+[31m   [31m×[31m a selected Ready Ray returns only after an accepted miss (miss)[39m[32m 150[2mms[22m[39m
+[31m   [31m×[31m a selected Ready Ray returns only after an accepted miss (unasked damage)[39m[32m 134[2mms[22m[39m
+[31m   [31m×[31m a selected Core return cannot publish a session that failed final settlement[39m[32m 260[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 445[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 496[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 616[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 779[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (miss)
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (unasked damage)
+[31m[1mError[22m: The targetChoice question asks about no damage source.[39m
+[36m [2m❯[22m damageSourceFactsAsAsked src/damage-source-facts.test-support.ts:[2m34:11[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 09:42:06
+[2m   Duration [22m 26.45s[2m (transform 15.93s, setup 0ms, import 22.24s, tests 3.98s, environment 0ms)[22m
+
+    [90m 32|[39m   [35mconst[39m requests [33m=[39m hole[33m.[39mdamageTakenReactionRequests[33m;[39m
+    [90m 33|[39m   [35mif[39m (requests [33m===[39m undefined) {
+    [90m 34|[39m     throw new Error(`The ${hole.kind} question asks about no damage so…
+    [90m   |[39m           [31m^[39m
+    [90m 35|[39m   }
+    [90m 36|[39m   return requests.map(({ requiresVisibleSource: _asked, ...request }) …
+[90m [2m❯[22m targetReadyRay src/tactical-shift-core-return.test.ts:[2m542:10[22m[39m
+[90m [2m❯[22m src/tactical-shift-core-return.test.ts:[2m657:39[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-core-return.test.ts[2m > [22ma selected Core return cannot publish a session that failed final settlement
+[31m[1mAssertionError[22m: expected { Object (state, context) } to be { Object (state, context) } // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1337,11 +1337,11 @@[39m
+[2m          "deathTime": null,[22m
+[2m          "dodging": false,[22m
+[2m          "exhaustionLevel": 0,[22m
+[2m          "hidden": null,[22m
+[2m          "hitPointMaximumReduction": 0,[22m
+[32m-         "hp": 14,[39m
+[31m+         "hp": 22,[39m
+[2m          "initiative": 10,[22m
+[2m          "maxHp": 40,[22m
+[2m          "movementSpentFeet": 0,[22m
+[2m          "nextEffectOrdinal": 1,[22m
+[2m          "origin": {[22m
+[33m@@ -1693,252 +1693,11 @@[39m
+[2m            "creature": "shift-fighter",[22m
+[2m            "initiative": 10,[22m
+[2m          },[22m
+[2m        ],[22m
+[2m      },[22m
+[32m-     "interruptStack": [[39m
+[32m-       {[39m
+[32m-         "frame": {[39m
+[32m-           "activeInterrupt": {[39m
+[32m-             "fills": [],[39m
+[32m-             "procedureRouteId": "89f0d612-2805-491d-801f-e287acf6cc33",[39m
+[32m-             "responderId": "shift-ray-wizard",[39m
+[32m-             "subject": {[39m
+[32m-               "actorId": "shift-fighter",[39m
+[32m-               "command": "releaseReadiedSpell",[39m
+[32m-               "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-               "readiedSpellCasterId": "shift-ray-wizard",[39m
+[32m-               "tag": "runtimeCommand",[39m
+[32m-             },[39m
+[32m-           },[39m
+[32m-           "choices": [[39m
+[32m-             {[39m
+[32m-               "initialHoles": [[39m
+[32m-                 {[39m
+[32m-                   "choices": [[39m
+[32m-                     "shift-spike-druid",[39m
+[32m-                     "shift-ray-wizard",[39m
+[32m-                     "shift-fighter",[39m
+[32m-                   ],[39m
+[32m-                   "damageTakenReactionRequests": [[39m
+[32m-                     {[39m
+[32m-                       "damageSourceId": "shift-ray-wizard",[39m
+[32m-                       "kind": "damageSourceWithinReactionRange",[39m
+[32m-                       "rangeFeet": 60,[39m
+[32m-                       "reactorId": "shift-fighter",[39m
+[32m-                       "requiresVisibleSource": true,[39m
+[32m-                       "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",[39m
+[32m-                     },[39m
+[32m-                   ],[39m
+[32m-                   "holeId": "battle:attack:target",[39m
+[32m-                   "holeInstanceKey": "battle:attack:target",[39m
+[32m-                   "kind": "targetChoice",[39m
+[32m-                   "label": "Spell target",[39m
+[32m-                   "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-                   "requiresTableSpatialFact": true,[39m
+[32m-                   "spellAttackFactRequests": [[39m
+[32m-                     {[39m
+[32m-                       "casterId": "shift-ray-wizard",[39m
+[32m-                       "field": "targetSightFacts",[39m
+[32m-                       "kind": "spellTarget",[39m
+[32m-                       "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-                     },[39m
+[32m-                     {[39m
+[32m-                       "casterId": "shift-ray-wizard",[39m
+[32m-                       "field": "cover",[39m
+[32m-                       "kind": "spellTarget",[39m
+[32m-                       "required": true,[39m
+[32m-                       "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-                     },[39m
+[32m-                     {[39m
+[32m-                       "casterId": "shift-ray-wizard",[39m
+[32m-                       "field": "attackerCover",[39m
+[32m-                       "kind": "spellTarget",[39m
+[32m-                       "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-                     },[39m
+[32m-                     {[39m
+[32m-                       "attackerId": "shift-ray-wizard",[39m
+[32m-                       "kind": "attackTargetCannotSeeAttacker",[39m
+[32m-                     },[39m
+[32m-                   ],[39m
+[32m-                   "spellTargetSpatialFactRequest": {[39m
+[32m-                     "casterId": "shift-ray-wizard",[39m
+[32m-                     "rangeFeet": 60,[39m
+[32m-                     "requiresEnemyProximityQualification": true,[39m
+[32m-                     "requiresExactDistance": true,[39m
+[32m-                     "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-                     "visibility": "notSpecifiedByProcedure",[39m
+[32m-                   },[39m
+[32m-                 },[39m
+[32m-               ],[39m
+[32m-               "kind": "nestedProcedure",[39m
+[32m-               "subject": {[39m
+[32m-                 "actorId": "shift-fighter",[39m
+[32m-                 "command": "releaseReadiedSpell",[39m
+[32m-                 "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-                 "readiedSpellCasterId": "shift-ray-wizard",[39m
+[32m-                 "tag": "runtimeCommand",[39m
+[32m-               },[39m
+[32m-             },[39m
+[32m-           ],[39m
+[32m-           "continuation": {[39m
+[32m-             "completion": {[39m
+[32m-               "healingRoll": {[39m
+[32m-                 "holeId": "battle:unit-feature:self-bonus-action-healing:healing-roll",[39m
+[32m-                 "kind": "rolledDice",[39m
+[32m-                 "value": [[39m
+[32m-                   {[39m
+[32m-                     "results": [[39m
+[32m-                       3,[39m
+[32m-                     ],[39m
+[32m-                   },[39m
+[32m-                 ],[39m
+[32m-               },[39m
+[32m-               "kind": "bonusActionHealingMovement",[39m
+[32m-               "movement": {[39m
+[32m-                 "areaDifficultTerrain": {[39m
+[32m-                   "kind": "areaDifficultTerrain",[39m
+[32m-                   "sources": [[39m
+[32m-                     {[39m
+[32m-                       "areaId": "unit-profile-spike-growth-area",[39m
+[32m-                       "damageDistanceFeet": 5,[39m
+[32m-                       "effectRef": "{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-spike-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":0}",[39m
+[32m-                       "kind": "areaMovementDistanceDamage",[39m
+[32m-                       "sourceCombatantId": "shift-spike-druid",[39m
+[32m-                       "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-spike-druid\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-                     },[39m
+[32m-                   ],[39m
+[32m-                 },[39m
+[32m-                 "movementCostFeet": 10,[39m
+[32m-                 "moverId": "shift-fighter",[39m
+[32m-                 "provokedOpportunityAttacks": [],[39m
+[32m-                 "speedKind": "walk",[39m
+[32m-                 "spendsTurnMovement": false,[39m
+[32m-               },[39m
+[32m-             },[39m
+[32m-             "droppedObjects": [],[39m
+[32m-             "events": [],[39m
+[32m-             "kind": "afterDamageSequence",[39m
+[32m-             "objectDamages": [],[39m
+[32m-             "objectIgnitions": [],[39m
+[32m-             "subject": {[39m
+[32m-               "actorId": "shift-fighter",[39m
+[32m-               "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-               "tag": "unitFeature",[39m
+[32m-             },[39m
+[32m-           },[39m
+[32m-           "damageAmount": 4,[39m
+[32m-           "damageResult": {[39m
+[32m-             "amount": 4,[39m
+[32m-             "hpLoss": 4,[39m
+[32m-             "sourceId": "shift-spike-druid",[39m
+[32m-             "targetId": "shift-fighter",[39m
+[32m-           },[39m
+[32m-           "damageSourceId": "shift-spike-druid",[39m
+[32m-           "damagedId": "shift-fighter",[39m
+[32m-           "eligibleResponders": [[39m
+[32m-             "shift-ray-wizard",[39m
+[32m-           ],[39m
+[32m-           "offeredResponders": [],[39m
+[32m-           "reactionSpellTargetFacts": [],[39m
+[32m-           "trigger": "afterDamage",[39m
+[32m-         },[39m
+[32m-         "kind": "interruptCheckpoint",[39m
+[32m-       },[39m
+[32m-       {[39m
+[32m-         "frame": {[39m
+[32m-           "choices": [[39m
+[32m-             {[39m
+[32m-               "initialHoles": [[39m
+[32m-                 {[39m
+[32m-                   "ability": "dex",[39m
+[32m-                   "areaChoices": [],[39m
+[32m-                   "dc": {[39m
+[32m-                     "dc": 14,[39m
+[32m-                     "kind": "fixed",[39m
+[32m-                   },[39m
+[32m-                   "holeId": "battle:spell:saving-throw-outcome:saveGatedDamage",[39m
+[32m-                   "holeInstanceKey": "battle:spell:saving-throw-outcome:saveGatedDamage",[39m
+[32m-                   "kind": "savingThrowOutcome",[39m
+[32m-                   "label": "Spell Saving Throw outcome",[39m
+[32m-                   "outcomeTargeting": "singleTarget",[39m
+[32m-                   "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",[39m
+[32m-                   "targetAutomaticFailures": [],[39m
+[32m-                   "targetBonuses": [],[39m
+[32m-                   "targetRollModes": [],[39m
+[32m-                 },[39m
+[32m-                 {[39m
+[32m-                   "critical": false,[39m
+[32m-                   "holeId": "battle:spell:damage-result:saveGatedDamage:2d10-fire",[39m
+[32m-                   "holeInstanceKey": "battle:spell:damage-result:saveGatedDamage:2d10-fire",[39m
+[32m-                   "kind": "rolledDice",[39m
+[32m-                   "label": "Spell damage (2d10-fire)",[39m
+[32m-                   "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",[39m
+[32m-                 },[39m
+[32m-               ],[39m
+[32m-               "kind": "nestedProcedure",[39m
+[32m-               "subject": {[39m
+[32m-                 "actorId": "shift-fighter",[39m
+[32m-                 "command": "castTriggeredReactionSpell",[39m
+[32m-                 "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",[39m
+[32m-                 "reactorId": "shift-fighter",[39m
+[32m-                 "tag": "runtimeCommand",[39m
+[32m-               },[39m
+[32m-             },[39m
+[32m-           ],[39m
+[32m-           "continuation": {[39m
+[32m-             "kind": "resolved",[39m
+[32m-             "subject": {[39m
+[32m-               "actorId": "shift-fighter",[39m
+[32m-               "command": "releaseReadiedSpell",[39m
+[32m-               "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-               "readiedSpellCasterId": "shift-ray-wizard",[39m
+[32m-               "tag": "runtimeCommand",[39m
+[32m-             },[39m
+[32m-           },[39m
+[32m-           "damageAmount": 4,[39m
+[32m-           "damageResult": {[39m
+[32m-             "amount": 4,[39m
+[32m-             "hit": {[39m
+[32m-               "d20TestRoll": {[39m
+[32m-                 "naturalD20": 15,[39m
+[32m-                 "tag": "single",[39m
+[32m-               },[39m
+[32m-               "total": 20,[39m
+[32m-             },[39m
+[32m-             "hpLoss": 4,[39m
+[32m-             "sourceId": "shift-ray-wizard",[39m
+[32m-             "targetId": "shift-fighter",[39m
+[32m-           },[39m
+[32m-           "damageSourceId": "shift-ray-wizard",[39m
+[32m-           "damagedId": "shift-fighter",[39m
+[32m-           "eligibleResponders": [[39m
+[32m-             "shift-fighter",[39m
+[32m-           ],[39m
+[32m-           "offeredResponders": [],[39m
+[32m-           "reactionSpellTargetFacts": [[39m
+[32m-             {[39m
+[32m-               "casterId": "shift-ray-wizard",[39m
+[32m-               "distanceFeet": 30,[39m
+[32m-               "kind": "spellTarget",[39m
+[32m-               "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-               "targetId": "shift-fighter",[39m
+[32m-             },[39m
+[32m-             {[39m
+[32m-               "damageSourceId": "shift-ray-wizard",[39m
+[32m-               "kind": "damageSourceWithinReactionRange",[39m
+[32m-               "rangeFeet": 60,[39m
+[32m-               "reactorCanSeeSource": true,[39m
+[32m-               "reactorId": "shift-fighter",[39m
+[32m-               "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",[39m
+[32m-             },[39m
+[32m-           ],[39m
+[32m-           "trigger": "afterDamage",[39m
+[32m-         },[39m
+[32m-         "kind": "interruptCheckpoint",[39m
+[32m-       },[39m
+[32m-     ],[39m
+[31m+     "interruptStack": [],[39m
+[2m      "legendaryActionWindow": {[22m
+[2m        "afterTurnActorId": "shift-ray-wizard",[22m
+[2m        "consumed": false,[22m
+[2m      },[22m
+[2m      "lightEmitters": [],[22m
+[33m@@ -1946,16 +1705,9 @@[39m
+[2m      "objectOutlines": [],[22m
+[2m      "pendingMeleeHitRetaliatoryDamage": [],[22m
+[2m      "readiedResponses": Map {},[22m
+[2m      "readiedSpells": Map {},[22m
+[2m      "subjectResolutionPhase": {[22m
+[32m-       "kind": "subjectContinuation",[39m
+[32m-       "subject": {[39m
+[32m-         "actorId": "shift-fighter",[39m
+[32m-         "command": "releaseReadiedSpell",[39m
+[32m-         "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"tactical-shift-spike-core-ray\\\",\\\"combatantId\\\":\\\"shift-ray-wizard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",[39m
+[32m-         "readiedSpellCasterId": "shift-ray-wizard",[39m
+[32m-         "tag": "runtimeCommand",[39m
+[32m-       },[39m
+[31m+       "kind": "subjectSelection",[39m
+[2m      },[22m
+[2m    },[22m
+[2m  }[22m
+
+[36m [2m❯[22m src/tactical-shift-core-return.test.ts:[2m747:37[22m[39m
+    [90m745|[39m     issue[33m:[39m { tag[33m:[39m [32m"emptyActsAtSettledPoint"[39m }[33m,[39m
+    [90m746|[39m   })[33m;[39m
+    [90m747|[39m   [34mexpect[39m(failed[33m.[39mresolution[33m.[39msession)[33m.[39m[34mtoBe[39m(pending[33m.[39msession)[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m748|[39m   [34mexpect[39m([34mfighterState[39m(failed[33m.[39mresolution[33m.[39msession[33m.[39mstate))[33m.[39m[34mtoMatchObject[39m({
+    [90m749|[39m     hp[33m:[39m [34m14[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[offload] exit 1 after 29s on 16-core server
+exit=1

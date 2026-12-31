@@ -1,0 +1,22 @@
+fcfb506031aebb2513c9e61720749ce0a42e0a49
+v24.22.3
+aarch64
+[mbt-proof-check] waiting: env at 2026-12-29T09:48:58Z holder: 2026-12-29T09:48:52Z pid=410128 event=broad-workspace-check command=pnpm
+[mbt-proof-check] acquired: env at 2026-12-29T09:48:59Z after 260ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-core-caller-quint/packages/battle-runtime
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response
+[mbt] battle-runtime-core-caller-ray-response.mbt.qnt: 1 traces, cache miss 2473 ms, simulation 91 ms, replay 948 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ✓ src/tactical-shift-core-return.mbt.test.ts (4 tests | 3 skipped) 3520ms
+   ✓ matches Quint when a Core caller waits for the Ready Ray response  3518ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  09:49:00
+   Duration  26.52s (transform 16.19s, setup 0ms, import 22.80s, tests 3.52s, environment 0ms)
+

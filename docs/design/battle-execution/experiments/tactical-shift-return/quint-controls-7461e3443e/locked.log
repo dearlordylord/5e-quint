@@ -1,0 +1,13 @@
+[mbt-proof-check] waiting: bash at 2026-12-29T05:50:20Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash
+[mbt-proof-check] acquired: bash at 2026-12-29T05:50:21Z after 804ms
+Before drop-owed-heal
+ba6756901698eeded25cbc78ce3b48c10f4c93c2e9e7b58f4627897cdeafc11b  packages/battle-runtime/src/battle-reducer/self-bonus-action-healing.ts
+Restored after drop-owed-heal, Vitest exit 1
+ba6756901698eeded25cbc78ce3b48c10f4c93c2e9e7b58f4627897cdeafc11b  packages/battle-runtime/src/battle-reducer/self-bonus-action-healing.ts
+drop-owed-heal: model hp=23, mutated Runtime hp=16
+Before conflate-spike-loss
+cc42801d8230df37c23a84efd75d9d060db92ba893b743665c0c5f2d314c8a45  packages/battle-runtime/src/battle-reducer/damage-apply.ts
+Restored after conflate-spike-loss, Vitest exit 1
+cc42801d8230df37c23a84efd75d9d060db92ba893b743665c0c5f2d314c8a45  packages/battle-runtime/src/battle-reducer/damage-apply.ts
+conflate-spike-loss: model hpLoss=2, mutated Runtime hpLoss=4
+Both mutations were detected and both files match 7461e3443ec672392e90b16ba33001b9a80323eb.

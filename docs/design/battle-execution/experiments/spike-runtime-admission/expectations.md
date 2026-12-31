@@ -1,0 +1,20 @@
+# Before execution
+
+Production base a2a20ae02e9479671a675edfc3bd7b2ae5f52858. Derived from the SRD before adding or executing the test. No candidate selected.
+
+Use a Druid 3 with prepared Spike Growth, one available level-2 slot, components/focus, and Concentration. The caster sees the area and stands 15 feet from the chosen origin; the adjacent 5-foot steps start at the origin and run directly away from the caster. The mover saw the area on the cast and can see the Druid, who is 15→20→25 feet away and never within ordinary melee reach. The mover starts at 22 HP, Walking Speed 30, no resistance to Piercing, no incapacitation, no Concentration. Both 5-foot steps lie within the sphere. Range, action, duration and per-five-foot damage from .references/srd-5.2.1/spells.md:5136–5147. Druid preparation classes.md:3501–3505 and level-3 slots classes.md:3147–3154. Movement and noncumulative difficult terrain playing-the-game.md:939–955, rules-glossary.md:725. Opportunity Attack rules-glossary.md:1121. Spell damage attribution playing-the-game.md:1156 and active spell creator rules-glossary.md:453.
+
+| Input                                                       |  HP | Movement spent | Expected Runtime observation                                 |
+| ----------------------------------------------------------- | --: | -------------: | ------------------------------------------------------------ |
+| Move 1, 5 feet within the area                              |  22 |           0 ft | One 2d4 Piercing question owned by the mover and active area |
+| Restore, wrong one-die answer                               |  22 |           0 ft | Rejected, same question can accept a correction              |
+| Correct [2,2] using returned session and transaction        |  18 |          10 ft | Exactly one 5-foot step with 10-foot movement cost           |
+| Old answer with old transaction and current settled session |  18 |          10 ft | transactionSessionMismatch, no second outcome                |
+| Move 2, 5 farther feet within the same area                 |  18 |          10 ft | Fresh pending transaction with the same roll hole ID         |
+| Correct [2,2] to Move 2                                     |  14 |          20 ft | Exactly one more lawful movement outcome                     |
+
+Temporary HP is spent first (playing-the-game.md:1255). Independent initial 22+2 → 20+0 (4 damage, 2 ordinary HP loss) and initial 22+6 → 22+2 (4 damage, 0 ordinary HP loss). These are state expectations. Only an exposed result proves the fields of the common receipt.
+
+For the separate Warlock observer, spells.md:3129 says “in response to taking damage from a creature that you can see within 60 feet of yourself”. It does not require an attack or a Hit. Spike Growth supplies spell damage and has a continuing creator. Associate the creature-originated spell damage with that caster, in accord with the existing movement caller. The indirect-area-source attribution is an interpretation: Spike Growth does not expressly say “the caster deals” or name the creature for Hellish Rebuke. Spells.md:3134 makes the caster the eligible target on that interpretation, rather than the thorn texture or mover. The test probes this expectation with the prerequisites in place. It cannot settle a universal rule for the attribution of all terrain damage. Expected damage-event fields are caster → mover, amount 4, ordinary HP loss 4, no Hit. The first question after the damage should permit a legal Rebuke response before any next Move. Stop at the first divergence; never supply an answer to a missing question.
+
+Runtime reconstruction occurs before damage in the first fixture. The old stale handle rejection and new same-ID Move distinguish occurrences in one Runtime session. This cannot establish an already-published effect surviving recovery with an outstanding response or external exactly-once publication. Renaming a display label across independent starts is distinct from replacing stable references during one continuation; this fixture keeps the meaningful references fixed.

@@ -1,0 +1,87 @@
+
+> @dnd/battle-runtime@0.0.0 test:mbt:trip-ray-rebuke /tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime
+> . ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/trip-ray-rebuke.mbt.test.ts
+
+[mbt-proof-check] waiting: vitest at 2026-12-29T03:11:25Z holder: 2026-12-29T03:10:12Z pid=440322 event=broad-workspace-check command=pnpm;2026-12-29T03:10:53Z pid=453718 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 2 in the queue of this worktree
+[mbt-proof-check] position 3 in the queue of this machine
+[mbt-proof-check] position 2 in the queue of this machine
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: vitest at 2026-12-29T03:20:54Z after 568331ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-trip-ray-rebuke-mbt/packages/battle-runtime
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/trip-ray-rebuke.mbt.test.ts
+
+ ❯ src/trip-ray-rebuke.mbt.test.ts (3 tests | 3 failed) 11936ms
+   × matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp) 4713ms
+   × matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp) 3345ms
+   × matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp) 3871ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initNoTempHp)
+ FAIL  src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initPartialTempHp)
+ FAIL  src/trip-ray-rebuke.mbt.test.ts > matches Quint for Trip, restored Core Ray and Hellish Rebuke (initFullTempHp)
+TraceReplayError: Action handler failed: AssertionError: expected { kind: 'savingThrowOutcome', …(12) } to match object { ability: 'dex', dc: { …(2) }, …(1) }
+(11 matching properties omitted from actual)
+ ❯ traceReplayError ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:46:2
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:66:47
+ ❯ OnFailureImpl.~effect/Effect/failureCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:2750:61
+ ❯ ExitPrimitive.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/core.ts:628:20
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1158:13
+
+Caused by: AssertionError: expected { kind: 'savingThrowOutcome', …(12) } to match object { ability: 'dex', dc: { …(2) }, …(1) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -2,9 +2,6 @@
+    "ability": "dex",
+    "dc": {
+      "dc": 13,
+      "kind": "fixed",
+    },
+-   "targetIds": [
+-     "fighter",
+-   ],
+  }
+
+ ❯ Object.doRebukeDagger [as handler] src/trip-ray-rebuke.mbt.test.ts:461:22
+ ❯ Object.handler ../shared/src/mbt-runner.test-support.ts:261:25
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/dist/simple.js:36:67
+ ❯ MixedScheduler.<anonymous> ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:819:3
+ ❯ AsyncImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:854:38
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:493:99
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:426:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  19:20:55
+   Duration  40.32s (transform 22.54s, setup 0ms, import 28.20s, tests 11.94s, environment 0ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

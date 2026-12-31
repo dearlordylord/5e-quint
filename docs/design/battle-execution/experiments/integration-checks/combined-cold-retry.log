@@ -1,0 +1,50 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T02:54:22Z holder: 2026-12-29T02:53:16Z pid=290433 event=broad-workspace-check command=bash;2026-12-29T02:54:11Z pid=289817 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 44 GiB: 8 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] position 1 in the queue of this machine, needs 44 GiB: 4 of 44 GiB and 1 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T03:04:36Z after 613467ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-combined-ea-independent/packages/mcp
+
+(node:388763) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route native)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route declined)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-miss)
+(node:393405) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:403656) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold)
+{
+  surface: 'regular',
+  producerPid: 393405,
+  producerSignal: 'SIGKILL',
+  consumerPid: 403656,
+  retainedRevision: 10
+}
+
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-cold) 111408ms
+(node:412607) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:420339) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route core-cold)
+{
+  surface: 'chatgpt',
+  producerPid: 412607,
+  producerSignal: 'SIGKILL',
+  consumerPid: 420339,
+  retainedRevision: 11
+}
+
+ ✓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route core-cold) 124436ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 8 skipped (10)
+   Start at  19:04:38
+   Duration  277.12s (transform 28.84s, setup 0ms, import 40.99s, tests 235.85s, environment 0ms)

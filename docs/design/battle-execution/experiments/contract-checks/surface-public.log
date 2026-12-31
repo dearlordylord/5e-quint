@@ -1,0 +1,16 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-29T00:59:30Z holder: 2026-12-29T00:59:25Z pid=2983141 event=mbt-proof-check command=env
+[mbt-proof-check] acquired: pnpm at 2026-12-29T00:59:31Z after 142ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-surface-independent/packages/mcp
+
+(node:2996367) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/hit-dice-relation-play.test.ts > an authored hit dice relationship on regular > charges Trip to the named pool and resolves damage and the save 1525ms
+ ✓ src/hit-dice-relation-play.test.ts > an authored hit dice relationship on regular > refuses battle admission when the follow-up names an unrelated optional 3d6 rider 193ms
+ ✓ src/hit-dice-relation-play.test.ts > an authored hit dice relationship on chatgpt > charges Trip to the named pool and resolves damage and the save 1405ms
+ ✓ src/hit-dice-relation-play.test.ts > an authored hit dice relationship on chatgpt > refuses battle admission when the follow-up names an unrelated optional 3d6 rider 197ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:59:31
+   Duration  22.47s (transform 13.82s, setup 0ms, import 19.04s, tests 3.32s, environment 0ms)
