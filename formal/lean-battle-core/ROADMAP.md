@@ -34,6 +34,8 @@ The planner’s independent review compared source and existing evidence against
 
 ## Completed campaigns
 
+[Wave24](oracle/reports/2026-12-31-wave24-lifetime-distinction.md) proves that genuine loss and never-established Bane histories reach equal full internal States and continuations for the same recipient. No current Guard can recover the lost distinction. An oracle event-local continuation rewrite handles that bounded pair without new metadata and preserves exact controls/costs. Source-only filtering fails for fresh same-source work; native pending-command rejection does not justify a general ownership claim. Next test a bounded implementation at the real continuation owner, with explicit route and reestablishment limits.
+
 [Wave23](oracle/reports/2026-12-31-wave23-target-lifetime.md) reaches a separate Bane lifetime defect under synthetic Lean interruption: earlier curses clear, later recipients recreate penalties from the ended casting. Owed saves and payment remain. First-success/later-failure rejects an effect-presence guard. Production groups all outcomes atomically; postcast keep/break controls behave correctly. No product defect or repair is claimed. Decide pending target effects' lifetime authority before extending semantics.
 
 [Wave22](oracle/reports/2026-12-31-wave22-source-install.md) implements an isolated optional once-per-cast source hook. Corrected Moonbeam histories finish both initial saves without restoring an ended beam; intact, empty-area and Fireball controls remain. Generic laws and synthetic cancellation/eligibility controls qualify the bounded contract. Production, translator and MBT are unchanged; supervisor review precedes acceptance.
