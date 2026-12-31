@@ -431,6 +431,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -522,6 +536,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -565,6 +593,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -765,6 +807,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -812,6 +868,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1541,6 +1611,13 @@
           "ownerPath": "packages/battle-runtime/src/chained-attack-sequence.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-chained-attack-sequence.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-runtime histories accept or decline Uncanny Dodge on an ordinary Cold Chromatic Orb hit, answer the Resistance cantrip's d4 and Concentration question, then complete a second legal hit. The independent owner permits either modifier order (damage 3 or 5), distinguishes omissions (10 or 6), and requires the unprotected second recipient to take its own 13 damage. Reaction, once-per-turn spell use and one slot are checked on the completed cast. Repeated fixed walks do not claim random interleaving coverage or general hit identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/orb-dodge-resistance.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-orb-dodge-resistance.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1565,6 +1642,10 @@
         },
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-chained-attack-damage-projection-core.qnt",
+          "role": "semantic-core"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-uncanny-dodge-core.qnt",
           "role": "semantic-core"
         }
       ],
@@ -3214,6 +3295,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3359,6 +3454,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3451,6 +3560,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5874,6 +5997,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5946,6 +6083,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6211,6 +6362,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7616,6 +7781,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7696,6 +7875,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8824,6 +9017,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "The fixed visible Fire Bolt hit compares declining and taking Uncanny Dodge, live and after retaining and restoring the accepted reaction checkpoint. Independent Uncanny Dodge damage and action-turn reaction-spend owners supply damage and reaction expectations for the offered hit and damage die 9. The driver checks final hit points, reaction availability, Action expenditure and no spell slots. This does not establish arbitrary attack occurrences, nested same-subject ownership, other spells or public tool reachability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/fire-bolt-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fire-bolt-dodge.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Two fixed real-transaction histories cast all three Scorching Ray rays: two hits on the same visible Rogue and a natural-1 miss. The first hit accepts or declines Uncanny Dodge and answers the Resistance cantrip's d4; the next hit deals its own 9 without repeating either defense. Existing Uncanny Dodge and capped-reduction procedures supply the independent first-hit expectation, permitting both adjustment orders (1 or 3), versus 6 when Dodge is declined. Live and retained/restored transactions check the exact defensive question, final HP, Reaction, one ward die, Action and one spell slot. Repeated fixed walks do not establish random interleavings, other recipients or general occurrence identity.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/repeated-ray-dodge.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-repeated-ray-dodge.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
