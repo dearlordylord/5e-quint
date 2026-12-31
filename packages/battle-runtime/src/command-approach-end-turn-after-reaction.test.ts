@@ -43,11 +43,9 @@ import {
   discoverBattleActCandidates,
   endTurn,
   movementFeet,
-  resolveBattleInterrupt,
   resolveBattleSubject,
   snapshotBattle,
 } from "./unit-profile-admission.test-support.ts";
-import type { BattleResolutionResult } from "./index.ts";
 
 const THREAT = combatantId("command-approach-end-turn-threat");
 
@@ -98,74 +96,6 @@ function commandedApproachSession() {
       act.subject.procedureRef,
     ),
     context: session.context,
-  });
-}
-
-function commandedToApproach() {
-  return commandedApproachSession().state;
-}
-
-/** The target approaches to within 5 feet, past the threat's reach. */
-function approachPastTheThreat(state: ReturnType<typeof commandedToApproach>) {
-  const approach = discoverBattleActCandidates(state)[0];
-  if (
-    approach?.subject.tag !== "runtimeCommand" ||
-    approach.subject.command !== "executeCompelledApproach"
-  ) {
-    throw new Error("Expected Command Approach.");
-  }
-  const moved = resolveBattleSubject({
-    state,
-    subject: approach.subject,
-    fills: [
-      executeCompelledApproachMovementFill(
-        requireHole(approach.initialHoles, "movement"),
-        {
-          distanceFeet: 10,
-          movedWithinFiveFeetOfCaster: true,
-          provokedOpportunityAttacks: [
-            {
-              reactorId: THREAT,
-              distanceFeet: movementFeet(5),
-              ...attackExecutionSelectionForSubjectForTest(
-                characterAttackSubjectForTest(state, THREAT, "Unarmed Strike"),
-              ),
-            },
-          ],
-        },
-      ),
-    ],
-  });
-  if (moved.tag !== "needsHoles") throw new Error("Expected the window.");
-  return { subject: approach.subject, moved };
-}
-
-function savesAtEndOfTurn(
-  asked: BattleResolutionResult,
-  subject: ReturnType<typeof approachPastTheThreat>["subject"],
-): BattleResolutionResult {
-  if (asked.tag !== "needsHoles") throw new Error("Expected the save.");
-  return resolveBattleSubject({
-    state: asked.state,
-    subject,
-    fills: [
-      savingThrowOutcomeFill(requireResultHole(asked, "savingThrowOutcome"), [
-        { targetId: spellTargetId, succeeded: true, withoutRoll: true },
-      ]),
-    ],
-  });
-}
-
-/** The threat is next in the order once the target's turn ends. */
-function expectApproachedAndTurnEnded(result: BattleResolutionResult): void {
-  expect(result).toMatchObject({
-    tag: "resolved",
-    snapshot: { currentActorId: THREAT },
-  });
-  if (result.tag !== "resolved") throw new Error("Expected the turn to end.");
-  expect(requireCombatant(result.state, spellTargetId)).toMatchObject({
-    movementSpentFeet: movementFeet(10),
-    activeEffects: [],
   });
 }
 
@@ -406,50 +336,4 @@ describe("Command's Approach after an Opportunity Attack", () => {
       ).toBe(true);
     },
   );
-
-  test("declined, the End Turn save is taken and the turn ends", () => {
-    const { subject, moved } = approachPastTheThreat(commandedToApproach());
-    const declined = resolveBattleInterrupt({
-      state: moved.state,
-      fill: interruptDecisionFill(
-        requireResultHole(moved, "interruptDecision"),
-        { kind: "decline", responderId: THREAT },
-      ),
-    });
-    expectApproachedAndTurnEnded(savesAtEndOfTurn(declined, subject));
-  });
-
-  test("taken and missed, the End Turn save is taken and the turn ends", () => {
-    const { subject, moved } = approachPastTheThreat(commandedToApproach());
-    const window = battleFrontierInterruptDecisionForState(moved.state);
-    if (window === null) throw new Error("Expected the window.");
-    const choice = reactionChoiceWithSubject(window.choices);
-    const attack = resolveBattleInterrupt({
-      state: moved.state,
-      fill: interruptDecisionFill(
-        requireResultHole(moved, "interruptDecision"),
-        {
-          kind: "resolve",
-          responderId: THREAT,
-          choice: opportunityAttackProcedureSelectionForTest(choice),
-        },
-      ),
-    });
-    if (attack.tag !== "needsHoles") throw new Error("Expected the roll.");
-    const missed = resolveBattleSubject({
-      state: attack.state,
-      subject: choice.subject,
-      fills: [
-        attackRollFill(requireResultHole(attack, "attackRoll"), {
-          total: 1,
-          naturalD20: 1,
-        }),
-      ],
-    });
-    if (missed.tag !== "needsHoles") throw new Error("Expected the save.");
-    expect(requireCombatant(missed.state, THREAT).reactionAvailable).toBe(
-      false,
-    );
-    expectApproachedAndTurnEnded(savesAtEndOfTurn(missed, subject));
-  });
 });

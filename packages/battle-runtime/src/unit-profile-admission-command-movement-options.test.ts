@@ -1,4 +1,9 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-command-approach-route spell.invocation-command-flee-route
+import {
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { Result, Schema } from "effect";
@@ -37,7 +42,6 @@ import {
   discoverBattleActCandidates,
   endTurn,
   movementFeet,
-  resolveBattleInterrupt,
   resolveBattleSubject,
   snapshotBattle,
 } from "./unit-profile-admission.test-support.ts";
@@ -46,31 +50,11 @@ import {
   battleCheckpointFrontierEnvelope,
   resolveBattleRuntimeSubject,
 } from "./battle-session-execution.ts";
-import {
-  BattleCheckpointFrontierEnvelopeSchema,
-  type BattleResolutionResult,
-} from "./index.ts";
+import { BattleCheckpointFrontierEnvelopeSchema } from "./index.ts";
 import type {
   BattleFill,
   BattleState,
 } from "./unit-profile-admission.test-support.ts";
-
-/**
- * SRD 5.2.1 spells.md:1066, Command's Flee: "The target spends its turn moving
- * away from you by the fastest available means." Its whole move is spent, the
- * command is done, its end-of-turn save is made, and the caster's turn comes.
- */
-function expectFledAndTurnEnded(result: BattleResolutionResult): void {
-  expect(result).toMatchObject({
-    tag: "resolved",
-    snapshot: { currentActorId: spellCasterId },
-  });
-  if (result.tag !== "resolved") throw new Error("Expected the turn to end.");
-  expect(requireCombatant(result.state, spellTargetId)).toMatchObject({
-    movementSpentFeet: movementFeet(30),
-    activeEffects: [],
-  });
-}
 
 const executeCompelledApproachThreatId = combatantId(
   "synthetic-command-approach-opportunity-threat",
@@ -157,59 +141,75 @@ describe("QMBT14 deterministic Command movement option admission", () => {
       throw new Error("Expected Command Approach act.");
     }
     const movement = requireHole(approachAct.initialHoles, "movement");
-    const opportunityAttack = resolveBattleSubject({
-      state: targetTurn.state,
-      subject: approachAct.subject,
-      fills: [
-        executeCompelledApproachMovementFill(movement, {
-          distanceFeet: 10,
-          movedWithinFiveFeetOfCaster: false,
-          provokedOpportunityAttacks: [
-            {
-              reactorId: executeCompelledApproachThreatId,
-              distanceFeet: movementFeet(5),
-              ...attackExecutionSelectionForSubjectForTest(
-                characterAttackSubjectForTest(
-                  targetTurn.state,
-                  executeCompelledApproachThreatId,
-                  "Unarmed Strike",
+    const opportunityAttack = settleBattleRuntimeTransaction({
+      session: battleRuntimeSessionWithState(session, targetTurn.state),
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: approachAct.subject,
+        fills: [
+          executeCompelledApproachMovementFill(movement, {
+            distanceFeet: 10,
+            movedWithinFiveFeetOfCaster: false,
+            provokedOpportunityAttacks: [
+              {
+                reactorId: executeCompelledApproachThreatId,
+                distanceFeet: movementFeet(5),
+                ...attackExecutionSelectionForSubjectForTest(
+                  characterAttackSubjectForTest(
+                    targetTurn.state,
+                    executeCompelledApproachThreatId,
+                    "Unarmed Strike",
+                  ),
                 ),
-              ),
-            },
-          ],
-        }),
-      ],
+              },
+            ],
+          }),
+        ],
+      },
     });
-    const opportunityAttackDecision = requireResultHole(
-      opportunityAttack,
-      "interruptDecision",
-    );
+    if (
+      opportunityAttack.tag !== "needsHoles" ||
+      opportunityAttack.resolution.envelope.frontier.kind !==
+        "interruptDecision"
+    )
+      throw new Error("Expected owned OA.");
+    const opportunityAttackDecision =
+      opportunityAttack.resolution.envelope.frontier.decisionHole;
     expect(opportunityAttackDecision).toMatchObject({
       trigger: "opportunityAttack",
     });
     if (opportunityAttack.tag !== "needsHoles") {
       throw new Error("Expected Command Approach opportunity interrupt.");
     }
-    const approached = resolveBattleInterrupt({
-      state: opportunityAttack.state,
-      fill: interruptDecisionFill(opportunityAttackDecision, {
-        kind: "decline",
-        responderId: executeCompelledApproachThreatId,
-      }),
+    const approached = settleBattleRuntimeTransaction({
+      session: opportunityAttack.resolution.session,
+      transaction: opportunityAttack.transaction,
+      operation: {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(opportunityAttackDecision, {
+          kind: "decline",
+          responderId: executeCompelledApproachThreatId,
+        }),
+      },
     });
     expect(approached).toMatchObject({
-      tag: "resolved",
-      snapshot: { currentActorId: spellTargetId },
+      tag: "settled",
+      resolution: {
+        envelope: { checkpoint: { currentActorId: spellTargetId } },
+      },
     });
-    if (approached.tag !== "resolved") {
+    if (approached.tag !== "settled") {
       throw new Error("Expected Command Approach to resolve.");
     }
-    expect(requireCombatant(approached.state, spellTargetId)).toMatchObject({
+    expect(
+      requireCombatant(approached.resolution.session.state, spellTargetId),
+    ).toMatchObject({
       movementSpentFeet: movementFeet(10),
       activeEffects: [],
     });
     expect(
-      requireCombatant(approached.state, spellTargetId),
+      requireCombatant(approached.resolution.session.state, spellTargetId),
     ).not.toHaveProperty("executeCompelledApproach");
   });
   test("command Approach rejects a delegated End Turn save after its exact occurrence ends", () => {
@@ -932,172 +932,163 @@ describe("QMBT14 deterministic Command movement option admission", () => {
         },
       ],
     });
-    const fled = resolveBattleSubject({
-      state: committedState,
-      subject: fleeAct.subject,
-      fills: [movementFill],
+    const fled = settleBattleRuntimeTransaction({
+      session: battleRuntimeSessionWithState(session, committedState),
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: fleeAct.subject,
+        fills: [movementFill],
+      },
     });
-    const reaction = requireResultHole(fled, "interruptDecision");
+    if (
+      fled.tag !== "needsHoles" ||
+      fled.resolution.envelope.frontier.kind !== "interruptDecision"
+    )
+      throw new Error("Expected owned Flee OA.");
+    const reaction = fled.resolution.envelope.frontier.decisionHole;
     expect(reaction.trigger).toBe("opportunityAttack");
-    if (fled.tag !== "needsHoles") {
-      throw new Error("Expected Command Flee opportunity interrupt.");
-    }
     expectRouteReadsReactorSenses(
       committedState,
       { reactorId: spellCasterId, moverId: spellTargetId },
       (resolve) => resolve.subject(fleeAct.subject, [movementFill]),
       (resolve) => resolve.subject(fleeAct.subject, []),
     );
-    const afterDecline = resolveBattleInterrupt({
-      state: fled.state,
-      fill: interruptDecisionFill(reaction, {
-        kind: "decline",
-        responderId: spellCasterId,
-      }),
-    });
-    expect(afterDecline).toMatchObject({
-      tag: "needsHoles",
-      frontier: {
-        kind: "holes",
-        replaySubject: fleeAct.subject,
-        holes: [expect.objectContaining({ kind: "savingThrowOutcome" })],
-      },
-    });
-    if (afterDecline.tag !== "needsHoles") {
-      throw new Error("Expected Command Flee End Turn save after decline.");
-    }
-    expect(afterDecline.snapshot).toEqual(snapshotBattle(afterDecline.state));
-    expect(snapshotBattle(afterDecline.state)).not.toHaveProperty("acts");
-    expect(afterDecline.state.interruptStack).toEqual([
-      {
-        kind: "replayContinuation",
-        continuation: {
-          kind: "replay",
-          subject: fleeAct.subject,
-          fills: [movementFill],
+    const window = battleFrontierInterruptDecisionForState(
+      fled.resolution.session.state,
+    );
+    if (window === null) throw new Error("Expected OA choices.");
+    const choice = reactionChoiceWithSubject(window.choices);
+    for (const response of ["decline", "take"] as const) {
+      let returned = settleBattleRuntimeTransaction({
+        session: fled.resolution.session,
+        transaction: fled.transaction,
+        operation: {
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(
+            reaction,
+            response === "decline"
+              ? { kind: "decline", responderId: spellCasterId }
+              : {
+                  kind: "resolve",
+                  responderId: spellCasterId,
+                  choice: opportunityAttackProcedureSelectionForTest(choice),
+                },
+          ),
         },
-        handledInterruptOccurrence: { trigger: "opportunityAttack" },
-      },
-    ]);
-    const targetAfterDecline = requireCombatant(
-      afterDecline.state,
-      spellTargetId,
-    );
-    // The save waits on the battle as the window left it: each answer runs the
-    // flight again, with its End Turn.
-    expect(targetAfterDecline.movementSpentFeet).toBe(movementFeet(0));
-    expect(
-      targetAfterDecline.activeEffects.some(
-        (effect) => effect.kind === "compelledNextTurnBehavior",
-      ),
-    ).toBe(true);
-    const endTurnSave = requireResultHole(afterDecline, "savingThrowOutcome");
-    const rejectedReplay = resolveBattleSubject({
-      state: afterDecline.state,
-      subject: fleeAct.subject,
-      fills: [
-        savingThrowOutcomeFill(endTurnSave, [
-          {
-            targetId: spellTargetId,
-            succeeded: true,
-            withoutRoll: true as const,
+      });
+      if (response === "take") {
+        if (
+          returned.tag !== "needsHoles" ||
+          returned.resolution.envelope.frontier.kind !== "holes"
+        )
+          throw new Error("Expected OA roll.");
+        returned = settleBattleRuntimeTransaction({
+          session: returned.resolution.session,
+          transaction: returned.transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject: choice.subject,
+            fills: [
+              attackRollFill(
+                requireHole(
+                  returned.resolution.envelope.frontier.holes,
+                  "attackRoll",
+                ),
+                { total: 1, naturalD20: 1 },
+              ),
+            ],
           },
-        ]),
-        savingThrowOutcomeFill(endTurnSave, [
-          {
-            targetId: spellTargetId,
-            succeeded: true,
-            withoutRoll: true as const,
-          },
-        ]),
-      ],
-    });
-    // Command no longer refuses the replay: the End Turn does, for the second save.
-    expect(rejectedReplay).toMatchObject({
-      tag: "invalid",
-      reason: "invalidFill",
-      message: "End Turn received duplicate Saving Throw outcome fills.",
-      snapshot: snapshotBattle(afterDecline.state),
-    });
-    const replayed = resolveBattleSubject({
-      state: afterDecline.state,
-      subject: fleeAct.subject,
-      fills: [
-        savingThrowOutcomeFill(endTurnSave, [
-          {
-            targetId: spellTargetId,
-            succeeded: true,
-            withoutRoll: true as const,
-          },
-        ]),
-      ],
-    });
-    expectFledAndTurnEnded(replayed);
-
-    const choice = reactionChoiceWithSubject(
-      battleFrontierInterruptDecisionForState(fled.state)!.choices,
-    );
-    const startedReaction = resolveBattleInterrupt({
-      state: fled.state,
-      fill: interruptDecisionFill(reaction, {
-        kind: "resolve",
-        responderId: spellCasterId,
-        choice: opportunityAttackProcedureSelectionForTest(choice),
-      }),
-    });
-    if (startedReaction.tag !== "needsHoles") {
-      throw new Error(
-        `Expected Command Flee Opportunity Attack roll, got ${JSON.stringify(startedReaction)}.`,
+        });
+      }
+      if (
+        returned.tag !== "needsHoles" ||
+        returned.resolution.envelope.frontier.kind !== "holes"
+      )
+        throw new Error("Expected Flee End Turn save.");
+      expect(returned.resolution.envelope.frontier.replaySubject).toEqual(
+        fleeAct.subject,
       );
-    }
-    const attackRoll = requireResultHole(startedReaction, "attackRoll");
-    const afterAcceptedMiss = resolveBattleSubject({
-      state: startedReaction.state,
-      subject: choice.subject,
-      fills: [attackRollFill(attackRoll, { total: 1, naturalD20: 1 })],
-    });
-    expect(afterAcceptedMiss).toMatchObject({
-      tag: "needsHoles",
-      frontier: {
-        kind: "holes",
-        replaySubject: fleeAct.subject,
-        holes: [expect.objectContaining({ kind: "savingThrowOutcome" })],
-      },
-    });
-    if (afterAcceptedMiss.tag !== "needsHoles") {
-      throw new Error("Expected End Turn save after accepted missed attack.");
-    }
-    expect(
-      requireCombatant(afterAcceptedMiss.state, spellCasterId)
-        .reactionAvailable,
-    ).toBe(false);
-    const targetAfterAcceptedMiss = requireCombatant(
-      afterAcceptedMiss.state,
-      spellTargetId,
-    );
-    expect(targetAfterAcceptedMiss.movementSpentFeet).toBe(movementFeet(0));
-    expect(
-      targetAfterAcceptedMiss.activeEffects.some(
-        (effect) => effect.kind === "compelledNextTurnBehavior",
-      ),
-    ).toBe(true);
-    const acceptedEndTurnSave = requireResultHole(
-      afterAcceptedMiss,
-      "savingThrowOutcome",
-    );
-    const replayedAfterAcceptedMiss = resolveBattleSubject({
-      state: afterAcceptedMiss.state,
-      subject: fleeAct.subject,
-      fills: [
-        savingThrowOutcomeFill(acceptedEndTurnSave, [
-          {
-            targetId: spellTargetId,
-            succeeded: true,
-            withoutRoll: true as const,
+      const state = returned.resolution.session.state;
+      expect(returned.resolution.envelope.checkpoint).toEqual(
+        snapshotBattle(state),
+      );
+      expect(snapshotBattle(state)).not.toHaveProperty("acts");
+      expect(state.interruptStack).toEqual([
+        {
+          kind: "replayContinuation",
+          continuation: {
+            kind: "replay",
+            subject: fleeAct.subject,
+            fills: [movementFill],
           },
-        ]),
-      ],
-    });
-    expectFledAndTurnEnded(replayedAfterAcceptedMiss);
+          handledInterruptOccurrence: { trigger: "opportunityAttack" },
+        },
+      ]);
+      expect(requireCombatant(state, spellTargetId).movementSpentFeet).toBe(
+        movementFeet(0),
+      );
+      expect(
+        requireCombatant(state, spellTargetId).activeEffects.some(
+          (effect) => effect.kind === "compelledNextTurnBehavior",
+        ),
+      ).toBe(true);
+      expect(requireCombatant(state, spellCasterId).reactionAvailable).toBe(
+        response === "decline",
+      );
+      const save = requireHole(
+        returned.resolution.envelope.frontier.holes,
+        "savingThrowOutcome",
+      );
+      const archived = retainBattleRuntimeContinuation(
+        returned.resolution.session,
+        returned.transaction,
+      );
+      if (Result.isFailure(archived)) throw new Error(archived.failure);
+      const restored = restoreBattleRuntimeContinuation(
+        structuredClone(archived.success),
+      );
+      if (Result.isFailure(restored)) throw new Error(restored.failure);
+      const answer = savingThrowOutcomeFill(save, [
+        { targetId: spellTargetId, succeeded: true, withoutRoll: true },
+      ]);
+      const refused = settleBattleRuntimeTransaction({
+        ...restored.success,
+        operation: {
+          kind: "ordinarySubject",
+          subject: fleeAct.subject,
+          fills: [answer, answer],
+        },
+      });
+      expect(refused.tag).toBe("invalid");
+      if (refused.tag !== "invalid")
+        throw new Error("Expected duplicate save refusal.");
+      expect(refused.resolution.reason).toBe("invalidFill");
+      expect(refused.transaction).toBe(restored.success.transaction);
+      expect(refused.resolution.session.state).toEqual(
+        restored.success.session.state,
+      );
+      const done = settleBattleRuntimeTransaction({
+        session: refused.resolution.session,
+        transaction: refused.transaction,
+        operation: {
+          kind: "ordinarySubject",
+          subject: fleeAct.subject,
+          fills: [answer],
+        },
+      });
+      expect(done.tag).toBe("settled");
+      if (done.tag !== "settled")
+        throw new Error("Expected corrected Flee to finish.");
+      expect(snapshotBattle(done.resolution.session.state).currentActorId).toBe(
+        spellCasterId,
+      );
+      expect(
+        requireCombatant(done.resolution.session.state, spellTargetId),
+      ).toMatchObject({
+        movementSpentFeet: movementFeet(30),
+        activeEffects: [],
+      });
+    }
   });
 });
