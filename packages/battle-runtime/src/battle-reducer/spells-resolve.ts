@@ -175,7 +175,6 @@ import {
   isDamageRelationshipAnswer,
 } from "./damage-relationship-decisions.ts";
 import {
-  damageRollAdjustmentRefusal,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,

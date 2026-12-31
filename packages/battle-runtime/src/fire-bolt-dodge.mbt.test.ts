@@ -159,18 +159,18 @@ function fireBolt(useDodge: boolean, restore: boolean) {
 
 for (const restore of [false, true]) {
   const driver = defineDriver({ init: {}, doDecline: {}, doDodge: {} }, () => {
-    let observed = { damage: 0, reaction: true, action: false };
+    let observed = { damage: 0, reaction: true, actionSpent: false };
     const play = (useDodge: boolean) => {
       const result = fireBolt(useDodge, restore);
       observed = {
         damage: result.damage,
         reaction: result.reactionAvailable,
-        action: result.actionTaken,
+        actionSpent: result.actionTaken,
       };
     };
     return {
       init: () => {
-        observed = { damage: 0, reaction: true, action: false };
+        observed = { damage: 0, reaction: true, actionSpent: false };
       },
       doDecline: () => play(false),
       doDodge: () => play(true),
@@ -183,7 +183,7 @@ for (const restore of [false, true]) {
       return {
         damage: numberFromQuintInt(s["damage"], "damage"),
         reaction: booleanField(s, "reaction"),
-        action: booleanField(s, "action"),
+        actionSpent: booleanField(s, "actionSpent"),
       };
     },
     (expected, actual) => {
