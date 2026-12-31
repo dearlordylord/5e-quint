@@ -313,7 +313,8 @@ describe("Reactions to a casting and to what the spell does", () => {
       }),
     ).toEqual({
       outcome: "settled",
-      windows: ["spellCast", "attackHit"],
+      // The ray's hit asks the defender about Shield, and then the bolt's does.
+      windows: ["spellCast", "attackHit", "attackHit"],
       damage: DIE + DIE,
     });
   });

@@ -134,10 +134,7 @@ import {
   type MeleeHitOnCreature,
 } from "./melee-hit-on-creature.ts";
 import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
-import {
-  maybeOpenSpellCastInterruptWindow,
-  maybeOpenAttackHitReactionWindow,
-} from "./interrupt-execution.ts";
+import { maybeOpenSpellCastInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { openSpellAttackAfterDamageWindow } from "./spell-attack-after-damage-window.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -203,7 +200,6 @@ import { combatantSenses } from "./observer-senses.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
-  isDuplicateHitInterceptionDuplicateRollFill,
 } from "./duplicate-hit-interception.ts";
 import {
   type RegisteredSpellProcedure,
@@ -251,8 +247,7 @@ import {
   spellHasAvailableSpend,
   spellInvocationIsSpellcasting,
 } from "./spell-turn-resources.ts";
-import { spellAttackKindForRedirect } from "../procedure-execution/spell-attack-kind.ts";
-import { spellAttackOutcomeFacts } from "./statblock-attacks.ts";
+import { openSpellAttackHitWindow } from "./spell-attack-hit-window.ts";
 import {
   recordAttackRollMissToHitReplacementUsed,
   selectedAttackRollMissToHitReplacement,
@@ -3689,48 +3684,20 @@ function resolveSpellActInternal(
             ),
           )
         : spellDamageTypes(invocationForResolution);
-      const reactionWindow = maybeOpenAttackHitReactionWindow({
-        stateBeforeRoll: input.state,
+      const reactionWindow = openSpellAttackHitWindow({
+        input,
         stateAfterRoll: attackRolledStateBeforeHitContinuations,
-        frame: {
-          trigger: "attackHit",
-          attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-          attackRollDependentFillHoleIds: input.fills
-            .filter(
-              (fill) =>
-                (fill.kind === "rolledDice" &&
-                  !isDuplicateHitInterceptionDuplicateRollFill(fill)) ||
-                fill.kind === "concentrationSavingThrow",
-            )
-            .map((fill) => fill.holeId),
-          attackerId: subject.actorId,
-          targetId: target.combatantId,
-          attackRoll: effectiveAttackRoll,
-          attackKind: spellAttackKindForRedirect(
-            invocationForResolution.attackKind,
-          ),
-          attackOutcomeFacts: spellAttackOutcomeFacts(
-            attackRolledStateBeforeHitContinuations,
-            subject.actorId,
-            invocationForResolution.attackKind,
-          ),
-          damageTypes: [
-            ...new Set([
-              ...attackHitDamageTypes,
-              ...spellTargetDamageRiders.map(
-                (rider) => rider.damage.damageType,
-              ),
-            ]),
-          ],
-          continuation: spellAttackHitReplayContinuation(
-            input,
-            invocationForResolution,
-            siphoningInitialCast,
-            metamagicApplicationsForDamageAndSpend,
-          ),
-        },
-        handledInterruptTrigger: input.handledInterruptTrigger,
-        battleObserverSenses: input.battleObserverSenses,
+        targetId: target.combatantId,
+        attackRoll: effectiveAttackRoll,
+        attackKind: invocationForResolution.attackKind,
+        damageTypes: attackHitDamageTypes,
+        riders: spellTargetDamageRiders,
+        continuation: spellAttackHitReplayContinuation(
+          input,
+          invocationForResolution,
+          siphoningInitialCast,
+          metamagicApplicationsForDamageAndSpend,
+        ),
       });
       if (reactionWindow !== null) {
         return reactionWindow;

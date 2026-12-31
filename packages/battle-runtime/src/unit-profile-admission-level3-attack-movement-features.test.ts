@@ -1087,7 +1087,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         state: session.state,
         subject: {
           ...castAct.subject,
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: "saveFailed" },
         },
         fills: [],
       }),

@@ -569,7 +569,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
         wizardId,
         spellSlotInvocationRef("guiding_bolt", 1, "spellAttackDamage"),
       ),
-      mode: { tag: "ready", trigger: "attackHit" },
+      mode: { tag: "ready", trigger: "saveFailed" },
     };
     const readyAgain = requireResolved(
       resolveBattleSubject({

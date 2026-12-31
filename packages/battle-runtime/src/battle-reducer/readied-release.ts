@@ -34,7 +34,11 @@ import {
   currentInterruptCheckpoint,
   interruptCheckpointFrame,
 } from "./interrupt-execution.ts";
-import { windowWithWorkOwner } from "./interrupted-work-owner.ts";
+import {
+  stateWithEvidenceOwner,
+  stateWithPartsEvidence,
+  windowWithWorkOwner,
+} from "./interrupted-work-owner.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type {
   BattleInterruptCheckpoint,
@@ -240,11 +244,12 @@ export function resolveReleaseReadiedSpellCommand(
     procedureRef: readied.procedureRef,
     mode: { tag: "cast" },
   };
-  const released = resolveSpellRelease(
+  const result = resolveSpellRelease(
     {
-      state: input.state,
+      state: stateWithEvidenceOwner(input.state, input.subject, releaseSubject),
       subject: releaseSubject,
       fills: input.fills,
+      ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
       ...optionalProperty(
         "handledInterruptTrigger",
         options.handledInterruptTrigger,
@@ -256,6 +261,17 @@ export function resolveReleaseReadiedSpellCommand(
     },
     { kind: "readiedSpell", invocation },
   );
+  const released =
+    result.tag === "invalid"
+      ? result
+      : {
+          ...result,
+          state: stateWithPartsEvidence(
+            result.state,
+            releaseSubject,
+            input.subject,
+          ),
+        };
   const releasedHoles = replayReadiedSpellHoles(
     withReleaseAsInterruptedWork(
       input.state,

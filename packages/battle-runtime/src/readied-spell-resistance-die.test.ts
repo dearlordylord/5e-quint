@@ -49,7 +49,7 @@ function releasedFireBolt(
   const held = requireResolved(
     resolveBattleSubject({
       state: session.state,
-      subject: { ...subject, mode: { tag: "ready", trigger: "attackHit" } },
+      subject: { ...subject, mode: { tag: "ready", trigger: "saveFailed" } },
       fills: [],
     }),
   ).state;

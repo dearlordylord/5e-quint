@@ -596,7 +596,7 @@ describe("battle runtime: Elemental Affinity's modifier beyond the cast hit", ()
         state: session.state,
         subject: {
           ...fireBolt.subject,
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: "saveFailed" },
         },
         fills: [],
       }),
@@ -689,7 +689,7 @@ describe("battle runtime: Elemental Affinity's modifier beyond the cast hit", ()
         state: session.state,
         subject: {
           ...acidArrow.subject,
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: "saveFailed" },
         },
         fills: [],
       }),

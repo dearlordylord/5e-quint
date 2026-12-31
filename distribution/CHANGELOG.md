@@ -641,6 +641,10 @@
   a familiar delivered. When Sanctuary turns such a spell to a new target, the
   question asks for the familiar's fact (`spawnedCompanionTouchSpellTarget`) and
   cover, not the caster's.
+- Fixed: a readied spell that hit with its one attack roll when it was released,
+  such as Guiding Bolt or Fire Bolt, didn't offer the Reactions to the hit, such as
+  Shield and Cutting Words. A released Chromatic Orb offered them, but Cutting Words
+  didn't lower its roll.
 - Fixed: a battle could get stuck when a readied spell was released and its target
   was out of range or behind Total Cover. The true facts now end the release: the
   Reaction stays unspent, the spell stays readied with its Concentration, and the
