@@ -4201,22 +4201,27 @@ function resolveSpellActInternal(
     options.kind === "sharedSpellAttackDamage"
       ? options.settleMarkedDamage
       : undefined;
-  const application = resolvedSpellDamageApplication(
-    spellDamageBaseState,
-    {
-      targetId: target.combatantId,
-      ...(linkedDamage?.taken ??
-        damageTakenByTarget(
-          spellDamageBaseState,
-          spellReduction.target,
-          spellReduction.damageByType,
-        )),
-      spellDamageReductionConsumption: spellReduction.consumption,
-    },
-    spellAttackHit && critical,
-    damageContext,
-  );
+  const application = spellDamageBaseState.combatants.has(target.combatantId)
+    ? resolvedSpellDamageApplication(
+        spellDamageBaseState,
+        {
+          targetId: target.combatantId,
+          ...(linkedDamage?.taken ??
+            damageTakenByTarget(
+              spellDamageBaseState,
+              spellReduction.target,
+              spellReduction.damageByType,
+            )),
+          spellDamageReductionConsumption: spellReduction.consumption,
+        },
+        spellAttackHit && critical,
+        damageContext,
+      )
+    : undefined;
   const applied = ((): ReturnType<typeof settleAttributedCreatureDamage> => {
+    if (application === undefined) {
+      return { tag: "settled", state: spellDamageBaseState, consumed: 0 };
+    }
     if (settleMarkedDamage !== undefined) {
       return settleMarkedDamage(
         { ...application, damageSourceId: subject.actorId },
