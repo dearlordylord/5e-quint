@@ -34,6 +34,8 @@ The planner’s independent review compared source and existing evidence against
 
 ## Completed campaigns
 
+[Wave 19](oracle/reports/2026-12-31-wave19-later-eligibility.md) separates a queued, unpaid Bonus Action from an accepted weapon hit. Its scoped condition-to-offer law and public qualification are recorded in the report. Existing production low-HP and lawful controls pass: the offer remains visible but live refusal blocks casting, preserves its unspent resources and lets the original hit finish. The Quint Smite gate already exists; its order/suspension slice has a different scope. No product change or confirmed production defect. Next audit a casting already accepted before its own interruption, rather than repeat this gate.
+
 [Wave 18](oracle/reports/2026-12-31-wave18-effect-order.md) proves when two separated effect applications preserve whether a retained ordinary attack owes damage after both. Selection is derived rather than equal final AC assumed. Four legal public Lean paths include a checked law instance and an explicit synthetic shared-name counterexample. Complete message equality and intermediate observations are excluded. Two existing production Guidance tests and battle-runtime typecheck pass; fixture insertion does not establish a legal overlapping-cast pair. No production defect is confirmed. Next investigate legality revalidation after an accepted effect, not more arithmetic variants.
 
 
