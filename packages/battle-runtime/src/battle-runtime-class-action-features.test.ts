@@ -4153,21 +4153,29 @@ describe("battle runtime: class action features", () => {
       message:
         "A triggered use decision must choose one of the choices its hole offers.",
     });
+    const effectFills = [
+      targetFill(target, goblinId),
+      unitFeatureDecisionFill(decision, "use"),
+      attackRollFill(roll, {
+        total: 15,
+        naturalD20: 10,
+        activatedOngoingFeatureProcedureRef:
+          requireRecklessAttackProcedureRef(state),
+      }),
+      order,
+      triggeredUseDecisionFill(effectDecision, "decline"),
+    ] as const;
+    expect(
+      resolveBattleSubject({
+        state: afterRoll.state,
+        subject: attackSubject,
+        fills: effectFills,
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
     const afterEffect = resolveBattleSubject({
-      state: afterRoll.state,
+      state,
       subject: attackSubject,
-      fills: [
-        targetFill(target, goblinId),
-        unitFeatureDecisionFill(decision, "use"),
-        attackRollFill(roll, {
-          total: 15,
-          naturalD20: 10,
-          activatedOngoingFeatureProcedureRef:
-            requireRecklessAttackProcedureRef(state),
-        }),
-        order,
-        triggeredUseDecisionFill(effectDecision, "decline"),
-      ],
+      fills: effectFills,
     });
     if (afterEffect.tag !== "needsHoles") {
       throw new Error(
@@ -4193,7 +4201,7 @@ describe("battle runtime: class action features", () => {
     });
     const resolved = requireResolved(
       resolveBattleSubject({
-        state: afterEffect.state,
+        state,
         subject: attackSubject,
         fills: [
           targetFill(target, goblinId),
@@ -4305,7 +4313,7 @@ describe("battle runtime: class action features", () => {
       "triggeredUseDecision",
     );
     const afterEffect = resolveBattleSubject({
-      state: afterRoll.state,
+      state,
       subject,
       fills: [
         targetFill(target, goblinId),
@@ -4829,7 +4837,7 @@ describe("battle runtime: class action features", () => {
       "The attack's damage",
     ]);
     const afterOrder = resolveBattleSubject({
-      state: afterRoll.state,
+      state,
       subject: attackSubject,
       fills: [
         targetFill(target, goblinId),
@@ -4867,7 +4875,7 @@ describe("battle runtime: class action features", () => {
       triggeredUseDecisionFill(punchAndGrabDecision, "use"),
     ] as const;
     const afterPunchAndGrabDecision = resolveBattleSubject({
-      state: afterRoll.state,
+      state,
       subject: attackSubject,
       fills: rollFills,
     });
@@ -4886,7 +4894,7 @@ describe("battle runtime: class action features", () => {
     );
     const grappleOutcome = grappleOutcomeFill(punchAndGrabOutcome, false);
     const afterGrapple = resolveBattleSubject({
-      state: afterPunchAndGrabDecision.state,
+      state,
       subject: attackSubject,
       fills: [...rollFills, grappleOutcome],
     });
@@ -4906,7 +4914,7 @@ describe("battle runtime: class action features", () => {
       triggeredUseDecisionFill(effectDecision, "forceful_blow"),
     ] as const;
     const afterDecisions = resolveBattleSubject({
-      state: afterGrapple.state,
+      state,
       subject: attackSubject,
       fills: [...decisionFills, grappleOutcome],
     });
@@ -4924,7 +4932,7 @@ describe("battle runtime: class action features", () => {
       choices: ["use", "decline"],
     });
     const afterMoveDeclined = resolveBattleSubject({
-      state: afterDecisions.state,
+      state,
       subject: attackSubject,
       fills: [
         ...decisionFills,
@@ -4946,9 +4954,9 @@ describe("battle runtime: class action features", () => {
 
     // At Speed 0, Forceful Blow asks for no move.
     const zeroSpeedState = {
-      ...afterDecisions.state,
+      ...state,
       grapples: [
-        ...afterDecisions.state.grapples,
+        ...state.grapples,
         {
           grapplerId: wizardId,
           targetId: fighterId,
@@ -4974,7 +4982,7 @@ describe("battle runtime: class action features", () => {
 
     const declined = requireResolved(
       resolveBattleSubject({
-        state: afterDecisions.state,
+        state,
         subject: attackSubject,
         fills: [
           ...decisionFills,
@@ -4988,7 +4996,7 @@ describe("battle runtime: class action features", () => {
     );
 
     const afterMovementAccepted = resolveBattleSubject({
-      state: afterDecisions.state,
+      state,
       subject: attackSubject,
       fills: [
         ...decisionFills,
@@ -5058,7 +5066,7 @@ describe("battle runtime: class action features", () => {
     };
     const resolved = requireResolved(
       resolveBattleSubject({
-        state: afterMovementAccepted.state,
+        state,
         subject: attackSubject,
         fills: [
           ...decisionFills,
@@ -5070,7 +5078,7 @@ describe("battle runtime: class action features", () => {
     );
     expect(
       resolveBattleSubject({
-        state: afterMovementAccepted.state,
+        state,
         subject: attackSubject,
         fills: [
           ...decisionFills,
@@ -5082,7 +5090,7 @@ describe("battle runtime: class action features", () => {
     ).toBe("resolved");
     expect(
       resolveBattleSubject({
-        state: afterMovementAccepted.state,
+        state,
         subject: attackSubject,
         fills: [
           ...decisionFills,
@@ -5140,7 +5148,7 @@ describe("battle runtime: class action features", () => {
     ).toMatchObject({ tag: "invalid", message: NEEDS_APPROACH_FACTS });
     const switchedSpeed = requireResolved(
       resolveBattleSubject({
-        state: afterMovementAccepted.state,
+        state,
         subject: attackSubject,
         fills: [
           ...decisionFills,
@@ -5202,7 +5210,7 @@ describe("battle runtime: class action features", () => {
     ] as const;
     const reach = requireHole(
       resolveBattleSubject({
-        state: afterRoll.state,
+        state,
         subject: attackSubject,
         fills: brutalStrikeFirst,
       }),
@@ -5240,7 +5248,7 @@ describe("battle runtime: class action features", () => {
     ]) {
       expect(
         resolveBattleSubject({
-          state: afterRoll.state,
+          state,
           subject: attackSubject,
           fills: [
             ...brutalStrikeFirst,
@@ -5266,7 +5274,7 @@ describe("battle runtime: class action features", () => {
     ];
     const outOfReachDamage = requireHole(
       resolveBattleSubject({
-        state: afterRoll.state,
+        state,
         subject: attackSubject,
         fills: outOfReach,
       }),
@@ -5274,7 +5282,7 @@ describe("battle runtime: class action features", () => {
     );
     const notGrappled = requireResolved(
       resolveBattleSubject({
-        state: afterRoll.state,
+        state,
         subject: attackSubject,
         fills: [
           ...outOfReach,
@@ -5300,7 +5308,7 @@ describe("battle runtime: class action features", () => {
     ];
     const freshGrapple = requireHole(
       resolveBattleSubject({
-        state: afterRoll.state,
+        state,
         subject: attackSubject,
         fills: withinReach,
       }),
@@ -5309,7 +5317,7 @@ describe("battle runtime: class action features", () => {
     const freshGrappleFill = grappleOutcomeFill(freshGrapple, false);
     const freshDamage = requireHole(
       resolveBattleSubject({
-        state: afterRoll.state,
+        state,
         subject: attackSubject,
         fills: [...withinReach, freshGrappleFill],
       }),
@@ -5317,7 +5325,7 @@ describe("battle runtime: class action features", () => {
     );
     const grappledAfterPush = requireResolved(
       resolveBattleSubject({
-        state: afterRoll.state,
+        state,
         subject: attackSubject,
         fills: [
           ...withinReach,
@@ -5333,7 +5341,7 @@ describe("battle runtime: class action features", () => {
     // given once.
     expect(
       resolveBattleSubject({
-        state: afterRoll.state,
+        state,
         subject: attackSubject,
         fills: [
           ...brutalStrikeFirst,
@@ -5353,7 +5361,7 @@ describe("battle runtime: class action features", () => {
     });
     expect(
       resolveBattleSubject({
-        state: afterRoll.state,
+        state,
         subject: attackSubject,
         fills: [
           ...brutalStrikeFirst,
@@ -5479,7 +5487,7 @@ describe("battle runtime: class action features", () => {
       "triggeredUseDecision",
     );
     const afterEffect = resolveBattleSubject({
-      state: afterRoll.state,
+      state,
       subject: attackSubject,
       fills: [
         targetFill(target, goblinId),
@@ -5503,7 +5511,7 @@ describe("battle runtime: class action features", () => {
     );
     const resolved = requireResolved(
       resolveBattleSubject({
-        state: afterEffect.state,
+        state,
         subject: attackSubject,
         fills: [
           targetFill(target, goblinId),

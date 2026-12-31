@@ -75,8 +75,6 @@ type BrutalStrikeOnAttackRoll =
       /** The choice of this attack roll, or null when Brutal Strike isn't on it. */
       readonly pending: BrutalStrikePending | null;
       readonly selection: BrutalStrikeSelection | null;
-      /** Whether the roll was already made and its attack is being replayed. */
-      readonly replayed: boolean;
     }
   | UnsettledBrutalStrike;
 
@@ -215,7 +213,6 @@ function settledBrutalStrike(
     tag: "settled",
     pending,
     selection,
-    replayed: replayedPending !== null,
   };
 }
 

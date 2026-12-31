@@ -2264,7 +2264,6 @@ function resolveSelectedAttackBeforeDamage<
   const {
     pending: brutalStrikePending,
     selection: brutalStrikeSupportSelection,
-    replayed: replayingChosenBrutalStrikeRoll,
   } = brutalStrike;
   const brutalStrikeSelected = brutalStrikePending !== null;
 
@@ -2314,7 +2313,6 @@ function resolveSelectedAttackBeforeDamage<
       attack,
       fillSet.attackRoll.activatedOngoingFeatureProcedureRef,
       input.replayingInterruptedProcedure === true ||
-        replayingChosenBrutalStrikeRoll ||
         fillSet.damageRoll != null,
     );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -2344,8 +2342,7 @@ function resolveSelectedAttackBeforeDamage<
     hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
   });
   const attackRollModeWasEstablishedBeforeReplay =
-    input.replayingInterruptedProcedure === true ||
-    replayingChosenBrutalStrikeRoll;
+    input.replayingInterruptedProcedure === true;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !attackRollModeWasEstablishedBeforeReplay &&

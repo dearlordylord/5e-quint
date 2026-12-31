@@ -11,6 +11,13 @@ identifies selected work and its next input; the checkpoint includes any
 committed Reaction effects. A stale or rejected fill can return a correlated
 request for recovery. A visible snapshot alone does not identify the continuation.
 
+For an ordinary attack, continue with `settleBattleRuntimeTransaction` and the
+returned session and transaction. The low-level `resolveBattleSubject` result
+can show effects of an unfinished attack; its partial `state` is not a new
+checkpoint for replaying the accepted prefix. A low-level caller that supplies
+the whole prefix must resolve from the checkpoint preceding that attack.
+Runtime retains committed interrupt effects and their continuation separately.
+
 One [spell declaration](src/battle-reducer/spell-procedure-profiles/registry.ts)
 supplies admission and execution views. Deriving them from one declaration
 replaces wiring that agreed only on repeated procedure strings.
