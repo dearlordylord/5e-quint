@@ -74,7 +74,7 @@ The independent ordinary-kernel run passes at frozen source `4a6bda71132c01dfd3b
 
 The first independent wrapper run failed at the Basic import because its partial private `Dnd` directory hid the qualified package. It reached no oracle check. `kernel1.log` and `kernel1.exit` preserve that failure. The correction supplies the complete package through immutable artifact links and unlinks replacement module sidecars before compiling, so outputs cannot write through those links. This source change justified one retry. Imported sources, artifacts and toolchain qualify before and after; the entire supplied library tree also remains byte-identical. No Dnd source changes or shared-cache writes occurred.
 
-`/tmp/lean-program30/wave21/review/final-review.md` and `final-freeze.json` bind the independently checked source and evidence. Author proof-construction and draft parse diagnostics remain in `repair/` and `risk/`. They were corrected without weaker assertions or higher limits. The report, roadmap and execution-law entries describe a decision awaiting a new phase contract, not an implemented repair. No full gate, scenario suite, oracle comparison, fuzzing or product check was run.
+`/tmp/lean-program30/wave21/review/final-review.md` and `final-freeze.json` bind the independently checked source and evidence. Author proof-construction and draft parse diagnostics remain in `/tmp/lean-program30/wave21/repair/` and `/tmp/lean-program30/wave21/risk/`. They were corrected without weaker assertions or higher limits. The report, roadmap and execution-law entries describe a decision awaiting a new phase contract, not an implemented repair. No full gate, scenario suite, oracle comparison, fuzzing or product check was run.
 
 ## Next decision
 
