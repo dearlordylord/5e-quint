@@ -56,6 +56,8 @@ State the domain, progress measure, allowed changes to initiative and terminal p
 
 [Wave20](oracle/reports/2026-12-31-wave20-begun-work.md) derives the failed save's immediate damage or landing after Concentration cleanup and separately prohibits a fresh trigger from the ended area. The theorem stops at the retained payload. A reached native two-target Moonbeam counterexample then recreates the beam from the next target's body. The one-target contrast stays ended and a later public end turn exposes the additional save. This is a model violation of lasting-source termination, not evidence of a production defect. Cloudkill's separate moving-area limitation remains owned by #1333. Existing area and Ready-release runtime evidence and Quint bridges remain distinct.
 
+[Wave25](oracle/reports/2026-12-31-wave25-owned-lifetime.md) distinguishes fresh same-source response work from ended Bane instructions at the actual continuation owner. Its single-procedure prototype retains the fresh attack bonus and removes the old later penalty. Reached independent controls lose a fresh penalty under blanket filtering or current-procedure-only preservation when a volley leaves a fresh sibling in rest. The premise must identify the whole response group and old casting separately. No general ownership or interpreter repair is claimed.
+
 ## Shield pilot
 
 [ShieldBoundary.lean](oracle/ShieldBoundary.lean) checks the [Shield model](Dnd/Features/Shield.lean) against [the spell](../../.references/srd-5.2.1/spells.md#shield). For natural faces 2 through 19 with an ordinary attack roll, the theorem gives a hit exactly when the total reaches the previous AC plus five. Natural 1 and 20 are outside the claim.
