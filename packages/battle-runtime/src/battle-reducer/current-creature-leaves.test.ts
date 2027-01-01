@@ -3,28 +3,58 @@
 // participant in the battle takes a turn in Initiative order." Whoever comes
 // after a creature that leaves on its own turn starts its turn like any other.
 import { movementFeet } from "@dnd/shared/types";
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import type { BattleActiveEffectExpiration } from "../active-effect/expiration.ts";
 import { battleDeparture } from "../battle-departure.ts";
 import {
   askedHole,
+  begun,
   openedPlay,
+  playedThrough,
   turnEnded,
   turnStarting,
 } from "../battle-play.test-support.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
+import { startBattleOpeningTurn } from "../battle-start.ts";
 import {
   addBattleCombatantRight,
   applyIsolatedHpDamageForTest,
+  attackDamageDispositionFill,
+  attackExecutionSelectionForSubjectForTest,
+  attackRollFill,
+  attackTargetDistanceSpatialFact,
+  battleId,
   battleProcedureExecutionRefForTest,
   characterSeed,
+  damageRollFill,
   discoverBattleActCandidates,
+  discoverBattleActs,
+  fighterId,
+  goblinId,
   removeBattleCombatantsRight,
+  requireHole,
+  requireResolved,
+  resolveBattleSubject,
+  startBattleSessionRight,
+  statBlockCreatureInit,
+  targetFill,
   turnStarted,
 } from "../battle-runtime.test-support.ts";
-import type { BattleState } from "../battle-state-execution.ts";
+import type { BattleFill, BattleState } from "../battle-state-execution.ts";
 import { combatantId, type CombatantId } from "../identity.ts";
-import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  beginReaction,
+  GRAZE_WEAPON,
+  grazeSeed,
+  HIT,
+} from "../reaction-attack.test-support.ts";
+import {
+  legendaryActionStatBlock,
+  requireCombatant,
+  statBlockAttackAct,
+  statBlockCreature,
+} from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { battleWithCreatureBurning } from "./burning.ts";
 import { statBlockLegendaryActionWindowIsOpen } from "./creature-state-execution.ts";
@@ -50,6 +80,66 @@ function battleOfThree(method: Method = "drink"): PotionBattle {
     characterSeed({ combatantId: thirdId, initiative: 5 }),
   ]);
   return { ...battle, state: resolved(use(battle, method)) };
+}
+
+const legendaryId = combatantId("legendary");
+
+/** In this order: the Fighter, its familiar, the third creature and one with a Legendary Action. */
+function battleWithFamiliar() {
+  const session = startBattleSessionRight({
+    battleId: battleId("battle:familiar-leaves"),
+    combatants: [
+      characterSeed({ ...grazeSeed, initiative: 20 }),
+      statBlockCreatureInit({ initiative: 10, currentHp: 1 }),
+      characterSeed({ combatantId: thirdId, initiative: 5 }),
+      statBlockCreature({
+        combatantId: legendaryId,
+        statBlock: legendaryActionStatBlock(),
+        initiative: 1,
+      }),
+    ],
+  });
+  return battleRuntimeSessionWithState(session, {
+    ...session.state,
+    companions: new Map([
+      [
+        fighterId,
+        {
+          status: "present",
+          formAccess: "spawnedCompanion",
+          ownerId: fighterId,
+          identity: { tag: "battleOnly" },
+          protocol: { tag: "ordinaryFamiliarLikeOneAtATime" },
+          creatureTypeOverride: "fey",
+          combatantId: goblinId,
+          placement: { kind: "unoccupiedSpaceWithinSpellRange" },
+        },
+      ],
+    ]),
+  });
+}
+
+/** The familiar walks away on its own turn, and an Opportunity Attack drops it to 0. */
+function familiarKilledOnItsTurn(state: BattleState): BattleState {
+  const { started, subject, facts } = beginReaction(
+    "opportunityAttack",
+    undefined,
+    false,
+    GRAZE_WEAPON,
+    state,
+  );
+  const resolve = (...fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state: started.state, subject, fills });
+  const roll = attackRollFill(requireHole(started, "attackRoll"), HIT);
+  const damage = damageRollFill(
+    requireHole(resolve(facts, roll), "rolledDice"),
+    6,
+  );
+  const disposition = attackDamageDispositionFill(
+    requireHole(resolve(facts, roll, damage), "attackDamageDisposition"),
+    { kind: "ordinaryDamage" },
+  );
+  return requireResolved(resolve(facts, roll, damage, disposition)).state;
 }
 
 const without = (state: BattleState, id: CombatantId): BattleState =>
@@ -277,5 +367,71 @@ describe("a creature that leaves the battle on its own turn", () => {
     expect(currentActorId(left)).toBe(actorId);
     expect(left.currentTurnStart).toBe("started");
     expect(left.currentTurnResources).toEqual(state.currentTurnResources);
+  });
+
+  test("lets a Legendary Action follow the turn on which a familiar drops to 0", () => {
+    const battle = battleWithFamiliar();
+    const gone = familiarKilledOnItsTurn(battle.state);
+    expect(gone.combatants.has(goblinId)).toBe(false);
+    expect(offeredCommands(gone)).toEqual(["startTurn"]);
+
+    const play = turnStarting(
+      openedPlay(battleRuntimeSessionWithState(battle, gone)),
+    );
+    const opens = ({ session }: typeof play) =>
+      statBlockLegendaryActionWindowIsOpen(session.state, legendaryId);
+    expect(opens(play)).toBe(true);
+
+    // On a turn that has started, an act closes the window, and a Legendary Action
+    // uses it up.
+    const dodge = discoverBattleActs(play.session).find(
+      ({ subject }) => subject.tag === "action" && subject.action === "dodge",
+    );
+    if (dodge === undefined) throw new Error("Expected the Dodge action.");
+    const dodged = begun(play, dodge);
+    expect(dodged.session.state.legendaryActionWindow).toBeNull();
+
+    const swipe = statBlockAttackAct(play.session, legendaryId, "Tail Swipe");
+    const swiped = playedThrough(play, swipe, (hole) =>
+      hole.kind === "targetChoice"
+        ? targetFill(hole, thirdId, [
+            attackTargetDistanceSpatialFact(
+              legendaryId,
+              thirdId,
+              attackExecutionSelectionForSubjectForTest(swipe.subject),
+              movementFeet(5),
+            ),
+          ])
+        : attackRollFill(hole, { total: 5, naturalD20: 3 }),
+    );
+    expect(swiped.session.state.legendaryActionWindow).toMatchObject({
+      consumed: true,
+    });
+  });
+
+  test("leaves the opening turn to the next while no turn has started", () => {
+    const firstId = combatantId("first");
+    const session = startBattleSessionRight({
+      battleId: battleId("battle:opening-turn-passes"),
+      combatants: [
+        characterSeed({
+          combatantId: firstId,
+          initiative: 20,
+          currentHp: 0,
+        }),
+        characterSeed({ combatantId: thirdId, initiative: 5 }),
+      ],
+    });
+    // The first creature's Death Saving Throw keeps its turn from starting.
+    expect(session.state.currentTurnStart).toBe("pending");
+
+    const left = battleRuntimeSessionWithState(
+      session,
+      without(session.state, firstId),
+    );
+    const { state } = Result.getOrThrow(startBattleOpeningTurn(left));
+    expect(currentActorId(state)).toBe(thirdId);
+    expect(state.currentTurnStart).toBe("started");
+    expect(Number(state.initiative.round)).toBe(1);
   });
 });
