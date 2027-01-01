@@ -64,6 +64,10 @@ State the domain, progress measure, allowed changes to initiative and terminal p
 
 [Wave27](oracle/reports/2026-12-31-wave27-departure-deadlines.md) proves exact foreign-clock preservation and discharge of a last end deadline, instantiated on reached native records. A public current-death history passes another retained dead slot, ends its survivor penalty and preserves unrelated deadlines and Concentration. Omitting that slot's end boundary is reached before the next public attack wrongly misses; the live-slot control remains the ordinary full State. A separate actual production removal probe observes the next survivor roll mode, with direct timer fixtures explicitly below admission. Native permanent removal is unsupported, so A33 removal and A73 death are not claimed equivalent. This is a bounded authoring constraint, not a general scheduler or MBT result.
 
+## 10. Keep two paid obligations despite matching descriptions
+
+[Wave28](oracle/reports/2026-12-31-wave28-paid-hit-ownership.md) separates the nearest rolled procedure from an identical-participant caller. Its low-level answer law preserves the caller under that premise; the public synthetic history supplies accepted payments, distinct retained damage procedures and exact Action/Reaction/use costs. Description-key compression is reached before the child answer and loses the next parent damage question at equal HP and payment. A lawful single-occurrence control stays identical. A separate live-budget law suppresses a further repeat after the source's Reaction is spent. Ordered nearest matching still works; no global-ID or universal conservation theorem follows. BEDR's single-payment adapter and production's deferred ancestry debit are narrower, separately recorded evidence. No new runtime or MBT execution is claimed.
+
 ## Shield pilot
 
 [ShieldBoundary.lean](oracle/ShieldBoundary.lean) checks the [Shield model](Dnd/Features/Shield.lean) against [the spell](../../.references/srd-5.2.1/spells.md#shield). For natural faces 2 through 19 with an ordinary attack roll, the theorem gives a hit exactly when the total reaches the previous AC plus five. Natural 1 and 20 are outside the claim.
