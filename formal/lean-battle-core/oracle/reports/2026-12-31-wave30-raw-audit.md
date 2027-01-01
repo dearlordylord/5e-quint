@@ -63,7 +63,7 @@ The Giant Ancestry production proposal stops at static audit: actual debit occur
 
 **RAW exercised in production code.** Ready spends the spell slot when cast, holds the spell with Concentration, and uses a Reaction to release ([rules-glossary.md:1197,1201–1208](../../../../.references/srd-5.2.1/rules-glossary.md#ready-action), spells.md:87,167). The [Ready ledger](../fuzz/ready-ledger.md) checks actual owners and selected slot levels in the narrow Wizard3 profile. Wrong-actor and wrong-level planted debits fail despite equal totals. Its observer is registered in `test:formal-engine-controls`. Other pools, classes, free casts, and incapacitating cancellation remain uncovered. It is not native or MCP qualification.
 
-The [readied-slot report](../fuzz/readied-slot-resumption-report.md) separately records historical #1716: a readied Orb interrupts slotted Grease and another slotted Shield is wrongly offered, even where a later answer refuses. The cantrip-root control can use its slot. An incorrect offer is distinct from two completed expenditures or irrecoverability. Spells.md:95 supplies the one-slot restriction. No current fix/status or required reservation representation follows.
+The [readied-slot report](../fuzz/readied-slot-resumption-report.md) separately records historical #1716: a readied Orb interrupts slotted Grease and another slotted Shield is wrongly offered, even where a later answer refuses. The cantrip-root control can use its slot. An incorrect offer is distinct from two completed expenditures or irrecoverability. Spells.md:167 supplies the one-slot restriction. No current fix/status or required reservation representation follows.
 
 ## Movement and owed attacks
 
