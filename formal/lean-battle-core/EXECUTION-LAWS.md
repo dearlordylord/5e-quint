@@ -68,6 +68,10 @@ State the domain, progress measure, allowed changes to initiative and terminal p
 
 [Wave28](oracle/reports/2026-12-31-wave28-paid-hit-ownership.md) separates the nearest rolled procedure from an identical-participant caller. Its low-level answer law preserves the caller under that premise; the public synthetic history supplies accepted payments, distinct retained damage procedures and exact Action/Reaction/use costs. Description-key compression is reached before the child answer and loses the next parent damage question at equal HP and payment. A lawful single-occurrence control stays identical. A separate live-budget law suppresses a further repeat after the source's Reaction is spent. Ordered nearest matching still works; no global-ID or universal conservation theorem follows. BEDR's single-payment adapter and production's deferred ancestry debit are narrower, separately recorded evidence. No new runtime or MBT execution is claimed.
 
+## 11. Gate a consequence on the returned final save
+
+[Wave29](oracle/reports/2026-12-31-wave29-final-save-consequence.md) checks the actual LR answer/settle/unwind step with a failed-save installer and an arbitrary still-needed next frame. Precise stack/offer/open-outcome/next-question premises preserve paid State and retained tail. Public native success, accepted-change and decline distinguish initial failure offer from final Prone while keeping an earlier paid Dodge and original halved hit. A reached stale register adds wrong Prone at equal payments/HP; decline stays exact. Success skips the new installer, not preexisting conditions or costs. Product outcome-choice/checkpoint handling is separate evidence; no universal rollback, representation or architecture theorem follows.
+
 ## Shield pilot
 
 [ShieldBoundary.lean](oracle/ShieldBoundary.lean) checks the [Shield model](Dnd/Features/Shield.lean) against [the spell](../../.references/srd-5.2.1/spells.md#shield). For natural faces 2 through 19 with an ordinary attack roll, the theorem gives a hit exactly when the total reaches the previous AC plus five. Natural 1 and 20 are outside the claim.
