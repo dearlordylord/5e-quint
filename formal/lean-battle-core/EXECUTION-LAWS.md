@@ -60,6 +60,10 @@ State the domain, progress measure, allowed changes to initiative and terminal p
 
 [Wave26](oracle/reports/2026-12-31-wave26-response-ownership.md) captures the response group before loss rather than supplying an old suffix at the event. Volley and save answers retain fresh siblings; erasure agrees with supported ordinary unaffected execution. Forgetting the boundary at a real preloss pause preserves State/question but deletes a later fresh penalty. Nested offers and nonfactorizing caller alterations are explicit obstructions, not general ownership.
 
+## 9. Pass a retained dead clock without taking its turn
+
+[Wave27](oracle/reports/2026-12-31-wave27-departure-deadlines.md) proves exact foreign-clock preservation and discharge of a last end deadline, instantiated on reached native records. A public current-death history passes another retained dead slot, ends its survivor penalty and preserves unrelated deadlines and Concentration. Omitting that slot's end boundary is reached before the next public attack wrongly misses; the live-slot control remains the ordinary full State. A separate actual production removal probe observes the next survivor roll mode, with direct timer fixtures explicitly below admission. Native permanent removal is unsupported, so A33 removal and A73 death are not claimed equivalent. This is a bounded authoring constraint, not a general scheduler or MBT result.
+
 ## Shield pilot
 
 [ShieldBoundary.lean](oracle/ShieldBoundary.lean) checks the [Shield model](Dnd/Features/Shield.lean) against [the spell](../../.references/srd-5.2.1/spells.md#shield). For natural faces 2 through 19 with an ordinary attack roll, the theorem gives a hit exactly when the total reaches the previous AC plus five. Natural 1 and 20 are outside the claim.

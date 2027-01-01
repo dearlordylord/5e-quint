@@ -1,17 +1,5 @@
 import Dnd.Features.Basic
 
-/-!
-The public model has no permanent roster-removal input. `Creature.vanish`
-retains a dead roster entry and its Initiative slot; it is not A33 removal.
-This file checks the nearest native implication under A73: a retained dead
-clock still passes its end boundary, independently of another creature's
-deadline and Concentration. No claim about production removal follows.
-
-The public witness uses visibly synthetic modifier actions and self-damage,
-with ordinary Basic attacks and ordinary turn scheduling. It begins without
-active effects. All later effects and both deaths are reached by public inputs.
--/
-
 namespace Dnd.DepartureDeadlines
 
 def turnClock (expiry : Expiry) : Prop :=
