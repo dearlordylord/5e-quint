@@ -18,7 +18,11 @@ The larger design led us to look for those deletions in the first place. Finding
 
 ### How much evidence does a research question need?
 
-For BEDR exploration, a useful experiment can take fifteen minutes and be discarded. State the question, the production behavior, the result that would change the decision and what happened. Try the smallest distinguishing example. Keep the reason for the conclusion and its limits. Fifteen minutes is an example, not a deadline. A failed experiment can settle a design question.
+**Before running an experiment**, name the decision, the [baseline](#how-much-of-the-engine-should-change) and the observation that would change your assessment of the options. Separate what both options must preserve from what you expect to improve. Try the smallest example that distinguishes them. A disposable fifteen-minute experiment can suffice. A failure can settle the question.
+
+**When reporting or reviewing a result**, lead with what the evidence changes for that decision and why. If the evidence cannot distinguish the options, say which comparison is missing. Treat preserved behavior as a correctness check. Claim an improvement only on the dimension you compared and state its limits. A run on the candidate alone can establish feasibility or expose a limitation. It leaves relative cost open.
+
+For example, the [production Dhall author](../../../packages/surface/content/rogue_cunning_strike.dhall) already writes no recovery code for Cunning Strike. The [engine developer](../../../packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts#L999-L1023) handles its continuation. The [paid-hit experiment](../../../.artifacts/bedr-authoring-resume/README.md) kept recovery out of Dhall but added an adapter. To claim [less engine work](procedures.md#rule-locality-and-engine-extensibility), compare what a developer changes for the same new rule on both paths, including the adapter. If both restart correctly but you have only compared behavior, say that the difference in developer effort is unknown.
 
 Reserve [delivery checks](../../../CONTRIBUTING.md#before-opening-a-pr) for a change proposed for production. A sketch or a targeted counterexample makes no readiness claim. Existing [Quint expectations and Runtime comparisons](../../../ARCHITECTURE.md#executable-owners) still govern claims of rule parity. No prototype changes the requirements for shipping.
 
