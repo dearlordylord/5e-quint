@@ -1045,7 +1045,7 @@ export type BattleAttackDamageInterruptionFrame = {
 /**
  * Which command owns a turn-start replay. The persisted `battleStart`
  * discriminator denotes explicit Start Turn, at battle opening or after a
- * death. End Turn owns a start reached as part of that command's replay.
+ * passed turn. End Turn owns a start reached as part of that command's replay.
  */
 export type BattleTurnStartEntry =
   | { readonly kind: "battleStart" }
@@ -1055,14 +1055,14 @@ export const BATTLE_TURN_START_STATUSES = ["pending", "started"] as const;
 
 /**
  * A turn's start procedure can wait at battle opening or after Initiative
- * advances from an actor who died, or who went to another plane for good.
- * After either, retain the round durations
- * that tick when the new actor's start procedure finishes.
+ * advances from an actor who died, went to another plane for good or left the
+ * battle. After any of these, retain the round durations that tick when the new
+ * actor's start procedure finishes.
  */
 export type BattleTurnStartStatus =
   | (typeof BATTLE_TURN_START_STATUSES)[number]
   | {
-      readonly kind: "pendingAfterDeath";
+      readonly kind: "pendingAfterPassedTurn";
       readonly roundDurationCohort: BattleStartTurnOccurrenceSequenceCheckpoint["roundDurationCohort"];
     };
 

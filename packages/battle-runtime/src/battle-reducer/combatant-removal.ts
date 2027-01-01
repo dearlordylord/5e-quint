@@ -1,10 +1,8 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import { battleWithoutMonsterHoldsWhere } from "./monster-holds.ts";
 import { creatureOnFoot } from "./mounted-combat.ts";
-import {
-  currentActing,
-  removeFromInitiative,
-} from "@dnd/shared-algebras/initiative-algebra";
+import { removeFromInitiative } from "@dnd/shared-algebras/initiative-algebra";
 import * as Option from "effect/Option";
 import { Result } from "effect";
 
@@ -42,7 +40,8 @@ import {
 } from "./falling-creature.ts";
 import { creaturesLeavingWithSummoners } from "./summoned-creatures.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
-import { startingTurnResources } from "./spell-granted-action-resource.ts";
+import { turnStartAfterPassedTurn } from "./round-duration-cohort.ts";
+import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 
 function retiredExecutionScopeOwnership(
   combatant: BattleCreatureState,
@@ -119,7 +118,6 @@ export function removeCombatantsFromBattle(input: {
       ownership: retiredExecutionScopeOwnership(combatant),
     });
   }
-  const currentRemoved = removeIds.has(currentActorId(input.state));
   const initiativeOption = removeFromInitiative(input.state.initiative, (id) =>
     removeIds.has(id),
   );
@@ -157,6 +155,15 @@ export function removeCombatantsFromBattle(input: {
         },
       ]),
   );
+  const lightEmitters = input.state.lightEmitters.filter(
+    (emitter) =>
+      !removeIds.has(emitter.sourceCombatantId) &&
+      !(
+        emitter.kind === "spellLightEmitter" &&
+        emitter.attachment.kind === "combatant" &&
+        removeIds.has(emitter.attachment.combatantId)
+      ),
+  );
   const retaliatesBetweenRemaining = (
     frame: BattleMeleeHitRetaliatoryDamageFrame,
   ): boolean =>
@@ -173,24 +180,12 @@ export function removeCombatantsFromBattle(input: {
           !removeIds.has(outline.sourceCombatantId) &&
           !removeIds.has(outline.expiresAt.combatantId),
       ),
-      lightEmitters: input.state.lightEmitters.filter(
-        (emitter) =>
-          !removeIds.has(emitter.sourceCombatantId) &&
-          !(
-            emitter.kind === "spellLightEmitter" &&
-            emitter.attachment.kind === "combatant" &&
-            removeIds.has(emitter.attachment.combatantId)
-          ),
+      lightEmitters,
+      ...turnAfterRemoval(
+        { ...input.state, combatants, lightEmitters },
+        initiativeOption.value,
+        removeIds,
       ),
-      currentTurnResources: currentRemoved
-        ? startingTurnResources(
-            input.state.currentTurnResources,
-            combatants.get(currentActing(initiativeOption.value)),
-          )
-        : turnResourcesAfterRemoval(
-            input.state.currentTurnResources,
-            removeIds,
-          ),
       subjectResolutionPhase:
         input.state.subjectResolutionPhase.kind === "subjectContinuation"
           ? { kind: "subjectSelection" }
@@ -243,11 +238,10 @@ export function removeCombatantsFromBattle(input: {
         input.state.pendingMeleeHitRetaliatoryDamage.filter(
           retaliatesBetweenRemaining,
         ),
-      legendaryActionWindow:
-        input.state.legendaryActionWindow === null ||
-        removeIds.has(input.state.legendaryActionWindow.afterTurnActorId)
-          ? null
-          : input.state.legendaryActionWindow,
+      legendaryActionWindow: legendaryActionWindowAfterRemoval(
+        input.state,
+        removeIds,
+      ),
     }),
   );
 }
@@ -281,20 +275,67 @@ function fallFramesLeft(
       ];
 }
 
-/** An effect ends with the creature that caused it, unless it outlives it. */
+/**
+ * An effect ends with the creature that caused it, unless it outlives it. One that
+ * lasts until the end of a creature's turn ends with that creature: its turn is
+ * over, and it has no other.
+ */
 function activeEffectsAfterRemoval(
   activeEffects: readonly BattleActiveEffect[],
   removeIds: ReadonlySet<CombatantId>,
 ): readonly BattleActiveEffect[] {
   return activeEffects.flatMap((effect): readonly BattleActiveEffect[] => {
-    if (
+    const lostSource =
       removeIds.has(effect.sourceCombatantId) &&
-      !activeEffectOutlivesSource(effect)
-    ) {
-      return [];
-    }
+      !activeEffectOutlivesSource(effect);
+    const lostLastTurn =
+      "expiresAt" in effect &&
+      effect.expiresAt.kind === "endOfTurn" &&
+      removeIds.has(effect.expiresAt.combatantId);
+    if (lostSource || lostLastTurn) return [];
     return [effectWithoutRemovedMembers(effect, removeIds)];
   });
+}
+
+/**
+ * A creature that leaves on its own turn ends that turn, and a Legendary Action can
+ * follow it. One that leaves before its turn has started leaves the turn before it as
+ * the last.
+ */
+function legendaryActionWindowAfterRemoval(
+  state: BattleState,
+  removeIds: ReadonlySet<CombatantId>,
+): BattleState["legendaryActionWindow"] {
+  const actorId = currentActorId(state);
+  if (state.currentTurnStart === "started" && removeIds.has(actorId))
+    return { afterTurnActorId: actorId, consumed: false };
+  const { legendaryActionWindow } = state;
+  return legendaryActionWindow === null ||
+    removeIds.has(legendaryActionWindow.afterTurnActorId)
+    ? null
+    : legendaryActionWindow;
+}
+
+/** The turn goes on, or it is over when the creature that had it leaves. */
+function turnAfterRemoval(
+  state: BattleState,
+  next: BattleState["initiative"],
+  removeIds: ReadonlySet<CombatantId>,
+): Pick<BattleState, "currentTurnStart" | "currentTurnResources"> {
+  return removeIds.has(currentActorId(state))
+    ? {
+        currentTurnStart: turnStartAfterPassedTurn(state, next),
+        currentTurnResources: resetBattleTurnResources(
+          state.currentTurnResources,
+        ),
+      }
+    : {
+        currentTurnStart: state.currentTurnStart,
+        currentTurnResources: turnResourcesAfterRemoval(
+          state.currentTurnResources,
+          removeIds,
+        ),
+      };
 }
 
 /** An attack that a hit granted against a creature goes with that creature. */

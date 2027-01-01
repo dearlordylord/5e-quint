@@ -487,6 +487,9 @@ export const casts =
   ({ label, summary }: typeof ActSchema.Type): boolean =>
     `${label} ${summary}`.includes(spell);
 
+/** The turn of a creature that died or left in it is over: the next one's starts. */
+export const startsTurn = (table: Table) => table.act(casts("Start Turn"), []);
+
 /** Whether the creature still has its Reaction. */
 export const reactionIsAvailable = (played: Played, id: string) =>
   played.operation.result.envelope.checkpoint.combatants.find(

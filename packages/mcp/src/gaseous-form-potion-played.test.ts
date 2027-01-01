@@ -32,7 +32,9 @@ import {
   Table,
   casts,
   hitPointsOf,
+  startsTurn,
   offeredCommands,
+  reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { stateOf } from "./open-battle.test-support.ts";
@@ -211,11 +213,19 @@ const EndedSchema = Schema.Struct({
   }),
 });
 
-/** The Sorcerer leaves the battle: the names of the effects left to the table. */
-async function sorcererLeaves(surface: Surface, table: Table) {
+/** The battle ends: the effects left to the table. */
+async function endsBattle(table: Table) {
+  const { refused, text, json } = await table.call("end_battle", {});
+  if (refused) throw new Error(text);
+  return Schema.decodeUnknownSync(EndedSchema)(json).operation.result
+    .leftToTable.effects;
+}
+
+/** A creature leaves the battle: the names of the effects left to the table. */
+async function leaves(surface: Surface, table: Table, id: string) {
   const { refused, text, json } = await table.call(
     surface === "chatgpt" ? "remove_combatant" : "battle_lifecycle",
-    { operation: { kind: "removeCombatant", combatantId: CASTER } },
+    { operation: { kind: "removeCombatant", combatantId: id } },
   );
   if (refused) throw new Error(text);
   const { leftToTable } =
@@ -395,7 +405,7 @@ describe.each(SURFACES)(
         ]);
         await table.react(struck, "castTriggeredReactionSpell", []);
         // Its Shield goes with it, and the potion isn't the table's to track.
-        expect(await sorcererLeaves(surface, table)).toEqual(["Shield"]);
+        expect(await leaves(surface, table, CASTER)).toEqual(["Shield"]);
         await table.reopen();
 
         const hit = await table.act(casts("End Turn"), []);
@@ -479,8 +489,9 @@ describe.each(SURFACES)(
         async (table) => {
           const quick = await usesPotion(table, swallows(givesTo(OGRE)));
           expect(speedOf(quick, OGRE)).toBe(80);
-          expect(await sorcererLeaves(surface, table)).toEqual([]);
+          expect(await leaves(surface, table, CASTER)).toEqual([]);
           await table.reopen();
+          await startsTurn(table);
 
           const clubs = () =>
             table.act(casts("Greatclub"), [
@@ -492,19 +503,51 @@ describe.each(SURFACES)(
           // Haste's additional action takes one more attack, and no third.
           await clubs();
           await expect(clubs()).rejects.toThrow("Not among");
-          const ended = await table.call("end_battle", {});
-          expect(ended.refused, ended.text).toBe(false);
           // Nothing in the battle names the potion once its holder is gone.
-          expect(
-            Schema.decodeUnknownSync(EndedSchema)(ended.json).operation.result
-              .leftToTable.effects,
-          ).toEqual([
+          expect(await endsBattle(table)).toEqual([
             {
               name: "Changed Speed, changed Armor Class, advantage on saving throws, extra action",
               on: { combatantId: OGRE, displayName: "Ogre" },
               from: { combatantId: CASTER },
               timeLeft: "1 minute",
             },
+          ]);
+        },
+        SPEED_POTION,
+      ),
+    );
+
+    // playing-the-game.md, "Combat Step by Step": "When everyone involved in the
+    // combat has had a turn, the round ends." rules-glossary.md, "Reaction":
+    // "Once you take a Reaction, you can't take another one until the start of
+    // your next turn."
+    it(
+      "is a round older once the last creature leaves on its own turn",
+      plays(
+        surface,
+        async (table) => {
+          await usesPotion(table, swallows(givesTo(OGRE)));
+          await table.endTurn();
+          await table.endTurn();
+          const struck = await table.act(casts("Greatclub"), [
+            attacksFrom(CASTER, 5),
+            rolls(16),
+          ]);
+          const shielded = await table.react(
+            struck,
+            "castTriggeredReactionSpell",
+            [],
+          );
+          expect(reactionIsAvailable(shielded, CASTER)).toBe(false);
+          expect(await leaves(surface, table, SECOND_OGRE)).toEqual([]);
+          await table.reopen();
+
+          expect(await labels(table)).toEqual(["Start Turn"]);
+          const started = await startsTurn(table);
+          expect(reactionIsAvailable(started, CASTER)).toBe(true);
+          await table.endTurn();
+          expect(await endsBattle(table)).toMatchObject([
+            { on: { combatantId: OGRE }, timeLeft: "9 rounds" },
           ]);
         },
         SPEED_POTION,

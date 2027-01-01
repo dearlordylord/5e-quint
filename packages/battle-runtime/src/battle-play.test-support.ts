@@ -157,6 +157,13 @@ export function commandAct(
   );
 }
 
+/** The act that starts a turn left pending, with what its start asks. */
+export function turnStarting(play: BattlePlay): BattlePlay {
+  const start = commandAct(play, "startTurn");
+  if (start === undefined) throw new Error("Expected to start the turn.");
+  return begun(play, start);
+}
+
 /** The acting creature ends its turn. A question at the turn's end stays open. */
 export function turnEnded(play: BattlePlay): BattlePlay {
   const act = commandAct(play, "endTurn");

@@ -38,6 +38,15 @@
   `d20RollModifierDice` of a Death Saving Throw then take the `effectRef` too.
 - Fixed: when the creature whose turn it is leaves, the creature that acts next
   has the action that Haste or a Potion of Speed adds to its turn.
+- Breaking: when the creature whose turn it is leaves, the next creature's turn
+  waits for Start Turn, as after a death. Its Reaction and movement come back,
+  effects that last until the start or end of a turn end on time, and a round
+  that ended counts down. That turn used to go on without having started, so
+  Haste, for example, lasted a round too long. A Legendary Action can follow the
+  turn of a creature that dies or leaves on it, once the next turn has started. In
+  the SDK, the
+  `BattleTurnStartStatus` kind `pendingAfterDeath` is now
+  `pendingAfterPassedTurn` (ASSUMPTIONS A33).
 - An effect that nothing in the battle names any more, such as a potion's whose
   giver left, is listed by all that it does, not by its first part alone.
 - Giant Insect runs in battle, through the `creatureSummoning` procedure of Find

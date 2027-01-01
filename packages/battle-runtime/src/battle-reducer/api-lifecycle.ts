@@ -99,25 +99,31 @@ import { battleAfterEmanationAuraSuppressionLapses } from "./emanation-aura-laps
 import { admitInitialHandGrapples } from "./initial-grapples.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
 import { battleWithoutEndedShapeShifts } from "./spell-shape-shift.ts";
+import { subjectIsInProgress } from "./subject-in-progress.ts";
+import { advancePastActorWithoutTurns } from "./turn-boundary-lifecycle.ts";
 
 /**
  * The battle without these combatants. Removing an aura's Paladin ends its
  * cover of the creatures it shielded, so a stored Incapacitated it suppressed
  * ends their Concentration and grapples. A creature that a removed caster's
  * spell put in another form turns back. The removal ends any open procedure,
- * so damage its hits noted between the remaining creatures is due.
+ * so damage its hits noted between the remaining creatures is due. When the
+ * creature whose turn it is leaves, the next one that takes turns starts its own.
  */
 export function removeBattleCombatants(
   input: Parameters<typeof removeCombatantsFromBattle>[0],
 ): ReturnType<typeof removeCombatantsFromBattle> {
-  return Result.map(removeCombatantsFromBattle(input), (state) =>
-    stateWithDueMeleeHitRetaliatoryDamage(
+  return Result.map(removeCombatantsFromBattle(input), (removed) => {
+    const state = stateWithDueMeleeHitRetaliatoryDamage(
       battleAfterEmanationAuraSuppressionLapses(
         input.state,
-        battleWithinHitPointMaximums(battleWithoutEndedShapeShifts(state)),
+        battleWithinHitPointMaximums(battleWithoutEndedShapeShifts(removed)),
       ),
-    ),
-  );
+    );
+    return subjectIsInProgress(state)
+      ? state
+      : advancePastActorWithoutTurns(state);
+  });
 }
 
 /**

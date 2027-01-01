@@ -205,6 +205,7 @@ import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-ro
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
 import { supportedSpellActs } from "./battle-reducer/spells-profiles.ts";
 import { spellFillSet } from "./battle-reducer/spells-resolve-fill-set.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
@@ -970,6 +971,12 @@ export function startTurn(input: {
     },
     fills: input.fills ?? [],
   });
+}
+
+/** The battle once a pending turn has started, where its start asks nothing. */
+export function turnStarted(state: BattleState): BattleState {
+  return requireResolved(startTurn({ state, actorId: currentActorId(state) }))
+    .state;
 }
 
 export function startBattleSessionRight(

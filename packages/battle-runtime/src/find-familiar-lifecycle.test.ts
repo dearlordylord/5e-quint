@@ -2,10 +2,13 @@ import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   attackRollFill as rolledAttackFill,
   battleResolutionHolesForTest,
   damageRollFillWithGroups,
+  requireResolved,
+  turnStarted,
 } from "./battle-runtime.test-support.ts";
 import {
   castThroughReactions,
@@ -2975,7 +2978,9 @@ describe("Find Familiar lifecycle", () => {
       [],
     );
 
-    const recast = castCatFamiliarAfterCasterTurn(disappeared.state);
+    const recast = castCatFamiliarAfterCasterTurn(
+      turnStarted(disappeared.state),
+    );
     expect(recast.tag).toBe("resolved");
     if (recast.tag !== "resolved") return;
     const secondFamiliarTurn = resolveBattleSubject({
@@ -3095,6 +3100,33 @@ describe("Find Familiar lifecycle", () => {
       }),
     ]);
     expect(damagedSnapshot.turnOrder).not.toContain(familiarId);
+  });
+
+  test("a familiar that disappears on its own turn passes it to the next creature", () => {
+    const cast = castCatFamiliar(startFixtureBattle({ includeEnemy: true }));
+    if (cast.tag !== "resolved") throw new Error("Expected the familiar.");
+    const endsTurn = (state: BattleState) =>
+      requireResolved(endTurn({ state, actorId: currentActorId(state) })).state;
+    // The caster's turn, then the enemy's.
+    const state = endsTurn(endsTurn(cast.state));
+    expect(currentActorId(state)).toBe(familiarId);
+    const familiar = state.combatants.get(familiarId);
+    if (familiar === undefined) throw new Error("Expected the familiar.");
+
+    const gone = applyBattleHitPointDamage({
+      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+      state,
+      target: familiar,
+      damageAmount: Number(familiar.hp),
+      damageTypes: ["slashing"],
+      deathFailuresAtZeroHp: 1,
+    });
+
+    expect(gone.combatants.has(familiarId)).toBe(false);
+    expect(gone.currentTurnStart).toMatchObject({
+      kind: "pendingAfterPassedTurn",
+    });
+    expect(turnStarted(gone).currentTurnStart).toBe("started");
   });
 
   test("projects 100-foot telepathy without a shared-language requirement", () => {

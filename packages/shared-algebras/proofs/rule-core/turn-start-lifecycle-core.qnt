@@ -13,24 +13,26 @@ module turnStartLifecycleCore {
   //   start of a player character's turn, the player decides which of the
   //   effects happens first."
   // Every living participant uses the same turn-start procedure. In A73
-  // opening selects the first living participant. If a participant dies
-  // during a turn, the remainder passes without further choices. Either
-  // advance from an existing turn can wrap the round.
+  // opening selects the first living participant. If a participant dies or
+  // leaves the battle during a turn, the remainder passes without further
+  // choices. Every advance from an existing turn can wrap the round.
 
   type TurnStartEntry =
     | BattleStart
     | EndTurn(EndingTurn)
     | AfterActorDeath(EndingTurn)
+    | AfterActorLeft(EndingTurn)
 
   type EndingTurn = {
     endingActor: str,
-    roundWraps: bool,
+    // The rounds that have ended and that the next turn start counts down.
+    roundsEnded: int,
   }
 
   type TurnBoundaryStep =
     | SelectOpeningParticipant
     | FinishOutgoingTurn
-    | ExpireDeadActorsEndTurnTimings
+    | ExpirePassedTurnsEndTimings
     | AdvanceToNextParticipant
     | PrepareStartingTurn
     | ResolveStartTurnOccurrences
@@ -54,15 +56,26 @@ module turnStartLifecycleCore {
     match entry {
       | BattleStart => [SelectOpeningParticipant].concat(startingTurnSteps)
       | EndTurn(ending) =>
-        [FinishOutgoingTurn].concat(nextLivingTurnSteps(ending.roundWraps))
-      | AfterActorDeath(ending) =>
-        [ExpireDeadActorsEndTurnTimings].concat(nextLivingTurnSteps(ending.roundWraps))
+        [FinishOutgoingTurn].concat(nextLivingTurnSteps(ending.roundsEnded))
+      | AfterActorDeath(ending) => passedTurnSteps(ending)
+      | AfterActorLeft(ending) => passedTurnSteps(ending)
     }
 
-  pure def nextLivingTurnSteps(roundWraps: bool): List[TurnBoundaryStep] =
+  /** A turn that passes without End Turn: its actor died or left the battle. */
+  pure def passedTurnSteps(ending: EndingTurn): List[TurnBoundaryStep] =
+    [ExpirePassedTurnsEndTimings].concat(nextLivingTurnSteps(ending.roundsEnded))
+
+  /**
+   * The rounds that the next turn start counts down when a turn passes. One whose
+   * own start hadn't counted its rounds yet leaves them to the next.
+   */
+  pure def roundsEndedByPassedTurn(uncounted: int, roundWraps: bool): int =
+    uncounted + (if (roundWraps) 1 else 0)
+
+  pure def nextLivingTurnSteps(roundsEnded: int): List[TurnBoundaryStep] =
     [AdvanceToNextParticipant]
       .concat(startingTurnSteps)
-      .concat(if (roundWraps) [TickRoundDurations] else [])
+      .concat(range(0, roundsEnded).foldl([], (ticks, _) => ticks.append(TickRoundDurations)))
 
   /** While a turn start is pending, it is the only subject the battle admits. */
   pure def subjectAdmitted(

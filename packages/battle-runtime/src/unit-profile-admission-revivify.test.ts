@@ -22,6 +22,7 @@ import {
   requireResolved,
   startBattleRight,
   statBlockCreatureInit,
+  turnStarted,
 } from "./battle-runtime.test-support.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -368,10 +369,12 @@ describe("the minute Revivify has", () => {
       const dead = withKilledCreature(battle, spellTargetId);
       const left = withState(
         dead,
-        removeBattleCombatantsRight({
-          state: dead.state,
-          combatantIds: [foeId],
-        }),
+        turnStarted(
+          removeBattleCombatantsRight({
+            state: dead.state,
+            combatantIds: [foeId],
+          }),
+        ),
       );
       for (const session of [dead, left]) {
         expect(
@@ -404,10 +407,12 @@ describe("the minute Revivify has", () => {
       const joined = withState(
         dead,
         addBattleCombatantRight({
-          state: removeBattleCombatantsRight({
-            state: dead.state,
-            combatantIds: [foeId],
-          }),
+          state: turnStarted(
+            removeBattleCombatantsRight({
+              state: dead.state,
+              combatantIds: [foeId],
+            }),
+          ),
           combatant: statBlockCreatureInit({
             combatantId: joinerId,
             initiative: joinerInitiative,

@@ -6,7 +6,10 @@ import {
 } from "./battle-session-execution.ts";
 import { sourceTurnTranslationPersistentAreaSaveDamageProfile } from "./battle-reducer/spell-procedure-profiles/source-turn-translation-persistent-area-save-damage.ts";
 import { persistentAreaSaveConditionProfile } from "./battle-reducer/spell-procedure-profiles/persistent-area-save-condition.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  removeBattleCombatantsRight,
+} from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-cloudkill-area-hazard
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -5139,6 +5142,16 @@ describe("Cloudkill source-turn movement", () => {
       kind: "endTurn",
       endingActorId: cloudkillSecondaryTargetId,
     });
+    // The round that ended still counts down when the creature leaves here.
+    const { roundDurationCohort } =
+      checkpoint.frame.continuation.parentPosition;
+    expect(roundDurationCohort.activeEffectRefs).not.toEqual([]);
+    expect(
+      removeBattleCombatantsRight({
+        state: interrupted.resolution.session.state,
+        combatantIds: [sourceTurn.actorId],
+      }).currentTurnStart,
+    ).toEqual({ kind: "pendingAfterPassedTurn", roundDurationCohort });
 
     const choice = interrupted.frontier.choices[0];
     if (choice === undefined || !("subject" in choice)) {

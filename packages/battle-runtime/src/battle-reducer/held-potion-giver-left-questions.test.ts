@@ -15,7 +15,7 @@ import {
   askedHole,
   begun,
   openedPlay,
-  turnEnded,
+  turnStarting,
   type BattlePlay,
 } from "../battle-play.test-support.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
@@ -52,7 +52,7 @@ const lastsOneHour: Answer = (hole) =>
       }
     : undefined;
 
-/** The holder gives the potion and leaves: the turn is the drinker's. */
+/** The holder gives the potion and leaves: the drinker's turn comes next. */
 function giverLeft(potion: string, drinkerHp: number) {
   const battle = potionBattle(potion, {}, { currentHp: drinkerHp }, [
     characterSeed({ combatantId: thirdId, initiative: 5 }),
@@ -92,7 +92,11 @@ function readQuestions(play: BattlePlay): BattlePlay {
 }
 
 /** The drinker attacks the third creature, and hits. */
-function attackQuestions({ play, drinkerId }: ReturnType<typeof giverLeft>) {
+function attackQuestions({
+  play: left,
+  drinkerId,
+}: ReturnType<typeof giverLeft>) {
+  const play = turnStarting(left);
   const act = discoverBattleActs(play.session).find(
     ({ subject }) => subject.tag === "action" && subject.action === "attack",
   );
@@ -158,7 +162,7 @@ describe("a question about a potion whose giver has left", () => {
   test("asks for Heroism's d4 on a Death Saving Throw by its effect, and counts it", () => {
     const { play, drinkerId } = giverLeft(HEROISM, 0);
     const { effectRef } = effectOf(play, drinkerId, "d20RollModifier");
-    const dying = readQuestions(turnEnded(turnEnded(play)));
+    const dying = readQuestions(turnStarting(play));
     const hole = askedHole(dying, "deathSavingThrow");
 
     expect(hole.d20RollModifiers).toEqual([

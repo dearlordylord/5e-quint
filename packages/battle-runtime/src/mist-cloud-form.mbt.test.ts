@@ -27,6 +27,7 @@ import {
   onlyHole,
   openedPlay,
   tryAnswer,
+  turnStarting,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import {
@@ -295,17 +296,22 @@ const createMistCloudFormDriver = () =>
         plays(droppedAndHealed(play, creatureNamed(dropped))),
       doEndConcentration: () =>
         plays(begun(play, required(commandAct(play, "endConcentration")))),
-      doCasterLeaves: () =>
-        plays(
-          openedPlay(
-            Result.getOrThrow(
-              removeBattleRuntimeCombatants({
-                session: play.session,
-                combatantIds: [casterId],
-              }),
-            ),
+      doCasterLeaves: () => {
+        const left = openedPlay(
+          Result.getOrThrow(
+            removeBattleRuntimeCombatants({
+              session: play.session,
+              combatantIds: [casterId],
+            }),
           ),
-        ),
+        );
+        // The model starts the next turn in the same step.
+        plays(
+          left.session.state.currentTurnStart === "started"
+            ? left
+            : turnStarting(left),
+        );
+      },
       doEndTurn: () =>
         plays(begun(play, required(commandAct(play, "endTurn")))),
       getState: () => projection(play, refused),

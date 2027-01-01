@@ -88,6 +88,7 @@
     "test:mbt:movement-cost-area": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/movement-cost-area.mbt.test.ts",
     "test:mbt:illusory-image": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/illusory-image.mbt.test.ts",
     "test:mbt:curse-removal": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/curse-removal.mbt.test.ts",
+    "test:mbt:leaving-creature": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/leaving-creature.mbt.test.ts",
     "test:mbt:soundless-area": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/soundless-area.mbt.test.ts",
     "test:mbt:source-turn-strike": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/source-turn-strike.mbt.test.ts",
     "test:mbt:spell-created-held-object-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-created-held-object-lifecycle.mbt.test.ts",
