@@ -44,13 +44,26 @@ The synthetic FJ test in `/tmp/1349-codex-fj-sequential-calls` makes the parent 
 
 **Would clearing the reply suffice?** The FL copy deleted `frame.reply` immediately before returning control to the parent. In both runs the second entry no longer carried the old reply and its isolated probe produced a dice question. The transaction still returned `invalidFill` where the test expected `needsHoles`. It now reported a repeated roll followed by an answer to no open question. The two failures in `/tmp/1349-codex-fl-tests.log` rule out that change alone. In that copy, `sendsAnswerAheadOfRoll` compares the new Hole IDs with kept and submitted fills for the same subject. The second call asks for the same dice as the first. A retained roll looks open again and the first call's later answer looks premature. Keep the guard against genuinely premature answers. The missing distinction is which call owns each occurrence.
 
+**The second answer now works. Does the parent finish?** The FY trial in `/tmp/1349-codex-fy-call-context` changed the transaction check. It compares the retained root, subject, admitted calls and accepted answers. Only when the first call has returned, all submitted answers belong to it and a later call owns the displayed question does the guard stop comparing rolls across calls. No new saved field or change to a game rule was needed for this step.
+
+| Synthetic Command caller                   | First failure or next question                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------- |
+| Reply still bound to call 0                | Refusal before call 1 can ask                                                     |
+| Clear the reply only                       | The repeated-roll guard rejects the transition                                    |
+| Use the existing history to separate calls | Call 1 accepts its own damage roll. The d8 penalty and Concentration save follow. |
+| Answer the parent's end-of-turn save       | The same save appears again instead of settlement.                                |
+
+The FZ observations in `/tmp/1349-codex-fz-observed-{live,restore}.json` agree. Five existing controls passed. Both new completion tests failed and the package typecheck reported errors in the earlier experimental tests. This moves the first observed failure. It establishes neither the cause of the repeated save nor a published rule that needs two consecutive calls.
+
 A call index alone did not retire the old reply. [Compare a repair with native execution](ROADMAP.md#how-much-of-the-engine-should-change) before extending the mechanism. Misty Step would give weak evidence because its interruption precedes teleportation and no parent decision follows. [Shield followed by Bardic Inspiration](procedures.md#shield-and-bardic-inspiration) already has a native owner. Rewrapping it would remove no obligation from the Bardic Inspiration author.
 
 ### What would a fair native comparison cost?
 
 The initial native trial at `8e90dd4eef` stopped before implementation. Its special continuation can retain the original damage event. A pause in Move does not by itself say which submitted answers Move consumed. The shared trial had already changed that contract. Requiring native code to make do without the same information would charge only one side for the problem.
 
-Give both candidates access to confirmed consumption and price that change separately. First check whether existing admission and the returned question can distinguish the legal 4d4 plus d8 group from the unaccepted 13. Then compare the remaining work to preserve the original Ready event, pay once and resume the right caller. The native candidate may keep its special continuation. It need not adopt the shared call history. No cost advantage follows from the stopped attempt.
+The comparison then allowed **both** candidates to report confirmed consumption. The native FU version in `/tmp/1349-codex-fu-native-phase-projection` passed typechecking. In the FV runs the restored 6d4 answer failed the repeated-roll guard even on the clean path. The run that also tried 13 stopped at the same point. Neither reached the original Ready choice. The earlier shared version did reach it. Comparing code size now would reward an incomplete path.
+
+The native phase already stores parent and child answers separately. The guard reads them together. Test whether restricting that comparison to the active phase preserves the first 12, admits the 6d4 and rejects answers ahead of an open roll. Keep the grouped Command control. If this works, one Whispers pause needs no general history to distinguish those answers. A completed first call and a waiting second call pose a different problem. Price the shared consumption check separately from that extra history and from reconstructing the parent's damage event.
 
 ### What can a readied weapon borrow from Ray?
 

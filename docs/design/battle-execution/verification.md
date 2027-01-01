@@ -279,6 +279,22 @@ In [LifetimeAlternatives](https://github.com/dearlordylord/5e-quint/blob/4ac5bf4
 
 Production Bane and its Quint slice take grouped outcomes. The production probe refused a partial group without payment and checked cleanup after completion. Neither exposes this between-recipient interruption. The Lean counterexample concerns the model. To compare designs, require a lawful first application, a genuine loss and a later fresh casting before generalizing the repair.
 
+### Which fresh effects must survive the loss of Bane?
+
+A [later Lean experiment](https://github.com/dearlordylord/5e-quint/blob/33487287e65d68465a128f145fbe719ad17799f9/formal/lean-battle-core/oracle/reports/2026-12-31-wave25-owned-lifetime.md) tested the same caster doing new work. Target 1 fails and establishes Bane. After target 2 fails, the caster pays a Reaction and one synthetic use to end the old Concentration and gain a fresh +1d6 attack bonus. No second spell slot is spent. Unmodified Lean keeps the bonus but also recreates old penalties. The [trial](https://github.com/dearlordylord/5e-quint/blob/33487287e65d68465a128f145fbe719ad17799f9/formal/lean-battle-core/oracle/OwnedLifetimeContinuation.lean) revokes pending lasting instructions only in the explicitly identified old caller. The bonus survives, the old penalties stay gone and a later recast remains legal.
+
+[Two controls](https://github.com/dearlordylord/5e-quint/blob/33487287e65d68465a128f145fbe719ad17799f9/formal/lean-battle-core/oracle/LifetimeOwnershipControls.lean) explain why identifying that caller matters. Change the response to give fresh −1d6 penalties. Removing every pending installation by the same caster deletes target 2's new penalty. Keeping just the current procedure saves it. Now let the response expand into one procedure per target. Only target 2 triggers the loss. Target 3's fresh procedure already waits alongside the interrupted casting.
+
+```text
+Old Bane                        target 3 still owes a save
+  Paid response
+    Target 2                    ends old Concentration and applies fresh penalty
+    Target 3                    fresh penalty still waiting
+Return to Bane                  finish the save without reviving the old penalty
+```
+
+Keeping only the current procedure loses target 3's −1d6 on its later attack. Preserving the whole response group retains it. HP, payment, target 2's new effect and the owed save agree. The experiment supplied the boundary explicitly. It leaves open how to retain it through another question inside the response, nested casts and departing summons. These are synthetic Lean histories. They establish no new production behavior.
+
 ## Could the wrong implementation pass?
 
 Set the expected dialogue from the rule and recorded rulings before running either implementation. Then change one cause. Ask which observation must fail first. Agreement between two callers sharing the defect can only show consistency.

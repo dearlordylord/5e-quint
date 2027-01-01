@@ -13,8 +13,9 @@ The proposal separates two choices. A child should return to the caller
 that still has work. Generators and replay are one way to implement that
 contract. A [native callback trial](../design/battle-execution/migration.md#why-did-whispers-reject-the-spike-growth-roll)
 removed one special continuation while retaining parent reconstruction.
-[Two consecutive calls](../design/battle-execution/migration.md#can-the-parent-immediately-call-again)
-still failed. Compare the cost of a correct native repair before choosing
+In [two consecutive calls](../design/battle-execution/migration.md#can-the-parent-immediately-call-again),
+both children accepted their answers, but the parent asked for its save
+again. Compare the cost of a correct native repair before choosing
 how far to migrate. ADRs [0009](0009-battle-continuation-checkpoints-and-frontiers.md)
 and [0010](0010-battle-pending-procedures-derive-from-execution-requests.md)
 remain in force.
