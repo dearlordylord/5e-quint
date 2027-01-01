@@ -1,5 +1,7 @@
 # Lean battle roadmap
 
+Start with the [table situations and evidence limits](EXECUTION-DECISIONS.md) to reuse an execution check. The [Wave30 RAW audit](oracle/reports/2026-12-31-wave30-raw-audit.md) separates actual rules, project rulings, and synthetic stress. Historical campaign records below retain their original scope.
+
 Use whole battles to find mistakes that survive isolated rule checks. Count a new production finding only when someone can replay it on a named revision and explain the expected result from the SRD or a documented ruling. [Quint MBT](../../ARCHITECTURE.md#executable-owners) continues to check the production implementation against the rule slices.
 
 ## Choosing a research question

@@ -1,5 +1,7 @@
 # Battle execution laws under investigation
 
+Choose by [table situation](EXECUTION-DECISIONS.md), then read the [strict RAW and evidence audit](oracle/reports/2026-12-31-wave30-raw-audit.md). The numbered entries below are proposed properties and historical evidence, not universal RAW or production guarantees.
+
 A law earns further work when a rule interaction can violate it and a real implementation exposes the difference. Each entry separates a proposed property from existing evidence. [Request a check](BEDR-VERIFICATION.md) before generalizing to a new execution mechanism.
 
 ## 1. Return to the right caller
