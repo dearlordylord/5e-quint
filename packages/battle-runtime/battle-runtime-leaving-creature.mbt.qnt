@@ -7,8 +7,9 @@
 // the table takes out.
 //
 // Left out: a creature that dies on its turn or joins the battle, the Reaction and
-// movement that come back, what ends with the turn of a creature that leaves, and what
-// the start of a turn asks. They have runtime tests.
+// movement that come back, what ends with the turn of a creature that leaves, the
+// Legendary Action that can follow that turn, and what the start of a turn asks. They
+// have runtime tests.
 
 module battleRuntimeLeavingCreatureMbt {
   import turnStartLifecycleCore.* from "../shared-algebras/proofs/rule-core/turn-start-lifecycle-core"

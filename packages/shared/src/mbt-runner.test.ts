@@ -61,6 +61,25 @@ describe("mbtRunSettings", () => {
     ).toBe(30);
   });
 
+  it.each([
+    [80, 80, 320],
+    [2, 4, 200],
+  ])(
+    "with minimumTraces %i replays %i traces of %i samples",
+    (minimumTraces, nTraces, maxSamples) => {
+      expect(mbtRunSettings({}, { minimumTraces })).toMatchObject({
+        nTraces,
+        maxSamples,
+      });
+    },
+  );
+
+  it("lets MBT_TRACES win over minimumTraces", () => {
+    expect(
+      mbtRunSettings({ MBT_TRACES: "6" }, { minimumTraces: 80 }).nTraces,
+    ).toBe(6);
+  });
+
   it("refuses fewer samples than traces", () => {
     expect(() =>
       mbtRunSettings({ MBT_TRACES: "5", MBT_MAX_SAMPLES: "4" }),

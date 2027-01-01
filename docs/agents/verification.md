@@ -121,7 +121,7 @@ traces from Quint's Rust evaluator and keeps compiled specs in `.quint-cache/`,
 one cache for each worktree. `pnpm mbt:warm-cache` compiles the specs before the
 tests need them. These variables set what a run explores:
 
-- `MBT_TRACES`: the traces to replay, 4 by default.
+- `MBT_TRACES`: the traces to replay, 4 by default. A test can ask for more.
 - `MBT_MAX_SAMPLES`: the runs to simulate, of which the longest become traces. By
   default 4 for each trace and at least 200.
 - `MBT_STEPS`: a lower limit on the steps of a trace than the test sets.

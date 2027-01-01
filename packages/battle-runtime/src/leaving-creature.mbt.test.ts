@@ -42,6 +42,8 @@ import { battleId, combatantId } from "./identity.ts";
 import { discoverBattleActs, type AvailableBattleAct } from "./index.ts";
 
 const MAX_STEPS = 20;
+/** In few traces a round ends before a turn that never starts: 4 traces often had none. */
+const TRACES = 100;
 const EFFECT_ROUNDS = 10;
 /** In Initiative order. */
 const CREATURES = [
@@ -229,6 +231,7 @@ describe("creatures that leave a battle, focused MBT", () => {
         step: "step",
         driver: createLeavingCreatureDriver(),
         maxSteps: MAX_STEPS,
+        minimumTraces: TRACES,
         stateCheck: stateCheck(quintProjection, (spec, runtime) => {
           expect(runtime).toEqual(spec);
           return true;

@@ -78,6 +78,8 @@ export type MbtRunOptions<S, Actions extends SimpleActionMap> = MbtSpec &
     >;
     /** The most steps that the test supports. `MBT_STEPS` can only lower it. */
     readonly maxSteps: number;
+    /** Raises the default traces for a rule that few traces reach. */
+    readonly minimumTraces?: number | undefined;
   } & MbtSampling;
 
 export function mbtRunSettings(
@@ -85,10 +87,16 @@ export function mbtRunSettings(
   {
     needsAllSteps = false,
     minimumSamples = 0,
-  }: Partial<Pick<MbtSampling, "minimumSamples" | "needsAllSteps">> = {},
+    minimumTraces = 0,
+  }: Partial<
+    Pick<MbtSampling, "minimumSamples" | "needsAllSteps"> & {
+      readonly minimumTraces: number | undefined;
+    }
+  > = {},
 ): MbtRunSettings {
   const nTraces =
-    positiveIntegerFromEnvironment(environment, "MBT_TRACES") ?? DEFAULT_TRACES;
+    positiveIntegerFromEnvironment(environment, "MBT_TRACES") ??
+    Math.max(DEFAULT_TRACES, minimumTraces);
   const requestedSamples =
     positiveIntegerFromEnvironment(environment, "MBT_MAX_SAMPLES") ??
     Math.max(
@@ -142,11 +150,13 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
   maxSteps,
   needsAllSteps = false,
   minimumSamples,
+  minimumTraces,
   ...spec
 }: MbtRunOptions<S, Actions>): Promise<void> {
   const settings = mbtRunSettings(process.env, {
     needsAllSteps,
     minimumSamples,
+    minimumTraces,
   });
   const { testPath } = expect.getState();
   if (testPath === undefined) {
