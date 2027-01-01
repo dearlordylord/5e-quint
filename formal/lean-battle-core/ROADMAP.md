@@ -34,6 +34,10 @@ The planner’s independent review compared source and existing evidence against
 
 ## Completed campaigns
 
+[Wave26](oracle/reports/2026-12-31-wave26-response-ownership.md) derives whole-response ownership at actual creation and retains it through volley expansion and two real save pauses. A lost-boundary control keeps the same erased question but later loses a fresh sibling penalty. Conditional erasure laws, exact intact execution, costs and owed saves bound the experiment. Integrate the evidence as an authoring constraint; no shared interpreter repair. Further plain-Bane variants have poor return. Reopen for a concrete nested or cross-caller ownership decision.
+
+
+
 [Wave25](oracle/reports/2026-12-31-wave25-owned-lifetime.md) reaches fresh same-caster work after genuine Bane loss. A bounded oracle executor preserves the active response while revoking an explicitly owned old continuation. Independent controls expose blanket-source filtering and loss of fresh volley siblings when all suspended rest is treated as old. Later attacks distinguish outcomes; costs and owed saves remain. No interpreter or product repair. Next retain whole response-group ownership across expansion and pauses.
 
 

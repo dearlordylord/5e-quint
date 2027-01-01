@@ -58,6 +58,8 @@ State the domain, progress measure, allowed changes to initiative and terminal p
 
 [Wave25](oracle/reports/2026-12-31-wave25-owned-lifetime.md) distinguishes fresh same-source response work from ended Bane instructions at the actual continuation owner. Its single-procedure prototype retains the fresh attack bonus and removes the old later penalty. Reached independent controls lose a fresh penalty under blanket filtering or current-procedure-only preservation when a volley leaves a fresh sibling in rest. The premise must identify the whole response group and old casting separately. No general ownership or interpreter repair is claimed.
 
+[Wave26](oracle/reports/2026-12-31-wave26-response-ownership.md) captures the response group before loss rather than supplying an old suffix at the event. Volley and save answers retain fresh siblings; erasure agrees with supported ordinary unaffected execution. Forgetting the boundary at a real preloss pause preserves State/question but deletes a later fresh penalty. Nested offers and nonfactorizing caller alterations are explicit obstructions, not general ownership.
+
 ## Shield pilot
 
 [ShieldBoundary.lean](oracle/ShieldBoundary.lean) checks the [Shield model](Dnd/Features/Shield.lean) against [the spell](../../.references/srd-5.2.1/spells.md#shield). For natural faces 2 through 19 with an ordinary attack roll, the theorem gives a hit exactly when the total reaches the previous AC plus five. Natural 1 and 20 are outside the claim.
