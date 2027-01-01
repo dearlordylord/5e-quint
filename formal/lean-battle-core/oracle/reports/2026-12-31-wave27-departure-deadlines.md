@@ -4,7 +4,7 @@ Wave27 asks whether a restriction on a survivor ends when current-actor departur
 
 ## The decision and existing coverage
 
-A33 discharges deadlines tied to a permanently removed participant because that turn will not occur. A73 instead retains a dead participant's Initiative slot and passes both boundaries without giving it a turn. These are distinct events. SRD `playing-the-game.md:889,897` supplies turn order but no mid-combat removal protocol. `rules-glossary.md:670` defines death and revival, without deciding that protocol. The recorded assumptions in `docs/assumptions/turns-conditions-and-life.md:31–41` settle the gap.
+A33 discharges end deadlines tied to a permanently removed participant because that turn will not occur. A73 instead retains a dead participant's Initiative slot and passes both boundaries without giving it a turn. These are distinct events. SRD `playing-the-game.md:889,897` supplies turn order but no mid-combat removal protocol. `rules-glossary.md:670` defines death and revival, without deciding that protocol. The recorded assumptions in `docs/assumptions/turns-conditions-and-life.md:31–41` settle the gap.
 
 Existing current-creature-leaves tests cover direct removed end deadlines, retained-dead start deadlines, Initiative passage and duration cohorts. Ordinary End Turn already has retained-dead end-deadline tests. The new conjunction is current departure followed by a retained dead participant's end deadline and the survivor's first practical consequence. It is not the first check of passing dead turns.
 
