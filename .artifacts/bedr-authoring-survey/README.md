@@ -37,7 +37,7 @@ A [synthetic fourth rule](tables.dhall) combines payment on this hit with Reacti
 
 The price is a table with 2^n leaves for n Boolean inputs. Its selector order is manual. The type checker cannot detect two swapped Boolean inputs. The reader assumes trusted, correctly scoped records, uses numbers for occurrence IDs and emits labels. It supplies no authorization, targeting, execution, consumption, replay protection or battle restoration. For example, damageCasterByAmountTaken leaves the amount and recipient to an executor. Most of the 24 clauses only run as functions applied to concrete inputs in Dhall. Only the three above and the synthetic example have a data representation here.
 
-**Next experiment.** In an existing BEDR comparison, restore a paid hit after a nested action and vary the current observation while keeping the payment fixed. Then switch just the hit identity. Ask whether the caller can issue the correct next request exactly once without inspecting replay history. Compare the same observations on both implementations. Defer a general table format or a new language until a second author actually needs one.
+**Follow-up closed.** The [paid-hit trial](../bedr-authoring-resume/README.md) checked the binding and live Reaction in a replay fixture. The [save comparison](../bedr-adapter-branch/README.md) exposed information lost by the adapter. Neither compared developer effort with production. The survey remains a set of examples for BEDR. It proposes no separate execution path.
 
 ## Scope of each example
 

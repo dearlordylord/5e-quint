@@ -60,3 +60,16 @@ Both libraries rejected turn scope. TypeScript rejected `water` at the call. The
 **Open comparison.** The researcher recommends trying Dhall combinators first because the publication path exists. Typed TypeScript constructors offer editor feedback at the price of another trusted build path. Glue or a language with lexical bindings and macros could express scope, but a runtime script would have to expose possible Core calls for admission and retain bindings across pauses. No Glue execution or new language was selected. The stronger test is to publish Echo through the actual catalog and character grant, refuse a foreign source and compare the next hit after a retry with independent Quint MBT. A genuinely new point of intervention would still need Core work.
 
 The [reference runner](../../../.artifacts/bedr-authored-links/run.sh) and [authoring runner](../../../.artifacts/bedr-authoring-level3/run.sh) use pnpm. The comparison on `7fc59f8a47` also reproduced at `a61ac41e65`. Neither exercises MCP, production MBT or installation of a user collection.
+
+## What did the paid-hit adapter lose?
+
+**Closed supporting experiment.** The [survey](../../../.artifacts/bedr-authoring-survey/README.md) asked which facts a caller needs. A separate [replay fixture](../../../.artifacts/bedr-authoring-resume/README.md) kept payment bound to the original hit while a nested attack consumed the target's Reaction. That checked a requirement. It did not show that writing a rule got cheaper.
+
+The [counterexample](../../../.artifacts/bedr-adapter-branch/README.md) concerns a synthetic rule. After damage from the paid hit, the target has a Reaction and rolls a Dexterity save against DC 13. Only failure should spend that Reaction and ask how far to push. The adapter chose its entire list before the roll and discarded the result.
+
+| Roll | Fixed list of save then push | Existing kernel's [onFail](experiments/rule-contract/kernel/kernel.ts#L345-L385) through a modified adapter |
+| ---- | ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 12   | Spend and ask                | Spend and ask                                                                                               |
+| 13   | Spend and ask                | Keep the Reaction and stop                                                                                  |
+
+The kernel already distinguished the outcomes. The modified adapter ran a second kernel instance that saw only this response and supplied the push price itself. It left ordering with other responses and the cost of the same change in production open. We removed both temporary execution paths. The two linked reports preserve the source and reproduction commands at `e271296b57`. This result concerns the boundary between a returned value and the author's next choice. It selects no adapter or execution architecture.
