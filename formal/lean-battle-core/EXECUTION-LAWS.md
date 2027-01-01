@@ -4,6 +4,8 @@ Choose by [table situation](EXECUTION-DECISIONS.md), then read the [strict RAW a
 
 A law earns further work when a rule interaction can violate it and a real implementation exposes the difference. Each entry separates a proposed property from existing evidence. [Request a check](BEDR-VERIFICATION.md) before generalizing to a new execution mechanism.
 
+The current [real-rule filter](EXECUTION-DECISIONS.md) supersedes synthetic research targets in the historical entries below. Only verified real SRD or PHB+ abilities can establish a game problem. Invented examples remain exclusions, not accepted evidence or future campaigns.
+
 ## 1. Return to the right caller
 
 When a nested action finishes, the next decision belongs to the nearest caller that still has work. If a rule extinguishes an obligation, record why it no longer applies. Finishing a Reaction window alone cannot establish that the caller has finished.

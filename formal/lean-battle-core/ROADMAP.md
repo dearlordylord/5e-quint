@@ -6,10 +6,14 @@ Use whole battles to find mistakes that survive isolated rule checks. Count a ne
 
 ## Choosing a research question
 
+Current direction requires real SRD or PHB+ abilities with verified text, trigger, timing, targets, and costs. No invented abilities or grants may establish a game problem or seed a future campaign. Historical synthetic controls below only mark exclusions. Wave24's interruption and Wave28's paid rider/repeat are excluded. See the [real-rule filter and timing audit](oracle/reports/2026-12-31-wave30-raw-audit.md#matching-descriptions). Do not seek exotic replacements merely to preserve a synthetic premise.
+
 Start with a decision about a rule or an interaction. State what observation
 would change the decision. Report the smallest case that distinguishes the
 alternatives, the evidence and its limits. Keep record counts in translator
 maintenance reports. A translated spell may expose only its cost.
+
+The following private-ability illustration is preserved as history and is superseded by the real-rule requirement above. It must not seed another synthetic campaign.
 
 Ask what would still hold in a game without Shield. For example, a private
 Reaction grants +3 AC to a defender at AC 10. An ordinary total of 12 must
