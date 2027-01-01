@@ -4,14 +4,11 @@ namespace Dnd.PaidHitControls
 
 open PaidHitOwnership
 
-/-- A deliberately lossy description omits which occurrence is pending. -/
 def sameDescription (left right : Ctx) : Bool :=
   left.attack.isSome && right.attack.isSome &&
     left.source == right.source && left.target == right.target &&
     left.attack.bind (·.weapon) == right.attack.bind (·.weapon)
 
-/-- Private fault. Retain only the nearest pending attack with this description.
-The second component counts real frames discarded from the reached continuation. -/
 def compress (s : State) : State × Nat :=
   match s.stack with
   | .proc ctx todo :: rest =>

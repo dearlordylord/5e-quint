@@ -97,7 +97,6 @@ def acceptDodge : Input := .react dodge.id
 def childDamage : Input := .dice [4, 2]
 def parentDamage : Input := .dice [4, 2]
 
-/-- Every use below has a successful public-step equality. -/
 def advance (s : State) (input : Input) : State :=
   (step rules s input).toOption.getD s
 
