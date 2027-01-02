@@ -108,6 +108,7 @@ module thrownWeaponBoltCore {
     if (all {
       canThrowBolt(thrower, weapon),
       thrown.targetDistanceFeet <= print.targetRangeFeet,
+      thrown.creaturesInLine >= 0,
       boltRollQualified(print, thrown),
     })
       ResolvedBolt({

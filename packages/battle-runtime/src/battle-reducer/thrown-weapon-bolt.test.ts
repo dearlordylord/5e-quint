@@ -352,6 +352,7 @@ describe("a Javelin of Lightning thrown as a bolt", () => {
   test("can be thrown where no creature is in its Line, and is spent without a damage roll", () => {
     for (const before of [
       boltSession(),
+      boltSession(carried("ready")),
       withAntimagicField(withAntimagicField(boltSession(), behindId), targetId),
     ]) {
       const { subject, hole } = boltOf(before);
@@ -428,7 +429,7 @@ describe("a Javelin of Lightning thrown as a bolt", () => {
 describe("what a bolt refuses", () => {
   test("a Line that isn't settled by one save for each creature in it", () => {
     const session = boltSession();
-    const { subject, hole } = boltOf(session);
+    const { hole } = boltOf(session);
     const save = lineFill(hole, [[targetId, false]]);
     expect(
       refusal(session, [
@@ -447,13 +448,9 @@ describe("what a bolt refuses", () => {
     expect(
       refusal(session, [lineFill(hole, [[targetId, false]], targetId)]),
     ).toBe(FROM_THROWER);
-    const roll = damageRollFillWithGroups(
-      battleTable(session).hole(
-        battleTable(session).answer(subject, save),
-        "rolledDice",
-      ),
-      [[1, 2, 3, 5]],
-    );
+    const roll = damageRollFillWithGroups(thrown(session).damage, [
+      [1, 2, 3, 5],
+    ]);
     expect(refusal(session, [lineFill(hole, []), roll])).toBe(
       "The answer does not settle the offered damage lifecycle.",
     );
