@@ -11,7 +11,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "2518da87d67364c6ff0cfa3350804c168d16f60b795cbdbb28aa109e254d0e17"
+        "sha256": "6755766382814980baa2d07e70f3d17ffa3edbef415a45fbda42ab41a7023e5e"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
