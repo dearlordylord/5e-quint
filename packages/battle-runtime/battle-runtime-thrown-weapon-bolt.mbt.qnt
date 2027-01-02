@@ -12,7 +12,8 @@ module battleRuntimeThrownWeaponBoltMbt {
   // makes one or two attacks with each Attack action. A spell on the Fighter or on
   // a creature near them can be in the way for the whole trace. The runtime offers
   // the bolts that the model lets the Fighter throw, lists the creatures that the
-  // model lets a bolt reach, and deals what it deals.
+  // model lets a bolt reach, and deals what it deals. A bolt can go where it reaches
+  // nobody.
 
   pure val THROWER = "thrower"
   pure val NEAR = "near"
@@ -52,10 +53,7 @@ module battleRuntimeThrownWeaponBoltMbt {
       qWeapons: weapons,
       qOthers: others,
       qReached: reached,
-      // A bolt needs a target.
-      qOffered: weapons.keys().filter(name =>
-        canThrowBolt(thrower, weapons.get(name)) and reached != Set()
-      ),
+      qOffered: weapons.keys().filter(name => canThrowBolt(thrower, weapons.get(name))),
     }
   }
 
@@ -109,10 +107,10 @@ module battleRuntimeThrownWeaponBoltMbt {
     nondet face = 1.to(6).oneOf()
     // The others roll one less than the DC.
     nondet saved = OTHERS.powerset().oneOf()
-    val rolled = face * PRINT.dice
+    // Nobody rolls for a bolt that no creature is in.
+    val rolled = if (affected == Set()) 0 else face * PRINT.dice
     all {
       qState.qOffered.contains(name),
-      affected != Set(),
       affected.subseteq(qState.qReached),
       match throwBolt(
         qState.qThrower,

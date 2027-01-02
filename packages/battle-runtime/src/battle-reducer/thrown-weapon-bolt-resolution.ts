@@ -94,7 +94,7 @@ function thrownWeapon(
   return throwable && { thrower, throwable };
 }
 
-/** The saves of the target and of every other creature in the Line. */
+/** The saves of the creatures in the Line, of which there can be none. */
 function boltSaves(
   state: BattleState,
   actorId: CombatantId,
@@ -113,9 +113,7 @@ function boltSaves(
       "A bolt needs the creatures in the Line from its thrower to the target.",
     );
   const { affectedTargetIds } = value.area;
-  return affectedTargetIds.length === 0
-    ? Result.fail("A bolt is thrown at a creature, which is in its Line.")
-    : itemAreaSaves({ state, actorId, hole, fill, affectedTargetIds });
+  return itemAreaSaves({ state, actorId, hole, fill, affectedTargetIds });
 }
 
 /**

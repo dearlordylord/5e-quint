@@ -21000,7 +21000,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "Exercises a held and a drawn throw, every throw that is refused, the bounds of the damage roll, both saves, an Antimagic Field and a barrier, the damage type choice, spent copies and a dawn that counts once.",
+      "evidence": "Exercises a held and a drawn throw, a throw with no creature in its Line, every throw that is refused, the bounds of the damage roll, both saves, an Antimagic Field and a barrier, the damage type choice, spent copies and a dawn that counts once.",
       "obligationIds": [
         "BATTLE.ITEM.THROWN_WEAPON_BOLT",
         "SHEET.ITEM.WEAPON_DAWN_USE"
@@ -21009,7 +21009,7 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Random rounds of a Fighter with one or two javelins in hand, at the belt or on the ground, who throws bolts and misses with ordinary attacks, with Gaseous Form, an Antimagic Field or a Resilient Sphere on the Fighter or on another creature, checked against the bolt model through the bolts that the battle offers, the creatures each one lists, the uses and attacks left, and every creature's Hit Points.",
+      "evidence": "Random rounds of a Fighter with one or two javelins in hand, at the belt or on the ground, who throws bolts and misses with ordinary attacks, with Gaseous Form, an Antimagic Field or a Resilient Sphere on the Fighter or on another creature, checked against the bolt model through the bolts that the battle offers, the creatures each one lists, the javelins in hand, the uses and attacks left, and every creature's Hit Points.",
       "obligationIds": ["BATTLE.ITEM.THROWN_WEAPON_BOLT"],
       "ownerPath": "packages/battle-runtime/battle-runtime-thrown-weapon-bolt.mbt.qnt",
       "role": "mbt-fixture"

@@ -69,10 +69,24 @@ module thrownWeaponBoltCoreExamples {
       )
     all {
       assert(thrown(125, 1, 14) == RejectedBolt),
-      assert(thrown(120, 0, 14) == RejectedBolt),
       assert(thrown(120, 1, 3) == RejectedBolt),
       assert(thrown(120, 1, 25) == RejectedBolt),
       assert(thrown(30, 4, 24) == thrownOnce),
+    }
+  }
+
+  run test_a_bolt_that_no_creature_is_in_rolls_nothing_and_costs_the_same = {
+    pure def thrownAtPlace(distance: int, rolled: int): BoltResult =
+      throwBolt(
+        fighter,
+        javelin,
+        lightning,
+        { targetDistanceFeet: distance, creaturesInLine: 0, rolled: rolled },
+      )
+    all {
+      assert(thrownAtPlace(120, 0) == thrownOnce),
+      assert(thrownAtPlace(125, 0) == RejectedBolt),
+      assert(thrownAtPlace(120, 14) == RejectedBolt),
     }
   }
 

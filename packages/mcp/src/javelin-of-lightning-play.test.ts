@@ -133,14 +133,12 @@ const saved = (area: Json, ...outcomes: readonly Json[]) =>
 const rightSave = saved(lineTo(OGRE), outcome(OGRE));
 
 const NEEDS_LINE = "A bolt needs the creatures in the Line";
-const NEEDS_CREATURE = "A bolt is thrown at a creature";
 const ONCE_FROM_LIST = "Name each creature in the area once";
 const EACH_SAVES = "Every creature in the area makes one saving throw";
 /** Answers that no Line gives, and why each is refused. */
 const WRONG_SAVES: readonly (readonly [wrong: Answer, reason: string])[] = [
   [saved({ ...lineTo(OGRE), originAnchorId: OGRE }, outcome(OGRE)), NEEDS_LINE],
-  [saved(lineTo()), NEEDS_CREATURE],
-  [saved(lineTo(), outcome(OGRE)), NEEDS_CREATURE],
+  [saved(lineTo(), outcome(OGRE)), EACH_SAVES],
   [
     saved(lineTo(OGRE, THROWER), outcome(OGRE), outcome(THROWER)),
     ONCE_FROM_LIST,
@@ -237,6 +235,31 @@ describe.each(SURFACES)(
         expect(sameDawn.text).toContain("has already recharged");
         expect(await usesSpent(table)).toMatchObject([{ spentCopies: 1 }]);
       }));
+
+    // playing-the-game.md, "Making an Attack": "Pick a target within your
+    // attack's range: a creature, an object, or a location."
+    it("is thrown at a place where nobody is, and is spent until dawn", () =>
+      Table.open(
+        surface,
+        javelinAgainst(surface, OGRE, async (table) => {
+          const before = await hitPoints(table, OGRE);
+          const asked: Json[] = [];
+          const thrown = await table.act(bolts, [
+            noting(asked),
+            saved(lineTo()),
+          ]);
+          // No damage is asked for.
+          expect(asked).toHaveLength(1);
+          expect(hitPointsOf(thrown, OGRE)).toBe(before);
+          const afterwards = await offered(table);
+          expect(afterwards).toContain(SPENT_STAB);
+          expect(afterwards).not.toContain(BOLT);
+          await table.goesOn();
+          expect(await usesSpent(table)).toMatchObject([
+            { itemId: JAVELIN, spentCopies: 1 },
+          ]);
+        }),
+      ));
 
     it("is told apart from another one whose bolt is spent", () =>
       Table.open(
