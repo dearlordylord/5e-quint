@@ -138,9 +138,9 @@
       "value": 606
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 321,
+      "denominator": 320,
       "numerator": 263,
-      "percent": "81.9%"
+      "percent": "82.2%"
     },
     "profileClassificationCoverage": {
       "denominator": 606,
@@ -168,8 +168,8 @@
       "percent": "99.4%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 310,
-      "numerator": 304,
+      "denominator": 309,
+      "numerator": 303,
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
@@ -183,14 +183,14 @@
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 277,
+      "denominator": 276,
       "numerator": 213,
-      "percent": "76.9%"
+      "percent": "77.2%"
     },
     "supportedProfileCoverage": {
       "denominator": 519,
-      "numerator": 321,
-      "percent": "61.8%"
+      "numerator": 320,
+      "percent": "61.7%"
     }
   },
   "profiles": [
@@ -17669,8 +17669,8 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 310,
-          "numerator": 304,
+          "denominator": 309,
+          "numerator": 303,
           "percent": "98.1%"
         }
       },
@@ -21847,35 +21847,6 @@
             }
           ],
           "unitId": "magic_item_headband_of_intellect"
-        },
-        {
-          "joinStatus": "covered",
-          "profiles": [
-            {
-              "joinStatus": "covered",
-              "obligations": [
-                {
-                  "obligationId": "BATTLE.ITEM.THROWN_WEAPON_BOLT",
-                  "runtime": "battle",
-                  "status": "covered",
-                  "title": "A magic weapon thrown as a bolt takes the place of an attack, deals its damage in a Line and returns to hand"
-                },
-                {
-                  "obligationId": "SHEET.ITEM.WEAPON_DAWN_USE",
-                  "runtime": "character-sheet",
-                  "status": "covered",
-                  "title": "Copies of a magic weapon spend a use in battle and get it back at an identified dawn"
-                }
-              ],
-              "profileId": "magic-item.thrown-weapon-bolt",
-              "profileKind": "resource",
-              "qntOwners": [
-                "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt",
-                "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt"
-              ]
-            }
-          ],
-          "unitId": "magic_item_javelin_of_lightning"
         },
         {
           "joinStatus": "covered",
@@ -27911,7 +27882,7 @@
           "profileIds": [
             "magic-item.thrown-weapon-bolt"
           ],
-          "tag": "supported-profile"
+          "tag": "profile-subset-supported"
         },
         "unitId": "magic_item_javelin_of_lightning"
       },
@@ -34606,7 +34577,7 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "Thrown weapon bolt examples cover a throw from the hand and one drawn for it, a weapon out of reach, a spent use, no attack left, a Wild Shape form, an Antimagic Field, the range, a Line without a creature, the bounds of the damage roll, both saves, the damage types of a hit, spent copies, and a dawn that gives a use back once.",
+      "note": "Thrown weapon bolt examples cover a throw from the hand and one drawn for it, a weapon out of reach, a spent use, no attack left, a Wild Shape form, an Antimagic Field, the range, a Line without a creature that rolls no damage, the bounds of the damage roll, both saves, the damage types of a hit, spent copies, and a dawn that gives a use back once.",
       "profileIds": [
         "magic-item.thrown-weapon-bolt"
       ],
@@ -34614,7 +34585,7 @@
     },
     {
       "claimKind": "completed-runtime-parity",
-      "note": "Runtime witnesses cover the published javelin from a character's owned copies: its admission, the Line and save, half damage, a bolt from either hand or drawn for the throw, the attack it replaces and Extra Attack, a second javelin, a javelin on the ground, Wild Shape, Antimagic Fields, Magic Resistance, refused areas and rolls, Lightning damage from an attack and from True Strike, save and restore, the end of an Attunement, and the uses the Character Sheet keeps until dawn.",
+      "note": "Runtime witnesses cover the published javelin from a character's owned copies: its admission, the Line and save, half damage, a bolt from either hand or drawn for the throw, the attack it replaces and Extra Attack, a second javelin, a javelin on the ground, a Line without a creature, Wild Shape, Antimagic Fields, Magic Resistance, refused areas and rolls, Lightning damage from an attack and from True Strike, save and restore, the end of an Attunement, and the uses the Character Sheet keeps until dawn.",
       "profileIds": [
         "magic-item.thrown-weapon-bolt"
       ],
@@ -83780,15 +83751,21 @@
         "status": "installed"
       },
       "claim": {
+        "deferredMechanics": [
+          {
+            "followUpTaskId": "GH-648",
+            "mechanic": "damage to an object that the bolt is thrown at, which the table deals"
+          }
+        ],
         "profileIds": [
           "magic-item.thrown-weapon-bolt"
         ],
         "supportedMechanics": [
           "A hit with the javelin deals Piercing damage or, if its wielder chooses, Lightning damage.",
-          "Once until the next dawn, the javelin is thrown as a bolt in the place of one attack of the Attack action: its target within 120 feet and every other creature in the 5-foot-wide Line to it make a DC 13 Dexterity saving throw and take 4d6 Lightning damage, or half as much on a success. The javelin is back in its thrower's hand afterwards.",
+          "Once until the next dawn, the javelin is thrown as a bolt in the place of one attack of the Attack action: every creature in the 5-foot-wide Line to its target within 120 feet, be that a creature, an object or a location, makes a DC 13 Dexterity saving throw and takes 4d6 Lightning damage, or half as much on a success. The javelin is back in its thrower's hand afterwards.",
           "The Character Sheet counts how many of its owner's javelins have spent the bolt, and an identified dawn gives them all back."
         ],
-        "tag": "supported-profile"
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
       "evidence": [],
@@ -83860,7 +83837,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_javelin_of_lightning.json",
       "tablePlays": {
-        "isSubset": false,
+        "isSubset": true,
         "missing": [],
         "status": "played",
         "testPaths": [

@@ -10485,7 +10485,7 @@
         "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt",
         "packages/battle-runtime/battle-runtime-thrown-weapon-bolt.mbt.qnt"
       ],
-      "reason": "A character with the weapon in hand, or carried with a hand free to draw it, gives up one attack of the Attack action and the weapon's one use to throw it as a bolt. The table picks a target creature within the range the weapon prints and names it and every other creature in the Line except the thrower. Each saves against the printed DC, and one roll of the printed dice is dealt to all of them, half on a success. The weapon is in the thrower's hand afterwards and has no bolt for the rest of the battle. A weapon on the ground, a spent use, a Wild Shape form that doesn't wield the weapon, Gaseous Form, an Antimagic Field and an Attack action without an attack left offer no throw. The bolt doesn't reach into an Antimagic Field or past the barrier of Resilient Sphere. An ordinary hit with the weapon can deal the magic damage type instead of the one it replaces, unless its wielder or its target is inside an Antimagic Field.",
+      "reason": "A character with the weapon in hand, or carried with a hand free to draw it, gives up one attack of the Attack action and the weapon's one use to throw it as a bolt. The table picks a target within the range the weapon prints, be that a creature, an object or a location, and names every creature in the Line except the thrower, of which there can be none. Each saves against the printed DC, and one roll of the printed dice is dealt to all of them, half on a success. The weapon is in the thrower's hand afterwards and has no bolt for the rest of the battle. A weapon on the ground, a spent use, a Wild Shape form that doesn't wield the weapon, Gaseous Form, an Antimagic Field and an Attack action without an attack left offer no throw. The bolt doesn't reach into an Antimagic Field or past the barrier of Resilient Sphere. An ordinary hit with the weapon can deal the magic damage type instead of the one it replaces, unless its wielder or its target is inside an Antimagic Field.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
@@ -10498,6 +10498,7 @@
       "surfaceEvidence": [
         ".references/srd-5.2.1/magic-items.md#Javelin of Lightning",
         ".references/srd-5.2.1/equipment.md#Thrown",
+        ".references/srd-5.2.1/playing-the-game.md#Making an Attack",
         ".references/srd-5.2.1/playing-the-game.md#Damage against Multiple Targets"
       ],
       "title": "A magic weapon thrown as a bolt takes the place of an attack, deals its damage in a Line and returns to hand"
@@ -21000,7 +21001,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "Exercises a held and a drawn throw, every throw that is refused, the bounds of the damage roll, both saves, an Antimagic Field and a barrier, the damage type choice, spent copies and a dawn that counts once.",
+      "evidence": "Exercises a held and a drawn throw, a throw with no creature in its Line, every throw that is refused, the bounds of the damage roll, both saves, an Antimagic Field and a barrier, the damage type choice, spent copies and a dawn that counts once.",
       "obligationIds": [
         "BATTLE.ITEM.THROWN_WEAPON_BOLT",
         "SHEET.ITEM.WEAPON_DAWN_USE"
@@ -21009,7 +21010,7 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Random rounds of a Fighter with one or two javelins in hand, at the belt or on the ground, who throws bolts and misses with ordinary attacks, with Gaseous Form, an Antimagic Field or a Resilient Sphere on the Fighter or on another creature, checked against the bolt model through the bolts that the battle offers, the creatures each one lists, the uses and attacks left, and every creature's Hit Points.",
+      "evidence": "Random rounds of a Fighter with one or two javelins in hand, at the belt or on the ground, who throws bolts and misses with ordinary attacks, with Gaseous Form, an Antimagic Field or a Resilient Sphere on the Fighter or on another creature, checked against the bolt model through the bolts that the battle offers, the creatures each one lists, the javelins in hand, the uses and attacks left, and every creature's Hit Points.",
       "obligationIds": ["BATTLE.ITEM.THROWN_WEAPON_BOLT"],
       "ownerPath": "packages/battle-runtime/battle-runtime-thrown-weapon-bolt.mbt.qnt",
       "role": "mbt-fixture"

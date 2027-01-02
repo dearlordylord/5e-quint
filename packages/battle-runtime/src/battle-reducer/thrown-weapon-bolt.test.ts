@@ -101,6 +101,13 @@ function thrown(
   return { damage, session: result.session };
 }
 
+/** How many attacks the thrower is offered. */
+function attacks(session: BattleRuntimeSession) {
+  return discoverBattleActs(session).filter(
+    ({ subject }) => subject.tag === "action" && subject.action === "attack",
+  ).length;
+}
+
 function refusal(
   session: BattleRuntimeSession,
   fills: readonly BattleFill[],
@@ -208,11 +215,6 @@ describe("a Javelin of Lightning thrown as a bolt", () => {
   });
 
   test("takes the place of one attack of the Attack action", () => {
-    const attacks = (session: BattleRuntimeSession) =>
-      discoverBattleActs(session).filter(
-        ({ subject }) =>
-          subject.tag === "action" && subject.action === "attack",
-      ).length;
     const single = thrown(boltSession()).session;
     expect(attacks(single)).toBe(0);
     const twice = thrown(
@@ -343,7 +345,31 @@ describe("a Javelin of Lightning thrown as a bolt", () => {
     expect(refusal(session, [lineFill(hole, [[behindId, false]])])).toBe(
       "Name each creature in the area once, from the creatures the hole lists.",
     );
-    expect(bolts(withAntimagicField(session, targetId))).toEqual([]);
+    const bothShielded = withAntimagicField(session, targetId);
+    expect(boltOf(bothShielded).hole).toMatchObject({ targetIds: [] });
+  });
+
+  test("can be thrown where no creature is in its Line, and is spent without a damage roll", () => {
+    for (const before of [
+      boltSession(),
+      boltSession(carried("ready")),
+      withAntimagicField(withAntimagicField(boltSession(), behindId), targetId),
+    ]) {
+      const { subject, hole } = boltOf(before);
+      const table = battleTable(before);
+      table.answer(subject);
+      table.finish(subject, lineFill(hole, []));
+      const after = battleRuntimeSessionWithState(before, table.state());
+      for (const id of [targetId, behindId])
+        expect(damageTo(before, after, id)).toBe(0);
+      expect(
+        ownedWeaponIsHeld(after.state, thrower(after.state), javelinId),
+      ).toBe(true);
+      expect(boltStates(after.state)).toEqual({
+        [javelinId]: "spentUntilDawn",
+      });
+      expect(attacks(after)).toBe(0);
+    }
   });
 
   test("is magic that a creature with Magic Resistance saves against with Advantage", () => {
@@ -422,8 +448,11 @@ describe("what a bolt refuses", () => {
     expect(
       refusal(session, [lineFill(hole, [[targetId, false]], targetId)]),
     ).toBe(FROM_THROWER);
-    expect(refusal(session, [lineFill(hole, [])])).toBe(
-      "A bolt is thrown at a creature, which is in its Line.",
+    const roll = damageRollFillWithGroups(thrown(session).damage, [
+      [1, 2, 3, 5],
+    ]);
+    expect(refusal(session, [lineFill(hole, []), roll])).toBe(
+      "The answer does not settle the offered damage lifecycle.",
     );
     expect(refusal(session, [lineFill(hole, [[throwerId, false]])])).toBe(
       "Name each creature in the area once, from the creatures the hole lists.",

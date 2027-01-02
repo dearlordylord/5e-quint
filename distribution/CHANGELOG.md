@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- The bolt of a Javelin of Lightning can be thrown at an object or a location, so
+  also where no creature is in its Line. `throwWeaponAsBolt` is offered even
+  when it can reach nobody, with empty `targetIds` in its `savingThrowOutcome`
+  hole. An answer with empty `affectedTargetIds` spends the attack and the bolt
+  without a damage roll. The table deals with damage to a target object
+  (ASSUMPTIONS A170).
 - A released readied Mind Spike or Phantasmal Killer keeps its caster's
   Concentration on the spell when the target fails its save, as when it is cast
   on the caster's turn. Damage to the caster asks for the Concentration save, and

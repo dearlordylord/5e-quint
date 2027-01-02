@@ -2,8 +2,9 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.THROWN_WEAPON_BOLT
 // RAW trace: .references/srd-5.2.1/magic-items.md, "Javelin of Lightning".
 // The model says which javelins the thrower can turn into a bolt, whom the bolt
-// reaches past a Resilient Sphere, an Antimagic Field or Gaseous Form, and what
-// one roll deals to each creature; the driver throws them as a table does.
+// reaches past a Resilient Sphere, an Antimagic Field or Gaseous Form, what one
+// roll deals to each creature, and which javelins are in hand afterwards; the
+// driver throws them as a table does.
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import {
   MBT_TEST_TIMEOUT_MS,
@@ -21,6 +22,7 @@ import {
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { ownedWeaponIsHeld } from "./battle-reducer/owned-weapon-custody.ts";
 import {
   behindId,
   boltSession,
@@ -37,6 +39,7 @@ import {
   onGround,
   secondJavelinId,
   targetId,
+  thrower,
   throwerId,
   type BoltState,
 } from "./battle-reducer/thrown-weapon-bolt.test-support.ts";
@@ -49,6 +52,7 @@ import {
   quintRecordField,
   quintSet,
   quintStateRecord,
+  quintVariantTag,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
@@ -214,16 +218,21 @@ const createThrownWeaponBoltDriver = () =>
         if (hole.dc?.kind !== "fixed") throw new Error("Expected a fixed DC.");
         const dc = Number(hole.dc.dc);
         const savedNames = quintSet(saved, "saved");
+        const inLine = named(affected, "affected");
         const landed = answered(
           asked,
           lineFill(
             hole,
-            named(affected, "affected").map(([creature, id]) => [
+            inLine.map(([creature, id]) => [
               id,
               (savedNames.includes(creature) ? SAVED : FAILED) >= dc,
             ]),
           ),
         );
+        if (inLine.length === 0) {
+          goesOn(landed);
+          return;
+        }
         const damage = askedHole(landed, "rolledDice");
         goesOn(
           answered(
@@ -259,6 +268,9 @@ function projection({ play: { session }, weapons }: DriverState) {
     ready: Object.entries(weapons).flatMap(([name, objectId]) =>
       left[objectId] === "ready" ? [name] : [],
     ),
+    inHand: Object.entries(weapons).flatMap(([name, objectId]) =>
+      ownedWeaponIsHeld(state, thrower(state), objectId) ? [name] : [],
+    ),
     offered: Object.entries(weapons).flatMap(([name, objectId]) =>
       offered.some(({ subject }) => subject.weaponObjectId === objectId)
         ? [name]
@@ -276,7 +288,7 @@ function projection({ play: { session }, weapons }: DriverState) {
 
 function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
   const state = quintRecordField(quintStateRecord(raw), "qState");
-  const thrower = quintRecordField(state, "qThrower");
+  const fighter = quintRecordField(state, "qThrower");
   const { qWeapons: weapons, qOthers: others } = state;
   if (!(weapons instanceof Map) || !(others instanceof Map))
     throw new Error("Expected the weapons and the other creatures.");
@@ -289,10 +301,17 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     ready: names.filter((name) =>
       booleanField(quintStateRecord(weapons.get(name)), "boltReady"),
     ),
+    inHand: names.filter(
+      (name) =>
+        quintVariantTag(
+          quintStateRecord(weapons.get(name))["place"],
+          "place",
+        ) === "Held",
+    ),
     offered: names.filter((name) => offered.includes(name)),
     // Each offered bolt lists the creatures that it reaches.
     reached: offered.map(() => reached),
-    attackLeft: numberFromQuintInt(thrower["attacksLeft"], "attacksLeft") > 0,
+    attackLeft: numberFromQuintInt(fighter["attacksLeft"], "attacksLeft") > 0,
     hitPoints: OTHERS.map(([name]) =>
       numberFromQuintInt(
         quintStateRecord(others.get(name))["hitPoints"],

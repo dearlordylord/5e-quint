@@ -132,20 +132,17 @@ export function weaponBoltThrowActs(
         ? undefined
         : throwableWeapon(state, thrower, candidate);
     if (throwable === undefined) return [];
-    const save = boltSaveHole(state, actorId, throwable);
-    return save.targetIds.length === 0
-      ? []
-      : [
-          {
-            subject: {
-              tag: "runtimeCommand" as const,
-              actorId,
-              command: "throwWeaponAsBolt" as const,
-              weaponObjectId: throwable.attack.weaponObjectId,
-            },
-            initialHoles: [save],
-          },
-        ];
+    return [
+      {
+        subject: {
+          tag: "runtimeCommand" as const,
+          actorId,
+          command: "throwWeaponAsBolt" as const,
+          weaponObjectId: throwable.attack.weaponObjectId,
+        },
+        initialHoles: [boltSaveHole(state, actorId, throwable)],
+      },
+    ];
   });
 }
 

@@ -14,6 +14,8 @@
 //   on a successful one. Immediately after dealing this damage, the weapon
 //   reappears in your hand. This property can't be used again until the next
 //   dawn."
+// - .references/srd-5.2.1/playing-the-game.md#Making an Attack: "Pick a target
+//   within your attack's range: a creature, an object, or a location."
 // - .references/srd-5.2.1/equipment.md#Thrown: "you can draw that weapon as part
 //   of the attack".
 // - .references/srd-5.2.1/spells.md#Gaseous Form: "The target can't talk or
@@ -55,9 +57,10 @@ module thrownWeaponBoltCore {
 
   type ThrownBolt = {
     targetDistanceFeet: int,
-    // The target and the other creatures in the Line, never the thrower.
+    // Each creature in the Line but the thrower. The target can be an object or a
+    // location, so there can be none.
     creaturesInLine: int,
-    // The total of the one damage roll.
+    // The total of the one damage roll, or 0 when no creature is there to take it.
     rolled: int,
   }
 
@@ -91,8 +94,9 @@ module thrownWeaponBoltCore {
     not(thrower.insideAntimagic),
   }
 
-  pure def boltRollQualified(print: BoltPrint, rolled: int): bool =
-    rolled >= print.dice and rolled <= print.dice * print.dieSize
+  pure def boltRollQualified(print: BoltPrint, thrown: ThrownBolt): bool =
+    if (thrown.creaturesInLine == 0) thrown.rolled == 0
+    else thrown.rolled >= print.dice and thrown.rolled <= print.dice * print.dieSize
 
   // The weapon ends in hand, wherever it started.
   pure def throwBolt(
@@ -104,8 +108,8 @@ module thrownWeaponBoltCore {
     if (all {
       canThrowBolt(thrower, weapon),
       thrown.targetDistanceFeet <= print.targetRangeFeet,
-      thrown.creaturesInLine >= 1,
-      boltRollQualified(print, thrown.rolled),
+      thrown.creaturesInLine >= 0,
+      boltRollQualified(print, thrown),
     })
       ResolvedBolt({
         thrower: { ...thrower, attacksLeft: thrower.attacksLeft - 1 },
